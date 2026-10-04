@@ -11,7 +11,6 @@ import {
 import {
   assertProductExists,
   assertUniqueDocumentKey,
-  findByDocumentKey,
 } from "./dbHelpers";
 import {
   assertComplementGroupInvariants,

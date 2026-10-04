@@ -1,16 +1,25 @@
 import { AnimatePresence, motion } from "motion/react";
-import {
-  HelpCircleIcon,
-  MinusIcon,
-  PlusIcon,
-  ShoppingCartIcon,
-  XIcon,
-} from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { MinusIcon, PlusIcon } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button.tsx";
 import { api } from "@/convex/_generated/api.js";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
+import { getProductEditTitle } from "./productEditTitle";
+import {
+  CatalogChoiceLabel,
+  CatalogChoiceMarker,
+  CatalogChoicePrice,
+  catalogDockDividerClassName,
+  catalogChoiceRowClassName,
+  catalogProductDescriptionToneClassName,
+  catalogReadingTextClassName,
+  catalogSectionHintClassName,
+  catalogSectionTitleClassName,
+  catalogSheetTitleClassName,
+} from "./CatalogChoicePrimitives.tsx";
+import { CatalogHeroCloseButton } from "./CatalogHeroCloseButton.tsx";
+import { HeaderSurfaceBackButton } from "./HeaderSurfaceBackButton.tsx";
 
 type PriceStatus = "confirmado" | "pendente" | "aguardando_confirmacao";
 type PizzaSize = "P" | "M" | "G";
@@ -40,6 +49,7 @@ type ComplementItem = {
   priceStatus: PriceStatus;
   maxQuantity?: number;
   sellable?: boolean;
+  metadata?: Record<string, string>;
 };
 
 type ComplementGroup = {
@@ -50,6 +60,8 @@ type ComplementGroup = {
   minSelections: number;
   maxSelections?: number;
   required: boolean;
+  active?: boolean;
+  rules?: Record<string, string>;
   items: ComplementItem[];
 };
 
@@ -85,7 +97,7 @@ export type ProductCustomization = {
   pizzaFlavors?: PizzaFlavor[];
 };
 
-export type Product = {
+export type PizzaCartFlavor = {
   _id: Id<"products">;
   documentKey?: string;
   name: string;
@@ -93,6 +105,53 @@ export type Product = {
   price?: number;
   basePrice?: number;
   priceFrom?: number;
+  imageUrl?: string;
+  options?: ProductOption[];
+  sizes?: Array<{ label: string; extraPrice: number }>;
+  legacySizes?: Array<{ label: string; extraPrice: number }>;
+  fallbackConfiguration?: ProductCustomization;
+  pizzaKind?: "savory" | "sweet";
+};
+
+export type PizzaCartSelection = {
+  mode: "single" | "double";
+  selectedFlavorKind: "savory" | "sweet" | null;
+  selectedSize: PizzaSize;
+  flavor1Key: string;
+  flavor2Key: string | null;
+  borderKey: string;
+  quantity: number;
+  observation: string;
+  removedIngredients: Record<"flavor1" | "flavor2", string[]>;
+  selectedComplements: Record<string, number>;
+  selectedPreviewComplements: Record<string, number>;
+  availableFlavors: PizzaCartFlavor[];
+  heroImageUrl?: string;
+};
+
+export type ProductCartSelection = {
+  quantity: number;
+  sizeIdx: number;
+  selectedOptionKey: string | null;
+  selectedComplements: Record<string, number>;
+  selectedUpgradeKey: string | null;
+  selectedSecondFlavorKey: string | null;
+  observation: string;
+  originalPrice?: number;
+};
+
+export type Product = {
+  _id: Id<"products">;
+  documentKey?: string;
+  productType?: string;
+  catalogProductType?: string;
+  productKind?: string;
+  name: string;
+  description?: string;
+  price?: number;
+  basePrice?: number;
+  priceFrom?: number;
+  hasOptions?: boolean;
   source?: "structured" | "legacy";
   imageUrl?: string;
   hasSizes?: boolean;
@@ -101,15 +160,45 @@ export type Product = {
   options?: ProductOption[];
   fallbackConfiguration?: ProductCustomization;
   cartKey?: string;
+  cartObservation?: string;
+  cartImageComposition?: {
+    illustrationImageUrl: string;
+    leftImageUrl?: string;
+    rightImageUrl?: string;
+  };
+  cartReview?: {
+    summary?: string;
+    sizeLabel?: string;
+    size?: string;
+    border?: string;
+    sections: Array<{
+      label: string;
+      additions: string[];
+      removals: string[];
+    }>;
+  };
+  cartPizzaSelection?: PizzaCartSelection;
+  cartProductSelection?: ProductCartSelection;
 };
 
 type Props = {
   product: Product | null;
-  onAdd?: (product: Product) => void;
+  isEditing?: boolean;
+  initialSelection?: ProductCartSelection | null;
+  helpControl?: ReactNode;
+  onAdd?: (product: Product, quantity?: number) => void;
+  onSave?: (product: Product, quantity: number) => void;
   onClose: () => void;
 };
 
-const formatSheetPrice = (value: number) => value.toFixed(2).replace(".", ",");
+const formatSheetDecimalPrice = (value: number) =>
+  value.toFixed(2).replace(".", ",");
+const formatSheetPrice = (value: number) =>
+  `R$ ${formatSheetDecimalPrice(value)}`;
+const formatSheetDeltaPrice = (value: number) =>
+  value < 0
+    ? `- ${formatSheetPrice(Math.abs(value))}`
+    : `+${formatSheetPrice(value)}`;
 const keyOf = (item: {
   _id?: string;
   documentKey?: string;
@@ -142,10 +231,50 @@ const pizzaFlavorPriceForSize = (
     : undefined;
 const productDisplayBasePrice = (product: Product) =>
   product.price ?? product.basePrice ?? product.priceFrom;
-const isFallbackProduct = (product: Product) =>
-  String(product._id).startsWith("fallback_");
+const hasLocalConfiguration = (product: Product) =>
+  product.fallbackConfiguration !== undefined;
+const normalizeSheetUnitSource = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+const isRemovalGroup = (group: ComplementGroup) =>
+  group.rules?.interactionType === "removal";
+const formatRemovalLabel = (name: string) =>
+  `Sem ${name.charAt(0).toLocaleLowerCase("pt-BR")}${name.slice(1)}`;
+const getComplementPriceAdjustment = (
+  item: ComplementItem,
+  group: ComplementGroup,
+) => {
+  if (!isConfirmedPrice(item.price, item.priceStatus)) return 0;
+  if (!isRemovalGroup(group)) return item.price ?? 0;
+  const configuredReduction = Number(item.metadata?.managerPriceReduction ?? 0);
+  return Number.isFinite(configuredReduction) && configuredReduction > 0
+    ? -configuredReduction
+    : 0;
+};
+const getSheetPriceUnit = (
+  product: Pick<Product, "name" | "description" | "documentKey">,
+) => {
+  const text = normalizeSheetUnitSource(
+    [product.name, product.description, product.documentKey]
+      .filter(Boolean)
+      .join(" "),
+  );
+  if (/(^|\b)kg(\b|$)/.test(text) || text.includes("quilo")) return "/kg";
+  if (text.includes("100g") || text.includes("100 g")) return "/100g";
+  return "";
+};
 
-export default function ProductSheet({ product, onAdd, onClose }: Props) {
+export default function ProductSheet({
+  product,
+  isEditing = false,
+  initialSelection,
+  helpControl,
+  onAdd,
+  onSave,
+  onClose,
+}: Props) {
   const [qty, setQty] = useState(1);
   const [sizeIdx, setSizeIdx] = useState(0);
   const [selectedOptionKey, setSelectedOptionKey] = useState<string | null>(
@@ -160,16 +289,31 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
   const [selectedSecondFlavorKey, setSelectedSecondFlavorKey] = useState<
     string | null
   >(null);
+  const [observation, setObservation] = useState("");
+
+  useEffect(() => {
+    if (!product) return;
+    setQty(initialSelection?.quantity ?? 1);
+    setSizeIdx(initialSelection?.sizeIdx ?? 0);
+    setSelectedOptionKey(initialSelection?.selectedOptionKey ?? null);
+    setSelectedComplements(initialSelection?.selectedComplements ?? {});
+    setSelectedUpgradeKey(initialSelection?.selectedUpgradeKey ?? null);
+    setSelectedSecondFlavorKey(
+      initialSelection?.selectedSecondFlavorKey ?? null,
+    );
+    setObservation(initialSelection?.observation ?? "");
+  }, [initialSelection, product]);
 
   const isOpen = product !== null;
   const remoteConfiguration = useQuery(
     api.catalog.customizations.getProductConfiguration,
-    product && !isFallbackProduct(product)
+    product && !hasLocalConfiguration(product)
       ? { productId: product._id }
       : "skip",
   ) as ProductCustomization | null | undefined;
   const configuration =
     product?.fallbackConfiguration ?? remoteConfiguration ?? undefined;
+  const complementGroups = configuration?.complementGroups ?? [];
   const productOptions = product?.options ?? [];
   const legacySizes = product?.legacySizes ?? product?.sizes;
   const pricedOptions = productOptions.filter((option) =>
@@ -189,13 +333,14 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
   const selectedSecondFlavor = (configuration?.pizzaFlavors ?? []).find(
     (flavor) => keyOf(flavor) === selectedSecondFlavorKey,
   );
+  const productBasePrice =
+    initialSelection?.originalPrice ??
+    (product ? productDisplayBasePrice(product) : undefined);
   const primaryPizzaPrice =
     optionPrice(currentStructuredOption) ??
-    (product && typeof product.price === "number"
-      ? product.price + (currentLegacySize?.extraPrice ?? 0)
-      : product
-        ? productDisplayBasePrice(product)
-        : undefined);
+    (productBasePrice !== undefined
+      ? productBasePrice + (currentLegacySize?.extraPrice ?? 0)
+      : undefined);
   const selectedSecondFlavorPrice = pizzaFlavorPriceForSize(
     selectedSecondFlavor,
     currentPizzaSize,
@@ -212,16 +357,13 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
     pizzaConfiguration?.pricingPolicy === "media_arredondada_050" &&
     Boolean(selectedSecondFlavor);
 
-  const complementTotal = (configuration?.complementGroups ?? []).reduce(
+  const complementTotal = complementGroups.reduce(
     (total, group) =>
       total +
       group.items.reduce((groupTotal, item) => {
         const quantity = selectedComplements[keyOf(item)] ?? 0;
         return (
-          groupTotal +
-          (isConfirmedPrice(item.price, item.priceStatus)
-            ? item.price! * quantity
-            : 0)
+          groupTotal + getComplementPriceAdjustment(item, group) * quantity
         );
       }, 0),
     0,
@@ -248,6 +390,27 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
       ? basePrice + complementTotal + upgradePrice
       : undefined;
   const total = unitPrice !== undefined ? unitPrice * qty : undefined;
+  const hasVariableSheetPrice = Boolean(
+    product &&
+    !pizzaConfiguration &&
+    (product.priceFrom !== undefined ||
+      product.hasOptions ||
+      productOptions.length > 0 ||
+      (product.hasSizes && legacySizes && legacySizes.length > 0)),
+  );
+  const showStartingPrice =
+    !isEditing &&
+    hasVariableSheetPrice &&
+    selectedOptionKey === null &&
+    sizeIdx === 0;
+  const basePriceText =
+    basePrice !== undefined
+      ? formatSheetPrice(basePrice)
+      : "Preço indisponível";
+  const basePriceUnit =
+    product && basePrice !== undefined && !hasVariableSheetPrice
+      ? getSheetPriceUnit(product)
+      : "";
   const selectedSizePriceText =
     pizzaConfiguration && primaryPizzaPrice !== undefined
       ? formatSheetPrice(primaryPizzaPrice)
@@ -261,13 +424,73 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
       ? formatSheetPrice(selectedSecondFlavorPrice)
       : null;
   const validationMessage = getValidationMessage({
-    groups: configuration?.complementGroups ?? [],
+    groups: complementGroups,
     selectedComplements,
     pizzaConfiguration,
     currentPizzaSize,
     secondFlavorSelected,
   });
   const canAdd = total !== undefined && !validationMessage;
+  const cartPrimaryValue =
+    currentStructuredOption?.label ?? currentLegacySize?.label;
+  const cartPrimaryLabel = currentStructuredOption
+    ? currentStructuredOption.optionType === "tamanho" ||
+      currentStructuredOption.optionType === "pizza_tamanho"
+      ? "Tamanho"
+      : "Opção"
+    : currentLegacySize
+      ? "Tamanho"
+      : undefined;
+  const cartReviewSections = [
+    ...(selectedSecondFlavor
+      ? [
+          {
+            label: "Sabores",
+            additions: [product?.name, selectedSecondFlavor.name].filter(
+              (value): value is string => Boolean(value),
+            ),
+            removals: [],
+          },
+        ]
+      : []),
+    ...complementGroups.flatMap((group) => {
+      const selectedItems = group.items.flatMap((item) => {
+        const quantity = selectedComplements[keyOf(item)] ?? 0;
+        if (quantity <= 0) return [];
+        const label = isRemovalGroup(group)
+          ? formatRemovalLabel(item.name)
+          : item.name;
+        return [quantity > 1 ? `${quantity}x ${label}` : label];
+      });
+      return selectedItems.length > 0
+        ? [
+            {
+              label: isRemovalGroup(group) ? "Retiradas" : group.name,
+              additions: isRemovalGroup(group) ? [] : selectedItems,
+              removals: isRemovalGroup(group) ? selectedItems : [],
+            },
+          ]
+        : [];
+    }),
+    ...(selectedUpgrade
+      ? [
+          {
+            label: "Upgrade",
+            additions: [selectedUpgrade.name],
+            removals: [],
+          },
+        ]
+      : []),
+  ];
+  const cartReview: Product["cartReview"] =
+    cartPrimaryValue || cartReviewSections.length > 0
+      ? {
+          summary: cartPrimaryValue,
+          sizeLabel: cartPrimaryLabel,
+          size: cartPrimaryValue,
+          sections: cartReviewSections,
+        }
+      : undefined;
 
   const handleOpen = () => {
     setQty(1);
@@ -276,6 +499,7 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
     setSelectedComplements({});
     setSelectedUpgradeKey(null);
     setSelectedSecondFlavorKey(null);
+    setObservation("");
   };
 
   const toggleComplement = (item: ComplementItem, group: ComplementGroup) => {
@@ -311,7 +535,7 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/45"
+            className="fixed inset-0 z-40 bg-black/65"
             onClick={onClose}
           />
 
@@ -321,9 +545,21 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-h-[86vh] max-w-md overflow-hidden rounded-t-3xl bg-card shadow-lg"
+            className="fixed inset-0 z-50 mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-[#f6f1e9] text-[#171b12] shadow-lg dark:bg-[#16140f] dark:text-[#f7eadf]"
           >
-            <div className="relative h-44 bg-muted">
+            {isEditing && (
+              <div className="grid h-14 shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 border-b border-[#e7dfd5] bg-[#fffdfa] px-3 dark:border-white/10 dark:bg-[#171711]">
+                <HeaderSurfaceBackButton
+                  onBack={onClose}
+                  ariaLabel="Voltar para a sacola"
+                />
+                <h1 className="truncate text-[length:var(--catalog-text-base)] font-extrabold text-foreground">
+                  {getProductEditTitle(product, Boolean(pizzaConfiguration))}
+                </h1>
+                <span className="h-11 w-11" aria-hidden="true" />
+              </div>
+            )}
+            <div className="relative h-[42dvh] min-h-[184px] max-h-[255px] shrink-0 bg-muted">
               {product.imageUrl ? (
                 <img
                   src={product.imageUrl}
@@ -335,356 +571,423 @@ export default function ProductSheet({ product, onAdd, onClose }: Props) {
                   Produto
                 </div>
               )}
-              <button
-                type="button"
-                onClick={onClose}
-                className="absolute right-3 top-3 rounded-full bg-black/40 p-1.5 text-white transition-colors hover:bg-black/60"
-                aria-label="Fechar ficha do produto"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
+              {!isEditing && (
+                <CatalogHeroCloseButton
+                  onClose={onClose}
+                  ariaLabel="Fechar ficha do produto"
+                />
+              )}
             </div>
 
-            <div
-              className="space-y-3 overflow-y-auto overflow-x-hidden px-4 pb-5 pt-3"
-              data-rvl-scroll
-            >
-              <div>
-                <h2 className="text-[length:var(--catalog-text-lg)] font-extrabold leading-6 text-foreground">
-                  {product.name}
-                </h2>
-                {product.description && (
-                  <p className="mt-1 text-[length:var(--catalog-text-sm)] leading-snug text-muted-foreground">
-                    {product.description}
+            <div className="relative -mt-5 flex min-h-0 flex-1 flex-col rounded-t-[18px] bg-[#fffdfa] shadow-[0_-8px_22px_rgba(27,24,18,0.10)] dark:bg-[#171711]">
+              <div
+                className="min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-3.5 pb-3 pt-3"
+                data-rvl-scroll
+              >
+                <div>
+                  <h2 className={catalogSheetTitleClassName}>{product.name}</h2>
+                  {product.description && (
+                    <p
+                      className={`mt-1 ${catalogReadingTextClassName} ${catalogProductDescriptionToneClassName}`}
+                    >
+                      {product.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="border-b border-[#ebe3d9] pb-2 dark:border-white/10">
+                  {(hasTwoFlavorAverage ||
+                    pizzaConfiguration ||
+                    showStartingPrice) && (
+                    <p className="text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-muted-foreground">
+                      {hasTwoFlavorAverage
+                        ? "Total"
+                        : pizzaConfiguration
+                          ? "Preço do tamanho"
+                          : "A partir de"}
+                    </p>
+                  )}
+                  <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:var(--catalog-text-title)] font-extrabold leading-tight text-foreground">
+                    <span className="whitespace-nowrap">{basePriceText}</span>
+                    {basePriceUnit && (
+                      <span className="whitespace-nowrap text-[length:var(--catalog-text-xs)] font-bold text-muted-foreground">
+                        {basePriceUnit}
+                      </span>
+                    )}
                   </p>
-                )}
-              </div>
+                </div>
 
-              <div>
-                <p className="text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-muted-foreground">
-                  {hasTwoFlavorAverage
-                    ? "Total"
-                    : pizzaConfiguration
-                      ? "Preco do tamanho"
-                      : "Preco base"}
-                </p>
-                <p className="mt-0.5 text-[length:var(--catalog-text-title)] font-extrabold text-foreground">
-                  {basePrice !== undefined
-                    ? formatSheetPrice(basePrice)
-                    : "Preco indisponivel"}
-                </p>
-              </div>
-
-              {productOptions.length > 0 && (
-                <ChoiceGroup title={pizzaConfiguration ? "Tamanho" : "Opcoes"}>
-                  {productOptions.map((option) => {
-                    const optionKey = keyOf(option);
-                    const active =
-                      keyOf(currentStructuredOption ?? {}) === optionKey;
-                    const disabled = !isConfirmedPrice(
-                      option.price,
-                      option.priceStatus,
-                    );
-                    return (
-                      <button
-                        key={optionKey}
-                        type="button"
-                        onClick={() => {
-                          setSelectedOptionKey(optionKey);
-                          if (option.metadata?.size === "P")
-                            setSelectedSecondFlavorKey(null);
-                        }}
-                        disabled={disabled}
-                        className={`rounded-xl border px-3 py-1.5 text-[length:var(--catalog-text-sm)] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                          active
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-transparent bg-secondary text-secondary-foreground"
-                        }`}
-                      >
-                        {option.label}
-                        {option.price !== undefined && (
-                          <span className="ml-1 text-[length:var(--catalog-text-xs)] opacity-70">
-                            {formatSheetPrice(option.price)}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </ChoiceGroup>
-              )}
-
-              {productOptions.length === 0 &&
-                product.hasSizes &&
-                legacySizes &&
-                legacySizes.length > 0 && (
-                  <ChoiceGroup title="Tamanho">
-                    {legacySizes.map((size, index) => (
-                      <button
-                        key={size.label}
-                        type="button"
-                        onClick={() => {
-                          setSizeIdx(index);
-                          if (index === 0) setSelectedSecondFlavorKey(null);
-                        }}
-                        className={`rounded-xl border px-3 py-1.5 text-[length:var(--catalog-text-sm)] font-semibold transition-colors ${
-                          sizeIdx === index
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-transparent bg-secondary text-secondary-foreground"
-                        }`}
-                      >
-                        {size.label}
-                        {size.extraPrice > 0 && (
-                          <span className="ml-1 text-[length:var(--catalog-text-xs)] opacity-70">
-                            {pizzaConfiguration &&
-                            typeof product.price === "number"
-                              ? formatSheetPrice(
-                                  product.price + size.extraPrice,
-                                )
-                              : `+${formatSheetPrice(size.extraPrice)}`}
-                          </span>
-                        )}
-                      </button>
-                    ))}
+                {productOptions.length > 0 && (
+                  <ChoiceGroup
+                    title={pizzaConfiguration ? "Tamanho" : "Opções"}
+                  >
+                    {productOptions.map((option) => {
+                      const optionKey = keyOf(option);
+                      const active =
+                        keyOf(currentStructuredOption ?? {}) === optionKey;
+                      const disabled = !isConfirmedPrice(
+                        option.price,
+                        option.priceStatus,
+                      );
+                      return (
+                        <button
+                          key={optionKey}
+                          type="button"
+                          onClick={() => {
+                            setSelectedOptionKey(optionKey);
+                            if (option.metadata?.size === "P")
+                              setSelectedSecondFlavorKey(null);
+                          }}
+                          disabled={disabled}
+                          className={`flex items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
+                            active
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
+                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                          }`}
+                        >
+                          <CatalogChoiceMarker
+                            active={active}
+                            disabled={disabled}
+                          />
+                          <CatalogChoiceLabel>
+                            {option.label}
+                          </CatalogChoiceLabel>
+                          {option.price !== undefined && (
+                            <CatalogChoicePrice className="ml-1">
+                              {formatSheetPrice(option.price)}
+                            </CatalogChoicePrice>
+                          )}
+                        </button>
+                      );
+                    })}
                   </ChoiceGroup>
                 )}
 
-              {pizzaConfiguration && (
-                <ChoiceGroup
-                  title="Sabores"
-                  hint={
-                    currentPizzaSize === "P"
-                      ? "P permite 1 sabor."
-                      : "M e G permitem ate 2 sabores."
-                  }
-                >
-                  <div className="w-full rounded-xl bg-secondary px-3 py-2 text-[length:var(--catalog-text-sm)] font-semibold text-secondary-foreground">
-                    {product.name}
-                  </div>
-                  {maxPizzaFlavors > 1 && (
-                    <select
-                      value={selectedSecondFlavorKey ?? ""}
-                      onChange={(event) =>
-                        setSelectedSecondFlavorKey(event.target.value || null)
-                      }
-                      className="h-9 min-w-0 rounded-xl border-0 bg-secondary px-3 text-[length:var(--catalog-text-sm)] font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/25"
-                      aria-label="Segundo sabor"
-                    >
-                      <option value="">Sem segundo sabor</option>
-                      {(configuration?.pizzaFlavors ?? [])
-                        .filter(
-                          (flavor) =>
-                            flavor.documentKey !== product.documentKey,
-                        )
-                        .map((flavor) => (
-                          <option key={keyOf(flavor)} value={keyOf(flavor)}>
-                            {flavor.name}
-                          </option>
-                        ))}
-                    </select>
+                {productOptions.length === 0 &&
+                  product.hasSizes &&
+                  legacySizes &&
+                  legacySizes.length > 0 && (
+                    <ChoiceGroup title="Tamanho">
+                      {legacySizes.map((size, index) => (
+                        <button
+                          key={size.label}
+                          type="button"
+                          onClick={() => {
+                            setSizeIdx(index);
+                            if (index === 0) setSelectedSecondFlavorKey(null);
+                          }}
+                          className={`flex items-center gap-2 rounded-xl border px-3 transition-colors ${catalogChoiceRowClassName} ${
+                            sizeIdx === index
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
+                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                          }`}
+                        >
+                          <CatalogChoiceMarker active={sizeIdx === index} />
+                          <CatalogChoiceLabel>{size.label}</CatalogChoiceLabel>
+                          {size.extraPrice > 0 && (
+                            <CatalogChoicePrice className="ml-1">
+                              {pizzaConfiguration &&
+                              typeof product.price === "number"
+                                ? formatSheetPrice(
+                                    product.price + size.extraPrice,
+                                  )
+                                : formatSheetDeltaPrice(size.extraPrice)}
+                            </CatalogChoicePrice>
+                          )}
+                        </button>
+                      ))}
+                    </ChoiceGroup>
                   )}
-                  {pizzaMultiFlavorBlocked && (
-                    <p className="w-full text-[length:var(--catalog-text-xs)] font-semibold leading-snug text-[#b45309]">
-                      Dois sabores ja estao modelados, mas aguardam validacao da
-                      regra de preco.
-                    </p>
-                  )}
-                </ChoiceGroup>
-              )}
 
-              {pizzaConfiguration && (
-                <div className="rounded-2xl border border-[#efe2d8] bg-[#fff7f1] px-3 py-2.5 text-[#4d4036] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-border/40 dark:bg-secondary/70 dark:text-foreground">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[length:var(--catalog-text-tiny)] font-bold uppercase tracking-wide text-muted-foreground">
-                        Preco do tamanho selecionado
-                      </p>
-                      <p className="mt-0.5 text-[length:var(--catalog-text-sm)] font-extrabold">
-                        {selectedSizePriceText ?? "Indisponivel"}
-                      </p>
+                {pizzaConfiguration && (
+                  <ChoiceGroup
+                    title="Sabores"
+                    hint={
+                      currentPizzaSize === "P"
+                        ? "P permite 1 sabor."
+                        : "M e G permitem até 2 sabores."
+                    }
+                  >
+                    <div className="flex min-h-11 w-full items-center rounded-xl border border-[#d9d1c4] bg-white px-3 dark:border-[#4a4036] dark:bg-[#181814]">
+                      <CatalogChoiceLabel>{product.name}</CatalogChoiceLabel>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-[length:var(--catalog-text-tiny)] font-bold uppercase tracking-wide text-muted-foreground">
-                        Total do item
-                      </p>
-                      <p className="mt-0.5 text-[length:var(--catalog-text-sm)] font-extrabold text-[#f04a2a]">
-                        {total !== undefined
-                          ? formatSheetPrice(total)
-                          : "Indisponivel"}
-                      </p>
-                    </div>
-                  </div>
-                  {selectedSecondFlavor ? (
-                    <>
-                      <p className="mt-2 text-[length:var(--catalog-text-xs)] font-semibold leading-snug text-muted-foreground">
-                        2 sabores: media dos sabores arredondada para R$ 0,50.
-                      </p>
-                      {primaryPizzaPriceText && (
-                        <p className="mt-1 text-[length:var(--catalog-text-xs)] leading-snug text-muted-foreground">
-                          {product.name} {primaryPizzaPriceText}
-                          {secondFlavorPriceText
-                            ? ` + ${selectedSecondFlavor.name} ${secondFlavorPriceText}`
-                            : ""}
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <p className="mt-2 text-[length:var(--catalog-text-xs)] font-semibold leading-snug text-muted-foreground">
-                      Preco do sabor no tamanho selecionado.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {(configuration?.complementGroups ?? []).map((group) => (
-                <ChoiceGroup
-                  key={keyOf(group)}
-                  title={group.name}
-                  hint={`${group.required ? "Obrigatorio" : "Opcional"} - minimo ${group.minSelections}${
-                    group.maxSelections !== undefined
-                      ? ` - maximo ${group.maxSelections}`
-                      : ""
-                  }`}
-                >
-                  {group.items.map((item) => {
-                    const itemKey = keyOf(item);
-                    const active = (selectedComplements[itemKey] ?? 0) > 0;
-                    const disabled =
-                      !item.sellable ||
-                      !isConfirmedPrice(item.price, item.priceStatus);
-                    return (
-                      <button
-                        key={itemKey}
-                        type="button"
-                        onClick={() => toggleComplement(item, group)}
-                        disabled={disabled}
-                        className={`flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-left text-[length:var(--catalog-text-sm)] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                          active
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-secondary text-secondary-foreground"
-                        }`}
-                      >
-                        <span className="min-w-0 flex-1">{item.name}</span>
-                        <span className="shrink-0 text-[length:var(--catalog-text-xs)] opacity-75">
-                          {item.price !== undefined
-                            ? `+${formatSheetPrice(item.price)}`
-                            : "pendente"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </ChoiceGroup>
-              ))}
-
-              {(configuration?.upgrades ?? []).length > 0 && (
-                <ChoiceGroup title="Upgrade" hint="Oferta comercial separada.">
-                  {(configuration?.upgrades ?? []).map((upgrade) => {
-                    const upgradeKey = keyOf(upgrade);
-                    const active = selectedUpgradeKey === upgradeKey;
-                    const disabled =
-                      !upgrade.sellable ||
-                      !isConfirmedPrice(upgrade.price, upgrade.priceStatus);
-                    return (
-                      <button
-                        key={upgradeKey}
-                        type="button"
-                        onClick={() =>
-                          setSelectedUpgradeKey((current) =>
-                            current === upgradeKey ? null : upgradeKey,
-                          )
+                    {maxPizzaFlavors > 1 && (
+                      <select
+                        value={selectedSecondFlavorKey ?? ""}
+                        onChange={(event) =>
+                          setSelectedSecondFlavorKey(event.target.value || null)
                         }
-                        disabled={disabled}
-                        className={`flex min-h-9 items-center gap-2 rounded-xl px-3 py-1.5 text-left text-[length:var(--catalog-text-sm)] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                          active
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-secondary text-secondary-foreground"
-                        }`}
+                        className="min-h-11 min-w-0 rounded-xl border border-[#d9d1c4] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#191815] outline-none focus:ring-2 focus:ring-primary/25 dark:border-[#4a4036] dark:bg-[#181814] dark:text-[#f7f2ec]"
+                        aria-label="Segundo sabor"
                       >
-                        <span className="min-w-0 flex-1">{upgrade.name}</span>
-                        <span className="shrink-0 text-[length:var(--catalog-text-xs)] opacity-75">
-                          {upgrade.price !== undefined
-                            ? `+${formatSheetPrice(upgrade.price)}`
-                            : "pendente"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </ChoiceGroup>
-              )}
+                        <option value="">Sem segundo sabor</option>
+                        {(configuration?.pizzaFlavors ?? [])
+                          .filter(
+                            (flavor) =>
+                              flavor.documentKey !== product.documentKey,
+                          )
+                          .map((flavor) => (
+                            <option key={keyOf(flavor)} value={keyOf(flavor)}>
+                              {flavor.name}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                    {pizzaMultiFlavorBlocked && (
+                      <p className="w-full text-[length:var(--catalog-text-body)] font-semibold leading-[var(--catalog-choice-leading)] text-[#b45309]">
+                        Dois sabores já estão modelados, mas aguardam validação
+                        da regra de preço.
+                      </p>
+                    )}
+                  </ChoiceGroup>
+                )}
 
-              <div className="space-y-2">
-                <p className="text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-muted-foreground">
-                  Observacao
-                </p>
-                <textarea
-                  className="min-h-10 w-full resize-none rounded-xl border border-[#d9d5cc] bg-white px-3 py-2 text-[length:var(--catalog-text-sm)] text-foreground shadow-[inset_0_1px_2px_rgba(17,24,39,0.045)] outline-none placeholder:text-muted-foreground/80 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 dark:border-border/55 dark:bg-background/70"
-                  placeholder="Algum detalhe para este item?"
-                  rows={2}
-                />
+                {pizzaConfiguration && (
+                  <div className="rounded-2xl border border-[#efe2d8] bg-[#fff7f1] px-3 py-2.5 text-[#4d4036] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-border/40 dark:bg-secondary/70 dark:text-foreground">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[length:var(--catalog-text-sm)] font-bold uppercase tracking-wide text-muted-foreground">
+                          Preço do tamanho selecionado
+                        </p>
+                        <p className="mt-0.5 text-[length:var(--catalog-reading-text)] font-extrabold">
+                          {selectedSizePriceText ?? "Indisponível"}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-[length:var(--catalog-text-sm)] font-bold uppercase tracking-wide text-muted-foreground">
+                          Total do item
+                        </p>
+                        <p className="mt-0.5 text-[length:var(--catalog-reading-text)] font-extrabold text-[#f04a2a]">
+                          {total !== undefined
+                            ? formatSheetPrice(total)
+                            : "Indisponível"}
+                        </p>
+                      </div>
+                    </div>
+                    {selectedSecondFlavor ? (
+                      <>
+                        <p className="mt-2 text-[length:var(--catalog-reading-text)] font-semibold leading-[var(--catalog-reading-leading)] text-muted-foreground">
+                          2 sabores: média dos sabores arredondada para R$ 0,50.
+                        </p>
+                        {primaryPizzaPriceText && (
+                          <p className="mt-1 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] text-muted-foreground">
+                            {product.name} {primaryPizzaPriceText}
+                            {secondFlavorPriceText
+                              ? ` + ${selectedSecondFlavor.name} ${secondFlavorPriceText}`
+                              : ""}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="mt-2 text-[length:var(--catalog-reading-text)] font-semibold leading-[var(--catalog-reading-leading)] text-muted-foreground">
+                        Preço do sabor no tamanho selecionado.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {complementGroups.map((group) => (
+                  <ChoiceGroup
+                    key={keyOf(group)}
+                    title={group.name}
+                    hint={group.required ? "Obrigatório" : "Opcional"}
+                  >
+                    {group.items.map((item) => {
+                      const itemKey = keyOf(item);
+                      const active = (selectedComplements[itemKey] ?? 0) > 0;
+                      const priceAdjustment = getComplementPriceAdjustment(
+                        item,
+                        group,
+                      );
+                      const disabled =
+                        !item.sellable ||
+                        !isConfirmedPrice(item.price, item.priceStatus);
+                      return (
+                        <button
+                          key={itemKey}
+                          type="button"
+                          onClick={() => toggleComplement(item, group)}
+                          disabled={disabled}
+                          className={`flex w-full items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
+                            active
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
+                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                          }`}
+                        >
+                          <CatalogChoiceMarker
+                            active={active}
+                            disabled={disabled}
+                          />
+                          <CatalogChoiceLabel className="flex-1">
+                            {isRemovalGroup(group)
+                              ? formatRemovalLabel(item.name)
+                              : item.name}
+                          </CatalogChoiceLabel>
+                          {(!isRemovalGroup(group) ||
+                            priceAdjustment !== 0) && (
+                            <CatalogChoicePrice>
+                              {item.price !== undefined
+                                ? formatSheetDeltaPrice(priceAdjustment)
+                                : "pendente"}
+                            </CatalogChoicePrice>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </ChoiceGroup>
+                ))}
+
+                {(configuration?.upgrades ?? []).length > 0 && (
+                  <ChoiceGroup
+                    title="Upgrade"
+                    hint="Oferta comercial separada."
+                  >
+                    {(configuration?.upgrades ?? []).map((upgrade) => {
+                      const upgradeKey = keyOf(upgrade);
+                      const active = selectedUpgradeKey === upgradeKey;
+                      const disabled =
+                        !upgrade.sellable ||
+                        !isConfirmedPrice(upgrade.price, upgrade.priceStatus);
+                      return (
+                        <button
+                          key={upgradeKey}
+                          type="button"
+                          onClick={() =>
+                            setSelectedUpgradeKey((current) =>
+                              current === upgradeKey ? null : upgradeKey,
+                            )
+                          }
+                          disabled={disabled}
+                          className={`flex w-full items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
+                            active
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
+                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                          }`}
+                        >
+                          <CatalogChoiceMarker
+                            active={active}
+                            disabled={disabled}
+                          />
+                          <CatalogChoiceLabel className="flex-1">
+                            {upgrade.name}
+                          </CatalogChoiceLabel>
+                          <CatalogChoicePrice>
+                            {upgrade.price !== undefined
+                              ? formatSheetDeltaPrice(upgrade.price)
+                              : "pendente"}
+                          </CatalogChoicePrice>
+                        </button>
+                      );
+                    })}
+                  </ChoiceGroup>
+                )}
+
+                <div className="space-y-2">
+                  <p className={catalogSectionTitleClassName}>OBSERVAÇÃO</p>
+                  <textarea
+                    className="min-h-10 w-full resize-none rounded-xl border border-[#d9d5cc] bg-white px-3 py-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] text-foreground shadow-[inset_0_1px_2px_rgba(17,24,39,0.045)] outline-none placeholder:text-muted-foreground/80 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 dark:border-border/55 dark:bg-background/70"
+                    placeholder="Algum detalhe para este item?"
+                    rows={2}
+                    value={observation}
+                    onChange={(event) => setObservation(event.target.value)}
+                  />
+                </div>
               </div>
 
-              <button
-                type="button"
-                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-secondary text-[length:var(--catalog-text-xs)] font-semibold text-secondary-foreground"
+              <div
+                data-catalog-bottom-dock="product"
+                className="shrink-0 border-t border-[#ebe3d9] bg-[#fffdfa] px-3.5 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] pt-2.5 dark:border-white/10 dark:bg-[#171711]"
               >
-                <HelpCircleIcon className="h-4 w-4 stroke-[1.8]" />
-                Ajuda sobre este produto
-              </button>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="grid h-10 w-[104px] shrink-0 grid-cols-[32px_1fr_32px] overflow-hidden rounded-full bg-[#f2eee8] text-[#1f2717] dark:bg-white/10 dark:text-[#f7eadf]">
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      className="flex items-center justify-center transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:hover:bg-white/10"
+                      aria-label="Diminuir quantidade"
+                    >
+                      <MinusIcon className="h-4 w-4" />
+                    </button>
+                    <span className="flex items-center justify-center border-x border-[#e2dbd1] text-[length:var(--catalog-text-title)] font-bold dark:border-white/10">
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => q + 1)}
+                      className="flex items-center justify-center transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:hover:bg-white/10"
+                      aria-label="Aumentar quantidade"
+                    >
+                      <PlusIcon className="h-4 w-4" />
+                    </button>
+                  </div>
 
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-2 rounded-xl bg-secondary px-2 py-1">
-                  <button
-                    type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="rounded-lg p-1 transition-colors hover:bg-border"
-                    aria-label="Diminuir quantidade"
+                  <div
+                    data-catalog-dock-action-group
+                    className="flex min-w-0 flex-1 overflow-hidden rounded-full bg-[#f04a2a] shadow-[0_5px_14px_rgba(240,74,42,0.18)]"
                   >
-                    <MinusIcon className="h-4 w-4 text-foreground" />
-                  </button>
-                  <span className="w-5 text-center text-[length:var(--catalog-text-title)] font-bold text-foreground">
-                    {qty}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQty((q) => q + 1)}
-                    className="rounded-lg p-1 transition-colors hover:bg-border"
-                    aria-label="Aumentar quantidade"
-                  >
-                    <PlusIcon className="h-4 w-4 text-foreground" />
-                  </button>
+                    <Button
+                      className="h-10 min-h-10 min-w-0 flex-1 rounded-none bg-[#f04a2a] px-3 text-[length:var(--catalog-text-sm)] font-bold leading-none text-white shadow-none hover:bg-[#df4124] disabled:bg-[#f2a699] disabled:text-white disabled:opacity-100 dark:bg-[#e85a3a] dark:hover:bg-[#d94d31] dark:disabled:bg-[#6b4a44]"
+                      disabled={!canAdd}
+                      onClick={() => {
+                        if (unitPrice === undefined) return;
+                        const configuredProduct: Product = {
+                          ...product,
+                          price: unitPrice,
+                          cartObservation: observation.trim() || undefined,
+                          cartReview,
+                          cartProductSelection: {
+                            quantity: qty,
+                            sizeIdx,
+                            selectedOptionKey:
+                              keyOf(currentStructuredOption ?? {}) || null,
+                            selectedComplements,
+                            selectedUpgradeKey,
+                            selectedSecondFlavorKey,
+                            observation,
+                            originalPrice: productBasePrice,
+                          },
+                          cartKey: [
+                            product._id,
+                            keyOf(currentStructuredOption ?? {}),
+                            currentLegacySize?.label,
+                            selectedSecondFlavorKey,
+                            Object.entries(selectedComplements)
+                              .filter(([, value]) => value > 0)
+                              .map(([key]) => key)
+                              .sort()
+                              .join(","),
+                            selectedUpgradeKey,
+                            observation.trim(),
+                          ]
+                            .filter(Boolean)
+                            .join("|"),
+                        };
+                        if (isEditing) {
+                          onSave?.(configuredProduct, qty);
+                        } else {
+                          onAdd?.(configuredProduct, qty);
+                        }
+                        onClose();
+                      }}
+                    >
+                      <span className="min-w-0 truncate text-center">
+                        {validationMessage ??
+                          (total === undefined
+                            ? "Indisponível"
+                            : isEditing
+                              ? "Salvar alterações"
+                              : `Incluir · ${formatSheetPrice(total)}`)}
+                      </span>
+                    </Button>
+                    {helpControl && (
+                      <div
+                        className={`shrink-0 ${catalogDockDividerClassName}`}
+                      >
+                        {helpControl}
+                      </div>
+                    )}
+                  </div>
                 </div>
-
-                <Button
-                  className="h-11 flex-1 gap-2 rounded-xl text-[length:var(--catalog-text-title)] font-bold disabled:bg-[#f2a699] disabled:text-white disabled:opacity-100 dark:disabled:bg-[#6b4a44]"
-                  disabled={!canAdd}
-                  onClick={() => {
-                    if (unitPrice === undefined) return;
-                    onAdd?.({
-                      ...product,
-                      price: unitPrice,
-                      cartKey: [
-                        product._id,
-                        keyOf(currentStructuredOption ?? {}),
-                        currentLegacySize?.label,
-                        selectedSecondFlavorKey,
-                        Object.entries(selectedComplements)
-                          .filter(([, value]) => value > 0)
-                          .map(([key]) => key)
-                          .sort()
-                          .join(","),
-                        selectedUpgradeKey,
-                      ]
-                        .filter(Boolean)
-                        .join("|"),
-                    });
-                    onClose();
-                  }}
-                >
-                  <ShoppingCartIcon className="h-4 w-4" />
-                  {validationMessage ??
-                    (total === undefined
-                      ? "Indisponivel"
-                      : `Adicionar . ${formatSheetPrice(total)}`)}
-                </Button>
               </div>
             </div>
           </motion.div>
@@ -706,13 +1009,9 @@ function ChoiceGroup({
   return (
     <div>
       <div className="mb-2 flex items-end justify-between gap-2">
-        <p className="text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-muted-foreground">
-          {title}
-        </p>
+        <p className={catalogSectionTitleClassName}>{title}</p>
         {hint && (
-          <p className="text-right text-[length:var(--catalog-text-tiny)] font-semibold leading-tight text-muted-foreground">
-            {hint}
-          </p>
+          <p className={`${catalogSectionHintClassName} text-right`}>{hint}</p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>
@@ -753,9 +1052,9 @@ function getValidationMessage({
     if (group.required && count < group.minSelections)
       return `Escolha ${group.minSelections} em ${group.name}`;
     if (count < group.minSelections)
-      return `Minimo ${group.minSelections} em ${group.name}`;
+      return `Mínimo ${group.minSelections} em ${group.name}`;
     if (group.maxSelections !== undefined && count > group.maxSelections)
-      return `Maximo ${group.maxSelections} em ${group.name}`;
+      return `Máximo ${group.maxSelections} em ${group.name}`;
   }
   if (pizzaConfiguration && currentPizzaSize === "P" && secondFlavorSelected)
     return "P permite 1 sabor";
@@ -764,7 +1063,7 @@ function getValidationMessage({
     secondFlavorSelected &&
     pizzaConfiguration.pricingPolicy === "pendente_validacao"
   ) {
-    return "Preco de 2 sabores pendente";
+    return "Preço de 2 sabores pendente";
   }
   return null;
 }

@@ -1,5 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { merchandisingValidator } from "./catalog/merchandisingUtils";
+import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
   cartContractVersionValidator,
   cartItemContractValidator,
@@ -39,6 +41,15 @@ const adicionalItem = v.object({
 });
 
 export default defineSchema({
+  catalogAttendance: defineTable({
+    key: v.literal("catalog"),
+    contacts: v.array(v.object({ name: v.string(), phone: v.string() })),
+    activeIndex: v.number(),
+    merchandising: v.optional(merchandisingValidator),
+    highlights: v.optional(highlightsConfigValidator),
+    updatedBy: v.string(),
+    updatedAt: v.string(),
+  }).index("by_key", ["key"]),
   users: defineTable({
     tokenIdentifier: v.string(),
     name: v.optional(v.string()),
@@ -404,6 +415,7 @@ export default defineSchema({
     dataVenda: v.string(),
   })
     .index("by_unit_status", ["unit", "status"])
+    .index("by_data", ["dataVenda"])
     .index("by_pedido", ["pedidoId"])
     .index("by_unit_data", ["unit", "dataVenda"]),
 

@@ -97,13 +97,7 @@ const alertStatusClasses = {
   cancelled: "bg-[#f3c4a2]/36 dark:bg-[#685c20]/30",
 };
 
-const alertStatusLabels = {
-  info: "Programado",
-  attention: "Próximo do horário",
-  critical: "Alertou e não foi visto",
-  seen: "Visto",
-  cancelled: "Cancelado",
-};
+
 
 function emptyAgendaMessage(count: number) {
   if (count === 0) return "Agenda livre neste período.";
@@ -158,7 +152,7 @@ export default function TodayAgendaCard({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quickModeOpen, setQuickModeOpen] = useState(false);
   const [expandedSetting, setExpandedSetting] = useState<string | null>(null);
-  const [expandedAlertSetting, setExpandedAlertSetting] = useState<string | null>(null);
+  const [, setExpandedAlertSetting] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [createAttachmentOpen, setCreateAttachmentOpen] = useState(false);
@@ -242,20 +236,7 @@ export default function TodayAgendaCard({
     { key: "period", label: "Período", options: ["Hoje", "Turno", "Semana", "Mensal", "Personalizado"] },
   ];
 
-  const alertSettings = [
-    {
-      key: "when",
-      label: "Quando alertar",
-      value: alertConfig.when,
-      options: ["No horário", "15 min antes", "30 min antes", "1h antes"],
-    },
-    {
-      key: "status",
-      label: "Status do alerta",
-      value: alertStatusLabels[alertConfig.status],
-      options: ["Programado", "Próximo do horário", "Alertou e não foi visto", "Visto"],
-    },
-  ];
+
 
   const updateQuickConfig = (
     key: keyof Pick<AgendaConfig, "period">,
@@ -270,22 +251,7 @@ export default function TodayAgendaCard({
     toast.info("Agenda ajustada para esta visualização.");
   };
 
-  const updateAlertConfig = (key: "when" | "status", value: string) => {
-    setAlertConfig((current) => ({
-      ...current,
-      enabled: true,
-      [key]:
-        key === "status"
-          ? ({
-              Programado: "info",
-              "Próximo do horário": "attention",
-              "Alertou e não foi visto": "critical",
-              Visto: "seen",
-            }[value] ?? current.status)
-          : value,
-    }));
-    toast.info("Alerta ajustado.");
-  };
+
 
   const cancelQuickChanges = () => {
     setQuickConfig(config);
@@ -311,14 +277,7 @@ export default function TodayAgendaCard({
     toast.info("Agenda voltou ao padrão do sistema.");
   };
 
-  const cancelAlert = () => {
-    setAlertConfig((current) => ({
-      ...current,
-      enabled: false,
-      status: "cancelled",
-    }));
-    toast.info("Alerta cancelado.");
-  };
+
 
   const resetNewAgendaForm = () => {
     setNewAgendaTitle("");
@@ -736,106 +695,7 @@ export default function TodayAgendaCard({
                 />
               </span>
             </button>
-            {false && (
-              <div className="px-1 pb-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAlertConfig((current) => ({
-                      ...current,
-                      enabled: !current.enabled,
-                      status: current.enabled ? "cancelled" : "attention",
-                    }))
-                  }
-                  className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center border-t border-[#f3c4a2]/10 px-2 py-1.5 text-left text-[0.65625rem] transition-colors hover:bg-[#f3c4a2]/8 dark:border-[#685c20]/10 dark:hover:bg-[#685c20]/8"
-                  aria-pressed={alertConfig.enabled}
-                >
-                  <span className="font-medium text-[#f3c4a2]/72 dark:text-[#685c20]/72">
-                    Usar alerta
-                  </span>
-                  <span
-                    className={cn(
-                      "relative h-4 w-7 rounded-full transition-colors",
-                      alertConfig.enabled
-                        ? "bg-[#f3c4a2] dark:bg-[#685c20]"
-                        : "bg-[#f3c4a2]/22 dark:bg-[#685c20]/22"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "absolute top-0.5 h-3 w-3 rounded-full transition-transform",
-                        alertConfig.enabled
-                          ? "translate-x-3.5 bg-[#685c20] dark:bg-[#f3c4a2]"
-                          : "translate-x-0.5 bg-[#f3c4a2]/70 dark:bg-[#685c20]/70"
-                      )}
-                    />
-                  </span>
-                </button>
-                {alertSettings.map((setting) => (
-                  <div
-                    key={setting.key}
-                    className={cn(
-                      "border-t border-[#f3c4a2]/10 dark:border-[#685c20]/10",
-                      !alertConfig.enabled && "opacity-45"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      disabled={!alertConfig.enabled}
-                      onClick={() =>
-                        setExpandedAlertSetting((current) =>
-                          current === setting.key ? null : setting.key,
-                        )
-                      }
-                      className={cn(
-                        "grid w-full grid-cols-[1fr_auto_auto] items-center gap-2 rounded-xl px-2 py-1.5 text-left text-[0.65625rem] transition-colors",
-                        alertConfig.enabled
-                          ? "cursor-pointer hover:bg-[#f3c4a2]/8 dark:hover:bg-[#685c20]/8"
-                          : "cursor-not-allowed"
-                      )}
-                    >
-                      <span className="font-medium text-[#f3c4a2]/72 dark:text-[#685c20]/72">
-                        {setting.label}
-                      </span>
-                      <span className="font-semibold text-[#f3c4a2] dark:text-[#685c20]">
-                        {setting.value}
-                      </span>
-                      {expandedAlertSetting === setting.key ? (
-                        <ChevronUp className="h-3 w-3 opacity-70" />
-                      ) : (
-                        <ChevronDown className="h-3 w-3 opacity-70" />
-                      )}
-                    </button>
-                    {expandedAlertSetting === setting.key && alertConfig.enabled && (
-                      <div className="mx-1 mb-1 rounded-xl bg-[#f3c4a2]/7 p-1 dark:bg-[#685c20]/7">
-                        {setting.options.map((option) => {
-                          const active = setting.value === option;
-                          return (
-                            <button
-                              key={option}
-                              type="button"
-                              onClick={() => {
-                                updateAlertConfig(setting.key as "when" | "status", option);
-                                setExpandedAlertSetting(null);
-                              }}
-                              className={cn(
-                                "grid w-full cursor-pointer grid-cols-[1fr_auto] items-center rounded-lg px-2 py-1.5 text-left text-[0.65625rem] transition-colors",
-                                active
-                                  ? "font-semibold text-[#f3c4a2] dark:text-[#685c20]"
-                                  : "text-[#f3c4a2]/72 hover:bg-[#f3c4a2]/8 dark:text-[#685c20]/72 dark:hover:bg-[#685c20]/8",
-                              )}
-                            >
-                              <span>{option}</span>
-                              {active && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            {false}
           </div>
 
           {hasQuickChanges && (

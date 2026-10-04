@@ -21,14 +21,25 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import DashboardHeader, { type AttentionPriority } from "./_components/DashboardHeader.tsx";
+import DashboardHeader, {
+  type AttentionPriority,
+} from "./_components/DashboardHeader.tsx";
 import SummaryCard from "./_components/SummaryCard.tsx";
 import ModuleCard from "./_components/ModuleCard.tsx";
-import TodayAgendaCard, { type TodayAgendaItem } from "./_components/TodayAgendaCard.tsx";
+import TodayAgendaCard, {
+  type TodayAgendaItem,
+} from "./_components/TodayAgendaCard.tsx";
+import CatalogAttendanceSettings from "./_components/CatalogAttendanceSettings";
+import CatalogMerchandisingSettings from "./_components/CatalogMerchandisingSettings";
+import CatalogHighlightsSettings from "./_components/CatalogHighlightsSettings";
+import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
 import WidgetConfigPanel from "./_components/WidgetConfigPanel.tsx";
 import type { InterfaceScale } from "./_components/InterfaceScalePopover.tsx";
 import { getModulesForRole } from "./_lib/modules.ts";
-import { buildOperationalHealthInventory, getVisibleHealthItems } from "./_lib/operationalHealth.ts";
+import {
+  buildOperationalHealthInventory,
+  getVisibleHealthItems,
+} from "./_lib/operationalHealth.ts";
 import { cn } from "@/lib/utils.ts";
 
 type OperatorSession = {
@@ -41,7 +52,16 @@ type OperatorSession = {
 type Props = {
   operator: OperatorSession;
   onLogout: () => void;
-  onNavigate: (page: "dashboard" | "usuarios" | "venda" | "acompanhamento" | "caixa" | "delivery" | "whatsapp") => void;
+  onNavigate: (
+    page:
+      | "dashboard"
+      | "usuarios"
+      | "venda"
+      | "acompanhamento"
+      | "caixa"
+      | "delivery"
+      | "whatsapp",
+  ) => void;
 };
 
 type ManagerActionBadge = {
@@ -73,7 +93,8 @@ const defaultPreferences: OperatorPreferences = {
 };
 
 const interfaceScaleClasses: Record<InterfaceScale, string> = {
-  small: "[--rvl-card-scale:0.92] [--rvl-font-scale:0.94] [--rvl-space-scale:0.92]",
+  small:
+    "[--rvl-card-scale:0.92] [--rvl-font-scale:0.94] [--rvl-space-scale:0.92]",
   normal: "[--rvl-card-scale:1] [--rvl-font-scale:1] [--rvl-space-scale:1]",
   large: "[--rvl-card-scale:1] [--rvl-font-scale:1.08] [--rvl-space-scale:0.9]",
 };
@@ -99,7 +120,10 @@ function loadOperatorPreferences(operatorId: string): OperatorPreferences {
   }
 }
 
-function saveOperatorPreferences(operatorId: string, preferences: OperatorPreferences) {
+function saveOperatorPreferences(
+  operatorId: string,
+  preferences: OperatorPreferences,
+) {
   localStorage.setItem(preferencesKey(operatorId), JSON.stringify(preferences));
 }
 
@@ -118,7 +142,9 @@ function todayLabel(): string {
   }).format(new Date());
 }
 
-function getDeliveryPriority(deliveryReady: number): AttentionPriority | undefined {
+function getDeliveryPriority(
+  deliveryReady: number,
+): AttentionPriority | undefined {
   if (deliveryReady <= 0) return undefined;
   if (deliveryReady === 1) return "info";
   if (deliveryReady === 2) return "attention";
@@ -143,7 +169,8 @@ function DockActionButton({
   variant = "compact",
   slot,
 }: ManagerAction & { variant?: DockVariant; slot?: number }) {
-  const homeOpticalShift = variant === "home" ? getHomeDockOpticalShift(slot) : "";
+  const homeOpticalShift =
+    variant === "home" ? getHomeDockOpticalShift(slot) : "";
 
   return (
     <button
@@ -154,7 +181,7 @@ function DockActionButton({
           ? "h-full w-full px-0 py-0.5"
           : "items-center rounded-xl px-2 py-1",
         variant !== "home" &&
-          "bg-transparent hover:bg-[#1f1f1a]/7 dark:hover:bg-[#f7f2ec]/8"
+          "bg-transparent hover:bg-[#1f1f1a]/7 dark:hover:bg-[#f7f2ec]/8",
       )}
     >
       <span
@@ -166,13 +193,14 @@ function DockActionButton({
               "min-w-[2.8rem] rounded-2xl px-2 py-1.5 text-center transition-colors",
               active
                 ? "bg-[#685c20]/10 shadow-none dark:bg-[#24241f]"
-                : "hover:bg-[#1f1f1a]/4 dark:hover:bg-[#f7f2ec]/5"
+                : "hover:bg-[#1f1f1a]/4 dark:hover:bg-[#f7f2ec]/5",
             ),
           variant !== "home" &&
             cn(
               "rounded-2xl text-center transition-colors",
-              active && "min-w-[2.8rem] px-2 py-1.5 bg-[#685c20]/10 shadow-none dark:bg-[#24241f]"
-            )
+              active &&
+                "min-w-[2.8rem] px-2 py-1.5 bg-[#685c20]/10 shadow-none dark:bg-[#24241f]",
+            ),
         )}
       >
         <span className="relative">
@@ -186,7 +214,7 @@ function DockActionButton({
             <span
               className={cn(
                 "absolute -right-1 top-2 flex h-3 min-w-3 items-center justify-center rounded-full px-0.5 text-[7px] font-bold leading-none",
-                badgeClasses[badge.priority]
+                badgeClasses[badge.priority],
               )}
             >
               {badge.count > 9 ? "9+" : badge.count}
@@ -224,11 +252,13 @@ function OperationalDock({
   variant?: DockVariant;
 }) {
   const hasHiddenSignal = hiddenSignalCount > 0;
-  const visibleActions =
-    variant === "home" ? [] : primaryActions;
+  const visibleActions = variant === "home" ? [] : primaryActions;
   const homePrimaryActions =
-    variant === "home" ? [...primaryActions, secondaryActions[0]].filter(Boolean) : [];
-  const homeSecondaryActions = variant === "home" ? secondaryActions.slice(1, 5) : [];
+    variant === "home"
+      ? [...primaryActions, secondaryActions[0]].filter(Boolean)
+      : [];
+  const homeSecondaryActions =
+    variant === "home" ? secondaryActions.slice(1, 5) : [];
 
   return (
     <section className="relative shrink-0">
@@ -240,12 +270,16 @@ function OperationalDock({
           transition={{ duration: 0.15, ease: "easeOut" as const }}
           className={cn(
             "absolute inset-x-0 z-20 rounded-t-3xl bg-[#f1f0ea]/96 p-1.5 text-[#1f1f1a] backdrop-blur-sm dark:bg-[#181816] dark:text-[#f7f2ec]",
-            "bottom-[calc(3.42rem*var(--rvl-card-scale,1))]"
+            "bottom-[calc(3.42rem*var(--rvl-card-scale,1))]",
           )}
         >
           <div className="grid grid-cols-5 gap-1.5">
             {secondaryActions.map((action) => (
-              <DockActionButton key={action.label} {...action} variant="compact" />
+              <DockActionButton
+                key={action.label}
+                {...action}
+                variant="compact"
+              />
             ))}
           </div>
         </motion.div>
@@ -271,31 +305,49 @@ function OperationalDock({
                   ? "text-red-700 dark:text-red-200"
                   : hiddenSignalTone === "important"
                     ? "text-amber-800 dark:text-amber-200"
-                    : "text-emerald-800 dark:text-emerald-200")
+                    : "text-emerald-800 dark:text-emerald-200"),
             )}
             aria-label={open ? "Recolher atalhos" : "Mostrar atalhos"}
           >
-            {open ? <ChevronDown className="h-4 w-4 stroke-[1.6]" /> : <ChevronUp className="h-4 w-4 stroke-[1.6]" />}
+            {open ? (
+              <ChevronDown className="h-4 w-4 stroke-[1.6]" />
+            ) : (
+              <ChevronUp className="h-4 w-4 stroke-[1.6]" />
+            )}
           </button>
         )}
         {variant === "home" ? (
           <div className="grid w-full gap-y-1.5">
             <div className="grid w-full grid-cols-5 gap-x-0">
               {homeSecondaryActions.map((action, index) => (
-                <DockActionButton key={action.label} {...action} variant="home" slot={index + 1} />
+                <DockActionButton
+                  key={action.label}
+                  {...action}
+                  variant="home"
+                  slot={index + 1}
+                />
               ))}
               <span className="min-w-0 flex-1" aria-hidden="true" />
             </div>
             <div className="grid w-full grid-cols-5 gap-x-0">
               {homePrimaryActions.map((action, index) => (
-                <DockActionButton key={action.label} {...action} variant="home" slot={index + 1} />
+                <DockActionButton
+                  key={action.label}
+                  {...action}
+                  variant="home"
+                  slot={index + 1}
+                />
               ))}
             </div>
           </div>
         ) : (
           <div className="grid h-[calc(2.85rem*var(--rvl-card-scale,1))] gap-1.5 sm:h-[calc(3.05rem*var(--rvl-card-scale,1))]">
             {visibleActions.map((action) => (
-              <DockActionButton key={action.label} {...action} variant={variant} />
+              <DockActionButton
+                key={action.label}
+                {...action}
+                variant={variant}
+              />
             ))}
           </div>
         )}
@@ -304,14 +356,21 @@ function OperationalDock({
   );
 }
 
-export default function DashboardPage({ operator, onLogout, onNavigate }: Props) {
+export default function DashboardPage({
+  operator,
+  onLogout,
+  onNavigate,
+}: Props) {
+  const [attendanceSettingsOpen, setAttendanceSettingsOpen] = useState(false);
   const [configPanel, setConfigPanel] = useState<"journey" | null>(null);
-  const [activeWidgetView, setActiveWidgetView] = useState<"journey" | null>(null);
+  const [activeWidgetView, setActiveWidgetView] = useState<"journey" | null>(
+    null,
+  );
   const [dockOpen, setDockOpen] = useState(false);
   const [dockTouched, setDockTouched] = useState(false);
   const [dockSuggestionShown, setDockSuggestionShown] = useState(false);
   const [preferences, setPreferences] = useState<OperatorPreferences>(() =>
-    loadOperatorPreferences(operator.operatorId)
+    loadOperatorPreferences(operator.operatorId),
   );
 
   const updatePreferences = (patch: Partial<OperatorPreferences>) => {
@@ -325,7 +384,9 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
 
   const unit = operator.units?.[0] ?? "alvorada-01";
   const resumo = useQuery(api.venda.delivery.resumoDashboard, { unit });
-  const conversasWhatsApp = useQuery(api.ojc.whatsapp.listarConversasAbertas, { unit });
+  const conversasWhatsApp = useQuery(api.ojc.whatsapp.listarConversasAbertas, {
+    unit,
+  });
   const agendaTasks = useQuery(api.agenda.tarefas.listarTarefasAgenda, {
     unit,
     operadorId: operator.operatorId,
@@ -339,16 +400,51 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
   const isTablet = window.innerWidth >= 768;
   const isManager = operator.role === "gerente";
   const prontoDelivery = resumo?.prontoDelivery ?? 0;
-  const whatsappUnread = conversasWhatsApp?.reduce((sum, conversa) => sum + conversa.naoLidas, 0) ?? 0;
+  const whatsappUnread =
+    conversasWhatsApp?.reduce((sum, conversa) => sum + conversa.naoLidas, 0) ??
+    0;
   const showHeaderUnit = (operator.units?.length ?? 0) > 1;
 
   const fallbackTodayItems: TodayAgendaItem[] = [
-    { time: "09:00", label: "Fornecedor", icon: Package, priority: "info", completed: true },
-    { time: "10:30", label: "Conferir pedidos", icon: ReceiptText, priority: "attention", alertEnabled: true },
-    { time: "14:00", label: "Revisar estoque", icon: BarChart3, priority: "info" },
-    { time: "15:30", label: "Organizar produção", icon: ChefHat, priority: "attention" },
-    { time: "17:00", label: "Checar entregas", icon: Bike, priority: "exception" },
-    { time: "18:30", label: "Fechamento parcial", icon: Banknote, priority: "critical", alertEnabled: true },
+    {
+      time: "09:00",
+      label: "Fornecedor",
+      icon: Package,
+      priority: "info",
+      completed: true,
+    },
+    {
+      time: "10:30",
+      label: "Conferir pedidos",
+      icon: ReceiptText,
+      priority: "attention",
+      alertEnabled: true,
+    },
+    {
+      time: "14:00",
+      label: "Revisar estoque",
+      icon: BarChart3,
+      priority: "info",
+    },
+    {
+      time: "15:30",
+      label: "Organizar produção",
+      icon: ChefHat,
+      priority: "attention",
+    },
+    {
+      time: "17:00",
+      label: "Checar entregas",
+      icon: Bike,
+      priority: "exception",
+    },
+    {
+      time: "18:30",
+      label: "Fechamento parcial",
+      icon: Banknote,
+      priority: "critical",
+      alertEnabled: true,
+    },
   ];
 
   const todayItems: TodayAgendaItem[] =
@@ -360,7 +456,8 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
           priority:
             task.prioridade === "critical"
               ? "critical"
-              : task.prioridade === "attention" || task.prioridade === "important"
+              : task.prioridade === "attention" ||
+                  task.prioridade === "important"
                 ? "attention"
                 : "info",
           alertEnabled: task.alertaAtivo,
@@ -378,9 +475,19 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
       label: "Atendimento",
       icon: MessageCircle,
       onClick: () => onNavigate("whatsapp"),
-      badge: whatsappUnread > 0 ? { count: whatsappUnread, priority: whatsappUnread > 4 ? "important" : "attention" } : undefined,
+      badge:
+        whatsappUnread > 0
+          ? {
+              count: whatsappUnread,
+              priority: whatsappUnread > 4 ? "important" : "attention",
+            }
+          : undefined,
     },
-    { label: "Produção", icon: ChefHat, onClick: () => onNavigate("acompanhamento") },
+    {
+      label: "Produção",
+      icon: ChefHat,
+      onClick: () => onNavigate("acompanhamento"),
+    },
     { label: "Gestão", icon: BarChart3, active: true },
   ];
 
@@ -389,7 +496,13 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
       label: "Delivery",
       icon: Bike,
       onClick: () => onNavigate("delivery"),
-      badge: prontoDelivery > 0 ? { count: prontoDelivery, priority: getDeliveryPriority(prontoDelivery) ?? "info" } : undefined,
+      badge:
+        prontoDelivery > 0
+          ? {
+              count: prontoDelivery,
+              priority: getDeliveryPriority(prontoDelivery) ?? "info",
+            }
+          : undefined,
     },
     { label: "Caixa", icon: Banknote, onClick: () => onNavigate("caixa") },
     { label: "Estoque", icon: Package },
@@ -397,17 +510,38 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
       label: "Usuários",
       icon: Users,
       onClick: () => onNavigate("usuarios"),
-      badge: pendingCount > 0 ? { count: pendingCount, priority: "attention" } : undefined,
+      badge:
+        pendingCount > 0
+          ? { count: pendingCount, priority: "attention" }
+          : undefined,
     },
-    { label: "Ajustes", icon: Settings },
+    {
+      label: "Ajustes",
+      icon: Settings,
+      onClick: () => setAttendanceSettingsOpen((open) => !open),
+    },
   ];
 
-  const primaryAlertCount = primaryDockActions.reduce((sum, action) => sum + (action.badge?.count ?? 0), 0);
-  const hiddenAlertCount = secondaryDockActions.reduce((sum, action) => sum + (action.badge?.count ?? 0), 0);
-  const canCreateAgendaForOthers = ["gerente", "admin", "superadmin"].includes(operator.role);
-  const hiddenSignalTone = secondaryDockActions.some((action) => action.badge?.priority === "critical")
+  const primaryAlertCount = primaryDockActions.reduce(
+    (sum, action) => sum + (action.badge?.count ?? 0),
+    0,
+  );
+  const hiddenAlertCount = secondaryDockActions.reduce(
+    (sum, action) => sum + (action.badge?.count ?? 0),
+    0,
+  );
+  const canCreateAgendaForOthers = ["gerente", "admin", "superadmin"].includes(
+    operator.role,
+  );
+  const hiddenSignalTone = secondaryDockActions.some(
+    (action) => action.badge?.priority === "critical",
+  )
     ? "critical"
-    : secondaryDockActions.some((action) => action.badge?.priority === "important" || action.badge?.priority === "attention")
+    : secondaryDockActions.some(
+          (action) =>
+            action.badge?.priority === "important" ||
+            action.badge?.priority === "attention",
+        )
       ? "attention"
       : "info";
 
@@ -417,8 +551,16 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
   }, [dockTouched, hiddenAlertCount, isManager]);
 
   useEffect(() => {
-    if (!isManager || dockSuggestionShown || hiddenAlertCount <= primaryAlertCount || hiddenAlertCount <= 0) return;
-    toast.info("Há mais pendências nos atalhos recolhidos. Você pode fixar esses módulos futuramente.");
+    if (
+      !isManager ||
+      dockSuggestionShown ||
+      hiddenAlertCount <= primaryAlertCount ||
+      hiddenAlertCount <= 0
+    )
+      return;
+    toast.info(
+      "Há mais pendências nos atalhos recolhidos. Você pode fixar esses módulos futuramente.",
+    );
     setDockSuggestionShown(true);
   }, [dockSuggestionShown, hiddenAlertCount, isManager, primaryAlertCount]);
 
@@ -428,12 +570,35 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
   };
 
   if (isManager) {
+    if (attendanceSettingsOpen) {
+      return (
+        <div
+          className={cn(
+            "flex min-h-svh flex-col bg-background",
+            interfaceScaleClasses[preferences.interfaceScale],
+          )}
+        >
+          <header className="flex items-center gap-3 border-b px-4 py-3">
+            <HeaderSurfaceBackButton
+              onBack={() => setAttendanceSettingsOpen(false)}
+              ariaLabel="Voltar ao Centro de Operações"
+            />
+            <h1 className="text-lg font-semibold">Ajustes</h1>
+          </header>
+          <main className="mx-auto w-full max-w-2xl space-y-4 p-4">
+            <CatalogAttendanceSettings operatorId={operator.operatorId} />
+            <CatalogMerchandisingSettings operatorId={operator.operatorId} />
+            <CatalogHighlightsSettings operatorId={operator.operatorId} />
+          </main>
+        </div>
+      );
+    }
     if (activeWidgetView === "journey") {
       return (
         <div
           className={cn(
             "flex h-svh flex-col overflow-hidden bg-[#f7f7f4] text-[#1f1f1a] dark:bg-[#0b0b0a] dark:text-[#f7f2ec]",
-            interfaceScaleClasses[preferences.interfaceScale]
+            interfaceScaleClasses[preferences.interfaceScale],
           )}
         >
           <header className="flex shrink-0 items-center gap-3 bg-[#ffffff]/88 px-3 py-[calc(0.75rem*var(--rvl-space-scale,1))] dark:bg-[#181816] md:px-3">
@@ -486,7 +651,7 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
       <div
         className={cn(
           "flex h-svh flex-col overflow-hidden bg-[#f7f7f4] text-[#1f1f1a] dark:bg-[#0b0b0a] dark:text-[#f7f2ec]",
-          interfaceScaleClasses[preferences.interfaceScale]
+          interfaceScaleClasses[preferences.interfaceScale],
         )}
       >
         <DashboardHeader
@@ -496,7 +661,9 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
           showUnit={showHeaderUnit}
           healthItems={visibleHealthItems}
           interfaceScale={preferences.interfaceScale}
-          onInterfaceScaleChange={(interfaceScale) => updatePreferences({ interfaceScale })}
+          onInterfaceScaleChange={(interfaceScale) =>
+            updatePreferences({ interfaceScale })
+          }
           onLogout={onLogout}
           compactMargins={isManager}
         />
@@ -507,7 +674,11 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.04, ease: "easeOut" as const }}
+                transition={{
+                  duration: 0.25,
+                  delay: 0.04,
+                  ease: "easeOut" as const,
+                }}
                 role="button"
                 tabIndex={0}
                 onClick={() => setActiveWidgetView("journey")}
@@ -556,7 +727,11 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: 0.08, ease: "easeOut" as const }}
+              transition={{
+                duration: 0.25,
+                delay: 0.08,
+                ease: "easeOut" as const,
+              }}
             >
               <OperationalDock
                 primaryActions={primaryDockActions}
@@ -575,13 +750,100 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
           open={configPanel === "journey"}
           title="Configurar Agenda"
           fields={[
-            { label: "Período", description: "Janela operacional exibida no widget.", control: "single", options: ["Hoje", "Turno", "Semana", "Próximas 24h", "Personalizado"] },
-            { label: "Colaborador", description: "Filtro futuro por pessoa ou função.", control: "single", options: ["Sem filtro", "Todos", "Equipe", "Individual", "Gerente", "Caixa", "Atendimento", "Produção"] },
-            { label: "Tarefa", description: "Tipo de compromisso ou lembrete.", control: "single", options: ["Sem filtro", "Operação", "Estoque", "Fornecedor", "Limpeza", "Manutenção", "Treinamento", "Financeiro"] },
-            { label: "Buscar em", description: "Conteúdos pesquisáveis no histórico da agenda.", control: "single", options: ["Sem filtro", "Todos", "Texto", "Áudio", "Imagem", "Vídeo", "Responsável"] },
-            { label: "Origem", description: "Fonte do compromisso operacional.", control: "single", options: ["Sem filtro", "Sistema", "Manual", "Integração", "Recorrente", "Importado"] },
-            { label: "Prioridade", description: "Classificação contextual da jornada.", control: "single", options: ["Sem filtro", "Info", "Atenção", "Importante", "Crítica"] },
-            { label: "Unidade", description: "Unidade operacional relacionada.", control: "single", options: ["Sem filtro", "Atual", "Todas", "Matriz", "Filial", "Delivery"] },
+            {
+              label: "Período",
+              description: "Janela operacional exibida no widget.",
+              control: "single",
+              options: [
+                "Hoje",
+                "Turno",
+                "Semana",
+                "Próximas 24h",
+                "Personalizado",
+              ],
+            },
+            {
+              label: "Colaborador",
+              description: "Filtro futuro por pessoa ou função.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Todos",
+                "Equipe",
+                "Individual",
+                "Gerente",
+                "Caixa",
+                "Atendimento",
+                "Produção",
+              ],
+            },
+            {
+              label: "Tarefa",
+              description: "Tipo de compromisso ou lembrete.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Operação",
+                "Estoque",
+                "Fornecedor",
+                "Limpeza",
+                "Manutenção",
+                "Treinamento",
+                "Financeiro",
+              ],
+            },
+            {
+              label: "Buscar em",
+              description: "Conteúdos pesquisáveis no histórico da agenda.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Todos",
+                "Texto",
+                "Áudio",
+                "Imagem",
+                "Vídeo",
+                "Responsável",
+              ],
+            },
+            {
+              label: "Origem",
+              description: "Fonte do compromisso operacional.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Sistema",
+                "Manual",
+                "Integração",
+                "Recorrente",
+                "Importado",
+              ],
+            },
+            {
+              label: "Prioridade",
+              description: "Classificação contextual da jornada.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Info",
+                "Atenção",
+                "Importante",
+                "Crítica",
+              ],
+            },
+            {
+              label: "Unidade",
+              description: "Unidade operacional relacionada.",
+              control: "single",
+              options: [
+                "Sem filtro",
+                "Atual",
+                "Todas",
+                "Matriz",
+                "Filial",
+                "Delivery",
+              ],
+            },
           ]}
           onClose={() => setConfigPanel(null)}
         />
@@ -593,7 +855,7 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
     <div
       className={cn(
         "flex min-h-screen flex-col bg-background",
-        interfaceScaleClasses[preferences.interfaceScale]
+        interfaceScaleClasses[preferences.interfaceScale],
       )}
     >
       <DashboardHeader
@@ -603,7 +865,9 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
         showUnit={showHeaderUnit}
         healthItems={visibleHealthItems}
         interfaceScale={preferences.interfaceScale}
-        onInterfaceScaleChange={(interfaceScale) => updatePreferences({ interfaceScale })}
+        onInterfaceScaleChange={(interfaceScale) =>
+          updatePreferences({ interfaceScale })
+        }
         onLogout={onLogout}
       />
 
@@ -617,14 +881,20 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
             <p className="font-serif text-2xl font-semibold text-foreground">
               {greeting()}, {operator.name.split(" ")[0]}.
             </p>
-            <p className="mt-0.5 text-sm capitalize text-muted-foreground">{todayLabel()}</p>
+            <p className="mt-0.5 text-sm capitalize text-muted-foreground">
+              {todayLabel()}
+            </p>
           </motion.div>
 
           {operator.role === "gerente" && (
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" as const }}
+              transition={{
+                duration: 0.3,
+                delay: 0.05,
+                ease: "easeOut" as const,
+              }}
             >
               <h2 className="mb-3 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
                 Resumo do dia
@@ -632,21 +902,27 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 <SummaryCard
                   label="Em andamento"
-                  value={resumo === undefined ? "-" : String(resumo.emAndamento)}
+                  value={
+                    resumo === undefined ? "-" : String(resumo.emAndamento)
+                  }
                   sub="pedidos ativos agora"
                   icon={ReceiptText}
                   color="bg-orange-500"
                 />
                 <SummaryCard
                   label="Entregues hoje"
-                  value={resumo === undefined ? "-" : String(resumo.entreguesHoje)}
+                  value={
+                    resumo === undefined ? "-" : String(resumo.entreguesHoje)
+                  }
                   sub="concluídos hoje"
                   icon={CheckCircle2}
                   color="bg-emerald-700"
                 />
                 <SummaryCard
                   label="Em rota"
-                  value={resumo === undefined ? "-" : String(resumo.saiuParaEntrega)}
+                  value={
+                    resumo === undefined ? "-" : String(resumo.saiuParaEntrega)
+                  }
                   sub="motoboys em campo"
                   icon={Truck}
                   color="bg-sky-600"
@@ -665,7 +941,11 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
                   <SummaryCard
                     label="Pendências"
                     value={String(pendingCount)}
-                    sub={pendingCount === 1 ? "aprovação necessária" : "aprovações necessárias"}
+                    sub={
+                      pendingCount === 1
+                        ? "aprovação necessária"
+                        : "aprovações necessárias"
+                    }
                     icon={AlertCircle}
                     color="bg-destructive"
                     alert
@@ -688,16 +968,19 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
                   <AlertCircle className="h-6 w-6 text-muted-foreground" />
                 </div>
-                <p className="mb-1 text-sm font-medium text-foreground">Nenhum módulo disponível</p>
+                <p className="mb-1 text-sm font-medium text-foreground">
+                  Nenhum módulo disponível
+                </p>
                 <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-                  Seu perfil ainda não possui módulos liberados. Fale com o gerente da unidade.
+                  Seu perfil ainda não possui módulos liberados. Fale com o
+                  gerente da unidade.
                 </p>
               </div>
             ) : (
               <div
                 className={cn(
                   "grid gap-3",
-                  "grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5"
+                  "grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5",
                 )}
               >
                 {modules.map((mod, i) => (
@@ -705,7 +988,11 @@ export default function DashboardPage({ operator, onLogout, onNavigate }: Props)
                     key={mod.id}
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.2, delay: 0.1 + i * 0.03, ease: "easeOut" as const }}
+                    transition={{
+                      duration: 0.2,
+                      delay: 0.1 + i * 0.03,
+                      ease: "easeOut" as const,
+                    }}
                   >
                     <ModuleCard
                       module={mod}

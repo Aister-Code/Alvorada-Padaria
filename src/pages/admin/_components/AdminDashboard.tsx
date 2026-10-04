@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Users, KeyRound, LayoutGrid, Activity, ShieldCheck, LogOut, Sun, Moon } from "lucide-react";
+import { Users, KeyRound, Activity, ShieldCheck, LogOut, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { toast } from "sonner";

@@ -104,20 +104,20 @@ Finalidade: organizar o catalogo em grupos navegaveis.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:CATEGORY:LAN` |
-| documentId | Texto curto | Sim | Ex.: `LAN`, `PIZS`, `CER` |
-| nome | Texto | Sim | Nome exibido |
-| slug | Texto | Opcional | URL/busca |
-| icone | Texto | Opcional | Icone visual |
-| ordem | Numero | Sim | Ordenacao |
-| ativa | Booleano | Sim | Disponibilidade geral |
-| catalogInstance | Texto | Sim | Instancia documental |
-| migrationStatus | Enum | Opcional | Controle de migracao |
-| createdAt/updatedAt | Data | Sim | Auditoria |
-| createdBy/updatedBy | Usuario | Opcional | Auditoria futura |
+| Campo               | Tipo conceitual | Obrigatorio | Observacao                           |
+| ------------------- | --------------- | ----------- | ------------------------------------ |
+| idTecnico           | Id banco        | Sim         | Gerado pelo banco                    |
+| documentKey         | Texto unico     | Sim         | Ex.: `CATALOG-ALVORADA:CATEGORY:LAN` |
+| documentId          | Texto curto     | Sim         | Ex.: `LAN`, `PIZS`, `CER`            |
+| nome                | Texto           | Sim         | Nome exibido                         |
+| slug                | Texto           | Opcional    | URL/busca                            |
+| icone               | Texto           | Opcional    | Icone visual                         |
+| ordem               | Numero          | Sim         | Ordenacao                            |
+| ativa               | Booleano        | Sim         | Disponibilidade geral                |
+| catalogInstance     | Texto           | Sim         | Instancia documental                 |
+| migrationStatus     | Enum            | Opcional    | Controle de migracao                 |
+| createdAt/updatedAt | Data            | Sim         | Auditoria                            |
+| createdBy/updatedBy | Usuario         | Opcional    | Auditoria futura                     |
 
 Estados: ativa, inativa, pendente_validacao.
 
@@ -158,31 +158,31 @@ por tamanho, volume, sabor ou complemento.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:PRODUCT:LAN-001` |
-| documentId | Texto curto | Sim | Ex.: `LAN-001` |
-| categoriaId | Id categoria | Sim | Relacao tecnica |
-| categoriaDocumentKey | Texto | Sim | Snapshot documental |
-| subcategoria | Texto/classificador | Opcional | Evita tabela extra neste momento |
-| familia | Texto/classificador | Opcional | Evita tabela extra neste momento |
-| nome | Texto | Sim | Nome exibido |
-| descricaoCurta | Texto | Opcional | Objetiva, sem texto promocional |
-| origem | Enum | Sim | Produzido, Revendido, Misto, ou pendente |
-| ativo | Booleano | Sim | Disponibilidade geral |
-| ordem | Numero | Opcional | Ordenacao |
-| destaque | Booleano | Opcional | Destaques do catalogo |
-| unidadeReferencia | Texto | Opcional | Ex.: ml, g, unidade |
-| setorProducaoFuturo | Texto | Opcional | Preparado para Producao, sem ativar modulo |
-| possuiOpcoes | Booleano | Sim | Indica variacoes/opcoes |
-| precoBase | Dinheiro | Opcional | Apenas quando produto puder ter preco direto |
-| statusPreco | Enum | Opcional | confirmado, pendente, aguardando_confirmacao |
-| catalogInstance | Texto | Sim | Instancia documental |
-| documentVersion | Texto | Sim | Versao documental |
-| migrationStatus | Enum | Opcional | Controle da migracao |
-| createdAt/updatedAt | Data | Sim | Auditoria |
-| createdBy/updatedBy | Usuario | Opcional | Auditoria futura |
+| Campo                | Tipo conceitual     | Obrigatorio | Observacao                                   |
+| -------------------- | ------------------- | ----------- | -------------------------------------------- |
+| idTecnico            | Id banco            | Sim         | Gerado pelo banco                            |
+| documentKey          | Texto unico         | Sim         | Ex.: `CATALOG-ALVORADA:PRODUCT:LAN-001`      |
+| documentId           | Texto curto         | Sim         | Ex.: `LAN-001`                               |
+| categoriaId          | Id categoria        | Sim         | Relacao tecnica                              |
+| categoriaDocumentKey | Texto               | Sim         | Snapshot documental                          |
+| subcategoria         | Texto/classificador | Opcional    | Evita tabela extra neste momento             |
+| familia              | Texto/classificador | Opcional    | Evita tabela extra neste momento             |
+| nome                 | Texto               | Sim         | Nome exibido                                 |
+| descricaoCurta       | Texto               | Opcional    | Objetiva, sem texto promocional              |
+| origem               | Enum                | Sim         | Produzido, Revendido, Misto, ou pendente     |
+| ativo                | Booleano            | Sim         | Disponibilidade geral                        |
+| ordem                | Numero              | Opcional    | Ordenacao                                    |
+| destaque             | Booleano            | Opcional    | Destaques do catalogo                        |
+| unidadeReferencia    | Texto               | Opcional    | Ex.: ml, g, unidade                          |
+| setorProducaoFuturo  | Texto               | Opcional    | Preparado para Producao, sem ativar modulo   |
+| possuiOpcoes         | Booleano            | Sim         | Indica variacoes/opcoes                      |
+| precoBase            | Dinheiro            | Opcional    | Apenas quando produto puder ter preco direto |
+| statusPreco          | Enum                | Opcional    | confirmado, pendente, aguardando_confirmacao |
+| catalogInstance      | Texto               | Sim         | Instancia documental                         |
+| documentVersion      | Texto               | Sim         | Versao documental                            |
+| migrationStatus      | Enum                | Opcional    | Controle da migracao                         |
+| createdAt/updatedAt  | Data                | Sim         | Auditoria                                    |
+| createdBy/updatedBy  | Usuario             | Opcional    | Auditoria futura                             |
 
 Estados:
 
@@ -247,11 +247,11 @@ Justificativa:
 
 Exemplo:
 
-| Categoria | Subcategoria | Familia | Produto |
-| --- | --- | --- | --- |
-| Pizzas Salgadas | Frango | Frango | Frango com Catupiry |
-| Sucos | Naturais | Acerola | Suco de Acerola |
-| Lanches | Tradicionais | X | X-Tudo Prime |
+| Categoria       | Subcategoria | Familia | Produto             |
+| --------------- | ------------ | ------- | ------------------- |
+| Pizzas Salgadas | Frango       | Frango  | Frango com Catupiry |
+| Sucos           | Naturais     | Acerola | Suco de Acerola     |
+| Lanches         | Tradicionais | X       | X-Tudo Prime        |
 
 ## 6. Opcao ou variacao de produto
 
@@ -260,24 +260,24 @@ o produto.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:OPTION:SUC-001:COPO-AGUA` |
-| produtoId | Id produto | Sim | Relacao tecnica |
-| produtoDocumentKey | Texto | Sim | Relacao documental |
-| tipo | Enum/texto | Sim | tamanho, volume, recipiente_base, embalagem |
-| codigo | Texto | Sim | Ex.: `P`, `M`, `G`, `COPO_AGUA` |
-| nomeExibido | Texto | Sim | Ex.: `Copo com agua` |
-| preco | Dinheiro | Opcional | Pode ser pendente |
-| statusPreco | Enum | Sim | confirmado, pendente, aguardando_confirmacao |
-| ordem | Numero | Sim | Ordenacao |
-| ativa | Booleano | Sim | Disponibilidade |
-| obrigatoria | Booleano | Sim | Produto exige selecao? |
-| dimensoes | Objeto conceitual | Opcional | Ex.: recipiente=copo, base=agua |
-| compatibilidade | Objeto conceitual | Opcional | Regras simples |
-| catalogInstance | Texto | Sim | Instancia documental |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo               | Tipo conceitual   | Obrigatorio | Observacao                                       |
+| ------------------- | ----------------- | ----------- | ------------------------------------------------ |
+| idTecnico           | Id banco          | Sim         | Gerado pelo banco                                |
+| documentKey         | Texto unico       | Sim         | Ex.: `CATALOG-ALVORADA:OPTION:SUC-001:COPO-AGUA` |
+| produtoId           | Id produto        | Sim         | Relacao tecnica                                  |
+| produtoDocumentKey  | Texto             | Sim         | Relacao documental                               |
+| tipo                | Enum/texto        | Sim         | tamanho, volume, recipiente_base, embalagem      |
+| codigo              | Texto             | Sim         | Ex.: `P`, `M`, `G`, `COPO_AGUA`                  |
+| nomeExibido         | Texto             | Sim         | Ex.: `Copo com agua`                             |
+| preco               | Dinheiro          | Opcional    | Pode ser pendente                                |
+| statusPreco         | Enum              | Sim         | confirmado, pendente, aguardando_confirmacao     |
+| ordem               | Numero            | Sim         | Ordenacao                                        |
+| ativa               | Booleano          | Sim         | Disponibilidade                                  |
+| obrigatoria         | Booleano          | Sim         | Produto exige selecao?                           |
+| dimensoes           | Objeto conceitual | Opcional    | Ex.: recipiente=copo, base=agua                  |
+| compatibilidade     | Objeto conceitual | Opcional    | Regras simples                                   |
+| catalogInstance     | Texto             | Sim         | Instancia documental                             |
+| createdAt/updatedAt | Data              | Sim         | Auditoria                                        |
 
 Indices recomendados:
 
@@ -324,20 +324,20 @@ Finalidade: agrupar adicionais ou acompanhamentos selecionaveis.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:COMPLEMENT-GROUP:ART-ADICIONAIS` |
-| nome | Texto | Sim | Ex.: `Adicionais dos Artesanais` |
-| descricao | Texto | Opcional | Uso interno |
-| minimo | Numero | Sim | Normalmente 0 |
-| maximo | Numero | Opcional | Limite de selecao |
-| obrigatorio | Booleano | Sim | Se cliente precisa escolher |
-| ativo | Booleano | Sim | Disponibilidade |
-| ordem | Numero | Sim | Ordenacao |
-| escopoPadrao | Enum | Opcional | produto, categoria, familia |
-| catalogInstance | Texto | Sim | Instancia documental |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo               | Tipo conceitual | Obrigatorio | Observacao                                              |
+| ------------------- | --------------- | ----------- | ------------------------------------------------------- |
+| idTecnico           | Id banco        | Sim         | Gerado pelo banco                                       |
+| documentKey         | Texto unico     | Sim         | Ex.: `CATALOG-ALVORADA:COMPLEMENT-GROUP:ART-ADICIONAIS` |
+| nome                | Texto           | Sim         | Ex.: `Adicionais dos Artesanais`                        |
+| descricao           | Texto           | Opcional    | Uso interno                                             |
+| minimo              | Numero          | Sim         | Normalmente 0                                           |
+| maximo              | Numero          | Opcional    | Limite de selecao                                       |
+| obrigatorio         | Booleano        | Sim         | Se cliente precisa escolher                             |
+| ativo               | Booleano        | Sim         | Disponibilidade                                         |
+| ordem               | Numero          | Sim         | Ordenacao                                               |
+| escopoPadrao        | Enum            | Opcional    | produto, categoria, familia                             |
+| catalogInstance     | Texto           | Sim         | Instancia documental                                    |
+| createdAt/updatedAt | Data            | Sim         | Auditoria                                               |
 
 Indices recomendados:
 
@@ -357,29 +357,29 @@ Finalidade: representar cada adicional selecionavel dentro de um grupo.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:COMPLEMENT:ART-BACON` |
-| grupoId | Id grupo | Sim | Relacao tecnica |
-| nome | Texto | Sim | Ex.: `Bacon` |
-| preco | Dinheiro | Opcional | Pode ser pendente |
-| statusPreco | Enum | Sim | confirmado, pendente, aguardando_confirmacao |
-| quantidadeMaxima | Numero | Opcional | Limite por item |
-| ativo | Booleano | Sim | Disponibilidade |
-| ordem | Numero | Sim | Ordenacao |
-| conteudoPendente | Booleano | Opcional | Para `Outros adicionais` |
-| observacaoDocumental | Texto | Opcional | Pendencia sem inferir |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo                | Tipo conceitual | Obrigatorio | Observacao                                   |
+| -------------------- | --------------- | ----------- | -------------------------------------------- |
+| idTecnico            | Id banco        | Sim         | Gerado pelo banco                            |
+| documentKey          | Texto unico     | Sim         | Ex.: `CATALOG-ALVORADA:COMPLEMENT:ART-BACON` |
+| grupoId              | Id grupo        | Sim         | Relacao tecnica                              |
+| nome                 | Texto           | Sim         | Ex.: `Bacon`                                 |
+| preco                | Dinheiro        | Opcional    | Pode ser pendente                            |
+| statusPreco          | Enum            | Sim         | confirmado, pendente, aguardando_confirmacao |
+| quantidadeMaxima     | Numero          | Opcional    | Limite por item                              |
+| ativo                | Booleano        | Sim         | Disponibilidade                              |
+| ordem                | Numero          | Sim         | Ordenacao                                    |
+| conteudoPendente     | Booleano        | Opcional    | Para modelo gerencial ainda nao nomeado      |
+| observacaoDocumental | Texto           | Opcional    | Pendencia sem inferir                        |
+| createdAt/updatedAt  | Data            | Sim         | Auditoria                                    |
 
 Exemplo Alvorada:
 
 - Hambúrguer: 6,00
 - Muçarela: 6,00
 - Bacon: 6,00
-- Outros adicionais: 3,50, conteudo pendente
+- Outro adicional: 3,50, modelo gerencial inativo e nao vendavel ate nome e ativacao explicitos
 
-Regra: nao inventar os itens internos de `Outros adicionais`.
+Regra: o modelo `Outro adicional` nao aparece ao cliente enquanto permanecer inativo e nao vendavel.
 
 ## 9. Vinculo produto/grupo de complementos
 
@@ -388,18 +388,18 @@ ser usado.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Chave do vinculo |
-| grupoId | Id grupo | Sim | Grupo aplicado |
-| produtoId | Id produto | Opcional | Escopo direto |
-| categoriaId | Id categoria | Opcional | Escopo amplo |
-| familia | Texto | Opcional | Escopo leve |
-| subcategoria | Texto | Opcional | Escopo leve |
-| ativo | Booleano | Sim | Disponibilidade |
-| prioridade | Numero | Opcional | Resolve sobreposicao |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo               | Tipo conceitual | Obrigatorio | Observacao           |
+| ------------------- | --------------- | ----------- | -------------------- |
+| idTecnico           | Id banco        | Sim         | Gerado pelo banco    |
+| documentKey         | Texto unico     | Sim         | Chave do vinculo     |
+| grupoId             | Id grupo        | Sim         | Grupo aplicado       |
+| produtoId           | Id produto      | Opcional    | Escopo direto        |
+| categoriaId         | Id categoria    | Opcional    | Escopo amplo         |
+| familia             | Texto           | Opcional    | Escopo leve          |
+| subcategoria        | Texto           | Opcional    | Escopo leve          |
+| ativo               | Booleano        | Sim         | Disponibilidade      |
+| prioridade          | Numero          | Opcional    | Resolve sobreposicao |
+| createdAt/updatedAt | Data            | Sim         | Auditoria            |
 
 Regra:
 
@@ -417,18 +417,18 @@ adicional, desconto, promocao ou combo.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Ex.: `CATALOG-ALVORADA:UPGRADE:BATATA-100G` |
-| nome | Texto | Sim | `+100 g de batata` |
-| descricao | Texto | Opcional | Sem decidir UX final |
-| statusModelagem | Enum | Sim | `PENDENTE_DE_MODELAGEM_OPERACIONAL` |
-| preco | Dinheiro | Opcional | Se confirmado futuramente |
-| statusPreco | Enum | Opcional | confirmado, pendente |
-| ativo | Booleano | Sim | Pode iniciar inativo |
-| semanticaFinal | Enum | Opcional | upsell, combo, adicional, troca_composicao, outra |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo               | Tipo conceitual | Obrigatorio | Observacao                                        |
+| ------------------- | --------------- | ----------- | ------------------------------------------------- |
+| idTecnico           | Id banco        | Sim         | Gerado pelo banco                                 |
+| documentKey         | Texto unico     | Sim         | Ex.: `CATALOG-ALVORADA:UPGRADE:BATATA-100G`       |
+| nome                | Texto           | Sim         | `+100 g de batata`                                |
+| descricao           | Texto           | Opcional    | Sem decidir UX final                              |
+| statusModelagem     | Enum            | Sim         | `PENDENTE_DE_MODELAGEM_OPERACIONAL`               |
+| preco               | Dinheiro        | Opcional    | Se confirmado futuramente                         |
+| statusPreco         | Enum            | Opcional    | confirmado, pendente                              |
+| ativo               | Booleano        | Sim         | Pode iniciar inativo                              |
+| semanticaFinal      | Enum            | Opcional    | upsell, combo, adicional, troca_composicao, outra |
+| createdAt/updatedAt | Data            | Sim         | Auditoria                                         |
 
 Exemplo Alvorada:
 
@@ -448,15 +448,15 @@ Finalidade: declarar onde o upgrade comercial pode aparecer.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Chave do vinculo |
-| upgradeId | Id upgrade | Sim | Upgrade aplicado |
-| produtoId | Id produto | Sim | Produto elegivel |
-| ativo | Booleano | Sim | Disponibilidade |
-| statusOperacional | Enum | Sim | pendente, aprovado, suspenso |
-| createdAt/updatedAt | Data | Sim | Auditoria |
+| Campo               | Tipo conceitual | Obrigatorio | Observacao                   |
+| ------------------- | --------------- | ----------- | ---------------------------- |
+| idTecnico           | Id banco        | Sim         | Gerado pelo banco            |
+| documentKey         | Texto unico     | Sim         | Chave do vinculo             |
+| upgradeId           | Id upgrade      | Sim         | Upgrade aplicado             |
+| produtoId           | Id produto      | Sim         | Produto elegivel             |
+| ativo               | Booleano        | Sim         | Disponibilidade              |
+| statusOperacional   | Enum            | Sim         | pendente, aprovado, suspenso |
+| createdAt/updatedAt | Data            | Sim         | Auditoria                    |
 
 Exemplos:
 
@@ -470,22 +470,22 @@ condicao para exibir o produto.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Chave da imagem |
-| produtoId | Id produto | Sim | Produto relacionado |
-| referenciaInterna | Texto | Opcional | Caminho/asset controlado |
-| urlControlada | Texto | Opcional | Somente fonte controlada |
-| origemImagem | Enum | Sim | Propria, Oficial fabricante, Generica, Placeholder |
-| statusImagem | Enum | Sim | Aprovada, Provisoria, Substituir |
-| textoAlternativo | Texto | Sim | Acessibilidade |
-| pendenciaSubstituicao | Texto | Opcional | Motivo da troca futura |
-| principal | Booleano | Sim | Imagem principal |
-| ordem | Numero | Opcional | Galeria futura |
-| ativa | Booleano | Sim | Disponibilidade |
-| atualizadoEm | Data | Sim | Auditoria |
-| atualizadoPor | Usuario | Opcional | Auditoria futura |
+| Campo                 | Tipo conceitual | Obrigatorio | Observacao                                         |
+| --------------------- | --------------- | ----------- | -------------------------------------------------- |
+| idTecnico             | Id banco        | Sim         | Gerado pelo banco                                  |
+| documentKey           | Texto unico     | Sim         | Chave da imagem                                    |
+| produtoId             | Id produto      | Sim         | Produto relacionado                                |
+| referenciaInterna     | Texto           | Opcional    | Caminho/asset controlado                           |
+| urlControlada         | Texto           | Opcional    | Somente fonte controlada                           |
+| origemImagem          | Enum            | Sim         | Propria, Oficial fabricante, Generica, Placeholder |
+| statusImagem          | Enum            | Sim         | Aprovada, Provisoria, Substituir                   |
+| textoAlternativo      | Texto           | Sim         | Acessibilidade                                     |
+| pendenciaSubstituicao | Texto           | Opcional    | Motivo da troca futura                             |
+| principal             | Booleano        | Sim         | Imagem principal                                   |
+| ordem                 | Numero          | Opcional    | Galeria futura                                     |
+| ativa                 | Booleano        | Sim         | Disponibilidade                                    |
+| atualizadoEm          | Data            | Sim         | Auditoria                                          |
+| atualizadoPor         | Usuario         | Opcional    | Auditoria futura                                   |
 
 Indices recomendados:
 
@@ -518,20 +518,20 @@ Finalidade: permitir variacao operacional por unidade sem duplicar produto.
 
 Campos:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| idTecnico | Id banco | Sim | Gerado pelo banco |
-| documentKey | Texto unico | Sim | Chave do vinculo |
-| unit | Texto | Sim | Unidade operacional |
-| produtoId | Id produto | Opcional | Produto disponivel |
-| opcaoId | Id opcao | Opcional | Opcao disponivel |
-| complementoId | Id complemento | Opcional | Complemento disponivel |
-| disponivel | Booleano | Sim | Disponibilidade |
-| ativo | Booleano | Sim | Registro ativo |
-| precoEspecifico | Dinheiro | Opcional | Futuro, se aprovado |
-| indisponivelAte | Data | Opcional | Indisponibilidade temporaria |
-| motivo | Texto | Opcional | Auditoria operacional |
-| updatedAt/updatedBy | Auditoria | Sim/Opcional | Auditoria futura |
+| Campo               | Tipo conceitual | Obrigatorio  | Observacao                   |
+| ------------------- | --------------- | ------------ | ---------------------------- |
+| idTecnico           | Id banco        | Sim          | Gerado pelo banco            |
+| documentKey         | Texto unico     | Sim          | Chave do vinculo             |
+| unit                | Texto           | Sim          | Unidade operacional          |
+| produtoId           | Id produto      | Opcional     | Produto disponivel           |
+| opcaoId             | Id opcao        | Opcional     | Opcao disponivel             |
+| complementoId       | Id complemento  | Opcional     | Complemento disponivel       |
+| disponivel          | Booleano        | Sim          | Disponibilidade              |
+| ativo               | Booleano        | Sim          | Registro ativo               |
+| precoEspecifico     | Dinheiro        | Opcional     | Futuro, se aprovado          |
+| indisponivelAte     | Data            | Opcional     | Indisponibilidade temporaria |
+| motivo              | Texto           | Opcional     | Auditoria operacional        |
+| updatedAt/updatedBy | Auditoria       | Sim/Opcional | Auditoria futura             |
 
 Estrutura minima recomendada agora:
 
@@ -562,16 +562,16 @@ Regras homologadas:
 
 Campos conceituais:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| produtoId | Id produto | Sim | Pizza base/sabor principal |
-| tipoPizza | Enum | Sim | salgada, doce |
-| tamanhosPermitidos | Lista | Sim | P, M, G |
-| limiteSaboresPorTamanho | Objeto | Sim | P=1, M=2, G=2 |
-| politicaPrecoDoisSabores | Enum | Sim | `PENDENTE_DE_VALIDACAO` |
-| permiteSegundoSabor | Booleano por tamanho | Sim | Derivado do limite |
-| composicaoSabor | Texto/lista | Opcional | Ingredientes do sabor |
-| apresentacaoProducao | Objeto | Sim | Tamanho + sabor principal + segundo sabor |
+| Campo                    | Tipo conceitual      | Obrigatorio | Observacao                                |
+| ------------------------ | -------------------- | ----------- | ----------------------------------------- |
+| produtoId                | Id produto           | Sim         | Pizza base/sabor principal                |
+| tipoPizza                | Enum                 | Sim         | salgada, doce                             |
+| tamanhosPermitidos       | Lista                | Sim         | P, M, G                                   |
+| limiteSaboresPorTamanho  | Objeto               | Sim         | P=1, M=2, G=2                             |
+| politicaPrecoDoisSabores | Enum                 | Sim         | `PENDENTE_DE_VALIDACAO`                   |
+| permiteSegundoSabor      | Booleano por tamanho | Sim         | Derivado do limite                        |
+| composicaoSabor          | Texto/lista          | Opcional    | Ingredientes do sabor                     |
+| apresentacaoProducao     | Objeto               | Sim         | Tamanho + sabor principal + segundo sabor |
 
 Enum conceitual futura para politica de preco:
 
@@ -626,37 +626,37 @@ Proposta: contrato tipado de carrinho na sessao OJC, separado de pedido.
 
 Contrato conceitual:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| contractVersion | Texto | Sim | Ex.: `catalog-cart-v1` |
-| sessionId | Id sessao | Sim | Sessao OJC |
-| unit | Texto | Sim | Unidade |
-| customerSnapshot | Objeto | Opcional | Cliente identificado ou anonimo |
-| items | Lista | Sim | Itens do carrinho |
-| quantidadeItens | Numero | Sim | Total de unidades |
-| valorEstimado | Dinheiro | Opcional | Nao e pedido |
-| status | Enum | Sim | navegando, carrinho, aguardando, assumida etc. |
-| updatedAt | Data | Sim | Ultima alteracao |
+| Campo            | Tipo conceitual | Obrigatorio | Observacao                                     |
+| ---------------- | --------------- | ----------- | ---------------------------------------------- |
+| contractVersion  | Texto           | Sim         | Ex.: `catalog-cart-v1`                         |
+| sessionId        | Id sessao       | Sim         | Sessao OJC                                     |
+| unit             | Texto           | Sim         | Unidade                                        |
+| customerSnapshot | Objeto          | Opcional    | Cliente identificado ou anonimo                |
+| items            | Lista           | Sim         | Itens do carrinho                              |
+| quantidadeItens  | Numero          | Sim         | Total de unidades                              |
+| valorEstimado    | Dinheiro        | Opcional    | Nao e pedido                                   |
+| status           | Enum            | Sim         | navegando, carrinho, aguardando, assumida etc. |
+| updatedAt        | Data            | Sim         | Ultima alteracao                               |
 
 Item do carrinho:
 
-| Campo | Tipo conceitual | Obrigatorio | Observacao |
-| --- | --- | --- | --- |
-| cartItemId | Texto | Sim | ID interno do item no carrinho |
-| productId | Id produto | Sim | Produto atual |
-| productDocumentKey | Texto | Sim | Chave estavel |
-| nomeSnapshot | Texto | Sim | Nome no momento |
-| origemSnapshot | Enum | Sim | Produzido, Revendido, Misto |
-| quantidade | Numero | Sim | Quantidade |
-| selectedOption | Objeto | Opcional | Opcao/variacao selecionada |
-| pizzaSelection | Objeto | Opcional | Tamanho/sabores |
-| complements | Lista | Opcional | Adicionais escolhidos |
-| upgrades | Lista | Opcional | Upgrades comerciais |
-| observacao | Texto | Opcional | Observacao do cliente/atendente |
-| precoUnitario | Dinheiro | Opcional | Conforme preco confirmado |
-| componentesPreco | Lista | Opcional | Produto, opcao, adicional, upgrade |
-| totalItem | Dinheiro | Opcional | Soma do item |
-| imageSnapshot | Objeto | Opcional | Apenas apresentacao |
+| Campo              | Tipo conceitual | Obrigatorio | Observacao                         |
+| ------------------ | --------------- | ----------- | ---------------------------------- |
+| cartItemId         | Texto           | Sim         | ID interno do item no carrinho     |
+| productId          | Id produto      | Sim         | Produto atual                      |
+| productDocumentKey | Texto           | Sim         | Chave estavel                      |
+| nomeSnapshot       | Texto           | Sim         | Nome no momento                    |
+| origemSnapshot     | Enum            | Sim         | Produzido, Revendido, Misto        |
+| quantidade         | Numero          | Sim         | Quantidade                         |
+| selectedOption     | Objeto          | Opcional    | Opcao/variacao selecionada         |
+| pizzaSelection     | Objeto          | Opcional    | Tamanho/sabores                    |
+| complements        | Lista           | Opcional    | Adicionais escolhidos              |
+| upgrades           | Lista           | Opcional    | Upgrades comerciais                |
+| observacao         | Texto           | Opcional    | Observacao do cliente/atendente    |
+| precoUnitario      | Dinheiro        | Opcional    | Conforme preco confirmado          |
+| componentesPreco   | Lista           | Opcional    | Produto, opcao, adicional, upgrade |
+| totalItem          | Dinheiro        | Opcional    | Soma do item                       |
+| imageSnapshot      | Objeto          | Opcional    | Apenas apresentacao                |
 
 Separacao obrigatoria:
 
@@ -730,37 +730,38 @@ Tratamento futuro:
 
 ## 18. Pendencias comerciais
 
-| # | Pendencia | Entidade afetada | Campo pendente | Impede schema? | Impede dry-run? | Impede migracao? | Produto pode entrar inativo? | Tratamento seguro |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Coca-Cola 600 ml | Opcao/produto revendido | preco/statusPreco | Nao | Nao | Sim, se vendavel | Sim | Registrar preco pendente |
-| 2 | Coca-Cola 1 litro | Opcao/produto revendido | preco/statusPreco | Nao | Nao | Sim, se vendavel | Sim | Registrar aguardando confirmacao |
-| 3 | Tuchaua 2 litros | Opcao/produto revendido | preco/statusPreco | Nao | Nao | Sim, se vendavel | Sim | Registrar preco pendente |
-| 4 | Outros adicionais | Item complemento | conteudo/escopo | Nao | Nao | Parcial | Sim | Manter item pendente sem inferir conteudo |
-| 5 | +100 g de batata | Upgrade comercial | modelagem operacional | Nao | Nao | Nao, se inativo | Sim | Registrar upgrade pendente |
-| 6 | Preco pizza 2 sabores | Configuracao pizza | politica financeira | Nao | Nao | Sim para 2 sabores | Sim/parcial | Permitir estrutura, bloquear calculo ate validar |
-| 7 | Porcao mista | Produto/opcao | composicao/descricao | Nao | Nao | Parcial | Sim | Migrar pendente ou inativo |
-| 8 | Descricoes das porcoes | Produto | descricaoCurta | Nao | Nao | Nao | Sim | Descricao minima/pendente |
-| 9 | Laranja | Suco/opcao | variacoes/precos | Nao | Nao | Parcial | Sim | Registrar somente valores confirmados |
-| 10 | Laranja com leite condensado | Suco/opcao/complemento | classificacao | Nao | Nao | Parcial | Sim | Nao inferir; marcar pendente |
-| 11 | Grafia File/File Mignon | Produto | nome/documento | Nao | Nao | Nao | Nao | Preservar documentKey e corrigir nome apos decisao |
-| 12 | Disponibilidade por unidade | Disponibilidade | unit/status | Nao | Nao | Parcial | Sim | Default pendente; nao inferir unidades |
+| #   | Pendencia                    | Entidade afetada        | Campo pendente      | Impede schema?             | Impede dry-run? | Impede migracao?   | Produto pode entrar inativo? | Tratamento seguro                                               |
+| --- | ---------------------------- | ----------------------- | ------------------- | -------------------------- | --------------- | ------------------ | ---------------------------- | --------------------------------------------------------------- |
+| 1   | Coca-Cola 600 ml             | Opcao/produto revendido | preco/statusPreco   | Sim: 9,00                  | Nao             | Sim                | Nao                          | Registrar confirmado e vendavel                                 |
+| 2   | Coca-Cola 1 litro            | Opcao/produto revendido | preco/statusPreco   | Sim: 12,00                 | Nao             | Sim                | Nao                          | Registrar confirmado e vendavel                                 |
+| 3   | Tuchaua 2 litros             | Opcao/produto revendido | preco/statusPreco   | Sim: 10,00                 | Nao             | Sim                | Nao                          | Registrar confirmado e vendavel                                 |
+| 4   | Outro adicional              | Item complemento        | conteudo/escopo     | Sim: 3,50                  | Nao             | Parcial            | Sim                          | Cadastrar modelo gerencial inativo e nao vendavel               |
+| 5   | +100 g de batata             | Upgrade comercial       | resolvido           | Sim: +10,00                | Nao             | Nao                | Nao                          | Ativo somente no Burguer Simples e Caribe                       |
+| 6   | Preco pizza 2 sabores        | Configuracao pizza      | politica financeira | Nao                        | Nao             | Sim para 2 sabores | Sim/parcial                  | Permitir estrutura, bloquear calculo ate validar                |
+| 7   | Porcao mista                 | Produto/opcao           | resolvido           | Sim: frango e batata frita | Nao             | Nao                | Nao                          | Migrar ativo; quantidades seguem pendentes para ficha tecnica   |
+| 8   | Descricoes das porcoes       | Produto                 | descricaoCurta      | Nao                        | Nao             | Nao                | Sim                          | Descricao minima/pendente                                       |
+| 9   | Laranja                      | Suco/opcao              | resolvido           | Sim                        | Nao             | Nao                | Nao                          | Preservar Copo e Jarra; gestao pode habilitar novas combinacoes |
+| 10  | Laranja com leite condensado | Suco/opcao/complemento  | resolvido           | Sim                        | Nao             | Nao                | Nao                          | Manter em Sucos como preparacao especial                        |
+| 11  | Grafia Filé Mignon           | Produto                 | resolvido           | Sim                        | Nao             | Nao                | Nao                          | Usar Strogonoff de Filé Mignon conforme DEC-CATALOGO-158        |
+| 12  | Disponibilidade por unidade  | Disponibilidade         | unit/status         | Nao                        | Nao             | Parcial            | Sim                          | Default pendente; nao inferir unidades                          |
 
 ## 19. Matriz de decisoes tecnicas
 
-| Decisao | Recomendacao | Alternativa rejeitada | Justificativa | Impacto | Precisa Alvorada? | Bloqueia implementacao? |
-| --- | --- | --- | --- | --- | --- | --- |
-| documentKey | Usar `CATALOG-ALVORADA:{ENTITY}:{ID}` | Nome comercial como chave | Nome muda; documentKey permanece | Migração idempotente | Nao | Sim |
-| Produto/opcoes | Produto unico com opcoes | Produto duplicado por tamanho | Evita duplicacao e historico quebrado | ProductSheet/carrinho | Nao | Sim |
-| Sucos | Opcao combinada | Motor multidimensional completo | Mais simples e auditavel | Preco direto por opcao | Nao | Nao |
-| Pizza dois sabores | Configuracao de pizza | Dois produtos no carrinho | Mantem item unico | Carrinho/producao | Politica preco sim | Sim para 2 sabores |
-| Complementos | Grupos estruturados | Texto livre ou hardcode | Permite escopo, preco e snapshot | Catalogo/pedido | Parcial | Sim |
-| Upgrade comercial | Entidade propria | Variação simples | Preserva semantica pendente | UX futura | Sim | Nao, se inativo |
-| Imagens | Entidade/metadados | Apenas URL externa | Controle e substituicao | Catalogo/gestao | Parcial | Nao |
-| Unidade | Disponibilidade por unidade | Duplicar produto por unidade | Evita divergencia | Multiunidade | Sim | Parcial |
-| Carrinho OJC | Contrato tipado | String JSON livre | Snapshot confiavel | OJC/pedido | Nao | Sim |
-| Snapshot pedido | Copia imutavel | Consultar produto atual | Preserva historico | Pedido/venda | Nao | Sim |
-| Dados demo | Separar ambiente | Auto-seed em producao | Evita demo como real | Migracao | Nao | Sim |
-| Hard delete | Soft delete/inativo | Remover registro usado | Preserva historico | Operacao | Nao | Sim |
+| Decisao            | Recomendacao                             | Alternativa rejeitada           | Justificativa                          | Impacto                | Precisa Alvorada?  | Bloqueia implementacao? |
+| ------------------ | ---------------------------------------- | ------------------------------- | -------------------------------------- | ---------------------- | ------------------ | ----------------------- |
+| documentKey        | Usar `CATALOG-ALVORADA:{ENTITY}:{ID}`    | Nome comercial como chave       | Nome muda; documentKey permanece       | Migração idempotente   | Nao                | Sim                     |
+| Produto/opcoes     | Produto unico com opcoes                 | Produto duplicado por tamanho   | Evita duplicacao e historico quebrado  | ProductSheet/carrinho  | Nao                | Sim                     |
+| Sucos              | Opcao combinada                          | Motor multidimensional completo | Mais simples e auditavel               | Preco direto por opcao | Nao                | Nao                     |
+| Pizza dois sabores | Configuracao de pizza                    | Dois produtos no carrinho       | Mantem item unico                      | Carrinho/producao      | Politica preco sim | Sim para 2 sabores      |
+| Complementos       | Grupos estruturados                      | Texto livre ou hardcode         | Permite escopo, preco e snapshot       | Catalogo/pedido        | Parcial            | Sim                     |
+| Upgrade comercial  | Entidade propria                         | Variacao simples                | Preserva preco e vinculo por produto   | UX da ficha            | Sim                | Nao                     |
+| Retiradas          | Grupo por produto com itens estruturados | Texto livre                     | Permite conferencia e ajuste gerencial | Ficha/carrinho/gestao  | Sim                | Nao                     |
+| Imagens            | Entidade/metadados                       | Apenas URL externa              | Controle e substituicao                | Catalogo/gestao        | Parcial            | Nao                     |
+| Unidade            | Disponibilidade por unidade              | Duplicar produto por unidade    | Evita divergencia                      | Multiunidade           | Sim                | Parcial                 |
+| Carrinho OJC       | Contrato tipado                          | String JSON livre               | Snapshot confiavel                     | OJC/pedido             | Nao                | Sim                     |
+| Snapshot pedido    | Copia imutavel                           | Consultar produto atual         | Preserva historico                     | Pedido/venda           | Nao                | Sim                     |
+| Dados demo         | Separar ambiente                         | Auto-seed em producao           | Evita demo como real                   | Migracao               | Nao                | Sim                     |
+| Hard delete        | Soft delete/inativo                      | Remover registro usado          | Preserva historico                     | Operacao               | Nao                | Sim                     |
 
 ## 20. Relacionamentos gerais
 
@@ -918,16 +919,11 @@ Retorno Hercules/Codex: sim.
 
 ## 22. Duvidas que exigem decisao da Alvorada
 
-1. Precos finais de Coca-Cola 600 ml, Coca-Cola 1 litro e Tuchaua 2 litros.
-2. Conteudo e escopo real de `Outros adicionais`.
-3. Modelagem operacional final do `+100 g de batata`.
-4. Politica financeira de pizza de dois sabores.
-5. Composicao/descricao definitiva da porcao mista.
-6. Descricoes pendentes das porcoes.
-7. Tratamento de Laranja e Laranja com leite condensado.
-8. Grafia oficial File/File Mignon.
-9. Disponibilidade por unidade.
-10. Politica de imagens oficiais de fabricante para revendidos.
+1. Nome e escopo comercial definitivo do modelo gerencial `Outro adicional`.
+2. Politica financeira de pizza de dois sabores.
+3. Descricoes pendentes das porcoes.
+4. Disponibilidade por unidade.
+5. Politica de imagens oficiais de fabricante para revendidos.
 
 ## 23. Confirmacoes desta etapa
 
@@ -972,18 +968,18 @@ Regra para dois sabores:
 
 Exemplo completo:
 
-| Campo | Valor conceitual |
-| --- | --- |
-| Item do carrinho | Pizza configurada |
-| Sabor principal | Pizza Frango com Catupiry |
-| documentKey principal | `CATALOG-ALVORADA:PRODUCT:PIZS-001` |
-| Tamanho | G |
-| Segundo sabor | Pizza Calabresa |
-| documentKey segundo sabor | `CATALOG-ALVORADA:PRODUCT:PIZS-002` |
-| Quantidade | 1 |
-| Politica financeira | `PENDENTE_DE_VALIDACAO` |
-| Status comercial | nao vender como dois sabores ate validar preco |
-| Snapshot do pedido | um item com dois produtos/sabores referenciados |
+| Campo                     | Valor conceitual                                |
+| ------------------------- | ----------------------------------------------- |
+| Item do carrinho          | Pizza configurada                               |
+| Sabor principal           | Pizza Frango com Catupiry                       |
+| documentKey principal     | `CATALOG-ALVORADA:PRODUCT:PIZS-001`             |
+| Tamanho                   | G                                               |
+| Segundo sabor             | Pizza Calabresa                                 |
+| documentKey segundo sabor | `CATALOG-ALVORADA:PRODUCT:PIZS-002`             |
+| Quantidade                | 1                                               |
+| Politica financeira       | `PENDENTE_DE_VALIDACAO`                         |
+| Status comercial          | nao vender como dois sabores ate validar preco  |
+| Snapshot do pedido        | um item com dois produtos/sabores referenciados |
 
 ### 24.2 Precos pendentes
 
@@ -1005,11 +1001,11 @@ Distincao:
 
 Aplicacao:
 
-| Caso | Tipo | Tratamento |
-| --- | --- | --- |
-| Coca-Cola 600 ml | Preco/opcao ausente ou pendente | migrar como pendente/inativo |
-| Coca-Cola 1 litro | Preco/opcao ausente ou pendente | migrar como pendente/inativo |
-| Tuchaua 2 litros | Aguardando confirmacao | migrar como pendente/inativo |
+| Caso               | Tipo                                    | Tratamento                          |
+| ------------------ | --------------------------------------- | ----------------------------------- |
+| Coca-Cola 600 ml   | Preco confirmado em 9,00                | migrar como confirmado/vendavel     |
+| Coca-Cola 1 litro  | Preco confirmado em 12,00               | migrar como confirmado/vendavel     |
+| Tuchaua 2 litros   | Preco confirmado em 10,00               | migrar como confirmado/vendavel     |
 | Pizza dois sabores | Preco-base conhecido, politica pendente | bloquear combinacao de dois sabores |
 
 ### 24.3 Identidade e versionamento
@@ -1049,18 +1045,18 @@ Regras:
 
 ### 24.5 Exemplos de opcoes combinadas
 
-| Produto | documentKey da opcao | Nome exibido | Preco | Estado | Ordem | Relacao |
-| --- | --- | --- | --- | --- | --- | --- |
-| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:COPO-AGUA` | Copo com agua | Conforme instancia | ativo se confirmado | 1 | opcao de `SUC-001` |
-| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:COPO-LEITE` | Copo com leite | Conforme instancia | ativo se confirmado | 2 | opcao de `SUC-001` |
-| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:JARRA-AGUA` | Jarra com agua | Conforme instancia | ativo se confirmado | 3 | opcao de `SUC-001` |
-| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:JARRA-LEITE` | Jarra com leite | Conforme instancia | ativo se confirmado | 4 | opcao de `SUC-001` |
-| Caldo de Carne | `CATALOG-ALVORADA:OPTION:CAL-001:300ML` | 300 ml | Conforme instancia | ativo se confirmado | 1 | opcao de `CAL-001` |
-| Caldo de Carne | `CATALOG-ALVORADA:OPTION:CAL-001:500ML` | 500 ml | Conforme instancia | ativo se confirmado | 2 | opcao de `CAL-001` |
-| Coca-Cola | `CATALOG-ALVORADA:OPTION:BEB-COCA:LATA` | Lata | Conforme instancia | ativo se confirmado | 1 | opcao de Coca-Cola |
-| Coca-Cola | `CATALOG-ALVORADA:OPTION:BEB-COCA:600ML` | 600 ml | pendente | inativo ate validar | 2 | opcao de Coca-Cola |
-| Coca-Cola | `CATALOG-ALVORADA:OPTION:BEB-COCA:1L` | 1 litro | pendente | inativo ate validar | 3 | opcao de Coca-Cola |
-| Coca-Cola | `CATALOG-ALVORADA:OPTION:BEB-COCA:2L` | 2 litros | Conforme instancia | ativo se confirmado | 4 | opcao de Coca-Cola |
+| Produto         | documentKey da opcao                          | Nome exibido    | Preco              | Estado              | Ordem | Relacao            |
+| --------------- | --------------------------------------------- | --------------- | ------------------ | ------------------- | ----- | ------------------ |
+| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:COPO-AGUA`   | Copo com agua   | Conforme instancia | ativo se confirmado | 1     | opcao de `SUC-001` |
+| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:COPO-LEITE`  | Copo com leite  | Conforme instancia | ativo se confirmado | 2     | opcao de `SUC-001` |
+| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:JARRA-AGUA`  | Jarra com agua  | Conforme instancia | ativo se confirmado | 3     | opcao de `SUC-001` |
+| Suco de Acerola | `CATALOG-ALVORADA:OPTION:SUC-001:JARRA-LEITE` | Jarra com leite | Conforme instancia | ativo se confirmado | 4     | opcao de `SUC-001` |
+| Caldo de Carne  | `CATALOG-ALVORADA:OPTION:CAL-001:300ML`       | 300 ml          | Conforme instancia | ativo se confirmado | 1     | opcao de `CAL-001` |
+| Caldo de Carne  | `CATALOG-ALVORADA:OPTION:CAL-001:500ML`       | 500 ml          | Conforme instancia | ativo se confirmado | 2     | opcao de `CAL-001` |
+| Coca-Cola       | `CATALOG-ALVORADA:OPTION:BEB-COCA:LATA`       | Lata            | Conforme instancia | ativo se confirmado | 1     | opcao de Coca-Cola |
+| Coca-Cola       | `CATALOG-ALVORADA:OPTION:BEB-COCA:600ML`      | 600 ml          | pendente           | inativo ate validar | 2     | opcao de Coca-Cola |
+| Coca-Cola       | `CATALOG-ALVORADA:OPTION:BEB-COCA:1L`         | 1 litro         | pendente           | inativo ate validar | 3     | opcao de Coca-Cola |
+| Coca-Cola       | `CATALOG-ALVORADA:OPTION:BEB-COCA:2L`         | 2 litros        | Conforme instancia | ativo se confirmado | 4     | opcao de Coca-Cola |
 
 A opcao combinada evita motor multidimensional no MVP, mas nao impede evolucao
 futura porque a semantica pode ser preservada em `dimensoes`.
@@ -1074,7 +1070,7 @@ Decisao para o MVP:
 - nao aplicar automaticamente `Adicionais dos Artesanais` a todos os
   artesanais sem validacao da Alvorada;
 - Categoria/Familia pode virar mecanismo administrativo futuro;
-- `Outros adicionais` continua pendente e nao deve gerar item generico
+- `Outro adicional` existe somente como modelo gerencial inativo e nao vendavel ate ser renomeado e ativado
   selecionavel sem definicao.
 
 ### 24.7 Upgrade comercial
@@ -1085,8 +1081,8 @@ Para `+100 g de batata`:
 - nao e opcao de tamanho;
 - nao e complemento comum homologado;
 - nao deve ser hardcoded;
-- pode permanecer inativo ou nao selecionavel ate definicao operacional;
-- preco e experiencia dependem do CATALOG-INSTANCE ou decisao posterior.
+- permanece ativo por R$ 10,00 nos dois produtos aprovados;
+- usa vinculo explicito por produto e pode ser alterado pela gestao.
 
 Snapshot futuro, caso selecionado:
 
@@ -1155,30 +1151,30 @@ retroativamente preco ou composicao.
 
 Exemplos conceituais:
 
-| Caso | Carrinho mutavel | Snapshot de conversao/pedido |
-| --- | --- | --- |
-| Lanche simples | produto `LAN-001`, quantidade, preco confirmado | nome, documentKey, origem, preco, quantidade, subtotal |
-| Suco com opcao combinada | produto `SUC-001`, opcao `COPO-AGUA` | produto, opcao, preco da opcao, total |
-| Pizza dois sabores | sabor principal `PIZS-001`, tamanho G, segundo sabor `PIZS-002` | dois documentKeys de sabor, tamanho, politica pendente/validada |
-| Produto com complemento | produto, grupo, complemento selecionado, quantidade | complemento com nome/preco snapshot |
-| Produto com upgrade futuro | produto, upgrade `BATATA-100G`, status operacional | upgradeDocumentKey, status, preco se validado |
+| Caso                       | Carrinho mutavel                                                | Snapshot de conversao/pedido                                    |
+| -------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Lanche simples             | produto `LAN-001`, quantidade, preco confirmado                 | nome, documentKey, origem, preco, quantidade, subtotal          |
+| Suco com opcao combinada   | produto `SUC-001`, opcao `COPO-AGUA`                            | produto, opcao, preco da opcao, total                           |
+| Pizza dois sabores         | sabor principal `PIZS-001`, tamanho G, segundo sabor `PIZS-002` | dois documentKeys de sabor, tamanho, politica pendente/validada |
+| Produto com complemento    | produto, grupo, complemento selecionado, quantidade             | complemento com nome/preco snapshot                             |
+| Produto com upgrade futuro | produto, upgrade `BATATA-100G`, status operacional              | upgradeDocumentKey, status, preco se validado                   |
 
 Nao depender apenas de string JSON opaca e nao consultar produto atual para
 reconstruir preco/composicao historica.
 
 ### 24.12 Matriz final de aceite
 
-| Requisito | Entidade responsavel | Decisao adotada | Pendencia | Bloqueia schema? | Bloqueia migracao? | Bloqueia ativacao comercial? | Fase futura |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Produto | Produto | documentKey estavel e produto nao duplicado por variacao | nenhuma estrutural | Nao | Nao | somente se preco ausente | M-003.M1/M2 |
-| Opcao | Opcao/Variacao | opcao combinada no MVP | precos pendentes | Nao | Parcial | Sim para opcao sem preco | M-003.M2 |
-| Pizza dois sabores | Configuracao de pizza | sabores sao Produtos; carrinho tem um item | politica financeira | Nao | Parcial | Sim para dois sabores | M-003.M3 |
-| Complemento | Grupo/Item/Vinculo | vinculo explicito por Produto no MVP | Outros adicionais | Nao | Parcial | Sim para item indefinido | M-003.M3 |
-| Upgrade | Upgrade/Vinculo | conceito separado e nao hardcoded | modelagem operacional | Nao | Nao se inativo | Sim se selecionavel | M-003.M3 |
-| Imagem | Imagem de produto | asset interno/controlado e placeholder fallback | imagens oficiais/proprias | Nao | Nao | Nao | M-003.M4 |
-| Unidade | Disponibilidade Produto x Unidade | cadastro mestre global + vinculo simples | unidades reais | Nao | Parcial | Sim por unidade indefinida | M-003.M1/M2 |
-| Preco pendente | Produto/Opcao/Pizza | nunca zero, nunca inventado | valores e regra financeira | Nao | Parcial | Sim | M-003.M2/M3 |
-| Carrinho | Sessao OJC tipada | mutavel ate conversao | contrato tecnico futuro | Sim | Sim | Nao direto | M-003.M5 |
-| Snapshot | Snapshot pedido | imutavel apos conversao | contrato final ROR/OJC | Sim | Sim | Nao direto | M-003.M5 |
-| Seed demo | Seed/fallback | nao automatico em producao | separar ambiente | Nao | Sim se nao separar | Nao direto | M-003.M6 |
-| Fallback | Frontend/catalogo | nao mascarar falha de backend | estado vazio/erro | Nao | Nao | Nao direto | M-003.M6/M8 |
+| Requisito          | Entidade responsavel              | Decisao adotada                                                            | Pendencia                                     | Bloqueia schema? | Bloqueia migracao? | Bloqueia ativacao comercial? | Fase futura |
+| ------------------ | --------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------- | ---------------- | ------------------ | ---------------------------- | ----------- |
+| Produto            | Produto                           | documentKey estavel e produto nao duplicado por variacao                   | nenhuma estrutural                            | Nao              | Nao                | somente se preco ausente     | M-003.M1/M2 |
+| Opcao              | Opcao/Variacao                    | opcao combinada no MVP                                                     | precos pendentes                              | Nao              | Parcial            | Sim para opcao sem preco     | M-003.M2    |
+| Pizza dois sabores | Configuracao de pizza             | sabores sao Produtos; carrinho tem um item                                 | politica financeira                           | Nao              | Parcial            | Sim para dois sabores        | M-003.M3    |
+| Complemento        | Grupo/Item/Vinculo                | vinculo explicito por Produto no MVP; retiradas com ajuste zero por padrao | Outro adicional como modelo gerencial inativo | Nao              | Nao                | Nao para retiradas ativas    | M-003.M3    |
+| Upgrade            | Upgrade/Vinculo                   | conceito separado, ativo e nao hardcoded                                   | nenhuma para batata aprovada                  | Nao              | Nao                | Nao                          | M-003.M3    |
+| Imagem             | Imagem de produto                 | asset interno/controlado e placeholder fallback                            | imagens oficiais/proprias                     | Nao              | Nao                | Nao                          | M-003.M4    |
+| Unidade            | Disponibilidade Produto x Unidade | cadastro mestre global + vinculo simples                                   | unidades reais                                | Nao              | Parcial            | Sim por unidade indefinida   | M-003.M1/M2 |
+| Preco pendente     | Produto/Opcao/Pizza               | nunca zero, nunca inventado                                                | valores e regra financeira                    | Nao              | Parcial            | Sim                          | M-003.M2/M3 |
+| Carrinho           | Sessao OJC tipada                 | mutavel ate conversao                                                      | contrato tecnico futuro                       | Sim              | Sim                | Nao direto                   | M-003.M5    |
+| Snapshot           | Snapshot pedido                   | imutavel apos conversao                                                    | contrato final ROR/OJC                        | Sim              | Sim                | Nao direto                   | M-003.M5    |
+| Seed demo          | Seed/fallback                     | nao automatico em producao                                                 | separar ambiente                              | Nao              | Sim se nao separar | Nao direto                   | M-003.M6    |
+| Fallback           | Frontend/catalogo                 | nao mascarar falha de backend                                              | estado vazio/erro                             | Nao              | Nao                | Nao direto                   | M-003.M6/M8 |

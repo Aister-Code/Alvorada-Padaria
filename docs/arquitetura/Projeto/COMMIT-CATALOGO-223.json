@@ -1,0 +1,1595 @@
+{
+  "decision_id": "DEC-CATALOGO-224",
+  "state": "staging e um commit local dos 198 arquivos explicitamente autorizados; execucao preservada; sem push",
+  "head": "665d8a9d33ef26e5e46f2a978ddd6d91d3388ef5",
+  "branch": "feature/m005-caixa",
+  "validation_directory": "C:\\Users\\aiste\\AppData\\Local\\Temp\\alvorada-clean-install223-1791114929164\\project",
+  "selected_count": 198,
+  "selected": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "d95a99e4de3dfbe4e62ffba84e809bd013dc84318d26f3075770a1fbeb42800e"
+    },
+    {
+      "path": "convex/_generated/api.d.ts",
+      "sha256": "fb7263154b44582ce07de3e23cae59b4f41b6abc7c0378c8edabce010cfcb713"
+    },
+    {
+      "path": "convex/_generated/server.d.ts",
+      "sha256": "2b536ee08d434dd044efe0302aeaf4ccb00cd08af10c9f8c7bc7a6734e4aa49b"
+    },
+    {
+      "path": "convex/_generated/server.js",
+      "sha256": "0cdd1d842b9458d8a6f2444c35eb9929312316a384ca76a4b1d964bedde8a6f2"
+    },
+    {
+      "path": "convex/auth/operators.ts",
+      "sha256": "3d7ba426d0c1c673da5f6d1b8ffdc0aef1c94d77c6855d8688f70a2171fe0484"
+    },
+    {
+      "path": "convex/catalog/alvoradaCatalogData.ts",
+      "sha256": "529bafad80abd09f7cb24ec4a9fdec4244ca88a63dc75604c49fb35e20b802d7"
+    },
+    {
+      "path": "convex/catalog/alvoradaMigration.test.ts",
+      "sha256": "913d04f4cf1d302d82ba32c527937d086dc1c53e4f5ffe8e431c67d868039c49"
+    },
+    {
+      "path": "convex/catalog/alvoradaMigration.ts",
+      "sha256": "7137af48c3cd187e362b8db8d6f0cb934bee204f12b19c7a9f58e47a3a0a0e70"
+    },
+    {
+      "path": "convex/catalog/attendance.test.ts",
+      "sha256": "34007b05a904f125a42b4f58b7da90fb12374c6b02a3758c1336d25b36fd5dce"
+    },
+    {
+      "path": "convex/catalog/attendance.ts",
+      "sha256": "b540699f9696496a6469a9de53c63228b590ce57d89504914ac3119d3c3c35a8"
+    },
+    {
+      "path": "convex/catalog/categories.ts",
+      "sha256": "74ea80bf4d526e2570a10801855bc44791529d1720aae5dbbd8a3177858d285f"
+    },
+    {
+      "path": "convex/catalog/customizations.ts",
+      "sha256": "5ec47fb16977b0a0c1e5d08d05ab0cb3eddb157264e31778b07f20cc31b499ba"
+    },
+    {
+      "path": "convex/catalog/highlights.test.ts",
+      "sha256": "08e2acc2c22047ad5787ae40e899fff6f8654fb2ce730ec35bc88388b9daa771"
+    },
+    {
+      "path": "convex/catalog/highlights.ts",
+      "sha256": "7c75025fa1c2a60e0f7fa214ced73d3a06d0076cf4694392bf72b03d40b04b67"
+    },
+    {
+      "path": "convex/catalog/highlightsUtils.test.ts",
+      "sha256": "0f0bb413b8a2d8343546d6bade8bcaf11df84bc6593dd214eb687a84d04490d0"
+    },
+    {
+      "path": "convex/catalog/highlightsUtils.ts",
+      "sha256": "71f36a1cdc0eedf74008e9d01625af7d0ab27ad48c14094670e365236f51c4d4"
+    },
+    {
+      "path": "convex/catalog/merchandisingUtils.test.ts",
+      "sha256": "1f973e857fd87246db7da571b8830affda9b3f9a3a45131f03dbc680cf57ecd6"
+    },
+    {
+      "path": "convex/catalog/merchandisingUtils.ts",
+      "sha256": "590a1ffac12d82d1f3fce770161c8d3dc45fd3f5eb91acc51a9d10bae91ade49"
+    },
+    {
+      "path": "convex/catalog/products.ts",
+      "sha256": "4b630032ffb1d77133274959a34c28106bd298790564db5bf901adbfe8507929"
+    },
+    {
+      "path": "convex/ojc/whatsapp.ts",
+      "sha256": "6c45d47408c8e77a00d3692603c597b78555d4367ed05c353fb82988e51cec6c"
+    },
+    {
+      "path": "convex/schema.ts",
+      "sha256": "57a26b45b45e4ffa81e2485c508b13993ed0de67e8c71e7b6ebb5d41653655e7"
+    },
+    {
+      "path": "docs/arquitetura/Catalogo/CATALOG-INSTANCE-ALVORADA-001.md",
+      "sha256": "588f51778b6deda30172605ed7a16640d6ed713d0ff6feb3f071eb342f7562a5"
+    },
+    {
+      "path": "docs/arquitetura/Catalogo/CATALOG-MODEL-ALVORADA-001.md",
+      "sha256": "ac7edb1dacb1fa20946465f9073692c881d633accf91ea04bb0c3e79b9215116"
+    },
+    {
+      "path": "docs/arquitetura/Catalogo/M-003.M1.5-Auditoria-Schema-Contratos.md",
+      "sha256": "d354d185633f342b62ac3ba2f4467a1022949624df488cd6ef9ccc79c54e7eed"
+    },
+    {
+      "path": "docs/arquitetura/Catalogo/M-003.M3-Complementos-Upgrades-Pizzas.md",
+      "sha256": "c77108134f9f9ff1da6d57ac67a23698a9f6066dc26aa8b6829ef20336d52561"
+    },
+    {
+      "path": "docs/arquitetura/Projeto/COMMIT-CATALOGO-221.md",
+      "sha256": "c512ceef5a71aab081a169b04ed311f1b630f92a879b089f5c32b9ba5c286a7a"
+    },
+    {
+      "path": "docs/arquitetura/Projeto/COMMIT-CATALOGO-223.json",
+      "sha256": null,
+      "note": "manifesto autorreferente; hash integral registrado em %TEMP%/alvorada-release223-proof.json"
+    },
+    {
+      "path": "docs/arquitetura/RDS-RondonIA-Design-System.md",
+      "sha256": "67990acc958b0f1951d9663c3e427cd69380f23307ab758f0b3bc7e2e1d15ac3"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-190-fonte.md",
+      "sha256": "a7da8f9ef208c413b9d60dd4e8642f4b576cd4376404854e84275cc0c52267a7"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-191-fonte.md",
+      "sha256": "99796e9237b324be027540c57f603aae7ca0a44ca8c053e555fa8f8329b8cdf9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-192-fonte.md",
+      "sha256": "af72a95cdd856257c4eec913587e5d51050754eb8c2e88362d232a3d74e83d5e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-193-fonte.md",
+      "sha256": "e67e86bd56d62210590394151dca91020327f8563a52edb26f4e9d6f0e267aca"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-194-fonte.md",
+      "sha256": "0261ab4ec773d4ee10d93aab3510d4d09c79fc7a2c5a450b2d15b2f64e7cc171"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-195-fonte.md",
+      "sha256": "412cc62d09a8316e522fb8385fd30a05b32ca5b781e1c68da8612b5e73ea8cc9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-196-fonte.md",
+      "sha256": "f2a2f8bd9981431f6bf0964f2a878d20a77b4b47ac21e90023fb0e3cdb20b541"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-197-fonte.md",
+      "sha256": "b9096eaa7d1d0f59268ce359257eb1823b1740ae5cbe6cabe19add54eb88c72b"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-198-fonte.md",
+      "sha256": "5c5cbd98e9eb5f7d11d046cba5609920d30684a0ba9461e360915bc368c08362"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-199-fonte.md",
+      "sha256": "af044a078d5526397d2e4db385b9bee3135dfc91322f13e30850e8d9e09d9840"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-200-fonte.md",
+      "sha256": "12cf200f072c6544ba9894b62a38e2a19897d4234b96564c33bf1dc3fa4f12fc"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-201-fonte.md",
+      "sha256": "10d526cfb23c30033c7de2244eff14622167ab1dc489a28e7b181a8e53913439"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-202-fonte.md",
+      "sha256": "c70c20ecdb6baddd5ae3b7a33cbb14ba9f436c6f8e1ef503518789ec2a78171c"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-203-fonte.md",
+      "sha256": "b9ac964d9865a3d0ae5a0e4de0b96bbc1299a36ac99a6ad7dd7ea30053fae448"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-204-fonte.md",
+      "sha256": "657cc9fbf003adc5fd7080b681fbf1ce138aa21cbd1963cca27dfe2ff2a65e77"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-205-fonte.md",
+      "sha256": "7da04bfbf2317401d6d893f1ee453844b9a8f3436992a4e002aa75b58895ab95"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-206-fonte.md",
+      "sha256": "98e6aabd2e0621fdd1530fea6f64ecaade58f4378214cda028aab3407756f249"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-207-fonte.md",
+      "sha256": "ce157091263e112c40e9a780d453d06acbdebee603a0daa77308ee9034a464e9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-208-fonte.md",
+      "sha256": "6ed04676d43d91ca472e08a5c5f82d13d9c7202ab6f0039e8892846600e43f64"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-209-fonte.md",
+      "sha256": "abb76cc4860d50fb71c6c250df3ef49c294a0e68be9bb98cd9e14a85e037aeb9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-210-fonte.md",
+      "sha256": "d94d67880af53c4f0bc415e466f221ebcb596b94cbdbe2e536f069b883cfe4e5"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-211-fonte.md",
+      "sha256": "2b9b821d05e21869dd6ee4a3afbaf803be699eec4448538d367e8f5db64e11fb"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-212-fonte.md",
+      "sha256": "f98bee9d61be692ef4371a685c172fa2a3f8a70a839c92af71008b1c625dd07b"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-213-fonte.md",
+      "sha256": "54a8bda82d17ac83018892ce744d2c094f980739b970073e35a1f5fdcb7f4518"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-214-fonte.md",
+      "sha256": "f3809f456568406984eee5f53e2da25f0c19413f374c537023e2ecd196bde211"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-215-fonte.md",
+      "sha256": "1d4c59e45f3b1a4b16c43f140da0a6a54c537ea70467aef1a0bbbe5923f9402e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-216-fonte.md",
+      "sha256": "1ece3ba7e1057f86f3712b9949525111b8dc3df882f118ef9e071331f657a26d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-217-fonte.md",
+      "sha256": "944a9a5d1d72d9ef47d31ffedec57365250de8c280ad44aca8ba819b471b997b"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-218-fonte.md",
+      "sha256": "6a14b7ff8b82b20a168557e6a972964fcd447b0542db6bf4eef9bff15e1a416c"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-219-fonte.md",
+      "sha256": "7a09453378ce04f14eaedd94e217ddb32f2207c33b205e0cc56a1b6b6a078802"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-220-fonte.md",
+      "sha256": "124bcc85b77864363d22b715dc584586f8b8d4037e3e5207e899291a20219216"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-221-fonte.md",
+      "sha256": "4930624d91db099a7832a696e0e8d0fba9d5557c4890f71cec9e4a5d922e2bfe"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-222-fonte.md",
+      "sha256": "2702f3f286aea913b9ca52032a227b57aaf96fc6aa05e0859d007948c88991f1"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-223-fonte.md",
+      "sha256": "822513aa5527078a20a7faac0966f45977bb328962cd77874a595bf109dfa78a"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "sha256": "7f0ce2f8c9fbf59089876b5723b1d2cf88a48e6aacf3c84e59eaa7ea66442d80"
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-1024.png",
+      "sha256": "3130e1b745d5695fb231539c4c4ed88368bc9dbeccaa4fc5ac5788bdea9f1301"
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-1440.png",
+      "sha256": "12c1f41de586bd108c51c3ed8e9926457542b37622934ec6778058b773edf9ba"
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-320.png",
+      "sha256": "e7c3ebb4c4c2810f90367b3df881b1b338e1e8eeba3d5429a6c325f17175f0e3"
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-408.png",
+      "sha256": "10ea194008ecc2575469d28217ae87ccb4e726492c9974a766aa5f73a36c6d81"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-01-metade1-ativa-sem-check-408.png",
+      "sha256": "e74315a390dc24f9f5eb49084421a59e20193ee5a13d96bdca7b9508aa3fcad4"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-02-metade1-confirmada-metade2-ativa-408.png",
+      "sha256": "e1feabbfb40e33dbc291f9e0a93d00d31a562ed23f69f9e120cf18dd2d5c2374"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-05-metade1-reaberta-pendente-408.png",
+      "sha256": "04a3a64b9636a72d1a692dc302239dd30b7b797a62f1408efb7ed91d901a12ab"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-gate-fix-04-metade1-confirmada-metade2-ativa-sem-check-408.png",
+      "sha256": "6b4ddba544f12f3b2aed5e7d046ce206ad0a1f4af9141c41d3384808a510bfe5"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-gate-fix-05-ambas-confirmadas-sem-check-408.png",
+      "sha256": "191994fd0b2d647bced6e08501e0ba33e3b8f0656e005f8e05c754d17d9869e3"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-in-half-02-metade1-calabresa-sem-check-408.png",
+      "sha256": "bf80a635c714371169cffe8980a129dbc8ae14f3b6a6bbf32c89e618abd4ccc0"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-01-expandida-sem-duplicidade-408.png",
+      "sha256": "199156e1129ab7c9398071f08021d6e6227706d25f06e1e6e7cda9d598014e5e"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-02-detalhe-superficie-sem-input-interno-408.png",
+      "sha256": "417eee22b3972c4da898b3396815472222bc16bb2f4fbf12acbbab7b63b88139"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-05-metade2-mesmo-padrao-408.png",
+      "sha256": "8daf7b8927e9af8566144d76e14ef2959077d79f81ddf6239e2aefd3e1c7ef67"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-summary-gate-01-metade1-confirmada-metade2-busca-408.png",
+      "sha256": "49fa6204a23dd2e042db2d62d260d300f961148d901397efcfb0a327c74b4977"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-summary-gate-03-busca-retraida-sem-residuo-408.png",
+      "sha256": "099b816287cf00bfb938499e2ac9c228129de8ec8fb647e905090c068d39fa61"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-tone-tabs-01-metade1-ativa-408.png",
+      "sha256": "b56ef0fefc87a524e221429df046f85dd90f934096ac02a7c46f77da7d1caef1"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-tone-tabs-02-metade1-confirmada-metade2-ativa-408.png",
+      "sha256": "7ff37476081f46237c807f7c71d46797430a1dcee21157fd4874d1db23f4f5c2"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-01-tipo-aberto-tamanho-abaixo-408.png",
+      "sha256": "c89f22d84f8e0ecdfc3bd1293f89d3b28ff0c3ff987f42945028857bab8eef8d"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-02-tipo-recolhido-tamanho-proximo-408.png",
+      "sha256": "77cc860a028eed5026521bdca0808f4c9fb0c566311754f446a5c7bca89a2015"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-03-tamanho-aberto-408.png",
+      "sha256": "a7f64738baa11f81a33022bf7dc441871a1ab43108b3910efe240cbaf3fd2338"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-selection-final-02-tipo-aberto-selecionada-408.png",
+      "sha256": "7320f17150be172ebbb1ea953b5a001d5ce9df0fb6d6124ba2ae1ed53d7d0a0d"
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-selection-final-06-tipo-recolhido-sem-cta-408.png",
+      "sha256": "a7f64738baa11f81a33022bf7dc441871a1ab43108b3910efe240cbaf3fd2338"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "00188cd6fce6c2fd22725ef5d25b4a69159d4cf7368a232145e5de6605d4d992"
+    },
+    {
+      "path": "index.html",
+      "sha256": "cdfd2d61f16e49ac0f4167c9e35a7d1c40e81a2654ab68c91f69b2f9d75ce1ae"
+    },
+    {
+      "path": "package.json",
+      "sha256": "a8aa6ae91a22fdf26911abf635526ce3fd35d3f6d9ae4802d5a62fe910c4d215"
+    },
+    {
+      "path": "public/alvorada-social-share.png",
+      "sha256": "ec51f42ecfa8ade468f57d6190af017fddd567975fee18efb3ccef26befb791f"
+    },
+    {
+      "path": "public/alvorada-sw.js",
+      "sha256": "69581aa68fe236080339413015de37ec31d5f3f09cf2f26c3a6ade7b01d43eb1"
+    },
+    {
+      "path": "public/catalog/bebidas/coca-cola-v1.jpg",
+      "sha256": "9b77412dde4d68374abe6c44497f122b8ebb796571cd3db233619b508db3e599"
+    },
+    {
+      "path": "public/catalog/bebidas/fanta-uva-e-laranja-v1.jpg",
+      "sha256": "d547fd15092f8c5d9fdd98c3e5d88b4f6105c6d36c06da2d15e6cf73f31f44ac"
+    },
+    {
+      "path": "public/catalog/bebidas/lindagua-sem-gas-v1.jpg",
+      "sha256": "45f3304ccd3e9194c4288197e13dce20335fb3c5c756c6c008931717b90f8d90"
+    },
+    {
+      "path": "public/catalog/bebidas/tuchaua-guarana-v1.jpg",
+      "sha256": "8c2ff8c2f83bba99c6cf2dbda1b29fac5fd5fbd2a75120dd57d4ae7585ce431a"
+    },
+    {
+      "path": "public/catalog/caldos/caldo-de-carne-v1.jpg",
+      "sha256": "c3234befe7ff82780c39a97fdaa6d2eab80d99f126c1931708098dca694c750a"
+    },
+    {
+      "path": "public/catalog/caldos/caldo-de-frango-v1.jpg",
+      "sha256": "e67b9f01df63bead6115d02acc1238978543fcae290a0a7ca5d4e667cb025d64"
+    },
+    {
+      "path": "public/catalog/cervejas/brahma-v1.jpg",
+      "sha256": "eebc36e6054aefaa9b6a9c01f28870db7ec6d75ee916f150068ddce15ffa07c5"
+    },
+    {
+      "path": "public/catalog/cervejas/original-v1.jpg",
+      "sha256": "4ca2a7b9285131dbf76a7da74002d45dfbfaa368a7b4438d91932de23e5d8e42"
+    },
+    {
+      "path": "public/catalog/cervejas/skol-v1.jpg",
+      "sha256": "528ffb0a7ee6cdc4aa7b95aa81891bb4ea795fb6f3a53a89c6059a5db7c664a5"
+    },
+    {
+      "path": "public/catalog/lanches/alvorada-burguer-duplo-v1.jpg",
+      "sha256": "60534721e294ff76ce30a0f1a784335efb75be1c7706044bb4a264de671a470b"
+    },
+    {
+      "path": "public/catalog/lanches/alvorada-burguer-v1.jpg",
+      "sha256": "623a75856ababa1e00cc90250df89457dc5cdec328510511c71c8cd0bf52fb09"
+    },
+    {
+      "path": "public/catalog/lanches/americano-v1.jpg",
+      "sha256": "0dbdf3172a8f8b375b2080a7bca192eb6b377bdd5207301e569a9d960649a688"
+    },
+    {
+      "path": "public/catalog/lanches/bauru-v2.jpg",
+      "sha256": "2ab405e607f256de3b409529609ee780295e30068d1849990dd8cf541ea1083d"
+    },
+    {
+      "path": "public/catalog/lanches/burguer-favorito-v1.jpg",
+      "sha256": "c7e91a5827fa5ea178565d9d18b01ac15395433b779d64154aaa532e511fc458"
+    },
+    {
+      "path": "public/catalog/lanches/burguer-simples-v1.jpg",
+      "sha256": "34c222bf3346b00a015655e1e0d9b3e85dd65884ad21c68393c24cad0b307a77"
+    },
+    {
+      "path": "public/catalog/lanches/cachorro-quente-com-catupiry-v1.jpg",
+      "sha256": "bc754ecc3cc24d4ac9ac0d802a6bd07e2210bb6c62e94193205fef083bfe8471"
+    },
+    {
+      "path": "public/catalog/lanches/cachorro-quente-prime-v1.jpg",
+      "sha256": "59b348f54fd2329cdf18daa45ba9242c1f7087ee68d323221b201e4021ee653b"
+    },
+    {
+      "path": "public/catalog/lanches/cachorro-quente-v1.jpg",
+      "sha256": "0c9fb0a48ce6774010f1c3f49624c6ed1ec95778e290d5ea750d8106a99261bf"
+    },
+    {
+      "path": "public/catalog/lanches/caribe-v1.jpg",
+      "sha256": "87d5a0ab077195c43b9a2f20e4fcc474ab84f4fb0cc70cacc10fea0ebe3c5d0e"
+    },
+    {
+      "path": "public/catalog/lanches/fitness-v1.jpg",
+      "sha256": "860aa808408bd2685c59c84976be45df8af93149ae419f76c06961fb9c815c15"
+    },
+    {
+      "path": "public/catalog/lanches/misto-quente-v1.jpg",
+      "sha256": "b17cec66c22ea10e1afe76029193463ea6582e7120e026c656c4e4596e061bcc"
+    },
+    {
+      "path": "public/catalog/lanches/suprema-v1.jpg",
+      "sha256": "d652ae8e937f96896a4678f901b63ad604ca8f72f302462c5419cd1f82029be3"
+    },
+    {
+      "path": "public/catalog/lanches/tropical-v1.jpg",
+      "sha256": "1af285bcfd9543af9fdef7b35897521f3c7eebc6430b401b56961d52f7400c89"
+    },
+    {
+      "path": "public/catalog/lanches/x-bacon-v1.jpg",
+      "sha256": "7df5cd7f9e5bdcf70aff3b9b54847d7754a5db62ce8bc0d24b89cf299d4460e1"
+    },
+    {
+      "path": "public/catalog/lanches/x-burguer-v1.jpg",
+      "sha256": "097663a54bc1a663d60375c21284b1713ac71c2a10cf87e16f8b30cd590db64f"
+    },
+    {
+      "path": "public/catalog/lanches/x-calabresa-v1.jpg",
+      "sha256": "e48a729291a2cab5d94a0307a8ebc3e72de4c0c9187746df4b8c7102e05596d2"
+    },
+    {
+      "path": "public/catalog/lanches/x-egg-bacon-v1.jpg",
+      "sha256": "2e2cc433d80e71760a35bcb989101f70b32a67b181b820829b6c9126f0d1c197"
+    },
+    {
+      "path": "public/catalog/lanches/x-egg-calabresa-v1.jpg",
+      "sha256": "3a88d36de750db6d48af13589591a53e0ad6ea26b0e403e65369b8d44714d1e6"
+    },
+    {
+      "path": "public/catalog/lanches/x-egg-v1.jpg",
+      "sha256": "53bea942d1a5dc94dcff1a9a31d29b75513e7ccb843470b529594595dc26a623"
+    },
+    {
+      "path": "public/catalog/lanches/x-salada-com-catupiry-v1.jpg",
+      "sha256": "297b346314c1db157a4ba7a752713bf6f3647a8fceb01280bf5f4e48f197d2d0"
+    },
+    {
+      "path": "public/catalog/lanches/x-salada-v1.jpg",
+      "sha256": "907eeff780f600b53d8fdb6fcf9453cc8d5c3b2dcc792f542042f258c2e8a39a"
+    },
+    {
+      "path": "public/catalog/lanches/x-tudo-prime-v1.jpg",
+      "sha256": "748db4cf6b4dd2fd5bb975ec386c47c093e3a33a5731e098f998647ed3151fad"
+    },
+    {
+      "path": "public/catalog/lanches/x-tudo-v1.jpg",
+      "sha256": "fe7c5684df673fe6f60f74a77c3d1bc2c81adc9f26494655a1b5abdce31674c7"
+    },
+    {
+      "path": "public/catalog/pizzas/banana-doce-de-leite-v1.jpg",
+      "sha256": "23a5db2d706fd7a3a8f6cf29a5fab9acfe3f191e5e6952a90cbafe03b4a23215"
+    },
+    {
+      "path": "public/catalog/pizzas/calabresa-v1.jpg",
+      "sha256": "839ca5a83c20237e263394c1f92285ec53c6a9b30d315a3b931c7033ccbd1ec9"
+    },
+    {
+      "path": "public/catalog/pizzas/californiana-v1.jpg",
+      "sha256": "35186a942c074a45e77a75466617dd399deb3db883c6b7ec55f8dd86aff8c706"
+    },
+    {
+      "path": "public/catalog/pizzas/dois-amores-v1.jpg",
+      "sha256": "25aa3e9f9df4a67363dd21033261adb0b91cf64802a8f0685a793f1fe64d9439"
+    },
+    {
+      "path": "public/catalog/pizzas/frango-com-catupiry-v1.jpg",
+      "sha256": "6901fdce7e540f9360cd1dc2397606a092581d67016c69a54ca348123e409207"
+    },
+    {
+      "path": "public/catalog/pizzas/frango-com-palmito-v1.jpg",
+      "sha256": "45d8e7c818883543684e270728033329283650bc526f5139217016469343feea"
+    },
+    {
+      "path": "public/catalog/pizzas/frango-v1.jpg",
+      "sha256": "14c85b96ac12bfb890429c6d5685c38e90ec7bcb2a22dd66ebcb22cc7069b03c"
+    },
+    {
+      "path": "public/catalog/pizzas/lombo-canadense-v1.jpg",
+      "sha256": "6890e4a835052c2ef7f0fa6eacc292f327869b87bdd2bee52dd2ae38e9085dab"
+    },
+    {
+      "path": "public/catalog/pizzas/mediterranea-v1.jpg",
+      "sha256": "fca01054fa9de8986404b416355dda26ba83fc01d9c827938b4bf8dcaf2b6a03"
+    },
+    {
+      "path": "public/catalog/pizzas/moda-alvorada-v1.jpg",
+      "sha256": "fe35d749557905ba97c3d6555f49ca07754a669a5ac490d9bdb898c50e140eda"
+    },
+    {
+      "path": "public/catalog/pizzas/portuguesa-v1.jpg",
+      "sha256": "b9adbc4788205b19baf19313fe55d49d930f985a0e2c0b127e2e411041287a4e"
+    },
+    {
+      "path": "public/catalog/pizzas/quatro-queijos-v1.jpg",
+      "sha256": "dd12f4b941953063d0c1ca89e6e305f1c27098078aeb0ea8d6252a5d7ac3467d"
+    },
+    {
+      "path": "public/catalog/pizzas/strogonoff-file-mignon-v1.jpg",
+      "sha256": "a412f423c172d15ba73d8a5723cc2488507a790a9d2a64c0858dbaa93eeec7bb"
+    },
+    {
+      "path": "public/catalog/pizzas/tradicional-v1.jpg",
+      "sha256": "d8147075816c7c2a80b27bf10de88a31d0d6b1be109296336d2cfa14020fc447"
+    },
+    {
+      "path": "public/catalog/porcoes/batata-frita-com-cheddar-e-bacon-v1.jpg",
+      "sha256": "bf9190ec9b3ca3356cca568ca59c8c6779c15aeb2dfabff8f24055289825007f"
+    },
+    {
+      "path": "public/catalog/porcoes/batata-frita-v1.jpg",
+      "sha256": "5106c23c6edcc6f070ea509063d4cb58f06c4d915d8b4cf09e1d8795dbe99fa9"
+    },
+    {
+      "path": "public/catalog/porcoes/calabresa-v1.jpg",
+      "sha256": "aefaa2fb50a4f15399f5b0903da9c1b883b72f1267869e8b3b90add57a1c426b"
+    },
+    {
+      "path": "public/catalog/porcoes/porcao-mista-v1.jpg",
+      "sha256": "401f58a0d3ba1981d2adece86a2d3400eb16e720ee01d46c5a3af9a480b6bcaa"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-abacaxi-v1.jpg",
+      "sha256": "9925430b9b1a2117b9044b62479f389f1f87d98a5bb5a318d0f640120095c649"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-acerola-v1.jpg",
+      "sha256": "e857467bb2a6606a3f67107035424889edec47ee2ca8131526e36cb4a4f9ef01"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-cupuacu-v1.jpg",
+      "sha256": "3c256c9ccc16d4ccc95626a635260bb7362af79b25917ac8831e106287828a15"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-goiaba-v1.jpg",
+      "sha256": "3db9eb52a68b2522b5bab8ecfa5dda1977d2d5c866eacce061125896418bec6f"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-laranja-com-leite-condensado-v1.jpg",
+      "sha256": "ec40fa7e7301e018b75bbb2779e82bcca6391269038a65f9a9815ca618f17483"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-laranja-v1.jpg",
+      "sha256": "417081de4e1962fcf915c5293ad1d5df220fe1e735761457818a51b2cc9b268f"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-maracuja-v1.jpg",
+      "sha256": "0d8d3eddb00adeac27e7b21b587de9467f8a8d1eefc25cf85fd35413606912dd"
+    },
+    {
+      "path": "public/catalog/sucos/suco-de-morango-v1.jpg",
+      "sha256": "200f73e6271065f4af42a817fecd839acbc08567aedbdf454191cc55a62cfcbc"
+    },
+    {
+      "path": "public/icons/alvorada-pwa-192.png",
+      "sha256": "dc7041c41cde4459417aebd0f7fef90299a6ce4470354eaad9aa9e8d123b1f57"
+    },
+    {
+      "path": "public/icons/alvorada-pwa-512.png",
+      "sha256": "8636ebdd1a55381c1b879b5b0a55cdc9aeb9da7605e9c89a9bef9bbe47f92483"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "b4f0b9d2b5498c4893e4cf1874daec8886af5bca2fd5f09d9146a38faa92c280"
+    },
+    {
+      "path": "scripts/guards/check-catalog-source.mjs",
+      "sha256": "e3c6b34518a46f56c7c4c088a56d2e683ca55b87ea1f81f1fd0855d8f7cc2dec"
+    },
+    {
+      "path": "scripts/guards/check-ui-primitives.mjs",
+      "sha256": "6744b733b7259d58db6ecceb9948b3974f6defd4e19d8d9cfce1db0710598b53"
+    },
+    {
+      "path": "scripts/guards/lib.mjs",
+      "sha256": "1a2e5dbfbe391420aea41cc54e0552da82e22d381645a7382e371a6093b363a8"
+    },
+    {
+      "path": "src/assets/branding/alvorada-signature-horizontal-v2-dark.png",
+      "sha256": "a39dd351e0ad1ed72641c0ca108fe17857b78fa839d9bc023e8e875d952eb379"
+    },
+    {
+      "path": "src/assets/branding/alvorada-wordmark-v2-dark.png",
+      "sha256": "0cd76980e580b1dddc8e86dd6c50c6e9366d94ae85249bfe17594ae8064fb218"
+    },
+    {
+      "path": "src/assets/catalog/alvorada-hero-gastronomico-oficial-v1.png",
+      "sha256": "bc2a9638ddc6275c42ba49f2887b9d727ea10089a335955e3c179436a943fc1c"
+    },
+    {
+      "path": "src/components/ui/button-group.tsx",
+      "sha256": "e3fbee2ed1dc1783ad6567ca06ffcfaf13adc38b7fbd5ba3a2531230c8c543d7"
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha256": "6349c9dade38df439fc09b7134ad9f7a3e44ec532ff20c73d3cd2be20e5cbf00"
+    },
+    {
+      "path": "src/components/ui/buttonGroupVariants.ts",
+      "sha256": "6a500e2dea3390b401f2f112a0892f1ccd36e20de439b85fe194d5a1914f5501"
+    },
+    {
+      "path": "src/components/ui/buttonVariants.ts",
+      "sha256": "94ff28b46f0063d2f871aa727bc3ac2291258f94e10a5160c76280e20bae61d1"
+    },
+    {
+      "path": "src/components/ui/signin.tsx",
+      "sha256": "febd84eecc314a392965081cc57925479380e75b67566d3c12b7e4ad1145f24b"
+    },
+    {
+      "path": "src/pages/admin/_components/AdminDashboard.tsx",
+      "sha256": "84aa5b31f18d57653b7b075c889088dd10ee85f2b09befcdb211a7d2dab18297"
+    },
+    {
+      "path": "src/pages/admin/_components/PinResetsTab.tsx",
+      "sha256": "2db1d04a20522866a1bc31194322ff142ccda8bd232fb830fb5df0871a7029b2"
+    },
+    {
+      "path": "src/pages/admin/page.tsx",
+      "sha256": "0504a6d332c269f4485bdcb9da3327c9551731906de4193eebbd844d7b03caf7"
+    },
+    {
+      "path": "src/pages/catalog/_components/CatalogChoicePrimitives.tsx",
+      "sha256": "92446a17693ed811797c5d7e091f90c75791dc2c8cd3f388eea034d60f157dbd"
+    },
+    {
+      "path": "src/pages/catalog/_components/CatalogHeroCloseButton.tsx",
+      "sha256": "8ef194029e2de0fa0896cf2a59dbef88c6986851c0053da042673b0363679a43"
+    },
+    {
+      "path": "src/pages/catalog/_components/HeaderSurfaceBackButton.tsx",
+      "sha256": "f2d46c911ad3fec6502457c2bafd45e2a9ed4146c1915cf03311eec8d3246ea0"
+    },
+    {
+      "path": "src/pages/catalog/_components/PizzaBuilder.contract.test.ts",
+      "sha256": "d34c3d7bd37c3cbee0509d8d0679fd7ae10aa003c7ca4a76972fcea5e06fcaf2"
+    },
+    {
+      "path": "src/pages/catalog/_components/PizzaBuilder.tsx",
+      "sha256": "21eaf29b729cbcbe5d12f7e1610f4660e77f0079629b0795b69f34f1aa91ceb5"
+    },
+    {
+      "path": "src/pages/catalog/_components/ProductSheet.tsx",
+      "sha256": "5f0dbf377b8b2e172ce407eb9d31949a7969e748e374e86d679c52100b49eab0"
+    },
+    {
+      "path": "src/pages/catalog/_components/bagReviewUtils.test.ts",
+      "sha256": "52377296734a3724f04c2266a2fff64c20f6bb0f8904094e48e4889713f2ad52"
+    },
+    {
+      "path": "src/pages/catalog/_components/bagReviewUtils.ts",
+      "sha256": "09464487671712b025ed5a4d0251c96f906762c5f69975c352aaf768f7bf371f"
+    },
+    {
+      "path": "src/pages/catalog/_components/catalogProductImages.test.ts",
+      "sha256": "44f6e124f0723d8c79fa9568f5b2e892e4ca9d042ede617048ce263d233cda74"
+    },
+    {
+      "path": "src/pages/catalog/_components/catalogProductImages.ts",
+      "sha256": "a94840ff89b89f6b74817fbcc53e4c2c5a2399539ecbf72858476ce8b18c6ccf"
+    },
+    {
+      "path": "src/pages/catalog/_components/customerPanelLayout.test.ts",
+      "sha256": "b68786317d17d9edd6910b5a82aa31e3776e26fd6d3821a65b109ac863f741d5"
+    },
+    {
+      "path": "src/pages/catalog/_components/customerPanelLayout.ts",
+      "sha256": "3c19550b3afe7c38e76728b1c47fbeb1be246de7fe1ff975679226d99e1722c0"
+    },
+    {
+      "path": "src/pages/catalog/_components/pizzaBuilderUtils.test.ts",
+      "sha256": "2fbb2a2c8861407c9d6d58d2e3232b9045f1a1969b4afdd02403bb7a582cc6f3"
+    },
+    {
+      "path": "src/pages/catalog/_components/pizzaBuilderUtils.ts",
+      "sha256": "d07493161b057f394afcb7d93aa1d1c87e25f932c79de032eb0e03cf321f0a44"
+    },
+    {
+      "path": "src/pages/catalog/_components/productEditTitle.test.ts",
+      "sha256": "8c5ba5d1b01e4f714d41b0ebb7b4e0f9a6b7e33b37f5ab728a59ca3b4a9f4f0e"
+    },
+    {
+      "path": "src/pages/catalog/_components/productEditTitle.ts",
+      "sha256": "21859d3e6c9008ed390e585d8f344f5682d2c6ffc9e094426d8c5602d8010eb2"
+    },
+    {
+      "path": "src/pages/catalog/_components/visitorContact.test.ts",
+      "sha256": "e25497c526e4bc72b270b03c0d1cac88d23110b48352ff82259b89017d25201c"
+    },
+    {
+      "path": "src/pages/catalog/_components/visitorContact.ts",
+      "sha256": "05fb05216415af9b868aea74598eb38e81e66768f2ef3349a2afdce7f1866fd6"
+    },
+    {
+      "path": "src/pages/catalog/customerContact.test.tsx",
+      "sha256": "d772b4a5a9d5c9a736a24bc28b484b3125e6ba2458fc8060ed9a6fd5b8cd20ff"
+    },
+    {
+      "path": "src/pages/catalog/page.contract.test.tsx",
+      "sha256": "5ce3fe2efc855ae6856c086b2a1efe7dd0baf9a4143e9eca0c5552578f18cc33"
+    },
+    {
+      "path": "src/pages/catalog/page.tsx",
+      "sha256": "c45326e021ce2dbf4239e6ce224b432b511fa84c1f2d8cab6abca56aea3495bf"
+    },
+    {
+      "path": "src/pages/dashboard/_components/CatalogAttendanceSettings.tsx",
+      "sha256": "cb6a7dcf426a871ea9cb2a0771a75b28988f916fce7b177613c5dfe411dbc057"
+    },
+    {
+      "path": "src/pages/dashboard/_components/CatalogHighlightsSettings.tsx",
+      "sha256": "30077aa4552871e3de15cc431051bfcbcfdacd1c2569b120cab0f8e3f915ce58"
+    },
+    {
+      "path": "src/pages/dashboard/_components/CatalogMerchandisingSettings.tsx",
+      "sha256": "a23f4a0b6b19adb7bb1491634353c1d3c01e49d62cbe3f1c660da712f57cfd5a"
+    },
+    {
+      "path": "src/pages/dashboard/_components/TodayAgendaCard.tsx",
+      "sha256": "09d8d6a59ecfefe5db24610b4437e535264f9537e2554328f44b4f5fb9e5491c"
+    },
+    {
+      "path": "src/pages/dashboard/_components/WidgetConfigPanel.tsx",
+      "sha256": "9322c279cd57c4ab8ab9b2a1078240f47a2a8e13a01ef305a38820f9f21a74ee"
+    },
+    {
+      "path": "src/pages/dashboard/page.tsx",
+      "sha256": "a565185b0d984a9a7d783d82cb9c4d57113a67bcc895eb5de10fd8f4b48dd64e"
+    },
+    {
+      "path": "src/pages/dashboard/usuarios/_components/OperatorRow.tsx",
+      "sha256": "6e7e1829ac23142d9e5453a0fda3732366258ff61471a01f7e6fd55888ab69fc"
+    },
+    {
+      "path": "src/pages/dashboard/usuarios/_components/RoleSelect.tsx",
+      "sha256": "c09a3ed8259ddf5774b7cce7feeb0da7fbbacb4dfcd39dde7bbf594e4aa0f0dd"
+    },
+    {
+      "path": "src/pages/dashboard/usuarios/_components/roleOptions.ts",
+      "sha256": "026c22fd5b9a0e71e7df4266723833aa4e128e7c1de23372c4c3dc3136246963"
+    },
+    {
+      "path": "src/pages/login/page.tsx",
+      "sha256": "bf8cbc06582cdbed8253ebc0e6f9d7cdab30b84ecd942dd5672ba256671c1949"
+    },
+    {
+      "path": "src/pages/whatsapp/page.tsx",
+      "sha256": "367c3abb80404e6f880e3a03ce7e0c58a97d6dc42afd946707b0c26c57229dfd"
+    }
+  ],
+  "released": [
+    {
+      "path": "src/assets/branding/alvorada-signature-horizontal-v2-dark.png",
+      "sha256": "a39dd351e0ad1ed72641c0ca108fe17857b78fa839d9bc023e8e875d952eb379"
+    },
+    {
+      "path": "src/assets/branding/alvorada-wordmark-v2-dark.png",
+      "sha256": "0cd76980e580b1dddc8e86dd6c50c6e9366d94ae85249bfe17594ae8064fb218"
+    },
+    {
+      "path": "docs/arquitetura/RDS-RondonIA-Design-System.md",
+      "sha256": "67990acc958b0f1951d9663c3e427cd69380f23307ab758f0b3bc7e2e1d15ac3"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-1024.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-1440.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-320.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-crop-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-01-metade1-ativa-sem-check-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-02-metade1-confirmada-metade2-ativa-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-active-half-05-metade1-reaberta-pendente-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-gate-fix-04-metade1-confirmada-metade2-ativa-sem-check-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml",
+        "docs/arquitetura/decisoes/referencias/README.md"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-gate-fix-05-ambas-confirmadas-sem-check-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-in-half-02-metade1-calabresa-sem-check-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-01-expandida-sem-duplicidade-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml",
+        "docs/arquitetura/decisoes/referencias/README.md"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-02-detalhe-superficie-sem-input-interno-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-search-gate-05-metade2-mesmo-padrao-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-summary-gate-01-metade1-confirmada-metade2-busca-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-summary-gate-03-busca-retraida-sem-residuo-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml",
+        "docs/arquitetura/decisoes/referencias/README.md"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-tone-tabs-01-metade1-ativa-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-builder-tone-tabs-02-metade1-confirmada-metade2-ativa-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-01-tipo-aberto-tamanho-abaixo-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-02-tipo-recolhido-tamanho-proximo-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-order-03-tamanho-aberto-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-selection-final-02-tipo-aberto-selecionada-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml",
+        "docs/arquitetura/decisoes/referencias/README.md",
+        "src/pages/catalog/_components/PizzaBuilder.contract.test.ts"
+      ]
+    },
+    {
+      "path": "docs/screenshots/m003-pizza-selection-final-06-tipo-recolhido-sem-cta-408.png",
+      "sources": [
+        "docs/arquitetura/decisoes/pizza.yaml",
+        "docs/arquitetura/decisoes/referencias/README.md",
+        "src/pages/catalog/_components/PizzaBuilder.contract.test.ts"
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "reason": "protegidos",
+      "files": [
+        "src/assets/branding/alvorada-wordmark-horizontal-v1-dark.png"
+      ]
+    },
+    {
+      "reason": "screenshots preservados",
+      "files": [
+        "docs/screenshots/catalog-real-migration-02-lanches-reais-408.png",
+        "docs/screenshots/catalog-real-migration-03-artesanais-reais-408.png",
+        "docs/screenshots/catalog-real-migration-05-pizzas-doces-408.png",
+        "docs/screenshots/catalog-real-migration-06-porcoes-408.png",
+        "docs/screenshots/catalog-real-migration-07-caldos-408.png",
+        "docs/screenshots/catalog-real-migration-08-bebidas-sucos-408.png",
+        "docs/screenshots/catalog-real-migration-09-bebidas-cervejas-408.png",
+        "docs/screenshots/catalog-real-migration-11-pizzas-builder-card-real-408.png",
+        "docs/screenshots/catalog-real-migration-12-pizzabuilder-sabores-reais-408.png",
+        "docs/screenshots/catalog-real-migration-13-builder-tamanho-real-408.png",
+        "docs/screenshots/catalog-real-migration-14-builder-sabores-reais-408.png",
+        "docs/screenshots/catalog-real-migration-16-pendentes-sem-preco-zero-bebidas-408.png",
+        "docs/screenshots/catalog-real-preview-01-param-pizzas-card-408.png",
+        "docs/screenshots/catalog-real-preview-03-metade1-sabores-408.png",
+        "docs/screenshots/catalog-real-preview-04-metade1-adicionais-408.png",
+        "docs/screenshots/catalog-real-preview-05-metade1-adicionais-abertos-408.png",
+        "docs/screenshots/catalog-real-preview-06-total-previa-metade1-408.png",
+        "docs/screenshots/catalog-real-preview-07-metade2-liberada-sem-heranca-408.png",
+        "docs/screenshots/catalog-real-preview-08-metade2-adicionais-408.png",
+        "docs/screenshots/catalog-real-preview-09-metade2-adicionais-abertos-sem-heranca-408.png",
+        "docs/screenshots/catalog-real-preview-10-metade2-adicional-selecionado-408.png",
+        "docs/screenshots/catalog-real-preview-12-total-da-previa-global-408.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1024-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1024-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1024-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1024-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1440-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1440-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1440-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-1440-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-320-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-320-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-320-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-320-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-408-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-408-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-408-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/HEAD-MENU-408-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1024-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1024-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1024-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1024-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1440-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1440-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1440-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-1440-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-320-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-320-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-320-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-320-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-408-closed.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-408-focus.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-408-hover.png",
+        "docs/screenshots/dashboardmenu-visual-audit/LOCAL-ELLIPSIS-408-open.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-1024.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-1440.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-320.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-408.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-comparativo-mobile.png",
+        "docs/screenshots/dashboardmenu-visual-audit/dashboardmenu-visual-audit-metrics.json",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-pw-chrome-test.png",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-test-2.png",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-test-3.png",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-test-4.png",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-test-5.png",
+        "docs/screenshots/dashboardmenu-visual-audit/harness-test.png",
+        "docs/screenshots/m003-catalog-compacto-01-padaria-presente-408.png",
+        "docs/screenshots/m003-catalog-compacto-02-linhas-alinhadas-408.png",
+        "docs/screenshots/m003-catalog-compacto-03-secundarias-abertas-408.png",
+        "docs/screenshots/m003-catalog-compacto-04-padaria-selecionada-408.png",
+        "docs/screenshots/m003-catalog-compacto-05-busca-expandida-sem-linha-408.png",
+        "docs/screenshots/m003-catalog-integrado-01-topo-busca-categorias-408.png",
+        "docs/screenshots/m003-catalog-integrado-02-secundarias-expandidas-408.png",
+        "docs/screenshots/m003-catalog-integrado-03-compacto-scroll-408.png",
+        "docs/screenshots/m003-catalog-integrado-04-busca-reaberta-408.png",
+        "docs/screenshots/m003-catalog-integrado-05-secundaria-ativa-408.png",
+        "docs/screenshots/m003-catalog-integrado-06-busca-digitada-scroll-408.png",
+        "docs/screenshots/m003-catalog-menu-01-expandida-equilibrada-408.png",
+        "docs/screenshots/m003-catalog-menu-02-compacta-equilibrada-408.png",
+        "docs/screenshots/m003-catalog-menu-03-secundarias-abertas-408.png",
+        "docs/screenshots/m003-catalog-menu-04-padaria-selecionada-408.png",
+        "docs/screenshots/m003-catalog-menu-integral-408.png",
+        "docs/screenshots/m003-catalog-menu-integral-ajustado-320.png",
+        "docs/screenshots/m003-catalog-menu-integral-ajustado-408.png",
+        "docs/screenshots/m003-catalog-refino-01-entrada-busca-aberta-sem-x-408.png",
+        "docs/screenshots/m003-catalog-refino-02-retracao-apos-rolagem-408.png",
+        "docs/screenshots/m003-catalog-refino-03-topo-ainda-retraido-408.png",
+        "docs/screenshots/m003-catalog-refino-04-reabertura-lupa-408.png",
+        "docs/screenshots/m003-catalog-refino-05-nova-retracao-408.png",
+        "docs/screenshots/m003-catalog-refino-06-texto-rolagem-aberta-408.png",
+        "docs/screenshots/m003-catalog-refino-07-limpar-mantem-aberta-408.png",
+        "docs/screenshots/m003-catalog-refino-08-rolagem-apos-limpar-retrai-408.png",
+        "docs/screenshots/m003-catalog-refino-09-secundarias-abertas-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-01-entrada-expandida-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-02-primeira-rolagem-retraida-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-03-topo-ainda-retraida-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-04-reabertura-manual-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-05-texto-durante-rolagem-408.png",
+        "docs/screenshots/m003-catalog-search-cycle-06-fechamento-compacto-408.png",
+        "docs/screenshots/m003-catalog-search-default-01-abertura-retraida-408.png",
+        "docs/screenshots/m003-catalog-search-default-02-topo-ainda-retraida-408.png",
+        "docs/screenshots/m003-catalog-search-default-03-busca-expandida-408.png",
+        "docs/screenshots/m003-catalog-search-default-04-busca-texto-rolagem-408.png",
+        "docs/screenshots/m003-catalog-search-default-05-retorno-retraida-408.png",
+        "docs/screenshots/m003-catalog-search-default-06-secundarias-compacto-408.png",
+        "docs/screenshots/m003-catalog-search-visual-01-entrada-centralizada-408.png",
+        "docs/screenshots/m003-catalog-search-visual-02-reaberta-manual-408.png",
+        "docs/screenshots/m003-catalog-search-visual-03-texto-x-408.png",
+        "docs/screenshots/m003-catalog-search-visual-04-compacto-intacto-408.png",
+        "docs/screenshots/m003-catalog-sticky-01-topo-header-busca-408.png",
+        "docs/screenshots/m003-catalog-sticky-02-rolado-header-compacto-408.png",
+        "docs/screenshots/m003-catalog-sticky-03-busca-destaque-imediato-408.png",
+        "docs/screenshots/m003-catalog-sticky-04-busca-focada-neutra-408.png",
+        "docs/screenshots/m003-comparativo-fonte-print-vs-atual.png",
+        "docs/screenshots/m003-header-aa-fechado-408.png",
+        "docs/screenshots/m003-header-aa-popover-408.png",
+        "docs/screenshots/m003-header-aa-popover-compacto-408.png",
+        "docs/screenshots/m003-m3-00-catalogo-408.png",
+        "docs/screenshots/m003-m3-01-obrigatorio-min-max-408.png",
+        "docs/screenshots/m003-m3-02-complemento-opcional-408.png",
+        "docs/screenshots/m003-m3-03-upgrade-total-408.png",
+        "docs/screenshots/m003-m3-04-pizza-tamanho-sabores-408.png",
+        "docs/screenshots/m003-m3-05-pizza-dois-sabores-media-408.png",
+        "docs/screenshots/m003-m3-06-validacao-sem-obrigatorio-408.png",
+        "docs/screenshots/m003-m3-07-resumo-total-atualizado-408.png",
+        "docs/screenshots/m003-m3-08-produto-sem-personalizacoes-408.png",
+        "docs/screenshots/m003-m3-ajuste-observacao-cta-408.png",
+        "docs/screenshots/m003-m3-ajuste-pizza-dois-sabores-408.png",
+        "docs/screenshots/m003-m3-ajuste-pizza-um-sabor-408.png",
+        "docs/screenshots/m003-m3-ajuste-pizza-um-sabor-corrigida-408.png",
+        "docs/screenshots/m003-m3-cardapio-408.png",
+        "docs/screenshots/m003-pizza-addons-01-catalogo-sem-addons-real-408.png",
+        "docs/screenshots/m003-pizza-addons-02-tipo-sem-addons-408.png",
+        "docs/screenshots/m003-pizza-addons-03-tamanho-aberto-408.png",
+        "docs/screenshots/m003-pizza-addons-04-metade1-busca-sem-addons-408.png",
+        "docs/screenshots/m003-pizza-addons-05-metade1-ajustes-sem-adicionais-408.png",
+        "docs/screenshots/m003-pizza-addons-06-metade2-sem-herdar-adicional-408.png",
+        "docs/screenshots/m003-pizza-addons-07-metade2-ajustes-sem-adicionais-408.png",
+        "docs/screenshots/m003-pizza-addons-08-sem-adicionais-globais-borda-408.png",
+        "docs/screenshots/m003-pizza-addons-09-pizza-atual-sem-adicionais-408.png",
+        "docs/screenshots/m003-pizza-border-01-borda-fechada-408.png",
+        "docs/screenshots/m003-pizza-border-02-borda-aberta-sem-duplicidade-408.png",
+        "docs/screenshots/m003-pizza-border-03-borda-aberta-sem-container-408.png",
+        "docs/screenshots/m003-pizza-border-04-borda-selecionada-recolhida-408.png",
+        "docs/screenshots/m003-pizza-builder-active-half-03-metade2-retirada-aberta-408.png",
+        "docs/screenshots/m003-pizza-builder-active-half-04-ambas-concluidas-editando-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-ajustes-01-preco-sem-tecnico-408.png",
+        "docs/screenshots/m003-pizza-builder-ajustes-02-retiradas-dois-sabores-408.png",
+        "docs/screenshots/m003-pizza-builder-ajustes-03-observacao-abaixo-retiradas-408.png",
+        "docs/screenshots/m003-pizza-builder-ajustes-04-pizza-atual-retiradas-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-borda-apos-metades-408.png",
+        "docs/screenshots/m003-pizza-builder-busca-fundida-metade-408.png",
+        "docs/screenshots/m003-pizza-builder-check-01-antes-confirmar-sem-check-408.png",
+        "docs/screenshots/m003-pizza-builder-check-02-metade1-confirmada-com-check-408.png",
+        "docs/screenshots/m003-pizza-builder-context-01-metade1-sabor-chevron-408.png",
+        "docs/screenshots/m003-pizza-builder-context-02-metade1-remover-fechado-408.png",
+        "docs/screenshots/m003-pizza-builder-context-03-metade1-retiradas-abertas-408.png",
+        "docs/screenshots/m003-pizza-builder-context-04-metade1-confirmada-metade2-sem-sabor-408.png",
+        "docs/screenshots/m003-pizza-builder-context-05-metade2-sabor-escolhido-408.png",
+        "docs/screenshots/m003-pizza-builder-context-06-metade1-compacta-nome-longo-408.png",
+        "docs/screenshots/m003-pizza-builder-context-07-metade1-reaberta-amarela-408.png",
+        "docs/screenshots/m003-pizza-builder-context-08-ambas-confirmadas-408.png",
+        "docs/screenshots/m003-pizza-builder-context-09-rodape-sem-encobrir-408.png",
+        "docs/screenshots/m003-pizza-builder-cta-respiro-metade-408.png",
+        "docs/screenshots/m003-pizza-builder-dna-reference-layout-408.png",
+        "docs/screenshots/m003-pizza-builder-dna-reference-layout-catupiry-408.png",
+        "docs/screenshots/m003-pizza-builder-dois-sabores-retirada-hierarquia-leve-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-01-metade1-ativa-metade2-neutra-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-02-busca-retraida-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-03-busca-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-04-produto-nome-curto-retirada-fechada-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-05-retiradas-abertas-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-06-retirada-marcada-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-07-pulso-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-08-metade2-ativa-pos-pulso-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-09-produto-nome-longo-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-10-pos-metades-borda-ou-adicionais-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-12-medicao-nome-metade-408.png",
+        "docs/screenshots/m003-pizza-builder-final-dna-13-pizza-atual-rodape-408.png",
+        "docs/screenshots/m003-pizza-builder-fonte-alternativa-resumos-408.png",
+        "docs/screenshots/m003-pizza-builder-fonte-dna-print-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-01-metade1-ativa-elevacao-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-02-metade1-calabresa-antes-confirmar-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-02b-metade1-confirmada-alterar-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-03-metade2-ativa-elevacao-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-04-metade2-frango-antes-confirmar-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-04b-metade1-edicao-pendente-amarela-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-05-busca-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-05-pizza-atual-ambas-confirmadas-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-06-busca-recolhida-lupa-direita-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-07-busca-reaberta-lupa-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-08-busca-texto-rolagem-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-09-quer-retirar-aberto-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-11-confirmacao-saida-voltar-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-cace-12-rodape-sem-encobrir-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-fix-01-busca-expandida-sem-duplicidade-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-fix-02-busca-retraida-escolher-lupa-408.png",
+        "docs/screenshots/m003-pizza-builder-gate-fix-03-sabor-escolhido-chevron-408.png",
+        "docs/screenshots/m003-pizza-builder-h1-refino-01-tipo-nao-escolhido-408.png",
+        "docs/screenshots/m003-pizza-builder-h1-refino-02-tipo-selecionado-408.png",
+        "docs/screenshots/m003-pizza-builder-h1-refino-03-etapa-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-header-dna-refinado-408.png",
+        "docs/screenshots/m003-pizza-builder-header-refinado-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-01-metade1-escolher-sabor-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-03-metade1-confirmada-metade2-ativa-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-04-metade2-frango-sem-check-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-05-ambas-confirmadas-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-06-nome-longo-reticencias-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-07-metade1-reaberta-amarela-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-08a-remover-fechado-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-08b-remover-aberto-408.png",
+        "docs/screenshots/m003-pizza-builder-in-half-09-rodape-sem-encobrir-408.png",
+        "docs/screenshots/m003-pizza-builder-ingredientes-compactos-408.png",
+        "docs/screenshots/m003-pizza-builder-lupa-campo-expandido-408.png",
+        "docs/screenshots/m003-pizza-builder-metade-chevron-proximo-nome-408.png",
+        "docs/screenshots/m003-pizza-builder-metade-confirmar-menor-408.png",
+        "docs/screenshots/m003-pizza-builder-metade-nome-longo-expandido-408.png",
+        "docs/screenshots/m003-pizza-builder-metade1-opcoes-refinadas-408.png",
+        "docs/screenshots/m003-pizza-builder-metade1-opcoes-refinadas-final-408.png",
+        "docs/screenshots/m003-pizza-builder-metade1-painel-sim-nao-408.png",
+        "docs/screenshots/m003-pizza-builder-metade1-pizza-escolhida-corrigido-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-01-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-02-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-03-retiradas-separadas-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-04-chips-normal-retirado-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-05-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-06-pizza-atual-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-abas-google-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-abas-google-final-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-ajuste-altura-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-ajuste-altura-expandida-408x430.png",
+        "docs/screenshots/m003-pizza-builder-metades-ajuste-altura-retraida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-ajuste-altura-retraida-408x430.png",
+        "docs/screenshots/m003-pizza-builder-metades-ajuste-altura-retraida-lista-408x430.png",
+        "docs/screenshots/m003-pizza-builder-metades-anexas-01-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-anexas-02-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-anexas-03-metade1-compacta-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-anexas-04-metade2-compacta-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-apos-tamanho-corrigido-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-baixas-aberta-sem-linhas-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-baixas-retraida-sem-linhas-430h.png",
+        "docs/screenshots/m003-pizza-builder-metades-busca-aberta-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-busca-fundida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-busca-retraida-lupa-esquerda-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-busca-retraida-lupa-esquerda-430h.png",
+        "docs/screenshots/m003-pizza-builder-metades-campos-premium-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-compactas-busca-aberta-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-compactas-retraida-sem-sublinhado-430h.png",
+        "docs/screenshots/m003-pizza-builder-metades-compactas-sem-sublinhado-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-contraste-expandida-408x430.png",
+        "docs/screenshots/m003-pizza-builder-metades-contraste-retraida-408x430.png",
+        "docs/screenshots/m003-pizza-builder-metades-e-remocao-padronizadas-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-01-metade1-busca-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-02-metade1-ajustes-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-03-metade2-busca-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-04-busca-digitada-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-05-compacta-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-06-compacta-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-07-final-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-integradas-08-final-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-largura-adaptativa-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-largura-adaptativa-final-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-01-metade1-vazia-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-02-metade1-escolhida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-03-metade2-liberada-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-04-metade2-escolhida-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-05-metade1-vazia-limpa-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-06-metade1-escolhida-limpa-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-premium-07-metade2-liberada-limpa-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-print-01-metade1-barra-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-print-02-metade2-barra-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-print-03-final-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-print-04-final-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-respiro-lista-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-retraida-sem-sobrelinhas-430h.png",
+        "docs/screenshots/m003-pizza-builder-metades-scrollfix-01-topo-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-scrollfix-02-lista-rolada-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-topline-busca-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-ultracompactas-aberta-408.png",
+        "docs/screenshots/m003-pizza-builder-metades-ultracompactas-retraida-430h.png",
+        "docs/screenshots/m003-pizza-builder-poppins-carregada-corrigida-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-after-size-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-list-01-tipo-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-list-02-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-metade1-limpa-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-rework-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-rework-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-size-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-premium-tipo-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-01-tipo-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-02-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-03-sabor1-busca-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-04-sabor1-ok-sabor2-liberado-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-05-sabor2-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-06-borda-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-07-pizza-atual-recolhida-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-08-pizza-atual-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-09-revisao-quantidade-408.png",
+        "docs/screenshots/m003-pizza-builder-progressivo-10-cta-total-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-01-tipo-sem-etapa-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-02-linhas-compactas-globais-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-03-metade1-ativa-metade2-neutra-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-04-busca-retraida-metade-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-05-busca-expandida-lupa-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-06-retiradas-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-07-pulso-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-08-edicao-metade1-amarela-408.png",
+        "docs/screenshots/m003-pizza-builder-reconcile-09-revisao-pizza-atual-fixa-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-01-metade1-escolha-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-02-metade1-retiradas-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-03-metade1-confirmada-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-04-metade2-retiradas-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-05-metades-confirmadas-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-06-borda-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-07-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-08-pizza-atual-recolhida-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-09-pizza-atual-expandida-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-10-revisao-rodape-completo-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-11-tela-longa-sem-conteudo-escondido-408.png",
+        "docs/screenshots/m003-pizza-builder-refactor-12-cabecalho-backdrop-408.png",
+        "docs/screenshots/m003-pizza-builder-reference-before-open-408.png",
+        "docs/screenshots/m003-pizza-builder-reference-layout-408.png",
+        "docs/screenshots/m003-pizza-builder-reference-layout-after-size-408.png",
+        "docs/screenshots/m003-pizza-builder-refino-final-01-tipo-check-premium-408.png",
+        "docs/screenshots/m003-pizza-builder-refino-final-02-tamanho-check-premium-408.png",
+        "docs/screenshots/m003-pizza-builder-refino-final-03-metades-chevron-408.png",
+        "docs/screenshots/m003-pizza-builder-remover-ingredientes-opcional-408.png",
+        "docs/screenshots/m003-pizza-builder-retirada-hierarquia-leve-408.png",
+        "docs/screenshots/m003-pizza-builder-search-gate-03-retraida-escolher-lupa-408.png",
+        "docs/screenshots/m003-pizza-builder-search-gate-04-sabor-chevon-sem-lupa-408.png",
+        "docs/screenshots/m003-pizza-builder-size-clean-01-tamanho-sem-p-sem-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-size-clean-02-observacao-aberta-manual-408.png",
+        "docs/screenshots/m003-pizza-builder-size-clean-03-retorno-tamanho-apos-fechar-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-size-clean-04-metade1-apos-tamanho-408.png",
+        "docs/screenshots/m003-pizza-builder-size-clean-05-revisar-somente-pronto-408.png",
+        "docs/screenshots/m003-pizza-builder-size-compact-premium-408.png",
+        "docs/screenshots/m003-pizza-builder-size-segmented-premium-408.png",
+        "docs/screenshots/m003-pizza-builder-size-segmented-premium-final-408.png",
+        "docs/screenshots/m003-pizza-builder-summary-gate-02-metade2-confirmada-metade1-ativa-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-01-metade1-ativa-metade2-bloqueada-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-02-escolha-sabor-metade1-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-03-acordeao-retirada-fechado-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-04-acordeao-aberto-opcoes-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-05-metade1-confirmada-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-06-transicao-destaque-metade2-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-07-metade2-ativa-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-08-ambas-metades-concluidas-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-09-etapa-borda-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-10-etapa-observacao-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-11-cabecalho-progresso-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-12-confirmacao-saida-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-13-revisao-rodape-completo-408.png",
+        "docs/screenshots/m003-pizza-builder-tabs-14-tela-longa-sem-conteudo-escondido-408.png",
+        "docs/screenshots/m003-pizza-builder-tamanho-opcoes-com-ponto-408.png",
+        "docs/screenshots/m003-pizza-builder-tipo-tamanho-compactos-refinados-408.png",
+        "docs/screenshots/m003-pizza-builder-tipo-tamanho-compactos-refinados-corrigido-408.png",
+        "docs/screenshots/m003-pizza-builder-tipo-tamanho-refinado-408.png",
+        "docs/screenshots/m003-pizza-builder-tone-tabs-03-metade2-ativa-busca-408.png",
+        "docs/screenshots/m003-pizza-builder-tone-tabs-04-metade2-retirada-aberta-408.png",
+        "docs/screenshots/m003-pizza-builder-tone-tabs-05-ambas-confirmadas-editando-408.png",
+        "docs/screenshots/m003-pizza-builder-tone-tabs-06-edicao-pendente-amarela-408.png",
+        "docs/screenshots/m003-pizza-builder-ux-premium-01-tipo-segmentado-408.png",
+        "docs/screenshots/m003-pizza-builder-ux-premium-02-tamanho-segmentado-408.png",
+        "docs/screenshots/m003-pizza-builder-ux-premium-03-metade1-ingredientes-lista-408.png",
+        "docs/screenshots/m003-pizza-buttons-01-montar-leve-408.png",
+        "docs/screenshots/m003-pizza-card-01-estado-inicial-tipo-408.png",
+        "docs/screenshots/m003-pizza-card-02-salgada-escolher-tamanho-408.png",
+        "docs/screenshots/m003-pizza-card-03-doce-escolher-tamanho-408.png",
+        "docs/screenshots/m003-pizza-card-04-salgada-m-cta-ativo-408.png",
+        "docs/screenshots/m003-pizza-card-05-doce-g-cta-ativo-408.png",
+        "docs/screenshots/m003-pizza-card-06-comparacao-card-comum-408.png",
+        "docs/screenshots/m003-pizza-card-07-builder-salgada-m-408.png",
+        "docs/screenshots/m003-pizza-card-clean-preco-minimo-408.png",
+        "docs/screenshots/m003-pizza-card-espacamento-final-408.png",
+        "docs/screenshots/m003-pizza-card-hierarquia-final-408.png",
+        "docs/screenshots/m003-pizza-card-imagem-realista-408.png",
+        "docs/screenshots/m003-pizza-card-mg-disponiveis-408.png",
+        "docs/screenshots/m003-pizza-card-monte-sua-pizza-408.png",
+        "docs/screenshots/m003-pizza-card-sem-truncamento-408.png",
+        "docs/screenshots/m003-pizza-card-simple-01-card-especial-408.png",
+        "docs/screenshots/m003-pizza-card-simple-02-comparacao-card-comum-408.png",
+        "docs/screenshots/m003-pizza-card-simple-03-builder-aberto-408.png",
+        "docs/screenshots/m003-pizza-card-simple-04-sem-descricao-truncada-408.png",
+        "docs/screenshots/m003-pizza-card-subtitulo-voce-escolhe-408.png",
+        "docs/screenshots/m003-pizza-etapas-01-inicial-1-sabor-408.png",
+        "docs/screenshots/m003-pizza-etapas-02-inicial-2-sabores-408.png",
+        "docs/screenshots/m003-pizza-etapas-03-relacao-completa-408.png",
+        "docs/screenshots/m003-pizza-etapas-04-montar-card-sabor1-408.png",
+        "docs/screenshots/m003-pizza-etapas-05-comecar-sem-sabor-408.png",
+        "docs/screenshots/m003-pizza-filtros-01-todas-408.png",
+        "docs/screenshots/m003-pizza-filtros-02-salgadas-408.png",
+        "docs/screenshots/m003-pizza-filtros-03-doces-408.png",
+        "docs/screenshots/m003-pizza-filtros-04-card-especial-2-sabores-408.png",
+        "docs/screenshots/m003-pizza-filtros-05-card-comum-modo-1-sabor-408.png",
+        "docs/screenshots/m003-pizza-filtros-06-card-especial-modo-2-sem-sabor-408.png",
+        "docs/screenshots/m003-pizza-final-01-abertura-busca-retraida-408.png",
+        "docs/screenshots/m003-pizza-final-02-busca-aberta-lupa-408.png",
+        "docs/screenshots/m003-pizza-final-03-card-a-partir-de-408.png",
+        "docs/screenshots/m003-pizza-final-04-titulos-salgadas-doces-408.png",
+        "docs/screenshots/m003-pizza-final-05-equilibrio-salgadas-doces-408.png",
+        "docs/screenshots/m003-pizza-half-visual-01-metade1-ativa-antes-confirmacao-408.png",
+        "docs/screenshots/m003-pizza-half-visual-02-metade1-confirmada-metade2-ativa-408.png",
+        "docs/screenshots/m003-pizza-half-visual-03-metade2-retirar-aberto-408.png",
+        "docs/screenshots/m003-pizza-half-visual-04-metade-indisponivel-408.png",
+        "docs/screenshots/m003-pizza-half-visual-05-edicao-pendente-amarela-408.png",
+        "docs/screenshots/m003-pizza-half-visual-06-comparacao-antes-depois-408.png",
+        "docs/screenshots/m003-pizza-journey-01-relacao-pizzas-408.png",
+        "docs/screenshots/m003-pizza-journey-02-escolha-um-dois-sabores-408.png",
+        "docs/screenshots/m003-pizza-journey-03-monte-um-sabor-408.png",
+        "docs/screenshots/m003-pizza-journey-04-dois-sabores-antes-sabor1-408.png",
+        "docs/screenshots/m003-pizza-journey-05-sabor1-sabor2-habilitado-408.png",
+        "docs/screenshots/m003-pizza-journey-06-lista-sabores-408.png",
+        "docs/screenshots/m003-pizza-journey-07-escolha-borda-408.png",
+        "docs/screenshots/m003-pizza-journey-08-pizza-atual-recolhida-408.png",
+        "docs/screenshots/m003-pizza-journey-09-pizza-atual-expandida-408.png",
+        "docs/screenshots/m003-pizza-journey-10-total-media-arredondada-408.png",
+        "docs/screenshots/m003-pizza-journey-11-produto-comum-productsheet-408.png",
+        "docs/screenshots/m003-pizza-journey-12-ajuste-opcoes-montar-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-01-personalizada-imagem-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-02-tipo-durante-pulso-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-03-tipo-apos-pulso-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-04-tamanho-durante-pulso-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-05-metade1-durante-ativacao-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-06-metade1-ativa-apos-pulso-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-07-metade2-durante-liberacao-408.png",
+        "docs/screenshots/m003-pizza-nonconformity-08-metade2-ativa-apos-pulso-408.png",
+        "docs/screenshots/m003-pizza-observacao-01-aberta-concluir-408.png",
+        "docs/screenshots/m003-pizza-observacao-02-concluida-preenchida-408.png",
+        "docs/screenshots/m003-pizza-observacao-03-reaberta-texto-preservado-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-01-vazia-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-02-preenchida-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-03-expandida-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-04-recolhida-texto-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-05-concluir-abaixo-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-06-linha-preenchida-408.png",
+        "docs/screenshots/m003-pizza-observacao-compacta-07-proxima-rodape-408.png",
+        "docs/screenshots/m003-pizza-order-03-sabores-apos-tamanho-408.png",
+        "docs/screenshots/m003-pizza-order-04-borda-apos-sabores-408.png",
+        "docs/screenshots/m003-pizza-order-04-sabores-apos-tamanho-408.png",
+        "docs/screenshots/m003-pizza-personalizada-imagem-01-card-408.png",
+        "docs/screenshots/m003-pizza-refinement-01-tipo-pulso-comum-408.png",
+        "docs/screenshots/m003-pizza-refinement-02-tipo-selecionado-pos-pulso-408.png",
+        "docs/screenshots/m003-pizza-refinement-03-tamanho-pulso-comum-408.png",
+        "docs/screenshots/m003-pizza-refinement-04-tamanho-selecionado-pos-pulso-408.png",
+        "docs/screenshots/m003-pizza-refinement-05-borda-selecionada-408.png",
+        "docs/screenshots/m003-pizza-refinement-06-liberacao-metade2-pulso-408.png",
+        "docs/screenshots/m003-pizza-refinement-07-metade2-ativa-pos-pulso-408.png",
+        "docs/screenshots/m003-pizza-refinement-08-observacao-tipografia-408.png",
+        "docs/screenshots/m003-pizza-refinement-09-observacao-preenchida-cta-revisar-408.png",
+        "docs/screenshots/m003-pizza-refinement-10-revisao-cta-adicionar-408.png",
+        "docs/screenshots/m003-pizza-refinement-11-card-personalizada-imagem-408.png",
+        "docs/screenshots/m003-pizza-refinement-12-comparacao-personalizada-card-comum-408.png",
+        "docs/screenshots/m003-pizza-refino-01-card-hierarquia-408.png",
+        "docs/screenshots/m003-pizza-refino-02-comparacao-card-comum-408.png",
+        "docs/screenshots/m003-pizza-refino-03-secao-salgadas-408.png",
+        "docs/screenshots/m003-pizza-refino-04-secao-doces-408.png",
+        "docs/screenshots/m003-pizza-refino-05-salgadas-doces-juntas-408.png",
+        "docs/screenshots/m003-pizza-secoes-personalizada-408.png",
+        "docs/screenshots/m003-pizza-section-colors-01-personalizada-salgadas-408.png",
+        "docs/screenshots/m003-pizza-section-colors-02-salgadas-doces-408.png",
+        "docs/screenshots/m003-pizza-selection-square-01-tipo-tamanho-408.png",
+        "docs/screenshots/m003-pizza-selection-square-02-borda-408.png",
+        "docs/screenshots/m003-pizza-type-gap-01-tipo-aberto-respiro-408.png",
+        "docs/screenshots/m003-pizza-type-size-01-tipo-fechado-408.png",
+        "docs/screenshots/m003-pizza-type-size-02-tipo-aberto-sem-duplicidade-408.png",
+        "docs/screenshots/m003-pizza-type-size-03-tipo-selecionado-recolhido-408.png",
+        "docs/screenshots/m003-pizza-type-size-04-tamanho-fechado-408.png",
+        "docs/screenshots/m003-pizza-type-size-05-tamanho-aberto-sem-duplicidade-408.png",
+        "docs/screenshots/m003-pizza-type-size-06-tamanho-selecionado-recolhido-408.png",
+        "docs/screenshots/m003-pizza-ux-01-pizzas-sem-filtros-408.png",
+        "docs/screenshots/m003-pizza-ux-02-card-2-sabores-sem-contador-408.png",
+        "docs/screenshots/m003-pizza-ux-03-secoes-salgadas-doces-408.png",
+        "docs/screenshots/m003-pizza-ux-04-busca-global-partindo-lanches-408.png",
+        "docs/screenshots/m003-pizza-ux-05-busca-global-partindo-pizzas-408.png",
+        "docs/screenshots/m003-pizza-ux-06-limpeza-restaura-pizzas-408.png",
+        "docs/screenshots/m003-pizza-ux-07-sem-bloco-introdutorio-408.png",
+        "docs/screenshots/m003-pizza-ux-08-card-especial-final-408.png"
+      ]
+    },
+    {
+      "reason": "pnpm preservado fora do pacote npm",
+      "files": [
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml"
+      ]
+    },
+    {
+      "reason": "imagem substituida preservada",
+      "files": [
+        "public/catalog/lanches/bauru-v1.jpg"
+      ]
+    }
+  ],
+  "validation": {
+    "npm_ci": {
+      "status": "passed",
+      "installedPackages": 441,
+      "node": "v24.19.0",
+      "npm": "10.9.4",
+      "command": "npm ci --no-audit --no-fund",
+      "log": "%TEMP%/alvorada-release223-npm-ci.log"
+    },
+    "manifests": {
+      "status": "passed",
+      "unchanged": true
+    },
+    "lint": {
+      "status": "passed",
+      "errors": 0,
+      "warnings": 0,
+      "command": "npm run lint -- --max-warnings 0",
+      "log": "%TEMP%/alvorada-release223-clean-lint.log"
+    },
+    "tests": {
+      "status": "passed",
+      "tests": 387,
+      "files": 18,
+      "log": "%TEMP%/alvorada-release223-clean-tests.log"
+    },
+    "build": {
+      "status": "passed",
+      "command": "npm run build",
+      "log": "%TEMP%/alvorada-release223-clean-build.log",
+      "warnings": [
+        "bundle acima de 1 MB"
+      ]
+    },
+    "isolatedGuards": {
+      "status": "passed",
+      "commands": [
+        "npm run guard:decisions",
+        "npm run guard:catalog",
+        "npm run guard:ui"
+      ]
+    },
+    "workspaceGuards": {
+      "status": "passed",
+      "command": "npm run guard:all",
+      "log": "%TEMP%/alvorada-release223-workspace-guards.log"
+    },
+    "diff": {
+      "status": "passed",
+      "command": "git diff --check"
+    },
+    "versions": [
+      {
+        "name": "react",
+        "clean": "19.2.7",
+        "locked": "19.2.7",
+        "currentPreserved": "19.3.0"
+      },
+      {
+        "name": "react-dom",
+        "clean": "19.2.7",
+        "locked": "19.2.7",
+        "currentPreserved": "19.3.0"
+      },
+      {
+        "name": "vitest",
+        "clean": "4.1.10",
+        "locked": "4.1.10",
+        "currentPreserved": "4.1.11"
+      },
+      {
+        "name": "eslint",
+        "clean": "9.39.4",
+        "locked": "9.39.4",
+        "currentPreserved": "9.39.5"
+      },
+      {
+        "name": "typescript",
+        "clean": "5.9.3",
+        "locked": "5.9.3",
+        "currentPreserved": "5.9.3"
+      },
+      {
+        "name": "vite",
+        "clean": "7.3.6",
+        "locked": "7.3.6",
+        "currentPreserved": "7.3.6"
+      }
+    ],
+    "authorization": {
+      "staging": true,
+      "commit": true,
+      "push": false,
+      "source": "docs/arquitetura/decisoes/DEC-CATALOGO-223-fonte.md#dec-catalogo-224"
+    }
+  },
+  "proposed_commit": {
+    "title": "feat(catalog): consolida catálogo e configurações aprovadas",
+    "body": "Consolida o catálogo público, personalização dos produtos, imagens aprovadas, identificação do cliente e ajustes de apresentação e configurações do gerente. Inclui contratos, fontes das decisões, dependências de branding/design necessárias e limpeza técnica verificada.\n\nValidação: instalação npm limpa pelo lockfile; lint sem erros ou avisos; 387 testes em 18 arquivos; build TypeScript/Vite e guards aprovados."
+  },
+  "summary": {
+    "codigo_dados": {
+      "count": 60
+    },
+    "configuracao_governanca": {
+      "count": 9
+    },
+    "documentacao": {
+      "count": 42
+    },
+    "imagens": {
+      "count": 65
+    },
+    "evidencias": {
+      "count": 22
+    }
+  },
+  "preparation_decision_id": "DEC-CATALOGO-223",
+  "authorization": {
+    "question": "Autoriza o staging e o commit local desse pacote?",
+    "answer": "autorizo",
+    "approved_manifest_sha256": "5661abc633295610a539178cef88f9d8fe614c2c3b21268e05c43707e9f72ceb",
+    "approved_file_count": 198,
+    "metadata_only_changes": [
+      ".codex/current-task.yaml",
+      "docs/arquitetura/decisoes/pizza.yaml",
+      "docs/arquitetura/decisoes/DEC-CATALOGO-223-fonte.md",
+      "docs/arquitetura/Projeto/COMMIT-CATALOGO-221.md",
+      "docs/arquitetura/Projeto/COMMIT-CATALOGO-223.json"
+    ],
+    "pre_commit_baseline_archive": "C:\\Users\\aiste\\AppData\\Local\\Temp\\alvorada-commit224-before-1791117133570\\guard-baseline-224-precommit.json",
+    "post_commit_baseline_rollover": "Capturar somente apos comparar arquivos e blobs com a referencia anterior; conservar baseline anterior e prova externa. Nenhum guard sera alterado."
+  }
+}

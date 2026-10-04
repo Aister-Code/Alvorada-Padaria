@@ -1,5 +1,5 @@
 ﻿import { Check, ChevronDown, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils.ts";
 
 type ConfigField = {
@@ -57,14 +57,14 @@ export default function WidgetConfigPanel({ title, open, fields, onClose }: Prop
     setConfirmClose(false);
   }, [open, title, fields]);
 
-  const requestClose = () => {
+  const requestClose = useCallback(() => {
     if (saveState === "saving") return;
     if (dirty) {
       setConfirmClose(true);
       return;
     }
     onClose();
-  };
+  }, [saveState, dirty, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +74,7 @@ export default function WidgetConfigPanel({ title, open, fields, onClose }: Prop
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [dirty, open, saveState]);
+  }, [dirty, open, saveState, requestClose]);
 
   if (!open) return null;
 

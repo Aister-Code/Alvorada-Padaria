@@ -4,7 +4,7 @@ import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
 import { toast } from "sonner";
 import { KeyRound, Pencil, ToggleLeft, ToggleRight } from "lucide-react";
-import { roleLabel } from "./RoleSelect.tsx";
+import { roleLabel } from "./roleOptions.ts";
 import { cn } from "@/lib/utils.ts";
 import type { Doc } from "@/convex/_generated/dataModel.d.ts";
 

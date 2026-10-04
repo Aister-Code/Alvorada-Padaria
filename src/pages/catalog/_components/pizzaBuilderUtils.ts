@@ -23,12 +23,7 @@ export type PizzaFlavorChoice = Pick<
 };
 
 export type PizzaBuilderRequirement =
-  | "type"
-  | "size"
-  | "flavor1"
-  | "flavor2"
-  | "border"
-  | "complete";
+  "type" | "size" | "flavor1" | "flavor2" | "border" | "complete";
 
 export type PizzaBuilderUiStep =
   | Exclude<PizzaBuilderRequirement, "complete">
@@ -104,13 +99,11 @@ export const defaultPizzaConfiguration = {
   pricingPolicy: "media_arredondada_050" as const,
 };
 
-export function getPizzaKey(
-  flavor: {
-    _id?: string;
-    documentKey?: string;
-    name: string;
-  },
-) {
+export function getPizzaKey(flavor: {
+  _id?: string;
+  documentKey?: string;
+  name: string;
+}) {
   return flavor.documentKey ?? flavor._id ?? flavor.name;
 }
 
@@ -155,21 +148,23 @@ export function getPizzaBuilderRequirement({
   if (!size) return "size";
   if (!flavor1) return "flavor1";
   if (mode === "double" && !flavor2) return "flavor2";
-  if (!border || getPizzaBorderPrice(border) === undefined) return "border";
+  if (border && getPizzaBorderPrice(border) === undefined) return "border";
   return "complete";
 }
 
-export function getPizzaBuilderStepOrder(mode: PizzaMode): PizzaBuilderUiStep[] {
+export function getPizzaBuilderStepOrder(
+  mode: PizzaMode,
+): PizzaBuilderUiStep[] {
   return mode === "double"
     ? [
         "type",
         "size",
+        "border",
         "flavor1",
         "flavor1Adjust",
         "flavor2",
         "flavor2Adjust",
         "addons",
-        "border",
         "observation",
       ]
     : ["size", "flavor1", "flavor1Adjust", "addons", "border", "observation"];
@@ -191,7 +186,8 @@ export function getPizzaProgressStage(step: PizzaBuilderUiStep): {
   }
   if (step === "addons") return { index: 4, label: "Adicionais" };
   if (step === "border") return { index: 5, label: "Borda" };
-  if (step === "observation") return { index: 6, label: "Observa\u00e7\u00e3o" };
+  if (step === "observation")
+    return { index: 6, label: "Observa\u00e7\u00e3o" };
   return { index: 6, label: "Observa\u00e7\u00e3o" };
 }
 export function getPizzaRemovalCountLabel(count: number) {
@@ -230,7 +226,6 @@ export function getPizzaCurrentSummaryStatus({
 export function getPizzaPrimaryActionLabel({
   step,
   total,
-  readyForObservation = false,
 }: {
   step: PizzaBuilderUiStep;
   total?: number;
@@ -242,13 +237,12 @@ export function getPizzaPrimaryActionLabel({
   if (step === "flavor1Adjust") return "Confirmar Metade 1";
   if (step === "flavor2") return "Escolha a Metade 2";
   if (step === "flavor2Adjust") return "Confirmar Metade 2";
-  if (step === "border")
-    return readyForObservation ? "Escolha a borda" : "Escolha a borda";
+  if (step === "border") return "Continuar";
   if (step === "addons") return "Escolha os adicionais";
-  if (step === "observation") return "Adicionar";
+  if (step === "observation") return "Incluir";
   return total !== undefined
-    ? `Adicionar · ${total.toFixed(2).replace(".", ",")}`
-    : "Adicionar";
+    ? `Incluir · R$ ${total.toFixed(2).replace(".", ",")}`
+    : "Incluir";
 }
 export function canExitPizzaBuilderWithoutConfirmation({
   flavorKind,
@@ -265,11 +259,12 @@ export function canExitPizzaBuilderWithoutConfirmation({
   border?: PizzaBorderChoice | null;
   observation?: string;
 }) {
-  return !flavorKind && !size && !flavor1 && !flavor2 && !border && !observation;
+  return (
+    !flavorKind && !size && !flavor1 && !flavor2 && !border && !observation
+  );
 }
 
 export function shouldShowPizzaQuantity({
-  step,
   complete,
 }: {
   step: PizzaBuilderUiStep;
@@ -461,7 +456,8 @@ export function getPizzaAddonSelectedItems<
       .map((item) => ({
         group,
         item,
-        quantity: selected[item.documentKey ?? item.name ?? item._id ?? ""] ?? 0,
+        quantity:
+          selected[item.documentKey ?? item.name ?? item._id ?? ""] ?? 0,
       }))
       .filter((selection) => selection.quantity > 0),
   );
@@ -484,8 +480,7 @@ export function getPizzaCompletionState({
   if (!flavor1) return { complete: false, reason: "Escolha o sabor 1" };
   if (mode === "double" && !flavor2)
     return { complete: false, reason: "Escolha o sabor 2" };
-  if (!border) return { complete: false, reason: "Escolha a borda" };
-  if (getPizzaBorderPrice(border) === undefined)
+  if (border && getPizzaBorderPrice(border) === undefined)
     return { complete: false, reason: "Borda indisponivel" };
   return { complete: true, reason: null };
 }

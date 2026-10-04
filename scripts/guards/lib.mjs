@@ -80,7 +80,7 @@ export function parseDecisions(filePath = "docs/arquitetura/decisoes/pizza.yaml"
     const line = rawLine.replace(/\s+#.*$/, "");
     if (!line.trim()) continue;
 
-    const start = line.match(/^  - id:\s*(.*)$/);
+    const start = line.match(/^ {2}- id:\s*(.*)$/);
     if (start) {
       current = { id: stripQuotes(start[1]) };
       decisions.push(current);
@@ -90,7 +90,7 @@ export function parseDecisions(filePath = "docs/arquitetura/decisoes/pizza.yaml"
 
     if (!current) continue;
 
-    const key = line.match(/^    ([a-zA-Z0-9_-]+):\s*(.*)$/);
+    const key = line.match(/^ {4}([a-zA-Z0-9_-]+):\s*(.*)$/);
     if (key) {
       const [, name, value] = key;
       currentArray = null;
@@ -105,7 +105,7 @@ export function parseDecisions(filePath = "docs/arquitetura/decisoes/pizza.yaml"
       continue;
     }
 
-    const item = line.match(/^      -\s*(.*)$/);
+    const item = line.match(/^ {6}-\s*(.*)$/);
     if (item && currentArray) {
       current[currentArray].push(stripQuotes(item[1]));
     }

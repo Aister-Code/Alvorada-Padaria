@@ -66,7 +66,7 @@ export default function LoginPage({ onOperatorLogin }: Props) {
     ensureSystemOps().catch(() => {});
     // Auto-focus no primeiro campo conforme RIA-MISSION-001
     userRef.current?.focus();
-  }, [seedOps]);
+  }, [seedOps, ensureSystemOps]);
 
   useEffect(() => {
     if (showResetModal) {

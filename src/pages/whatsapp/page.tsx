@@ -23,7 +23,6 @@ import {
   History,
   Heart,
   Hourglass,
-  Image as ImageIcon,
   Images,
   Inbox,
   MessageCircle,
@@ -261,12 +260,7 @@ const priorityClasses = {
   critical: "bg-red-700",
 };
 
-const priorityBorderClasses = {
-  info: "border-emerald-600/70 dark:border-emerald-300/75",
-  attention: "border-amber-600/75 dark:border-amber-300/85",
-  important: "border-red-600/80 dark:border-red-200/90",
-  critical: "border-red-700/85 dark:border-red-300/90",
-};
+
 
 const priorityTimerColors = {
   info: "#10b981",
@@ -904,15 +898,7 @@ function channelVisual(conversation: WhatsAppConversation) {
   return channelVisuals.whatsapp;
 }
 
-function displayUnit(unit: string) {
-  return unit
-    .split(/([\s-])/)
-    .map((part) => {
-      if (part === " " || part === "-") return part;
-      return part.charAt(0).toUpperCase() + part.slice(1);
-    })
-    .join("");
-}
+
 
 function getAuthorizedOperationalModes(role: string) {
   if (role === "gerente" || role === "superadmin") {
@@ -1082,49 +1068,7 @@ function CommunicationSummaryPanel({
   );
 }
 
-function ContextualMenuPopover({
-  activeTab,
-  onAction,
-  onClose,
-}: {
-  activeTab: AtendimentoTab;
-  onAction: (label: string) => void;
-  onClose: () => void;
-}) {
-  return (
-    <div className="fixed right-3 top-14 z-40 w-64 rounded-2xl bg-[#685c20] p-2 text-[#fff4e8] dark:bg-[#f3c4a2] dark:text-[#685c20]">
-      <div className="mb-1 flex items-center justify-between px-2 py-1">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-current/62">
-          {activeTab === "conversas" ? "Conversas" : activeTab === "pedidos" ? "Pedidos" : activeTab === "clientes" ? "Clientes" : "Agenda"}
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="cursor-pointer rounded-full p-1 text-current/70 hover:text-current"
-          aria-label="Fechar menu contextual"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="space-y-1">
-        {contextualMenu[activeTab].map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => {
-              onAction(item);
-              onClose();
-            }}
-            className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-current/84 hover:bg-white/8 dark:hover:bg-[#685c20]/8"
-          >
-            {item}
-            <ChevronRight className="h-3.5 w-3.5 text-current/42" />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+
 
 function ReportsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
@@ -3586,143 +3530,9 @@ function JourneyQueue({
   );
 }
 
-function CustomerMemoryPreview({
-  summary,
-  onOpen,
-}: {
-  summary: CustomerMemorySummary;
-  onOpen: () => void;
-}) {
-  return (
-    <div className="rounded-2xl bg-[#1f1f1a]/7 px-2 py-2 dark:bg-[#f7f2ec]/8">
-      <div className="mb-1.5 flex items-center justify-between gap-1">
-        <p className="truncate text-[9px] font-semibold uppercase tracking-[0.05em] text-current/70">
-          Memória do Cliente
-        </p>
-        <button
-          type="button"
-          onClick={onOpen}
-          className="shrink-0 cursor-pointer text-[9.5px] font-medium text-current/74 underline-offset-4 hover:underline"
-        >
-          Ver Memória
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-1.5 text-[9.5px] leading-tight text-current/68">
-        <p>
-          <span className="block text-current/46">Cliente recorrente</span>
-          {summary.recurrence}
-        </p>
-        <p>
-          <span className="block text-current/46">última compra</span>
-          {summary.lastPurchase}
-        </p>
-        <p>
-          <span className="block text-current/46">Preferência</span>
-          {summary.preference}
-        </p>
-        <p>
-          <span className="block text-current/46">Conta</span>
-          {summary.account}
-        </p>
-      </div>
-    </div>
-  );
-}
 
-function CatalogSessionSummary({
-  sessions,
-  onContinue,
-  onSendCatalog,
-  onClaim,
-  onConvert,
-}: {
-  sessions: SessaoCatalogoResumo[] | undefined;
-  onContinue: () => void;
-  onSendCatalog: () => void;
-  onClaim: (session: SessaoCatalogoResumo) => void;
-  onConvert: (session: SessaoCatalogoResumo) => void;
-}) {
-  const session = sessions?.[0];
-  const parsedItems = safeJsonItems(session?.itensSnapshot);
-  const itemPreview =
-    parsedItems.length > 0
-      ? parsedItems
-          .slice(0, 2)
-          .map((item) => `${item.quantidade ?? 1}x ${item.nome ?? "Item"}`)
-          .join(", ")
-      : `${session?.quantidadeItens ?? 0} itens`;
 
-  return (
-    <div className="rounded-2xl bg-[#1f1f1a]/7 px-2 py-2 dark:bg-[#f7f2ec]/8">
-      <div className="mb-1.5 flex items-center justify-between gap-1">
-        <p className="truncate text-[9px] font-semibold uppercase tracking-[0.05em] text-current/70">
-          Carrinho do Cardápio
-        </p>
-        {session && (
-          <span className="rounded-full bg-[#685c20]/10 px-1.5 py-0.5 text-[8.5px] font-medium text-current/64 dark:bg-[#f3c4a2]/10">
-            {session.status}
-          </span>
-        )}
-      </div>
-      {sessions === undefined ? (
-        <div className="h-8 animate-pulse rounded-xl bg-current/8" />
-      ) : session ? (
-        <div className="space-y-2">
-          <div className="grid grid-cols-2 gap-1 text-[8.5px] leading-tight text-current/68">
-            <p>
-              <span className="block text-current/46">Carrinho ativo</span>
-              {session.canalOrigem}
-            </p>
-            <p>
-              <span className="block text-current/46">Valor estimado</span>
-              {formatBRL(session.valorEstimado)}
-            </p>
-            <p className="col-span-2">
-              <span className="block text-current/46">Carrinho</span>
-              <span className="line-clamp-1">{itemPreview}</span>
-            </p>
-            <p className="col-span-2">
-              <span className="block text-current/46">última interação</span>
-              {formatElapsed(session.ultimaInteracaoEm ?? session.atualizadaEm)}
-            </p>
-          </div>
-          <div className="grid grid-cols-4 gap-0.5 text-[7px] leading-none">
-            <button
-              type="button"
-              onClick={onContinue}
-              className="cursor-pointer rounded-full bg-[#685c20]/10 px-1 py-1 font-medium text-current/72 dark:bg-[#f3c4a2]/10"
-            >
-              Continuar
-            </button>
-            <button
-              type="button"
-              onClick={onSendCatalog}
-              className="cursor-pointer rounded-full bg-[#685c20]/10 px-1 py-1 font-medium text-current/72 dark:bg-[#f3c4a2]/10"
-            >
-              Enviar
-            </button>
-            <button
-              type="button"
-              onClick={() => onClaim(session)}
-              className="cursor-pointer rounded-full bg-[#685c20]/10 px-1 py-1 font-medium text-current/72 dark:bg-[#f3c4a2]/10"
-            >
-              Avocar
-            </button>
-            <button
-              type="button"
-              onClick={() => onConvert(session)}
-              className="cursor-pointer rounded-full bg-[#f04a2a] px-1 py-1 font-semibold text-white"
-            >
-              Converter
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className="text-xs text-current/62">Nenhuma sessão ativa vinculada.</p>
-      )}
-    </div>
-  );
-}
+
 
 type FocusIndicatorId = "promocoes" | "restricoes" | "conta" | "memoria" | "catalogo";
 
@@ -3963,7 +3773,6 @@ function FocusedJourney({
   customerMemory,
   onOpenMemory,
   onContinueCatalog,
-  onSendCatalog,
   onClaimCatalog,
   onConvertCatalog,
 }: {
@@ -4385,7 +4194,7 @@ function PrimaryNextAction({
 
 export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onStartOrder }: Props) {
   const unit = operator.units?.[0] ?? "alvorada-01";
-  const unitLabel = displayUnit(unit);
+
   const availableOperationalModes = useMemo(
     () => getAuthorizedOperationalModes(operator.role),
     [operator.role],
@@ -4424,7 +4233,13 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
         : conversations,
     [conversations, demoMode, unit],
   );
-  const effectiveTransfers = demoMode && !hasRealTransfers ? [demoTransferReceived, demoTransferSent] : transferencias;
+  const effectiveTransfers = useMemo(
+    () =>
+      demoMode && !hasRealTransfers
+        ? [demoTransferReceived, demoTransferSent]
+        : transferencias,
+    [demoMode, hasRealTransfers, transferencias],
+  );
 
   const [activeTab, setActiveTab] = useState<AtendimentoTab>("conversas");
   const [filter, setFilter] = useState<FilterId>("humano");
@@ -4562,10 +4377,26 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
 
   const effectiveMessages = selectedIsDemo ? demoMessages : messages;
   const effectiveCatalogSessions = selectedIsDemo ? [demoCatalogSession] : catalogSessions;
-  const effectiveCustomerConversations = selectedIsDemo
-    ? [demoConversation, { ...demoConversation, _id: "demo_conversa_whatsapp_anterior" as Id<"conversasWhatsApp">, ultimaMensagemEm: new Date(Date.now() - 24 * 60 * 60000).toISOString() }]
-    : customerConversations;
-  const effectiveCustomerSessions = selectedIsDemo ? [demoCatalogSession] : customerSessions;
+  const effectiveCustomerConversations = useMemo(
+    () =>
+      selectedIsDemo
+        ? [
+            demoConversation,
+            {
+              ...demoConversation,
+              _id: "demo_conversa_whatsapp_anterior" as Id<"conversasWhatsApp">,
+              ultimaMensagemEm: new Date(
+                Date.now() - 24 * 60 * 60000,
+              ).toISOString(),
+            },
+          ]
+        : customerConversations,
+    [selectedIsDemo, customerConversations],
+  );
+  const effectiveCustomerSessions = useMemo(
+    () => (selectedIsDemo ? [demoCatalogSession] : customerSessions),
+    [selectedIsDemo, customerSessions],
+  );
   const effectivePedidoDetalhe = selectedIsDemo ? demoPedidoDetalhe : pedidoDetalhe;
   const listMessagesByConversation = useMemo<Record<string, WhatsAppMessage[]>>(() => {
     if (demoMode) return demoListMessagesByConversation;

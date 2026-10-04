@@ -141,8 +141,10 @@ const bordaCatupiry: PizzaBorderChoice = {
 };
 
 const pizzaBuilderSource = () =>
+  readFileSync(new URL("./PizzaBuilder.tsx", import.meta.url), "latin1");
+const catalogChoicePrimitivesSource = () =>
   readFileSync(
-    new URL("./PizzaBuilder.tsx", import.meta.url),
+    new URL("./CatalogChoicePrimitives.tsx", import.meta.url),
     "latin1",
   );
 
@@ -204,7 +206,7 @@ describe("pizza builder utils", () => {
         flavor1: calabresaSalgada,
         flavor2: frango,
       }),
-    ).toBe("border");
+    ).toBe("complete");
     expect(
       getPizzaBuilderRequirement({
         mode: "double",
@@ -221,12 +223,12 @@ describe("pizza builder utils", () => {
     expect(getPizzaBuilderStepOrder("double")).toEqual([
       "type",
       "size",
+      "border",
       "flavor1",
       "flavor1Adjust",
       "flavor2",
       "flavor2Adjust",
       "addons",
-      "border",
       "observation",
     ]);
   });
@@ -268,16 +270,15 @@ describe("pizza builder utils", () => {
     });
   });
 
-  it("mantem adicionais globais depois das duas metades e antes da borda", () => {
+  it("mantem a borda global antes das metades e opcionais globais depois das duas metades", () => {
     const order = getPizzaBuilderStepOrder("double");
+    expect(order.indexOf("border")).toBeGreaterThan(order.indexOf("size"));
+    expect(order.indexOf("flavor1")).toBeGreaterThan(order.indexOf("border"));
     expect(order.indexOf("addons")).toBeGreaterThan(
       order.indexOf("flavor2Adjust"),
     );
-    expect(order.indexOf("border")).toBeGreaterThan(
-      order.indexOf("addons"),
-    );
     expect(order.indexOf("observation")).toBeGreaterThan(
-      order.indexOf("border"),
+      order.indexOf("addons"),
     );
   });
 
@@ -355,16 +356,18 @@ describe("pizza builder utils", () => {
       },
     ];
 
-    expect(getPizzaAddonGroupsForScope(groups, "flavor1")[0].items).toHaveLength(1);
-    expect(getPizzaAddonGroupsForScope(groups, "flavor2")[0].items[0].name).toBe(
-      "Catupiry",
-    );
+    expect(
+      getPizzaAddonGroupsForScope(groups, "flavor1")[0].items,
+    ).toHaveLength(1);
+    expect(
+      getPizzaAddonGroupsForScope(groups, "flavor2")[0].items[0].name,
+    ).toBe("Catupiry");
     expect(getPizzaAddonGroupsForScope(groups, "global")[0].items[0].name).toBe(
       "Azeitona",
     );
-    expect(getPizzaAddonGroupsForScope(groups, "flavor1")[0].items[0].name).toBe(
-      "Bacon",
-    );
+    expect(
+      getPizzaAddonGroupsForScope(groups, "flavor1")[0].items[0].name,
+    ).toBe("Bacon");
     expect(
       getPizzaAddonGroupsForScope(groups, "flavor1").some(
         (group) => group.documentKey === "GROUP-SEM-ESCOPO",
@@ -451,9 +454,9 @@ describe("pizza builder utils", () => {
     expect(
       shouldShowPizzaQuantity({ step: "flavor1Adjust", complete: false }),
     ).toBe(false);
-    expect(shouldShowPizzaQuantity({ step: "observation", complete: true })).toBe(
-      true,
-    );
+    expect(
+      shouldShowPizzaQuantity({ step: "observation", complete: true }),
+    ).toBe(true);
   });
 
   it("expoe CTA progressivo sem etapa separada de revisao", () => {
@@ -471,13 +474,11 @@ describe("pizza builder utils", () => {
         step: "border",
         readyForObservation: true,
       }),
-    ).toBe("Escolha a borda");
+    ).toBe("Continuar");
     expect(getPizzaPrimaryActionLabel({ step: "addons" })).toBe(
       "Escolha os adicionais",
     );
-    expect(getPizzaPrimaryActionLabel({ step: "observation" })).toBe(
-      "Adicionar",
-    );
+    expect(getPizzaPrimaryActionLabel({ step: "observation" })).toBe("Incluir");
   });
 
   it("solicita confirmacao de saida somente quando existem escolhas", () => {
@@ -549,7 +550,18 @@ describe("pizza builder utils", () => {
     ).toBeUndefined();
   });
 
-  it("considera Sem borda como escolha valida sem impacto no preco", () => {
+  it("trata a ausencia de borda como estado opcional sem impacto no preco", () => {
+    expect(getPizzaBorderPrice(undefined)).toBe(0);
+    expect(
+      getPizzaCompletionState({
+        mode: "single",
+        size: "M",
+        flavor1: calabresa,
+      }),
+    ).toEqual({ complete: true, reason: null });
+  });
+
+  it("mantem compatibilidade com selecoes antigas de Sem borda", () => {
     expect(getPizzaBorderPrice(semBorda)).toBe(0);
     expect(
       getPizzaCompletionState({
@@ -642,7 +654,9 @@ describe("pizza builder utils", () => {
     expect(source).not.toContain("showAlterAction");
     expect(source).not.toContain("confirmed && !editPending && (");
     expect(source).toContain("confirmed && flavorLabel && !editPending");
-    expect(source).toContain("const showFlavorSummary = Boolean(flavorLabel && (!isChoosing || editPending));");
+    expect(source).toMatch(
+      /const showFlavorSummary = Boolean\(\s*flavorLabel && \(!isChoosing \|\| editPending\),?\s*\);/,
+    );
     expect(source).toContain("{!isChoosing && (");
     expect(source).toContain("Toque para alterar.");
     expect(source).toContain("activeElevation");
@@ -680,28 +694,40 @@ describe("pizza builder utils", () => {
     const source = pizzaBuilderSource();
 
     expect(source).toContain("setHalfSearchCollapsed(true)");
-    expect(source).toContain("isCurrent && searchCollapsed ? \"Escolher sabor\" : \"\"");
+    expect(source).toContain(
+      'isCurrent && searchCollapsed ? "Escolher sabor" : ""',
+    );
     expect(source).toContain("searchCollapsed && isCurrent");
     expect(source).toContain("flavorLabel && !disabled");
     expect(source).toContain("flavorListRef.current?.scrollTo({ top: 0 })");
     expect(source).toContain("setHalfSearchCollapsed(false)");
     expect(source).not.toContain("Fechar montagem");
-    expect(source).toContain('aria-label={finalizationOpen ? "Voltar para a montagem" : "Sair da montagem"}');
+    expect(source).toContain('? "Voltar para a sacola"');
+    expect(source).toContain('? "Voltar para a montagem"');
+    expect(source).toContain(': "Sair da montagem"');
     expect(source).toContain("requestExit(onBackToList)");
     expect(source).toContain("Sair da montagem?");
   });
 
   it("usa o mesmo quadradinho canonico em tipo, tamanho, borda, retiradas e adicionais", () => {
     const source = pizzaBuilderSource();
+    const primitiveSource = catalogChoicePrimitivesSource();
 
     expect(source).toContain("function SelectionSquare");
-    expect(source).toContain("h-[18px] w-[18px]");
-    expect(source).toContain("rounded-[5px]");
-    expect(source).toContain('active && <CheckIcon className="h-3 w-3" />');
-    expect(source.match(/<SelectionSquare active=\{active\} \/>/g)).toHaveLength(6);
+    expect(source).toContain(
+      "return <CatalogChoiceMarker active={active} disabled={disabled} />",
+    );
+    expect(primitiveSource).toContain("h-5 w-5");
+    expect(primitiveSource).toContain("rounded-[5px]");
+    expect(primitiveSource).toContain(
+      'active && <CheckIcon className="h-3 w-3" />',
+    );
+    expect(
+      source.match(/<SelectionSquare active=\{active\} \/>/g),
+    ).toHaveLength(12);
     expect(source).not.toContain("label={kind");
     expect(source).not.toContain("label={size");
-    expect(source).not.toContain("kind === \"savory\" ? \"S\" : \"D\"");
+    expect(source).not.toContain('kind === "savory" ? "S" : "D"');
     expect(source).not.toContain("compact =");
     expect(source).not.toContain("compact />");
   });
@@ -728,7 +754,9 @@ describe("pizza builder utils", () => {
     expect(source).not.toContain("Continuar para o tamanho");
     expect(source).not.toContain("goToSizeStep");
     expect(source).not.toContain('activeStep === "type" && selectedFlavorKind');
-    expect(source).not.toContain('activeStep === "type" && Boolean(selectedFlavorKind)');
+    expect(source).not.toContain(
+      'activeStep === "type" && Boolean(selectedFlavorKind)',
+    );
     expect(source).toContain('setOpenGlobalEditor("size");');
     expect(source).toContain('setActiveStep("size");');
     expect(source).toContain("<CompactTypeSummary");

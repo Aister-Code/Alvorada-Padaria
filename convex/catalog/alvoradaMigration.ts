@@ -1,15 +1,15 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
-import type { Doc, Id } from "../_generated/dataModel";
+import type { Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import {
-  ALVORADA_DOCUMENT_VERSION,
   ALVORADA_MIGRATION_ACTOR,
   alvoradaCategories,
   alvoradaCommercialUpgrades,
   alvoradaComplementGroups,
   alvoradaComplementItems,
   alvoradaPizzaConfigurations,
+  alvoradaProductComplementGroupLinks,
   alvoradaProductOptions,
   alvoradaProducts,
   alvoradaUpgradeLinks,
@@ -19,6 +19,7 @@ import {
   type AlvoradaComplementItemSeed,
   type AlvoradaOptionSeed,
   type AlvoradaPizzaConfigurationSeed,
+  type AlvoradaProductComplementGroupSeed,
   type AlvoradaProductSeed,
   type AlvoradaUpgradeLinkSeed,
   type AlvoradaUpgradeSeed,
@@ -27,6 +28,7 @@ import {
   CATALOG_CONTRACT_VERSION,
   CATALOG_DOCUMENT_VERSION,
 } from "./contracts";
+import { getNextVersion } from "./helpers";
 
 type CatalogCtx = QueryCtx | MutationCtx;
 type Operation = "create" | "update" | "skip" | "pending" | "conflict";
@@ -37,6 +39,7 @@ type Entity =
   | "pizzaConfiguration"
   | "complementGroup"
   | "complementItem"
+  | "productComplementGroup"
   | "commercialUpgrade"
   | "productUpgrade"
   | "preserved";
@@ -69,6 +72,8 @@ type MigrationSummary = {
     pendingEntries: number;
     conflicts: number;
     preservedPreviousProducts: number;
+    activeProductsOutsideSource?: number;
+    finalActiveProducts?: number;
     finalProducts?: number;
     finalOptions?: number;
   };
@@ -93,10 +98,7 @@ function isMutationCtx(ctx: CatalogCtx): ctx is MutationCtx {
   return "patch" in ctx.db;
 }
 
-function record(
-  matrix: ReconciliationEntry[],
-  entry: ReconciliationEntry,
-) {
+function record(matrix: ReconciliationEntry[], entry: ReconciliationEntry) {
   matrix.push(entry);
 }
 
@@ -108,6 +110,7 @@ function createEmptyCounts(): MigrationSummary["counts"] {
     "pizzaConfiguration",
     "complementGroup",
     "complementItem",
+    "productComplementGroup",
     "commercialUpgrade",
     "productUpgrade",
     "preserved",
@@ -137,6 +140,9 @@ function summarize(
   const pending = matrix.filter((entry) => entry.action === "pending");
   const conflicts = matrix.filter((entry) => entry.action === "conflict");
   const preserved = matrix.filter((entry) => entry.entity === "preserved");
+  const activeProductsOutsideSource = preserved.filter(
+    (entry) => entry.action === "update",
+  ).length;
 
   return {
     dryRun: true,
@@ -158,6 +164,9 @@ function summarize(
       pendingEntries: pending.length,
       conflicts: conflicts.length,
       preservedPreviousProducts: preserved.length,
+      activeProductsOutsideSource,
+      finalActiveProducts: alvoradaProducts.filter((product) => product.active)
+        .length,
       finalProducts,
       finalOptions,
     },
@@ -172,11 +181,19 @@ function shallowChanged<T extends Record<string, unknown>>(
   current: Record<string, unknown>,
   patch: T,
 ) {
-  const auditKeys = new Set(["createdAt", "createdBy", "updatedAt", "updatedBy", "version"]);
+  const auditKeys = new Set([
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+    "version",
+  ]);
   return Object.entries(patch).some(([key, value]) => {
     if (auditKeys.has(key)) return false;
     const currentValue = current[key];
-    return stableStringify(currentValue ?? null) !== stableStringify(value ?? null);
+    return (
+      stableStringify(currentValue ?? null) !== stableStringify(value ?? null)
+    );
   });
 }
 
@@ -187,7 +204,9 @@ function stableStringify(value: unknown): string {
     return `{${Object.keys(recordValue)
       .filter((key) => recordValue[key] !== undefined)
       .sort()
-      .map((key) => `${JSON.stringify(key)}:${stableStringify(recordValue[key])}`)
+      .map(
+        (key) => `${JSON.stringify(key)}:${stableStringify(recordValue[key])}`,
+      )
       .join(",")}}`;
   }
   return JSON.stringify(value);
@@ -207,10 +226,7 @@ async function getProductByDocumentKey(ctx: CatalogCtx, documentKey: string) {
     .first();
 }
 
-async function getProductByDocumentalId(
-  ctx: CatalogCtx,
-  documentalId: string,
-) {
+async function getProductByDocumentalId(ctx: CatalogCtx, documentalId: string) {
   return await ctx.db
     .query("products")
     .withIndex("by_documental_id", (q) => q.eq("documentalId", documentalId))
@@ -251,10 +267,7 @@ async function getUpgradeByDocumentKey(ctx: CatalogCtx, documentKey: string) {
     .first();
 }
 
-async function findLegacyCategory(
-  ctx: CatalogCtx,
-  seed: AlvoradaCategorySeed,
-) {
+async function findLegacyCategory(ctx: CatalogCtx, seed: AlvoradaCategorySeed) {
   const bySlug = await ctx.db
     .query("categories")
     .withIndex("by_slug", (q) => q.eq("slug", seed.slug))
@@ -266,7 +279,7 @@ async function findLegacyCategory(
     Pizzas: ["pizzas", "pizzaria"],
     Bebidas: ["bebidas", "sucos", "cervejas"],
     Padaria: ["padaria"],
-    "Porções": ["porcoes", "porcoes"],
+    Porções: ["porcoes", "porcoes"],
     Caldos: ["caldos"],
     Conveniência: ["conveniencia"],
   };
@@ -290,8 +303,9 @@ async function findLegacyProduct(
     .withIndex("by_category", (q) => q.eq("categoryId", categoryId))
     .collect();
   return (
-    products.find((product) => normalize(product.name) === normalize(seed.name)) ??
-    null
+    products.find(
+      (product) => normalize(product.name) === normalize(seed.name),
+    ) ?? null
   );
 }
 
@@ -340,7 +354,9 @@ async function upsertCategory(
   record(matrix, {
     entity: "category",
     source: seed.documentKey,
-    current: existing.documentKey ? "documentKey existente" : "legado reconciliado",
+    current: existing.documentKey
+      ? "documentKey existente"
+      : "legado reconciliado",
     action: changed ? "update" : "skip",
     finalState: seed.active ? "ativa" : "inativa",
   });
@@ -408,7 +424,9 @@ async function upsertProduct(
   record(matrix, {
     entity: "product",
     source: seed.documentKey,
-    current: existing.documentKey ? "documentKey existente" : "legado reconciliado",
+    current: existing.documentKey
+      ? "documentKey existente"
+      : "legado reconciliado",
     action: seed.pendingReason ? "pending" : changed ? "update" : "skip",
     finalState: seed.active ? "vendavel" : "bloqueado",
     note: seed.pendingReason,
@@ -472,7 +490,9 @@ async function upsertOption(
   record(matrix, {
     entity: "productOption",
     source: seed.documentKey,
-    current: existing.documentKey ? "documentKey existente" : "codigo legado reconciliado",
+    current: existing.documentKey
+      ? "documentKey existente"
+      : "codigo legado reconciliado",
     action: seed.sellable ? (changed ? "update" : "skip") : "pending",
     finalState: seed.sellable ? "vendavel" : "bloqueada",
     note: seed.pendingReason,
@@ -540,6 +560,7 @@ async function upsertComplementGroup(
   seed: AlvoradaComplementGroupSeed,
   matrix: ReconciliationEntry[],
 ) {
+  const isRemoval = seed.documentKey.includes(":REMOVAL-");
   const existing = await getComplementGroupByDocumentKey(ctx, seed.documentKey);
   const patch = {
     documentKey: seed.documentKey,
@@ -560,8 +581,12 @@ async function upsertComplementGroup(
       source: seed.documentKey,
       current: "ausente",
       action: "create",
-      finalState: "estrutura criada sem vinculos operacionais amplos",
-      note: "Aplicacao a todos os artesanais permanece pendente de confirmacao.",
+      finalState: isRemoval
+        ? "grupo de retiradas ativo"
+        : "estrutura criada sem vinculos operacionais amplos",
+      note: isRemoval
+        ? "Retiradas sem reducao de preco por padrao."
+        : "Aplicacao a todos os artesanais permanece pendente de confirmacao.",
     });
     if (isMutationCtx(ctx)) {
       return await ctx.db.insert("complementGroups", {
@@ -578,8 +603,12 @@ async function upsertComplementGroup(
     source: seed.documentKey,
     current: "existente",
     action: changed ? "update" : "skip",
-    finalState: "estrutura criada sem vinculos operacionais amplos",
-    note: "Aplicacao a todos os artesanais permanece pendente de confirmacao.",
+    finalState: isRemoval
+      ? "grupo de retiradas ativo"
+      : "estrutura criada sem vinculos operacionais amplos",
+    note: isRemoval
+      ? "Retiradas sem reducao de preco por padrao."
+      : "Aplicacao a todos os artesanais permanece pendente de confirmacao.",
   });
   if (isMutationCtx(ctx) && changed) await ctx.db.patch(existing._id, patch);
   return existing._id;
@@ -591,6 +620,7 @@ async function upsertComplementItem(
   groupId: Id<"complementGroups">,
   matrix: ReconciliationEntry[],
 ) {
+  const isRemoval = seed.metadata?.interactionType === "removal";
   const existing = await getComplementItemByDocumentKey(ctx, seed.documentKey);
   const patch = {
     documentKey: seed.documentKey,
@@ -612,7 +642,9 @@ async function upsertComplementItem(
       source: seed.documentKey,
       current: "ausente",
       action: "create",
-      finalState: "preco confirmado; sem vinculo amplo aplicado",
+      finalState: isRemoval
+        ? "retirada ativa; ajuste padrao R$ 0,00"
+        : "preco confirmado; sem vinculo amplo aplicado",
     });
     if (isMutationCtx(ctx)) {
       return await ctx.db.insert("complementItems", {
@@ -629,7 +661,62 @@ async function upsertComplementItem(
     source: seed.documentKey,
     current: "existente",
     action: changed ? "update" : "skip",
-    finalState: "preco confirmado; sem vinculo amplo aplicado",
+    finalState: isRemoval
+      ? "retirada ativa; ajuste padrao R$ 0,00"
+      : "preco confirmado; sem vinculo amplo aplicado",
+  });
+  if (isMutationCtx(ctx) && changed) await ctx.db.patch(existing._id, patch);
+  return existing._id;
+}
+
+async function upsertProductComplementGroup(
+  ctx: CatalogCtx,
+  seed: AlvoradaProductComplementGroupSeed,
+  productId: Id<"products">,
+  groupId: Id<"complementGroups">,
+  matrix: ReconciliationEntry[],
+) {
+  const existing = (
+    await ctx.db
+      .query("productComplementGroups")
+      .withIndex("by_product", (q) => q.eq("productId", productId))
+      .collect()
+  ).find((link) => link.groupId === groupId);
+  const patch = {
+    productId,
+    groupId,
+    active: seed.active,
+    displayOrder: seed.displayOrder,
+    rules: seed.rules,
+    updatedAt: nowIso(),
+    updatedBy: ALVORADA_MIGRATION_ACTOR,
+    version: "1",
+  };
+  const source = `${seed.productDocumentalId}->${seed.groupDocumentKey}`;
+  if (!existing) {
+    record(matrix, {
+      entity: "productComplementGroup",
+      source,
+      current: "ausente",
+      action: "create",
+      finalState: "retiradas ativas; ajuste gerencial permitido",
+    });
+    if (isMutationCtx(ctx)) {
+      return await ctx.db.insert("productComplementGroups", {
+        ...patch,
+        createdAt: patch.updatedAt,
+        createdBy: ALVORADA_MIGRATION_ACTOR,
+      });
+    }
+    return null;
+  }
+  const changed = shallowChanged(existing, patch);
+  record(matrix, {
+    entity: "productComplementGroup",
+    source,
+    current: "existente",
+    action: changed ? "update" : "skip",
+    finalState: "retiradas ativas; ajuste gerencial permitido",
   });
   if (isMutationCtx(ctx) && changed) await ctx.db.patch(existing._id, patch);
   return existing._id;
@@ -655,13 +742,17 @@ async function upsertUpgrade(
     version: "1",
   };
   if (!existing) {
+    const pending =
+      seed.operationalStatus !== "ativo" || seed.priceStatus !== "confirmado";
     record(matrix, {
       entity: "commercialUpgrade",
       source: seed.documentKey,
       current: "ausente",
-      action: "pending",
-      finalState: "pendente_modelagem; inativo",
-      note: "Upgrade +100 g de batata nao fica vendavel ate decisao operacional.",
+      action: pending ? "pending" : "create",
+      finalState: pending ? "pendente_modelagem; inativo" : "ativo; R$ 10,00",
+      note: pending
+        ? "Upgrade nao fica vendavel ate decisao operacional."
+        : "Adicional aprovado no segundo bloco comercial.",
     });
     if (isMutationCtx(ctx)) {
       return await ctx.db.insert("commercialUpgrades", {
@@ -673,13 +764,17 @@ async function upsertUpgrade(
     return seed.documentKey as Id<"commercialUpgrades">;
   }
   const changed = shallowChanged(existing, patch);
+  const pending =
+    seed.operationalStatus !== "ativo" || seed.priceStatus !== "confirmado";
   record(matrix, {
     entity: "commercialUpgrade",
     source: seed.documentKey,
     current: "existente",
-    action: "pending",
-    finalState: "pendente_modelagem; inativo",
-    note: "Upgrade +100 g de batata nao fica vendavel ate decisao operacional.",
+    action: pending ? "pending" : changed ? "update" : "skip",
+    finalState: pending ? "pendente_modelagem; inativo" : "ativo; R$ 10,00",
+    note: pending
+      ? "Upgrade nao fica vendavel ate decisao operacional."
+      : "Adicional aprovado no segundo bloco comercial.",
   });
   if (isMutationCtx(ctx) && changed) await ctx.db.patch(existing._id, patch);
   return existing._id;
@@ -714,8 +809,10 @@ async function upsertUpgradeLink(
       entity: "productUpgrade",
       source,
       current: "ausente",
-      action: "pending",
-      finalState: "vinculo inativo; pendente_modelagem",
+      action: seed.active ? "create" : "pending",
+      finalState: seed.active
+        ? "vinculo ativo; acrescimo R$ 10,00"
+        : "vinculo inativo; pendente_modelagem",
     });
     if (isMutationCtx(ctx)) {
       return await ctx.db.insert("productUpgrades", {
@@ -731,28 +828,42 @@ async function upsertUpgradeLink(
     entity: "productUpgrade",
     source,
     current: "existente",
-    action: "pending",
-    finalState: "vinculo inativo; pendente_modelagem",
+    action: seed.active ? (changed ? "update" : "skip") : "pending",
+    finalState: seed.active
+      ? "vinculo ativo; acrescimo R$ 10,00"
+      : "vinculo inativo; pendente_modelagem",
   });
   if (isMutationCtx(ctx) && changed) await ctx.db.patch(existing._id, patch);
   return existing._id;
 }
 
-async function recordPreservedPreviousProducts(
+async function reconcileProductsOutsideSource(
   ctx: CatalogCtx,
   matrix: ReconciliationEntry[],
 ) {
-  const sourceKeys = new Set(alvoradaProducts.map((product) => product.documentKey));
+  const sourceKeys = new Set(
+    alvoradaProducts.map((product) => product.documentKey),
+  );
   const products = await ctx.db.query("products").collect();
   for (const product of products) {
     if (product.documentKey && sourceKeys.has(product.documentKey)) continue;
+    const requiresDeactivation = product.active;
     record(matrix, {
       entity: "preserved",
       source: product.documentKey ?? product.name,
       current: "produto anterior fora da fonte atual",
-      action: "skip",
-      finalState: "preservado para reconciliacao futura",
+      action: requiresDeactivation ? "update" : "skip",
+      finalState: "inativo; preservado somente no historico",
+      note: "Produto sem evidencia nas paginas 03 a 07 do cardapio fisico.",
     });
+    if (isMutationCtx(ctx) && requiresDeactivation) {
+      await ctx.db.patch(product._id, {
+        active: false,
+        updatedAt: nowIso(),
+        updatedBy: ALVORADA_MIGRATION_ACTOR,
+        version: getNextVersion(product.version),
+      });
+    }
   }
 }
 
@@ -825,6 +936,22 @@ async function runMigration(ctx: CatalogCtx) {
     await upsertComplementItem(ctx, item, groupId, matrix);
   }
 
+  for (const link of alvoradaProductComplementGroupLinks) {
+    const productId = productIds.get(link.productDocumentalId);
+    const groupId = complementGroupIds.get(link.groupDocumentKey);
+    if (!productId || !groupId) {
+      record(matrix, {
+        entity: "productComplementGroup",
+        source: `${link.productDocumentalId}->${link.groupDocumentKey}`,
+        current: "produto ou grupo ausente",
+        action: "conflict",
+        finalState: "bloqueado",
+      });
+      continue;
+    }
+    await upsertProductComplementGroup(ctx, link, productId, groupId, matrix);
+  }
+
   for (const upgrade of alvoradaCommercialUpgrades) {
     const id = await upsertUpgrade(ctx, upgrade, matrix);
     if (id) upgradeIds.set(upgrade.documentKey, id);
@@ -846,10 +973,315 @@ async function runMigration(ctx: CatalogCtx) {
     await upsertUpgradeLink(ctx, link, productId, upgradeId, matrix);
   }
 
-  await recordPreservedPreviousProducts(ctx, matrix);
+  await reconcileProductsOutsideSource(ctx, matrix);
   const finalProducts = (await ctx.db.query("products").collect()).length;
   const finalOptions = (await ctx.db.query("productOptions").collect()).length;
   return summarize(matrix, finalProducts, finalOptions);
+}
+
+async function inspectProductsOutsideSource(ctx: CatalogCtx) {
+  const sourceKeys = new Set(
+    alvoradaProducts.map((product) => product.documentKey),
+  );
+  const products = (await ctx.db.query("products").collect()).filter(
+    (product) => !product.documentKey || !sourceKeys.has(product.documentKey),
+  );
+  const orderItems = await ctx.db.query("itensPedido").collect();
+
+  return await Promise.all(
+    products.map(async (product) => {
+      const [
+        options,
+        complementGroups,
+        upgrades,
+        images,
+        availability,
+        pizzaConfigurations,
+      ] = await Promise.all([
+        ctx.db
+          .query("productOptions")
+          .withIndex("by_product_active_order", (q) =>
+            q.eq("productId", product._id),
+          )
+          .collect(),
+        ctx.db
+          .query("productComplementGroups")
+          .withIndex("by_product", (q) => q.eq("productId", product._id))
+          .collect(),
+        ctx.db
+          .query("productUpgrades")
+          .withIndex("by_product", (q) => q.eq("productId", product._id))
+          .collect(),
+        ctx.db
+          .query("productImages")
+          .withIndex("by_product", (q) => q.eq("productId", product._id))
+          .collect(),
+        ctx.db
+          .query("productUnitAvailability")
+          .withIndex("by_product_active", (q) => q.eq("productId", product._id))
+          .collect(),
+        ctx.db
+          .query("pizzaConfigurations")
+          .withIndex("by_product", (q) => q.eq("productId", product._id))
+          .collect(),
+      ]);
+      const orderReferences = orderItems.filter(
+        (item) => item.produtoId === product._id,
+      );
+
+      return {
+        product,
+        dependencies: {
+          options,
+          complementGroups,
+          upgrades,
+          images,
+          availability,
+          pizzaConfigurations,
+        },
+        orderReferences,
+      };
+    }),
+  );
+}
+
+function summarizeCleanupAudit(
+  entries: Awaited<ReturnType<typeof inspectProductsOutsideSource>>,
+) {
+  return {
+    sourceProducts: alvoradaProducts.length,
+    outsideSource: entries.length,
+    purgeable: entries.filter((entry) => entry.orderReferences.length === 0)
+      .length,
+    blockedByOrders: entries.filter((entry) => entry.orderReferences.length > 0)
+      .length,
+    products: entries.map((entry) => ({
+      productId: entry.product._id,
+      documentKey: entry.product.documentKey,
+      name: entry.product.name,
+      active: entry.product.active,
+      orderReferences: entry.orderReferences.length,
+      dependencies: {
+        productOptions: entry.dependencies.options.length,
+        productComplementGroups: entry.dependencies.complementGroups.length,
+        productUpgrades: entry.dependencies.upgrades.length,
+        productImages: entry.dependencies.images.length,
+        productUnitAvailability: entry.dependencies.availability.length,
+        pizzaConfigurations: entry.dependencies.pizzaConfigurations.length,
+      },
+      action:
+        entry.orderReferences.length > 0
+          ? "preserve_inactive"
+          : "purge_atomically",
+    })),
+  };
+}
+
+type OutsideSourceProductEntry = Awaited<
+  ReturnType<typeof inspectProductsOutsideSource>
+>[number];
+
+async function deleteOutsideSourceProduct(
+  ctx: MutationCtx,
+  entry: OutsideSourceProductEntry,
+) {
+  const deletedDependencies = {
+    productOptions: 0,
+    productComplementGroups: 0,
+    productUpgrades: 0,
+    productImages: 0,
+    productUnitAvailability: 0,
+    pizzaConfigurations: 0,
+  };
+
+  for (const option of entry.dependencies.options) {
+    await ctx.db.delete(option._id);
+    deletedDependencies.productOptions += 1;
+  }
+  for (const link of entry.dependencies.complementGroups) {
+    await ctx.db.delete(link._id);
+    deletedDependencies.productComplementGroups += 1;
+  }
+  for (const link of entry.dependencies.upgrades) {
+    await ctx.db.delete(link._id);
+    deletedDependencies.productUpgrades += 1;
+  }
+  for (const image of entry.dependencies.images) {
+    await ctx.db.delete(image._id);
+    deletedDependencies.productImages += 1;
+  }
+  for (const availability of entry.dependencies.availability) {
+    await ctx.db.delete(availability._id);
+    deletedDependencies.productUnitAvailability += 1;
+  }
+  for (const configuration of entry.dependencies.pizzaConfigurations) {
+    await ctx.db.delete(configuration._id);
+    deletedDependencies.pizzaConfigurations += 1;
+  }
+  await ctx.db.delete(entry.product._id);
+  return deletedDependencies;
+}
+
+async function inspectDemonstrativeOrderCleanup(ctx: CatalogCtx) {
+  const outsideSourceEntries = await inspectProductsOutsideSource(ctx);
+  const entriesWithOrders = outsideSourceEntries.filter(
+    (entry) => entry.orderReferences.length > 0,
+  );
+  const transfers = await ctx.db.query("transferenciasTrabalho").collect();
+  const orders = [];
+
+  for (const entry of entriesWithOrders) {
+    const orderIds = [
+      ...new Set(entry.orderReferences.map((item) => item.pedidoId)),
+    ];
+    for (const orderId of orderIds) {
+      const order = await ctx.db.get(orderId);
+      const [items, events, sales, conversations, sessions, directSnapshots] =
+        await Promise.all([
+          ctx.db
+            .query("itensPedido")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+          ctx.db
+            .query("eventosPedido")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+          ctx.db
+            .query("vendas")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+          ctx.db
+            .query("conversasWhatsApp")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+          ctx.db
+            .query("sessoesCatalogo")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+          ctx.db
+            .query("catalogConversionSnapshots")
+            .withIndex("by_pedido", (q) => q.eq("pedidoId", orderId))
+            .collect(),
+        ]);
+      const sessionSnapshots = (
+        await Promise.all(
+          sessions.map((session) =>
+            ctx.db
+              .query("catalogConversionSnapshots")
+              .withIndex("by_sessao", (q) =>
+                q.eq("sessaoCatalogoId", session._id),
+              )
+              .collect(),
+          ),
+        )
+      ).flat();
+      const snapshots = [
+        ...new Map(
+          [...directSnapshots, ...sessionSnapshots].map((snapshot) => [
+            snapshot._id,
+            snapshot,
+          ]),
+        ).values(),
+      ];
+      const orderTransfers = transfers.filter(
+        (transfer) => transfer.origemId === String(orderId),
+      );
+      const blockers: string[] = [];
+      if (!order) blockers.push("pedido_ausente");
+      if (items.length === 0) blockers.push("pedido_sem_itens");
+      if (items.some((item) => item.produtoId !== entry.product._id)) {
+        blockers.push("pedido_contem_produto_nao_demonstrativo");
+      }
+      if (sales.length > 0) blockers.push("pedido_possui_venda");
+      if (conversations.length > 0) {
+        blockers.push("pedido_vinculado_a_conversa_whatsapp");
+      }
+      if (orderTransfers.length > 0) {
+        blockers.push("pedido_vinculado_a_transferencia_de_trabalho");
+      }
+      if (order) {
+        const itemsTotal = items.reduce(
+          (total, item) => total + item.subtotal,
+          0,
+        );
+        if (Math.abs(order.totalBruto - itemsTotal) > 0.001) {
+          blockers.push("total_do_pedido_diverge_dos_itens");
+        }
+      }
+
+      orders.push({
+        product: entry.product,
+        order,
+        items,
+        events,
+        sales,
+        conversations,
+        sessions,
+        snapshots,
+        transfers: orderTransfers,
+        blockers,
+      });
+    }
+  }
+
+  return { entriesWithOrders, orders };
+}
+
+function summarizeDemonstrativeOrderCleanup(
+  audit: Awaited<ReturnType<typeof inspectDemonstrativeOrderCleanup>>,
+) {
+  return {
+    legacyProducts: audit.entriesWithOrders.length,
+    orders: audit.orders.length,
+    purgeableOrders: audit.orders.filter((order) => order.blockers.length === 0)
+      .length,
+    blockedOrders: audit.orders.filter((order) => order.blockers.length > 0)
+      .length,
+    totals: {
+      items: audit.orders.reduce(
+        (total, order) => total + order.items.length,
+        0,
+      ),
+      events: audit.orders.reduce(
+        (total, order) => total + order.events.length,
+        0,
+      ),
+      sales: audit.orders.reduce(
+        (total, order) => total + order.sales.length,
+        0,
+      ),
+      conversations: audit.orders.reduce(
+        (total, order) => total + order.conversations.length,
+        0,
+      ),
+      sessions: audit.orders.reduce(
+        (total, order) => total + order.sessions.length,
+        0,
+      ),
+      snapshots: audit.orders.reduce(
+        (total, order) => total + order.snapshots.length,
+        0,
+      ),
+      transfers: audit.orders.reduce(
+        (total, order) => total + order.transfers.length,
+        0,
+      ),
+    },
+    details: audit.orders.map((entry) => ({
+      orderId: entry.order?._id,
+      orderNumber: entry.order?.numero,
+      status: entry.order?.status,
+      productId: entry.product._id,
+      productName: entry.product.name,
+      items: entry.items.length,
+      events: entry.events.length,
+      blockers: entry.blockers,
+      action:
+        entry.blockers.length === 0
+          ? "purge_test_chain"
+          : "preserve_for_review",
+    })),
+  };
 }
 
 export const dryRun = query({
@@ -870,12 +1302,165 @@ export const applyToDev = mutation({
   },
 });
 
+export const cleanupAudit = query({
+  args: {},
+  handler: async (ctx) => {
+    return summarizeCleanupAudit(await inspectProductsOutsideSource(ctx));
+  },
+});
+
+export const demonstrativeOrderCleanupAudit = query({
+  args: {},
+  handler: async (ctx) => {
+    return summarizeDemonstrativeOrderCleanup(
+      await inspectDemonstrativeOrderCleanup(ctx),
+    );
+  },
+});
+
+export const purgeDemonstrativeOrdersAndLegacyProducts = mutation({
+  args: {
+    target: v.literal("DEV"),
+    confirm: v.literal("PURGE_CONFIRMED_TEST_ORDERS_AND_LEGACY_PRODUCTS"),
+  },
+  handler: async (ctx) => {
+    const audit = await inspectDemonstrativeOrderCleanup(ctx);
+    const blocked = audit.orders.filter((entry) => entry.blockers.length > 0);
+    if (blocked.length > 0) {
+      throw new ConvexError({
+        code: "demonstrative_order_cleanup_blocked",
+        orders: blocked.map((entry) => ({
+          orderId: entry.order?._id,
+          orderNumber: entry.order?.numero,
+          blockers: entry.blockers,
+        })),
+      });
+    }
+
+    const deleted = {
+      orders: [] as Array<Id<"pedidos">>,
+      items: 0,
+      events: 0,
+      sessions: 0,
+      snapshots: 0,
+      products: [] as Array<Id<"products">>,
+    };
+    for (const entry of audit.orders) {
+      for (const snapshot of entry.snapshots) {
+        await ctx.db.delete(snapshot._id);
+        deleted.snapshots += 1;
+      }
+      for (const session of entry.sessions) {
+        await ctx.db.delete(session._id);
+        deleted.sessions += 1;
+      }
+      for (const event of entry.events) {
+        await ctx.db.delete(event._id);
+        deleted.events += 1;
+      }
+      for (const item of entry.items) {
+        await ctx.db.delete(item._id);
+        deleted.items += 1;
+      }
+      if (entry.order) {
+        await ctx.db.delete(entry.order._id);
+        deleted.orders.push(entry.order._id);
+      }
+    }
+
+    const targetProductIds = new Set(
+      audit.entriesWithOrders.map((entry) => entry.product._id),
+    );
+    const remainingProducts = await inspectProductsOutsideSource(ctx);
+    for (const entry of remainingProducts) {
+      if (
+        targetProductIds.has(entry.product._id) &&
+        entry.orderReferences.length === 0
+      ) {
+        await deleteOutsideSourceProduct(ctx, entry);
+        deleted.products.push(entry.product._id);
+      }
+    }
+
+    const after = await inspectDemonstrativeOrderCleanup(ctx);
+    return {
+      before: summarizeDemonstrativeOrderCleanup(audit),
+      deleted,
+      after: summarizeDemonstrativeOrderCleanup(after),
+      remainingCatalogCleanup: summarizeCleanupAudit(
+        await inspectProductsOutsideSource(ctx),
+      ),
+    };
+  },
+});
+
+export const purgeProductsOutsideSource = mutation({
+  args: {
+    target: v.literal("DEV"),
+    confirm: v.literal("PURGE_PRODUCTS_OUTSIDE_CATALOG_SOURCE"),
+  },
+  handler: async (ctx) => {
+    const entries = await inspectProductsOutsideSource(ctx);
+    const deletedProducts: Array<Id<"products">> = [];
+    const blockedProducts: Array<Id<"products">> = [];
+    const deletedDependencies = {
+      productOptions: 0,
+      productComplementGroups: 0,
+      productUpgrades: 0,
+      productImages: 0,
+      productUnitAvailability: 0,
+      pizzaConfigurations: 0,
+    };
+
+    for (const entry of entries) {
+      if (entry.orderReferences.length > 0) {
+        blockedProducts.push(entry.product._id);
+        if (entry.product.active) {
+          await ctx.db.patch(entry.product._id, {
+            active: false,
+            updatedAt: nowIso(),
+            updatedBy: ALVORADA_MIGRATION_ACTOR,
+            version: getNextVersion(entry.product.version),
+          });
+        }
+        continue;
+      }
+
+      const removed = await deleteOutsideSourceProduct(ctx, entry);
+      deletedDependencies.productOptions += removed.productOptions;
+      deletedDependencies.productComplementGroups +=
+        removed.productComplementGroups;
+      deletedDependencies.productUpgrades += removed.productUpgrades;
+      deletedDependencies.productImages += removed.productImages;
+      deletedDependencies.productUnitAvailability +=
+        removed.productUnitAvailability;
+      deletedDependencies.pizzaConfigurations += removed.pizzaConfigurations;
+      deletedProducts.push(entry.product._id);
+    }
+
+    const remaining = await inspectProductsOutsideSource(ctx);
+    return {
+      deletedProducts,
+      blockedProducts,
+      deletedDependencies,
+      remaining: summarizeCleanupAudit(remaining),
+    };
+  },
+});
+
 export const postMigrationSummary = query({
   args: {},
   handler: async (ctx) => {
     const products = await ctx.db.query("products").collect();
     const options = await ctx.db.query("productOptions").collect();
     const categories = await ctx.db.query("categories").collect();
+    const complementGroups = await ctx.db.query("complementGroups").collect();
+    const complementItems = await ctx.db.query("complementItems").collect();
+    const productComplementGroups = await ctx.db
+      .query("productComplementGroups")
+      .collect();
+    const upgrades = await ctx.db.query("commercialUpgrades").collect();
+    const productUpgrades = await ctx.db.query("productUpgrades").collect();
     const sourceProductKeys = new Set(
       alvoradaProducts.map((product) => product.documentKey),
     );
@@ -889,13 +1474,29 @@ export const postMigrationSummary = query({
       database: {
         categories: categories.length,
         products: products.length,
+        activeProducts: products.filter((product) => product.active).length,
+        activeProductsOutsideSource: products.filter(
+          (product) =>
+            product.active &&
+            (!product.documentKey ||
+              !sourceProductKeys.has(product.documentKey)),
+        ).length,
         productOptions: options.length,
         sourceProducts: products.filter((product) =>
-          product.documentKey ? sourceProductKeys.has(product.documentKey) : false,
+          product.documentKey
+            ? sourceProductKeys.has(product.documentKey)
+            : false,
         ).length,
         sourceProductOptions: options.filter((option) =>
           sourceOptionKeys.has(option.documentKey),
         ).length,
+        complementGroups: complementGroups.length,
+        complementItems: complementItems.length,
+        productComplementGroups: productComplementGroups.length,
+        activeCommercialUpgrades: upgrades.filter((upgrade) => upgrade.active)
+          .length,
+        activeProductUpgrades: productUpgrades.filter((link) => link.active)
+          .length,
         pendingProducts: products.filter(
           (product) => product.migrationStatus === "aplicado_com_pendencias",
         ).length,

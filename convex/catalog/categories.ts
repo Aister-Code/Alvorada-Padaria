@@ -1,6 +1,5 @@
-
 import { ConvexError, v } from "convex/values";
-import { internalMutation, mutation, query } from "../_generated/server";
+import { internalMutation, query } from "../_generated/server";
 import type { DatabaseReader } from "../_generated/server";
 import { assertUniqueDocumentKey, findByDocumentKey } from "./dbHelpers";
 import { compareCatalogOrder, getNextVersion } from "./helpers";
@@ -52,11 +51,17 @@ export const listInternal = query({
 export const existsByDocumentKey = query({
   args: { documentKey: v.string() },
   handler: async (ctx, args) => {
-    return Boolean(await findByDocumentKey(ctx, "categories", args.documentKey));
+    return Boolean(
+      await findByDocumentKey(ctx, "categories", args.documentKey),
+    );
   },
 });
 
-async function assertSlugAvailable(ctx: { db: DatabaseReader }, slug: string, currentId?: string) {
+async function assertSlugAvailable(
+  ctx: { db: DatabaseReader },
+  slug: string,
+  currentId?: string,
+) {
   const existing = await ctx.db
     .query("categories")
     .withIndex("by_slug", (q) => q.eq("slug", slug))
@@ -125,8 +130,12 @@ export const updateMaster = internalMutation({
       ...(args.name !== undefined ? { name: args.name } : {}),
       ...(args.slug !== undefined ? { slug: args.slug } : {}),
       ...(args.icon !== undefined ? { icon: args.icon } : {}),
-      ...(args.description !== undefined ? { description: args.description } : {}),
-      ...(args.displayOrder !== undefined ? { displayOrder: args.displayOrder, order: args.displayOrder } : {}),
+      ...(args.description !== undefined
+        ? { description: args.description }
+        : {}),
+      ...(args.displayOrder !== undefined
+        ? { displayOrder: args.displayOrder, order: args.displayOrder }
+        : {}),
       updatedAt: new Date().toISOString(),
       updatedBy: args.updatedBy,
       version: getNextVersion(category.version),
@@ -145,7 +154,10 @@ export const setActiveMaster = internalMutation({
   handler: async (ctx, args) => {
     const category = await ctx.db.get(args.categoryId);
     if (!category) throw new ConvexError("categoria_nao_encontrada");
-    if (args.active && (!category.documentKey || !category.code || !category.slug)) {
+    if (
+      args.active &&
+      (!category.documentKey || !category.code || !category.slug)
+    ) {
       throw new ConvexError("categoria_estruturalmente_invalida");
     }
     await ctx.db.patch(args.categoryId, {
@@ -175,26 +187,5 @@ export const updateDisplayOrderMaster = internalMutation({
       version: getNextVersion(category.version),
     });
     return args.categoryId;
-  },
-});
-
-export const seed = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const existing = await ctx.db.query("categories").collect();
-    if (existing.length > 0) return null;
-    const cats = [
-      { name: "Padaria", slug: "padaria", icon: "🍞", order: 1, active: true },
-      { name: "Lanchonete", slug: "lanchonete", icon: "🍔", order: 2, active: true },
-      { name: "Pizzaria", slug: "pizzaria", icon: "🍕", order: 3, active: true },
-      { name: "Conveniência", slug: "conveniencia", icon: "🛒", order: 4, active: true },
-      { name: "Bebidas", slug: "bebidas", icon: "🥤", order: 5, active: true },
-    ];
-    const ids: Record<string, string> = {};
-    for (const cat of cats) {
-      const id = await ctx.db.insert("categories", cat);
-      ids[cat.slug] = id;
-    }
-    return ids;
   },
 });

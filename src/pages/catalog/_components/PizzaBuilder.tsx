@@ -1,19 +1,19 @@
-﻿import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   CheckIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
   ChevronRightIcon,
   Maximize2Icon,
   Minimize2Icon,
   MinusIcon,
   PlusIcon,
   SearchIcon,
-  ShoppingCartIcon,
+  ShoppingBagIcon,
   XIcon,
 } from "lucide-react";
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -27,8 +27,29 @@ import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { api } from "@/convex/_generated/api.js";
-import type { ProductCustomization, Product } from "./ProductSheet.tsx";
+import pizzaDoisSaboresImage from "@/assets/catalog/pizza-dois-sabores-realista.png";
+import type {
+  PizzaCartSelection,
+  ProductCustomization,
+  Product,
+} from "./ProductSheet.tsx";
+import { CatalogHeroCloseButton } from "./CatalogHeroCloseButton.tsx";
 import { pizzaAddonsPreviewComplementGroups } from "./pizzaBuilderPreviewFixtures.ts";
+import { HeaderSurfaceBackButton } from "./HeaderSurfaceBackButton.tsx";
+import {
+  CatalogChoiceLabel,
+  CatalogChoiceMarker,
+  CatalogChoicePrice,
+  CatalogChoiceQuantity,
+  CatalogChoiceSupport,
+  catalogDockDividerClassName,
+  catalogChoiceRowClassName,
+  catalogProductDescriptionToneClassName,
+  catalogReadingTextClassName,
+  catalogSectionHintClassName,
+  catalogSectionTitleClassName,
+  catalogSheetTitleClassName,
+} from "./CatalogChoicePrimitives.tsx";
 import {
   buildPizzaSummary,
   canExitPizzaBuilderWithoutConfirmation,
@@ -41,14 +62,12 @@ import {
   getPizzaAddonSelectedItems,
   getPizzaAddonSelectionTotal,
   getPizzaBorderPrice,
-  getPizzaBuilderStepOrder,
   getPizzaFlavorKind,
   getPizzaCompletionState,
   getPizzaCurrentSummaryStatus,
   getPizzaFlavorPrice,
   getPizzaKey,
   getPizzaPrimaryActionLabel,
-  getPizzaRemovalCountLabel,
   pizzaSizeLabels,
   shouldShowPizzaQuantity,
   type PizzaBorderChoice,
@@ -66,12 +85,21 @@ type Props = {
   initialFlavor: PizzaFlavorChoice | null;
   flavors: PizzaFlavorChoice[];
   fallbackConfiguration?: ProductCustomization | null;
+  heroImageUrl?: string;
+  initialSelection?: PizzaCartSelection | null;
+  helpControl?: ReactNode;
   onClose: () => void;
   onBackToList: () => void;
   onAdd: (product: Product) => void;
+  onSave?: (product: Product, quantity: number) => void;
 };
 
-type PizzaComplementGroup = NonNullable<ProductCustomization["complementGroups"]>[number];
+type PizzaSingleEditSection =
+  "size" | "border" | "addons" | "removals" | "observation";
+
+type PizzaComplementGroup = NonNullable<
+  ProductCustomization["complementGroups"]
+>[number];
 type PizzaComplementItem = PizzaComplementGroup["items"][number];
 type ScopedPizzaComplementItem = PizzaComplementItem & {
   metadata?: Record<string, string>;
@@ -89,32 +117,79 @@ const getCustomizationKey = (item: {
 }) => item.documentKey ?? item.name ?? item._id ?? "";
 
 const SELECTION_FEEDBACK_DURATION_MS = 260;
-const NEXT_HALF_GUIDANCE_DURATION_MS = 750;
+const NEXT_HALF_GUIDANCE_DURATION_MS = 1500;
+const PRICE_FEEDBACK_DURATION_MS = 900;
+const OBSERVATION_GUIDANCE_DURATION_MS = 900;
 const selectionFeedbackClass =
   "motion-safe:animate-[pizzaSelectionFeedback_260ms_ease-out_1]";
 const nextHalfGuidanceClass =
   "motion-safe:animate-[pizzaHalfGuidancePulse_750ms_ease-out_1]";
-const pizzaSectionTitleClass =
-  "text-[length:var(--catalog-text-xs)] font-extrabold uppercase tracking-wide text-[#A65312]";
+const nextHalfTitleGuidanceClass =
+  "motion-safe:animate-[pizzaHalfTitleGuidance_1300ms_ease-in-out_1_both]";
+const pizzaSectionTitleClass = catalogSectionTitleClassName;
 const formatPizzaPrice = (value: number) => value.toFixed(2).replace(".", ",");
-const modeLabel = {
-  single: "UM SABOR",
-  double: "DOIS SABORES",
-} satisfies Record<PizzaMode, string>;
+const getPizzaAddonMaxQuantity = (item: { maxQuantity?: number }) => {
+  const maxQuantity = Math.floor(Number(item.maxQuantity ?? 1));
+  return Number.isFinite(maxQuantity) && maxQuantity > 1 ? maxQuantity : 1;
+};
+const setPizzaAddonQuantity = (
+  current: Record<string, number>,
+  item: {
+    _id?: string;
+    documentKey?: string;
+    name?: string;
+    maxQuantity?: number;
+  },
+  quantity: number,
+) => {
+  const itemKey = getCustomizationKey(item);
+  if (!itemKey) return current;
+  const maxQuantity = getPizzaAddonMaxQuantity(item);
+  const safeQuantity = Math.max(0, Math.min(maxQuantity, Math.floor(quantity)));
+  const next = { ...current };
+  if (safeQuantity <= 0) {
+    delete next[itemKey];
+    return next;
+  }
+  next[itemKey] = safeQuantity;
+  return next;
+};
+const duplicatePizzaAddonGroupsForHalf = (
+  groups: ScopedPizzaComplementGroup[],
+  scope: "flavor1" | "flavor2",
+): ScopedPizzaComplementGroup[] =>
+  groups.map((group) => {
+    const groupKey = group.documentKey ?? group.name;
+    return {
+      ...group,
+      documentKey: `${scope}:${groupKey}`,
+      rules: { ...(group.rules ?? {}), pizzaAddonScope: scope },
+      items: group.items.map((item) => {
+        const itemKey = item.documentKey ?? item.name ?? item._id;
+        return {
+          ...item,
+          documentKey: `${scope}:${itemKey}`,
+          metadata: { ...(item.metadata ?? {}), pizzaAddonScope: scope },
+        };
+      }),
+    };
+  });
+
 const modeHeaderLabel = {
   single: "UM SABOR",
   double: "DOIS SABORES",
 } satisfies Record<PizzaMode, string>;
 
 type PizzaActiveStep = PizzaBuilderUiStep;
+type SingleProgressScrollTarget = "border" | "observation";
 
 const pizzaFlavorKindLabels = {
   savory: "Salgada",
   sweet: "Doce",
 } satisfies Record<PizzaFlavorKind, string>;
 
-function isFallbackProduct(product: PizzaFlavorChoice | null) {
-  return Boolean(product && String(product._id).startsWith("fallback_"));
+function hasLocalConfiguration(product: PizzaFlavorChoice | null) {
+  return Boolean(product?.fallbackConfiguration);
 }
 
 function normalizePizzaTerm(value: string) {
@@ -131,6 +206,10 @@ function cleanPizzaFlavorName(name: string) {
 function formatCompactSize(size: PizzaSize | null) {
   if (!size) return "Escolher";
   return `${size} \u00b7 ${pizzaSizeLabels[size].slices.toLowerCase()}`;
+}
+
+function formatReadableSize(size: PizzaSize) {
+  return size === "P" ? "Pequena" : size === "M" ? "Média" : "Grande";
 }
 
 function titleCaseIngredient(value: string) {
@@ -217,28 +296,22 @@ function buildBorderChoices({
   configuration?: ProductCustomization | null;
   includeDevPricedBorder: boolean;
 }) {
-  const choices: PizzaBorderChoice[] = [
-    {
-      key: "none",
-      name: "Sem borda",
-      price: 0,
-      priceStatus: "confirmado",
-      sellable: true,
-    },
-  ];
+  const choices: PizzaBorderChoice[] = [];
 
   for (const upgrade of configuration?.upgrades ?? []) {
+    if (upgrade.sellable === false || upgrade.operationalStatus !== "ativo") {
+      continue;
+    }
     choices.push({
       key: upgrade.documentKey ?? upgrade._id ?? upgrade.name,
       name: upgrade.name,
       price: upgrade.price,
       priceStatus: upgrade.priceStatus,
-      sellable:
-        upgrade.sellable !== false && upgrade.operationalStatus === "ativo",
+      sellable: true,
     });
   }
 
-  if (includeDevPricedBorder && choices.length === 1) {
+  if (includeDevPricedBorder && choices.length === 0) {
     choices.push({
       key: "dev-borda-catupiry",
       name: "Borda de catupiry",
@@ -257,9 +330,13 @@ export default function PizzaBuilder({
   initialFlavor,
   flavors,
   fallbackConfiguration,
+  heroImageUrl,
+  initialSelection,
+  helpControl,
   onClose,
   onBackToList,
   onAdd,
+  onSave,
 }: Props) {
   const [selectedFlavorKind, setSelectedFlavorKind] =
     useState<PizzaFlavorKind | null>(null);
@@ -274,12 +351,16 @@ export default function PizzaBuilder({
   const [removedIngredients, setRemovedIngredients] = useState<
     Record<"flavor1" | "flavor2", string[]>
   >({ flavor1: [], flavor2: [] });
-  const [selectedComplements, setSelectedComplements] = useState<Record<string, number>>({});
-  const [selectedPreviewComplements, setSelectedPreviewComplements] = useState<Record<string, number>>({});
+  const [selectedComplements, setSelectedComplements] = useState<
+    Record<string, number>
+  >({});
+  const [selectedPreviewComplements, setSelectedPreviewComplements] = useState<
+    Record<string, number>
+  >({});
   const [confirmedHalves, setConfirmedHalves] = useState<
     Record<"flavor1" | "flavor2", boolean>
   >({ flavor1: false, flavor2: false });
-  const [transitionMessage, setTransitionMessage] = useState("");
+  const [, setTransitionMessage] = useState("");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [exitConfirmationOpen, setExitConfirmationOpen] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
@@ -288,16 +369,18 @@ export default function PizzaBuilder({
   const [half1EditPending, setHalf1EditPending] = useState(false);
   const [half2EditPending, setHalf2EditPending] = useState(false);
   const [openGlobalEditor, setOpenGlobalEditor] = useState<
-    "type" | "size" | "border" | "addons" | "observation" | null
+    "type" | "size" | "border" | "addons" | "removals" | "observation" | null
   >(null);
   const [activeStep, setActiveStep] = useState<PizzaActiveStep>(
-    mode === "double" ? "type" : initialFlavor ? "size" : "flavor1",
+    mode === "double" ? "type" : initialFlavor ? "observation" : "flavor1",
   );
   const typeRef = useRef<HTMLDivElement | null>(null);
   const sizeRef = useRef<HTMLDivElement | null>(null);
   const firstFlavorRef = useRef<HTMLDivElement | null>(null);
   const secondFlavorRef = useRef<HTMLDivElement | null>(null);
   const borderRef = useRef<HTMLDivElement | null>(null);
+  const contentScrollRef = useRef<HTMLDivElement | null>(null);
+  const directFooterRef = useRef<HTMLElement | null>(null);
   const addonsRef = useRef<HTMLDivElement | null>(null);
   const observationRef = useRef<HTMLDivElement | null>(null);
   const observationSummaryButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -306,12 +389,25 @@ export default function PizzaBuilder({
   const typeAdvanceTimerRef = useRef<number | null>(null);
   const selectionFeedbackTimerRef = useRef<number | null>(null);
   const halfGuidanceTimerRef = useRef<number | null>(null);
-  const [selectionFeedbackKey, setSelectionFeedbackKey] = useState<string | null>(null);
-  const [halfGuidanceKey, setHalfGuidanceKey] = useState<"flavor1" | "flavor2" | null>(null);
+  const observationGuidanceTimerRef = useRef<number | null>(null);
+  const [selectionFeedbackKey, setSelectionFeedbackKey] = useState<
+    string | null
+  >(null);
+  const [halfGuidanceKey, setHalfGuidanceKey] = useState<
+    "flavor1" | "flavor2" | null
+  >(null);
+  const [observationGuidanceActive, setObservationGuidanceActive] =
+    useState(false);
+  const [singleProgressScrollRequest, setSingleProgressScrollRequest] =
+    useState<{
+      target: SingleProgressScrollTarget;
+      sequence: number;
+    } | null>(null);
+  const singleProgressScrollSequenceRef = useRef(0);
 
   const remoteConfiguration = useQuery(
     api.catalog.customizations.getProductConfiguration,
-    initialFlavor && !isFallbackProduct(initialFlavor)
+    initialFlavor && !hasLocalConfiguration(initialFlavor)
       ? { productId: initialFlavor._id }
       : "skip",
   ) as ProductCustomization | null | undefined;
@@ -322,8 +418,10 @@ export default function PizzaBuilder({
     null;
   const pizzaConfiguration =
     configuration?.pizzaConfiguration ?? defaultPizzaConfiguration;
+  const isEditing = Boolean(initialSelection && onSave);
   const allFlavors = useMemo(
-    () => mergePizzaFlavors({ products: flavors, configuration, initialFlavor }),
+    () =>
+      mergePizzaFlavors({ products: flavors, configuration, initialFlavor }),
     [configuration, flavors, initialFlavor],
   );
   const compatibleFlavors = useMemo(
@@ -338,7 +436,8 @@ export default function PizzaBuilder({
       buildBorderChoices({
         configuration,
         includeDevPricedBorder:
-          isFallbackProduct(initialFlavor) || allFlavors.some(isFallbackProduct),
+          hasLocalConfiguration(initialFlavor) ||
+          allFlavors.some(hasLocalConfiguration),
       }),
     [allFlavors, configuration, initialFlavor],
   );
@@ -348,15 +447,19 @@ export default function PizzaBuilder({
   const flavor2 =
     allFlavors.find((flavor) => getPizzaKey(flavor) === flavor2Key) ??
     undefined;
+  const singleFlavor =
+    mode === "single" ? (flavor1 ?? initialFlavor ?? undefined) : undefined;
   const selectedBorder =
     borderChoices.find((border) => border.key === borderKey) ?? undefined;
   const borderPrice = getPizzaBorderPrice(selectedBorder);
   const pizzaAddonsPreviewEnabled =
     import.meta.env.DEV &&
     typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("pizzaAddonsPreview") === "1";
-  const realComplementGroups = (configuration?.complementGroups ??
-    []) as ScopedPizzaComplementGroup[];
+    new URLSearchParams(window.location.search).get("pizzaAddonsPreview") ===
+      "1";
+  const realComplementGroups = (
+    (configuration?.complementGroups ?? []) as ScopedPizzaComplementGroup[]
+  ).filter((group) => group.rules?.interactionType !== "removal");
   const previewComplementGroups = useMemo(
     () =>
       pizzaAddonsPreviewEnabled
@@ -389,6 +492,19 @@ export default function PizzaBuilder({
     () => getPizzaAddonGroupsForScope(complementGroups, "global"),
     [complementGroups],
   );
+  const useGlobalAddonsPerHalf =
+    mode === "double" &&
+    half1ComplementGroups.length === 0 &&
+    half2ComplementGroups.length === 0 &&
+    globalComplementGroups.length > 0;
+  const half1GlobalFallbackComplementGroups = useMemo(
+    () => duplicatePizzaAddonGroupsForHalf(globalComplementGroups, "flavor1"),
+    [globalComplementGroups],
+  );
+  const half2GlobalFallbackComplementGroups = useMemo(
+    () => duplicatePizzaAddonGroupsForHalf(globalComplementGroups, "flavor2"),
+    [globalComplementGroups],
+  );
   const scopedComplementGroups = useMemo(
     () => [
       ...half1ComplementGroups,
@@ -398,15 +514,30 @@ export default function PizzaBuilder({
     [globalComplementGroups, half1ComplementGroups, half2ComplementGroups],
   );
   const visualHalf1ComplementGroups =
-    half1ComplementGroups.length > 0 ? half1ComplementGroups : previewHalf1ComplementGroups;
+    half1ComplementGroups.length > 0
+      ? half1ComplementGroups
+      : useGlobalAddonsPerHalf
+        ? half1GlobalFallbackComplementGroups
+        : previewHalf1ComplementGroups;
   const visualHalf2ComplementGroups =
-    half2ComplementGroups.length > 0 ? half2ComplementGroups : previewHalf2ComplementGroups;
-  const visualGlobalComplementGroups =
-    globalComplementGroups.length > 0 ? globalComplementGroups : previewGlobalComplementGroups;
+    half2ComplementGroups.length > 0
+      ? half2ComplementGroups
+      : useGlobalAddonsPerHalf
+        ? half2GlobalFallbackComplementGroups
+        : previewHalf2ComplementGroups;
+  const visualGlobalComplementGroups = useGlobalAddonsPerHalf
+    ? []
+    : globalComplementGroups.length > 0
+      ? globalComplementGroups
+      : previewGlobalComplementGroups;
   const visualSelectedComplements =
-    scopedComplementGroups.length > 0 ? selectedComplements : selectedPreviewComplements;
+    scopedComplementGroups.length > 0
+      ? selectedComplements
+      : selectedPreviewComplements;
   const visualAddonsArePreview =
     pizzaAddonsPreviewEnabled && scopedComplementGroups.length === 0;
+  const useVisualComplementSelections =
+    visualAddonsArePreview || useGlobalAddonsPerHalf;
   const visualSelectedHalf1ComplementItems = getPizzaAddonSelectedItems(
     visualHalf1ComplementGroups,
     visualSelectedComplements,
@@ -447,6 +578,28 @@ export default function PizzaBuilder({
     globalComplementGroups,
     selectedComplements,
   );
+  const effectiveComplementTotal = useVisualComplementSelections
+    ? visualComplementTotal
+    : complementTotal;
+  const effectiveSelectedComplementItems = useVisualComplementSelections
+    ? getPizzaAddonSelectedItems(
+        [
+          ...visualHalf1ComplementGroups,
+          ...visualHalf2ComplementGroups,
+          ...visualGlobalComplementGroups,
+        ],
+        visualSelectedComplements,
+      )
+    : selectedComplementItems;
+  const effectiveHalf1ComplementItems = useVisualComplementSelections
+    ? visualSelectedHalf1ComplementItems
+    : selectedHalf1ComplementItems;
+  const effectiveHalf2ComplementItems = useVisualComplementSelections
+    ? visualSelectedHalf2ComplementItems
+    : selectedHalf2ComplementItems;
+  const effectiveGlobalComplementItems = useVisualComplementSelections
+    ? visualSelectedGlobalComplementItems
+    : selectedGlobalComplementItems;
   const flavorUnitPrice = selectedSize
     ? calculatePizzaFlavorUnitPrice({
         mode,
@@ -458,10 +611,10 @@ export default function PizzaBuilder({
     : undefined;
   const unitPrice =
     flavorUnitPrice !== undefined && borderPrice !== undefined
-      ? flavorUnitPrice + borderPrice + complementTotal
+      ? flavorUnitPrice + borderPrice + effectiveComplementTotal
       : undefined;
   const total = unitPrice !== undefined ? unitPrice * quantity : undefined;
-  const reviewComplementTotal = visualAddonsArePreview
+  const reviewComplementTotal = useVisualComplementSelections
     ? visualComplementTotal
     : complementTotal;
   const reviewUnitPrice =
@@ -470,6 +623,20 @@ export default function PizzaBuilder({
       : undefined;
   const reviewTotal =
     reviewUnitPrice !== undefined ? reviewUnitPrice * quantity : undefined;
+  const doubleSuggestedFlavorUnitPrice =
+    mode === "double" && selectedSize && flavor1
+      ? flavor2
+        ? flavorUnitPrice
+        : getPizzaFlavorPrice(flavor1, selectedSize)
+      : undefined;
+  const doubleSuggestedUnitPrice =
+    doubleSuggestedFlavorUnitPrice !== undefined && borderPrice !== undefined
+      ? doubleSuggestedFlavorUnitPrice + borderPrice + reviewComplementTotal
+      : undefined;
+  const doubleSuggestedTotal =
+    doubleSuggestedUnitPrice !== undefined
+      ? doubleSuggestedUnitPrice * quantity
+      : undefined;
   const completion = getPizzaCompletionState({
     mode,
     size: selectedSize ?? undefined,
@@ -478,6 +645,18 @@ export default function PizzaBuilder({
     border: selectedBorder,
   });
   const allowedSizes = getAllowedPizzaSizes(mode, pizzaConfiguration);
+  const singleFlavorSizePrices = useMemo(() => {
+    if (!singleFlavor) return {};
+
+    return allowedSizes.reduce<Partial<Record<PizzaSize, number>>>(
+      (prices, size) => {
+        const price = getPizzaFlavorPrice(singleFlavor, size);
+        if (price !== undefined) prices[size] = price;
+        return prices;
+      },
+      {},
+    );
+  }, [allowedSizes, singleFlavor]);
   const filteredFlavors = compatibleFlavors.filter((flavor) => {
     const term = normalizePizzaTerm(flavorSearch.trim());
     if (!term) return true;
@@ -486,45 +665,39 @@ export default function PizzaBuilder({
       normalizePizzaTerm(flavor.description ?? "").includes(term)
     );
   });
-  const flavor1Price = selectedSize
-    ? getPizzaFlavorPrice(flavor1, selectedSize)
-    : undefined;
-  const flavor2Price = selectedSize
-    ? getPizzaFlavorPrice(flavor2, selectedSize)
-    : undefined;
+
   const flavor1RemovableIngredients = getRemovableIngredients(flavor1);
   const flavor2RemovableIngredients = getRemovableIngredients(flavor2);
-  const removedSummary = buildRemovedSummaryLines(removedIngredients).join(" | ");
+  const removedSummary =
+    buildRemovedSummaryLines(removedIngredients).join(" | ");
   const formatComplementSelections = (
     selections: typeof selectedComplementItems,
   ) =>
     selections
-      .map(({ item, quantity }) => `${item.name}${quantity > 1 ? ` x${quantity}` : ""}`)
+      .map(
+        ({ item, quantity }) =>
+          `${item.name}${quantity > 1 ? ` x${quantity}` : ""}`,
+      )
       .join(", ");
   const half1ComplementSummary = formatComplementSelections(
-    selectedHalf1ComplementItems,
+    effectiveHalf1ComplementItems,
   );
   const half2ComplementSummary = formatComplementSelections(
-    selectedHalf2ComplementItems,
+    effectiveHalf2ComplementItems,
   );
   const globalComplementSummary = formatComplementSelections(
-    selectedGlobalComplementItems,
+    effectiveGlobalComplementItems,
   );
-  const flavor1RemovalLabel = getPizzaRemovalCountLabel(
-    removedIngredients.flavor1.length,
-  );
-  const flavor2RemovalLabel = getPizzaRemovalCountLabel(
-    removedIngredients.flavor2.length,
-  );
+
   const flavorSequenceConfirmed =
     mode === "single"
       ? Boolean(flavor1 && confirmedHalves.flavor1)
       : Boolean(
           selectedFlavorKind &&
-            flavor1 &&
-            flavor2 &&
-            confirmedHalves.flavor1 &&
-            confirmedHalves.flavor2,
+          flavor1 &&
+          flavor2 &&
+          confirmedHalves.flavor1 &&
+          confirmedHalves.flavor2,
         );
   const canRenderGlobalAddons =
     visualGlobalComplementGroups.length > 0 && flavorSequenceConfirmed;
@@ -533,7 +706,16 @@ export default function PizzaBuilder({
     step: activeStep,
     complete: completion.complete,
   });
-  const finalizationOpen = summaryExpanded && completion.complete;
+  const finalizationOpen = !isEditing && summaryExpanded && completion.complete;
+  const singleOptionalChoicesUnlocked =
+    mode === "single" && Boolean(selectedSize && singleFlavor);
+  const showDoublePizzaSheet = mode === "double" && !finalizationOpen;
+  const doubleOptionalChoicesUnlocked =
+    mode === "double" && flavorSequenceConfirmed;
+  const focusedDirectFooterOpen =
+    mode === "single"
+      ? completion.complete
+      : showDoublePizzaSheet && completion.complete && flavorSequenceConfirmed;
   const showHalfTabs =
     (activeStep === "flavor1" ||
       activeStep === "flavor1Adjust" ||
@@ -548,9 +730,17 @@ export default function PizzaBuilder({
   const half2Unlocked = mode === "single" || confirmedHalves.flavor1;
   const lockHalfChoiceHeader =
     mode === "double" &&
+    !showDoublePizzaSheet &&
     Boolean(selectedFlavorKind && selectedSize && showHalfTabs);
   const canShowBorderControl =
-    Boolean(selectedSize) && flavorSequenceConfirmed;
+    borderChoices.length > 0 &&
+    Boolean(selectedSize) &&
+    (mode === "double" ? Boolean(selectedFlavorKind) : flavorSequenceConfirmed);
+  const showSinglePizzaSheet =
+    mode === "single" &&
+    Boolean(singleFlavor) &&
+    activeStep !== "flavor1" &&
+    activeStep !== "flavor1Adjust";
   const showConfirmedHalvesContext =
     mode === "double" &&
     flavorSequenceConfirmed &&
@@ -567,7 +757,7 @@ export default function PizzaBuilder({
       mode !== "double" ||
       !selectedFlavorKind ||
       !selectedSize ||
-      !["border", "addons", "observation"].includes(activeStep)
+      !["addons", "observation"].includes(activeStep)
     ) {
       return;
     }
@@ -607,7 +797,7 @@ export default function PizzaBuilder({
         return;
       }
     }
-    setActiveStep("border");
+    setActiveStep("observation");
   }, [
     activeStep,
     canRenderGlobalAddons,
@@ -622,19 +812,40 @@ export default function PizzaBuilder({
   useEffect(() => {
     if (!open) return;
     setSelectedFlavorKind(
-      mode === "double" ? null : getPizzaFlavorKind(initialFlavor ?? undefined),
+      initialSelection?.selectedFlavorKind ??
+        (mode === "double"
+          ? null
+          : getPizzaFlavorKind(initialFlavor ?? undefined)),
     );
-    setSelectedSize(mode === "double" ? null : "M");
-    setFlavor1Key(initialFlavor ? getPizzaKey(initialFlavor) : null);
-    setFlavor2Key(null);
-    setBorderKey("none");
-    setQuantity(1);
-    setObservation("");
-    setRemovedIngredients({ flavor1: [], flavor2: [] });
-    setSelectedComplements({});
-    setSelectedPreviewComplements({});
-    setConfirmedHalves({ flavor1: false, flavor2: false });
+    setSelectedSize(
+      initialSelection?.selectedSize ?? (mode === "double" ? null : "M"),
+    );
+    setFlavor1Key(
+      initialSelection?.flavor1Key ??
+        (initialFlavor ? getPizzaKey(initialFlavor) : null),
+    );
+    setFlavor2Key(initialSelection?.flavor2Key ?? null);
+    setBorderKey(
+      initialSelection?.borderKey && initialSelection.borderKey !== "none"
+        ? initialSelection.borderKey
+        : null,
+    );
+    setQuantity(initialSelection?.quantity ?? 1);
+    setObservation(initialSelection?.observation ?? "");
+    setRemovedIngredients(
+      initialSelection?.removedIngredients ?? { flavor1: [], flavor2: [] },
+    );
+    setSelectedComplements(initialSelection?.selectedComplements ?? {});
+    setSelectedPreviewComplements(
+      initialSelection?.selectedPreviewComplements ?? {},
+    );
+    setConfirmedHalves(
+      initialSelection
+        ? { flavor1: true, flavor2: mode === "double" }
+        : { flavor1: Boolean(initialFlavor), flavor2: false },
+    );
     setHalfGuidanceKey(null);
+    setObservationGuidanceActive(false);
     setTransitionMessage("");
     setExitConfirmationOpen(false);
     if (typeAdvanceTimerRef.current) {
@@ -647,8 +858,22 @@ export default function PizzaBuilder({
     setHalf1EditPending(false);
     setHalf2EditPending(false);
     setOpenGlobalEditor(null);
-    setActiveStep(mode === "double" ? "type" : initialFlavor ? "size" : "flavor1");
-  }, [initialFlavor, mode, open]);
+    setSingleProgressScrollRequest(null);
+    setActiveStep(
+      initialSelection
+        ? "observation"
+        : mode === "double"
+          ? "type"
+          : initialFlavor
+            ? "observation"
+            : "flavor1",
+    );
+  }, [initialFlavor, initialSelection, mode, open]);
+
+  useEffect(() => {
+    if (open) return;
+    setSingleProgressScrollRequest(null);
+  }, [open]);
 
   useEffect(() => {
     return () => {
@@ -660,6 +885,9 @@ export default function PizzaBuilder({
       }
       if (halfGuidanceTimerRef.current) {
         window.clearTimeout(halfGuidanceTimerRef.current);
+      }
+      if (observationGuidanceTimerRef.current) {
+        window.clearTimeout(observationGuidanceTimerRef.current);
       }
     };
   }, []);
@@ -726,7 +954,10 @@ export default function PizzaBuilder({
           count + ((current[getCustomizationKey(candidate)] ?? 0) > 0 ? 1 : 0),
         0,
       );
-      if (group.maxSelections !== undefined && selectedInGroup >= group.maxSelections) {
+      if (
+        group.maxSelections !== undefined &&
+        selectedInGroup >= group.maxSelections
+      ) {
         const firstSelected = group.items.find(
           (candidate) => (current[getCustomizationKey(candidate)] ?? 0) > 0,
         );
@@ -758,7 +989,10 @@ export default function PizzaBuilder({
           count + ((current[getCustomizationKey(candidate)] ?? 0) > 0 ? 1 : 0),
         0,
       );
-      if (group.maxSelections !== undefined && selectedInGroup >= group.maxSelections) {
+      if (
+        group.maxSelections !== undefined &&
+        selectedInGroup >= group.maxSelections
+      ) {
         const firstSelected = group.items.find(
           (candidate) => (current[getCustomizationKey(candidate)] ?? 0) > 0,
         );
@@ -772,8 +1006,57 @@ export default function PizzaBuilder({
     });
   };
 
+  const changeComplementQuantity = (
+    item: PizzaComplementItem,
+    group: PizzaComplementGroup,
+    nextQuantity: number,
+  ) => {
+    void group;
+    setSelectedComplements((current) =>
+      setPizzaAddonQuantity(current, item, nextQuantity),
+    );
+  };
+
+  const changePreviewComplementQuantity = (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    nextQuantity: number,
+  ) => {
+    void group;
+    setSelectedPreviewComplements((current) =>
+      setPizzaAddonQuantity(current, item, nextQuantity),
+    );
+  };
+
+  const clearComplementSelectionsForGroups = (
+    groups: ScopedPizzaComplementGroup[],
+  ) => {
+    const keys = new Set(
+      groups.flatMap((group) =>
+        group.items.map((item) => getCustomizationKey(item)).filter(Boolean),
+      ),
+    );
+    if (keys.size === 0) return;
+
+    const clearSelections = (current: Record<string, number>) => {
+      const next = { ...current };
+      for (const key of keys) {
+        delete next[key];
+      }
+      return next;
+    };
+
+    setSelectedComplements(clearSelections);
+    setSelectedPreviewComplements(clearSelections);
+  };
+
   const handleAdd = () => {
-    if (!selectedSize || !flavor1 || !completion.complete || unitPrice === undefined)
+    if (
+      !selectedSize ||
+      !flavor1 ||
+      !completion.complete ||
+      unitPrice === undefined
+    )
       return;
     const summary = buildPizzaSummary({
       mode,
@@ -803,10 +1086,88 @@ export default function PizzaBuilder({
     ]
       .filter(Boolean)
       .join(" | ");
-    onAdd({
+    const cartImageComposition =
+      mode === "double" && flavor2
+        ? {
+            illustrationImageUrl: pizzaDoisSaboresImage,
+            leftImageUrl: flavor1.imageUrl,
+            rightImageUrl: flavor2.imageUrl,
+          }
+        : undefined;
+    const formatCartAdditions = (selections: typeof selectedComplementItems) =>
+      selections.map(({ item, quantity }) => {
+        const selectionPrice = (item.price ?? 0) * quantity;
+        const quantityLabel = quantity > 1 ? ` ×${quantity}` : "";
+        const priceLabel =
+          selectionPrice > 0
+            ? ` (+ R$ ${formatPizzaPrice(selectionPrice)})`
+            : "";
+        return `${item.name}${quantityLabel}${priceLabel}`;
+      });
+    const cartReviewSections = [
+      {
+        label:
+          mode === "double"
+            ? `1ª metade · ${cleanPizzaFlavorName(flavor1.name)}`
+            : "",
+        additions: formatCartAdditions(effectiveHalf1ComplementItems),
+        removals: removedIngredients.flavor1.map(
+          (ingredient) => `Sem ${ingredient.toLocaleLowerCase("pt-BR")}`,
+        ),
+      },
+      ...(mode === "double" && flavor2
+        ? [
+            {
+              label: `2ª metade · ${cleanPizzaFlavorName(flavor2.name)}`,
+              additions: formatCartAdditions(effectiveHalf2ComplementItems),
+              removals: removedIngredients.flavor2.map(
+                (ingredient) => `Sem ${ingredient.toLocaleLowerCase("pt-BR")}`,
+              ),
+            },
+          ]
+        : []),
+      {
+        label: mode === "double" ? "Pizza inteira" : "",
+        additions: formatCartAdditions(effectiveGlobalComplementItems),
+        removals: [],
+      },
+    ].filter(
+      (section) => section.additions.length > 0 || section.removals.length > 0,
+    );
+    const cartReview = {
+      size: formatReadableSize(selectedSize),
+      border: selectedBorder
+        ? `${selectedBorder.name}${
+            (borderPrice ?? 0) > 0
+              ? ` (+ R$ ${formatPizzaPrice(borderPrice ?? 0)})`
+              : ""
+          }`
+        : undefined,
+      sections: cartReviewSections,
+    };
+    const cartPizzaSelection: PizzaCartSelection = {
+      mode,
+      selectedFlavorKind,
+      selectedSize,
+      flavor1Key: getPizzaKey(flavor1),
+      flavor2Key: flavor2 ? getPizzaKey(flavor2) : null,
+      borderKey: borderKey ?? "none",
+      quantity,
+      observation,
+      removedIngredients,
+      selectedComplements,
+      selectedPreviewComplements,
+      availableFlavors: allFlavors,
+      heroImageUrl,
+    };
+    const cartProduct = {
       ...flavor1,
       name: cartName,
       description: cartDescription,
+      cartObservation: observation.trim() || undefined,
+      cartImageComposition,
+      cartReview,
+      cartPizzaSelection,
       price: unitPrice,
       cartKey: [
         "pizza-builder",
@@ -827,12 +1188,22 @@ export default function PizzaBuilder({
         ...flavor1.fallbackConfiguration,
         pizzaConfiguration,
       },
-    } as Product);
+    } as Product;
+    if (isEditing && onSave) {
+      onSave(cartProduct, quantity);
+      onClose();
+      return;
+    }
+    onAdd(cartProduct);
     for (let index = 1; index < quantity; index += 1) {
       onAdd({
         ...flavor1,
         name: cartName,
         description: cartDescription,
+        cartObservation: observation.trim() || undefined,
+        cartImageComposition,
+        cartReview,
+        cartPizzaSelection,
         price: unitPrice,
         cartKey: [
           "pizza-builder",
@@ -866,16 +1237,19 @@ export default function PizzaBuilder({
     }) ||
     removedIngredients.flavor1.length > 0 ||
     removedIngredients.flavor2.length > 0 ||
-    selectedComplementItems.length > 0;
+    effectiveSelectedComplementItems.length > 0;
 
-  const requestExit = (action: () => void) => {
-    if (!hasDiscardableChoices) {
-      action();
-      return;
-    }
-    pendingExitActionRef.current = action;
-    setExitConfirmationOpen(true);
-  };
+  const requestExit = useCallback(
+    (action: () => void) => {
+      if (!hasDiscardableChoices) {
+        action();
+        return;
+      }
+      pendingExitActionRef.current = action;
+      setExitConfirmationOpen(true);
+    },
+    [hasDiscardableChoices],
+  );
 
   const confirmExit = () => {
     const action = pendingExitActionRef.current ?? onClose;
@@ -897,13 +1271,25 @@ export default function PizzaBuilder({
       }, NEXT_HALF_GUIDANCE_DURATION_MS);
       return;
     }
-    setActiveStep(visualGlobalComplementGroups.length > 0 ? "addons" : "border");
+    setActiveStep(
+      visualGlobalComplementGroups.length > 0 ? "addons" : "observation",
+    );
   };
 
   const confirmHalf2 = () => {
     setConfirmedHalves((current) => ({ ...current, flavor2: true }));
     setHalf2EditPending(false);
-    setActiveStep(visualGlobalComplementGroups.length > 0 ? "addons" : "border");
+    setActiveStep("observation");
+    triggerObservationGuidance();
+    window.setTimeout(
+      () => {
+        observationRef.current?.scrollIntoView({
+          block: "center",
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      },
+      prefersReducedMotion ? 0 : 90,
+    );
   };
 
   const triggerSelectionFeedback = (key: string) => {
@@ -936,6 +1322,20 @@ export default function PizzaBuilder({
       }, NEXT_HALF_GUIDANCE_DURATION_MS);
     });
   };
+  const triggerObservationGuidance = () => {
+    if (observationGuidanceTimerRef.current) {
+      window.clearTimeout(observationGuidanceTimerRef.current);
+      observationGuidanceTimerRef.current = null;
+    }
+    setObservationGuidanceActive(false);
+    window.requestAnimationFrame(() => {
+      setObservationGuidanceActive(true);
+      observationGuidanceTimerRef.current = window.setTimeout(() => {
+        setObservationGuidanceActive(false);
+        observationGuidanceTimerRef.current = null;
+      }, OBSERVATION_GUIDANCE_DURATION_MS);
+    });
+  };
   const runAfterSelectionFeedback = (action: () => void) => {
     if (typeAdvanceTimerRef.current) {
       window.clearTimeout(typeAdvanceTimerRef.current);
@@ -948,6 +1348,13 @@ export default function PizzaBuilder({
       },
       prefersReducedMotion ? 0 : SELECTION_FEEDBACK_DURATION_MS,
     );
+  };
+  const requestSingleProgressScroll = (target: SingleProgressScrollTarget) => {
+    singleProgressScrollSequenceRef.current += 1;
+    setSingleProgressScrollRequest({
+      target,
+      sequence: singleProgressScrollSequenceRef.current,
+    });
   };
   const jumpTo = (target: PizzaActiveStep) => {
     setSummaryExpanded(false);
@@ -962,13 +1369,22 @@ export default function PizzaBuilder({
       addons: addonsRef,
       observation: observationRef,
     };
-    if (target === "type" || target === "size" || target === "border" || target === "addons" || target === "observation") {
+    if (
+      target === "type" ||
+      target === "size" ||
+      target === "border" ||
+      target === "addons" ||
+      target === "observation"
+    ) {
       setOpenGlobalEditor(target);
     } else {
       setOpenGlobalEditor(null);
     }
     setActiveStep(target);
-    refs[target].current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    refs[target].current?.scrollIntoView({
+      block: "start",
+      behavior: "smooth",
+    });
   };
 
   const concludeObservation = () => {
@@ -984,6 +1400,10 @@ export default function PizzaBuilder({
   };
 
   const handleBack = () => {
+    if (isEditing) {
+      onBackToList();
+      return;
+    }
     if (finalizationOpen) {
       setSummaryExpanded(false);
       return;
@@ -993,7 +1413,7 @@ export default function PizzaBuilder({
 
   const primaryCtaLabel =
     canAdd && total !== undefined
-      ? `Adicionar · ${formatPizzaPrice(total)}`
+      ? `${isEditing ? "Salvar alterações" : "Incluir"} · R$ ${formatPizzaPrice(total)}`
       : getPizzaPrimaryActionLabel({
           step: activeStep,
           total,
@@ -1023,13 +1443,14 @@ export default function PizzaBuilder({
     complete: completion.complete,
   });
   const summaryFooterStatus = completion.complete
-    ? "Conferir antes de adicionar"
+    ? isEditing
+      ? "Conferir antes de salvar"
+      : "Conferir antes de adicionar"
     : summaryStatus;
   const finalizationSubtitle =
     mode === "double" && selectedFlavorKind
       ? `${pizzaFlavorKindLabels[selectedFlavorKind].toUpperCase()} · 2 SABORES`
       : modeHeaderLabel[mode];
-
   useEffect(() => {
     if (!completion.complete && summaryExpanded) {
       setSummaryExpanded(false);
@@ -1040,6 +1461,134 @@ export default function PizzaBuilder({
     if (!finalizationOpen) return;
     finalizationContentRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }, [finalizationOpen]);
+
+  useEffect(() => {
+    if (!open || !isEditing) return;
+    const frame = window.requestAnimationFrame(() => {
+      contentScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialSelection, isEditing, open]);
+
+  useEffect(() => {
+    if (!open || isEditing) return;
+    const frame = window.requestAnimationFrame(() => {
+      contentScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialFlavor, isEditing, mode, open]);
+
+  useEffect(() => {
+    if (
+      !open ||
+      mode !== "single" ||
+      !singleOptionalChoicesUnlocked ||
+      !singleProgressScrollRequest ||
+      finalizationOpen ||
+      isEditing
+    ) {
+      return;
+    }
+
+    const timeout = window.setTimeout(
+      () => {
+        const scrollContainer = contentScrollRef.current;
+        const footerNode = directFooterRef.current;
+        if (!scrollContainer || !footerNode) return;
+
+        if (singleProgressScrollRequest.target === "border") {
+          const borderNode = borderRef.current;
+          if (!borderNode) return;
+          const scrollContainerTop =
+            scrollContainer.getBoundingClientRect().top;
+          const borderTop = borderNode.getBoundingClientRect().top;
+          scrollContainer.scrollTo({
+            top: Math.max(
+              0,
+              scrollContainer.scrollTop + borderTop - scrollContainerTop - 12,
+            ),
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+          return;
+        }
+
+        const observationNode = observationRef.current;
+        if (!observationNode) return;
+
+        const observationField = observationNode.querySelector("textarea");
+        const observationBottom = (
+          observationField ?? observationNode
+        ).getBoundingClientRect().bottom;
+        const footerTop = footerNode.getBoundingClientRect().top;
+        const nextScrollTop = Math.max(
+          0,
+          scrollContainer.scrollTop + observationBottom - (footerTop - 12),
+        );
+        scrollContainer.scrollTo({
+          top: nextScrollTop,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      },
+      prefersReducedMotion ? 0 : 90,
+    );
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    borderKey,
+    finalizationOpen,
+    isEditing,
+    mode,
+    open,
+    prefersReducedMotion,
+    singleProgressScrollRequest,
+    singleOptionalChoicesUnlocked,
+  ]);
+
+  useEffect(() => {
+    if (!open || mode !== "double" || finalizationOpen) return;
+    if (
+      activeStep !== "size" &&
+      activeStep !== "border" &&
+      activeStep !== "flavor1" &&
+      activeStep !== "flavor1Adjust" &&
+      activeStep !== "flavor2" &&
+      activeStep !== "flavor2Adjust"
+    ) {
+      return;
+    }
+
+    let targetRef = firstFlavorRef;
+    let block: ScrollLogicalPosition = "center";
+    if (activeStep === "size") {
+      targetRef = sizeRef;
+    } else if (activeStep === "border") {
+      targetRef = borderRef;
+    } else if (activeStep === "flavor2" || activeStep === "flavor2Adjust") {
+      const enteringSecondHalf =
+        activeStep === "flavor2" && confirmedHalves.flavor1 && !flavor2;
+      targetRef = enteringSecondHalf ? firstFlavorRef : secondFlavorRef;
+      block = enteringSecondHalf ? "start" : "center";
+    }
+    const timeout = window.setTimeout(
+      () => {
+        targetRef.current?.scrollIntoView({
+          block,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      },
+      prefersReducedMotion ? 0 : 90,
+    );
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    activeStep,
+    confirmedHalves.flavor1,
+    finalizationOpen,
+    flavor2,
+    mode,
+    open,
+    prefersReducedMotion,
+  ]);
 
   useEffect(() => {
     if (!open) return;
@@ -1074,7 +1623,13 @@ export default function PizzaBuilder({
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
             className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex h-[100dvh] max-h-[100dvh] min-h-[100dvh] max-w-md flex-col overflow-hidden bg-[#fbfaf7] font-sans tracking-normal text-[#191815] shadow-2xl dark:bg-card dark:text-card-foreground"
-            aria-label={finalizationOpen ? "Pizza Atual" : "Monte sua pizza"}
+            aria-label={
+              mode === "single"
+                ? "Personalizar pizza"
+                : finalizationOpen
+                  ? "Pizza Atual"
+                  : "Monte sua pizza"
+            }
           >
             <style>{`
               @keyframes pizzaSelectionFeedback {
@@ -1087,37 +1642,71 @@ export default function PizzaBuilder({
                 68% { box-shadow: inset 0 0 0 1px rgba(var(--pizza-half-pulse-rgb), 0.38), 0 0 0 8px rgba(var(--pizza-half-pulse-rgb), 0.06), 0 3px 10px rgba(var(--pizza-half-pulse-rgb), 0.14); }
                 100% { box-shadow: inset 0 0 0 1px rgba(var(--pizza-half-pulse-rgb), 0.18), 0 0 0 0 rgba(var(--pizza-half-pulse-rgb), 0), 0 2px 8px rgba(var(--pizza-half-pulse-rgb), 0.10); }
               }
+              @keyframes pizzaHalfTitleGuidance {
+                0%, 42%, 100% { color: #e85a3a; background-color: rgba(240, 74, 42, 0); box-shadow: 0 0 0 0 rgba(240, 74, 42, 0); opacity: 1; transform: scale(1); text-shadow: none; }
+                20%, 68% { color: #f04a2a; background-color: rgba(240, 74, 42, 0.16); box-shadow: 0 0 0 4px rgba(240, 74, 42, 0.08); opacity: 0.88; transform: scale(1.08); text-shadow: 0 0 14px rgba(240, 74, 42, 0.58); }
+              }
+              @keyframes pizzaFlavorSearchGuidance {
+                0%, 100% { box-shadow: 0 0 0 0 rgba(240, 74, 42, 0); opacity: 1; }
+                42% { box-shadow: 0 0 0 4px rgba(240, 74, 42, 0.08); opacity: 0.96; }
+              }
+              @keyframes pizzaPriceDockFeedback {
+                0%, 100% { color: #ffffff; background-color: rgba(255, 228, 154, 0); box-shadow: 0 0 0 0 rgba(255, 228, 154, 0); }
+                36% { color: #fff8df; background-color: rgba(255, 228, 154, 0.16); box-shadow: 0 0 0 4px rgba(255, 228, 154, 0.08); }
+              }
+              @keyframes pizzaObservationGuidance {
+                0%, 100% { box-shadow: 0 0 0 0 rgba(240, 74, 42, 0); opacity: 1; }
+                42% { box-shadow: 0 0 0 4px rgba(240, 74, 42, 0.07); opacity: 0.96; }
+              }
             `}</style>
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#eee6da]/60 bg-[#f7f3ea] px-[7.8px] pb-2 pt-[calc(env(safe-area-inset-top)+0.62rem)] dark:border-border/45 dark:bg-card">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#eadfce] bg-white/72 text-[#555c49] transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-border/45 dark:bg-background/60 dark:text-muted-foreground"
-                aria-label={finalizationOpen ? "Voltar para a montagem" : "Sair da montagem"}
-              >
-                <ChevronLeftIcon className="h-[14px] w-[14px]" />
-              </button>
-              <div className="min-w-0 flex-1 text-center">
-                <h2 className="text-[14.5px] font-bold leading-[17px] text-[#151410]">
-                  {finalizationOpen ? "Pizza Atual" : "Monte sua pizza"}
-                </h2>
-                <p className="mt-[1px] text-center text-[9px] font-semibold uppercase tracking-[0.085em] text-[#A65312] dark:text-muted-foreground">
-                  <span>
-                    {finalizationOpen ? finalizationSubtitle : modeHeaderLabel[mode]}
-                  </span>
-                </p>
+            {(isEditing || (mode !== "single" && !showDoublePizzaSheet)) && (
+              <div className="sticky top-0 z-10 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 border-b border-[#eee6da]/60 bg-[#f7f3ea] px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] dark:border-border/45 dark:bg-card">
+                <HeaderSurfaceBackButton
+                  onBack={handleBack}
+                  ariaLabel={
+                    isEditing
+                      ? "Voltar para a sacola"
+                      : finalizationOpen
+                        ? "Voltar para a montagem"
+                        : "Sair da montagem"
+                  }
+                />
+                <div className="min-w-0 flex-1 text-center">
+                  <h2 className="text-[16px] font-extrabold leading-5 text-[#151410] dark:text-[#f7f2ec]">
+                    {isEditing
+                      ? "Editar pizza"
+                      : finalizationOpen
+                        ? "Pizza Atual"
+                        : "Monte sua pizza"}
+                  </h2>
+                  {!isEditing && (
+                    <p className="mt-[1px] text-center text-[9px] font-semibold uppercase tracking-[0.085em] text-[#A65312] dark:text-[#e58f55]">
+                      <span>
+                        {finalizationOpen
+                          ? finalizationSubtitle
+                          : modeHeaderLabel[mode]}
+                      </span>
+                    </p>
+                  )}
+                </div>
+                <div className="h-11 w-11" aria-hidden="true" />
               </div>
-              <div className="h-6 w-6" aria-hidden="true" />
-            </div>
+            )}
 
             <div
+              ref={contentScrollRef}
+              data-pizza-content-scroll
               className={`flex-1 ${
                 finalizationOpen
                   ? "min-h-0 overflow-hidden"
-                  : `px-[7.8px] pt-3.5 ${
+                  : `px-[7.8px] ${mode === "single" || showDoublePizzaSheet ? "pt-0" : "pt-3.5"} ${
                       lockHalfChoiceHeader
                         ? "flex min-h-0 flex-col overflow-hidden pb-0"
-                        : "overflow-y-auto pb-4"
+                        : showDoublePizzaSheet
+                          ? "overflow-x-hidden overflow-y-auto pb-0"
+                          : mode === "single"
+                            ? "overflow-x-hidden overflow-y-auto pb-5"
+                            : "overflow-y-auto pb-4"
                     }`
               }`}
             >
@@ -1126,10 +1715,17 @@ export default function PizzaBuilder({
                   <motion.div
                     key="pizza-finalization-view"
                     ref={finalizationContentRef}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 6 }
+                    }
                     animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
+                    exit={
+                      prefersReducedMotion ? undefined : { opacity: 0, y: -4 }
+                    }
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.2,
+                      ease: "easeOut",
+                    }}
                     className="h-full overflow-y-auto px-3 py-3"
                     aria-label="Conferência da pizza atual"
                   >
@@ -1174,18 +1770,27 @@ export default function PizzaBuilder({
 
                       <FinalReviewCompactGroup
                         rows={[
-                          {
-                            label: "Borda",
-                            value: selectedBorder?.name ?? "Sem borda",
-                            ariaLabel: "Editar borda",
-                            onEdit: () => jumpTo("border"),
-                          },
-                          {
-                            label: "Observação",
-                            value: formatFinalObservationLine(observation),
-                            ariaLabel: "Editar observação",
-                            onEdit: () => jumpTo("observation"),
-                          },
+                          ...(selectedBorder
+                            ? [
+                                {
+                                  label: "Borda",
+                                  value: selectedBorder.name,
+                                  ariaLabel: "Editar borda",
+                                  onEdit: () => jumpTo("border"),
+                                },
+                              ]
+                            : []),
+                          ...(observation.trim()
+                            ? [
+                                {
+                                  label: "Observação",
+                                  value:
+                                    formatFinalObservationLine(observation),
+                                  ariaLabel: "Editar observação",
+                                  onEdit: () => jumpTo("observation"),
+                                },
+                              ]
+                            : []),
                         ]}
                       />
 
@@ -1204,172 +1809,619 @@ export default function PizzaBuilder({
                 ) : (
                   <motion.div
                     key="pizza-assembly-view"
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: 6 }}
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
-                    className={lockHalfChoiceHeader ? "flex min-h-0 flex-1 flex-col" : ""}
-                  >
-              {mode === "double" &&
-                (!selectedFlavorKind || openGlobalEditor === "type") && (
-                  <PizzaTypeStep
-                    refTarget={typeRef}
-                    selectedKind={selectedFlavorKind}
-                    feedbackKey={selectionFeedbackKey}
-                    onSelect={(kind) => {
-                      triggerSelectionFeedback(`type:${kind}`);
-                      setSelectedFlavorKind(kind);
-                      setSelectedSize(null);
-                      setBorderKey(null);
-                      setConfirmedHalves({ flavor1: false, flavor2: false });
-                                        setFlavorSearch("");
-                      setHalf1EditPending(false);
-                      setHalf2EditPending(false);
-                      if (flavor1 && getPizzaFlavorKind(flavor1) !== kind) {
-                        setFlavor1Key(null);
-                      }
-                      if (flavor2 && getPizzaFlavorKind(flavor2) !== kind) {
-                        setFlavor2Key(null);
-                      }
-                      runAfterSelectionFeedback(() => {
-                        setOpenGlobalEditor("size");
-                        setActiveStep("size");
-                      });
-                    }}
-                  />
-                )}
-
-              {mode === "double" &&
-                selectedFlavorKind &&
-                openGlobalEditor !== "type" && (
-                <CompactTypeSummary
-                  kind={selectedFlavorKind}
-                  onEdit={() => {
-                    setOpenGlobalEditor("type");
-                    setActiveStep("type");
-                  }}
-                />
-              )}
-
-              {(mode === "single" || selectedFlavorKind) &&
-                openGlobalEditor !== "size" && (
-                <CompactGlobalSettings
-                  selectedSize={selectedSize}
-                  className={openGlobalEditor === "type" ? "mt-2.5" : "mt-0"}
-                  onOpenSize={() => {
-                    setActiveStep("size");
-                    setOpenGlobalEditor("size");
-                  }}
-                />
-              )}
-
-              {(mode === "single" || selectedFlavorKind) &&
-                (openGlobalEditor === "size" ||
-                  (mode === "single" && activeStep === "size" && !selectedSize)) &&
-                activeStep !== "type" && (
-                  <PizzaSizeStep
-                    refTarget={sizeRef}
-                    mode={mode}
-                    allowedSizes={allowedSizes}
-                    selectedSize={selectedSize}
-                    feedbackKey={selectionFeedbackKey}
-                    onSelect={(size) => {
-                      triggerSelectionFeedback(`size:${size}`);
-                      setSelectedSize(size);
-                      if (size === "P") setFlavor2Key(null);
-                      setBorderKey(null);
-                      setFlavorSearch("");
-                      runAfterSelectionFeedback(() => {
-                        setOpenGlobalEditor(null);
-                        if (mode === "double") {
-                          if (!flavor1 || !confirmedHalves.flavor1) {
-                            setActiveStep(flavor1 ? "flavor1Adjust" : "flavor1");
-                            triggerHalfGuidance("flavor1");
-                            return;
-                          }
-                          if (!flavor2 || !confirmedHalves.flavor2) {
-                            setActiveStep(flavor2 ? "flavor2Adjust" : "flavor2");
-                            return;
-                          }
-                          setActiveStep("border");
-                          return;
-                        }
-                        setActiveStep(flavor1 ? "border" : "flavor1");
-                      });
-                    }}
-                  />
-                )}
-
-              {mode === "double" &&
-                selectedSize &&
-                selectedFlavorKind &&
-                showHalfTabs && (
-                  <PizzaHalvesStage
-                    activeHalf={activeHalf}
-                    choosingHalf={
-                      activeStep === "flavor1"
-                        ? "flavor1"
-                        : activeStep === "flavor2"
-                          ? "flavor2"
-                          : null
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: -4 }
                     }
-                    flavor1Name={flavor1?.name}
-                    flavor2Name={flavor2?.name}
-                    flavor1Confirmed={confirmedHalves.flavor1}
-                    flavor2Confirmed={confirmedHalves.flavor2}
-                    flavor1EditPending={half1EditPending}
-                    flavor2EditPending={half2EditPending}
-                    half2Unlocked={half2Unlocked}
-                    guidanceHalf={halfGuidanceKey}
-                    searchValue={flavorSearch}
-                    onSearchChange={setFlavorSearch}
-                    onSelectFlavor1={() => {
-                      setFlavorSearch("");
-                      if (confirmedHalves.flavor1) {
-                        setHalf1EditPending(true);
-                      }
-                      setHalf2EditPending(false);
-                      setActiveStep(
-                        activeHalf === "flavor1" && flavor1
-                          ? "flavor1"
-                          : flavor1
-                            ? "flavor1Adjust"
-                            : "flavor1",
-                      );
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      prefersReducedMotion ? undefined : { opacity: 0, y: 6 }
+                    }
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.2,
+                      ease: "easeOut",
                     }}
-                    onSelectFlavor2={() => {
-                      if (!half2Unlocked) return;
-                      setFlavorSearch("");
-                      setHalf1EditPending(false);
-                      if (confirmedHalves.flavor2) {
-                        setHalf2EditPending(true);
-                      }
-                      setActiveStep(
-                        activeHalf === "flavor2" && flavor2
-                          ? "flavor2"
-                          : flavor2
-                            ? "flavor2Adjust"
-                            : "flavor2",
-                      );
-                    }}
+                    className={
+                      lockHalfChoiceHeader ? "flex min-h-0 flex-1 flex-col" : ""
+                    }
                   >
-                    {activeHalf === "flavor1" ? (
-                      activeStep === "flavor1" || !flavor1 ? (
+                    {showSinglePizzaSheet && singleFlavor && (
+                      <PizzaSingleCustomizationSheet
+                        flavor={singleFlavor}
+                        heroImageUrl={heroImageUrl}
+                        onClose={
+                          isEditing ? onBackToList : () => requestExit(onClose)
+                        }
+                        editing={isEditing}
+                        prefersReducedMotion={prefersReducedMotion}
+                        editSection={
+                          isEditing
+                            ? (openGlobalEditor as PizzaSingleEditSection | null)
+                            : null
+                        }
+                        sizeRef={sizeRef}
+                        borderRef={borderRef}
+                        addonsRef={addonsRef}
+                        observationRef={observationRef}
+                        allowedSizes={allowedSizes}
+                        selectedSize={selectedSize}
+                        sizePrices={singleFlavorSizePrices}
+                        borderChoices={borderChoices}
+                        selectedBorderKey={borderKey}
+                        optionalChoicesUnlocked={singleOptionalChoicesUnlocked}
+                        addonGroups={visualGlobalComplementGroups}
+                        selectedComplements={visualSelectedComplements}
+                        preview={visualAddonsArePreview}
+                        removableIngredients={flavor1RemovableIngredients}
+                        removedIngredients={removedIngredients.flavor1}
+                        observation={observation}
+                        feedbackKey={selectionFeedbackKey}
+                        onSelectSize={(size) => {
+                          triggerSelectionFeedback(`size:${size}`);
+                          setSelectedSize(size);
+                          setFlavorSearch("");
+                          setConfirmedHalves((current) => ({
+                            ...current,
+                            flavor1: true,
+                          }));
+                          setOpenGlobalEditor(null);
+                          setActiveStep("observation");
+                          requestSingleProgressScroll(
+                            borderChoices.length > 0 ? "border" : "observation",
+                          );
+                        }}
+                        onSelectBorder={(key) => {
+                          triggerSelectionFeedback(`border:${key}`);
+                          setBorderKey((current) =>
+                            current === key ? null : key,
+                          );
+                          setOpenGlobalEditor(null);
+                          setActiveStep("observation");
+                          requestSingleProgressScroll("observation");
+                        }}
+                        onToggleAddon={
+                          visualAddonsArePreview
+                            ? togglePreviewComplement
+                            : toggleComplement
+                        }
+                        onAddonQuantityChange={
+                          visualAddonsArePreview
+                            ? changePreviewComplementQuantity
+                            : changeComplementQuantity
+                        }
+                        onToggleRemoval={(ingredient) =>
+                          toggleRemovedIngredient("flavor1", ingredient)
+                        }
+                        onObservationChange={setObservation}
+                        onEditSection={setOpenGlobalEditor}
+                        onConcludeEditSection={() => setOpenGlobalEditor(null)}
+                      />
+                    )}
+
+                    {showDoublePizzaSheet && (
+                      <PizzaDoubleCustomizationSheet
+                        imageUrl={pizzaDoisSaboresImage}
+                        editing={isEditing}
+                        helpControl={helpControl}
+                        onClose={
+                          isEditing ? onBackToList : () => requestExit(onClose)
+                        }
+                        typeRef={typeRef}
+                        sizeRef={sizeRef}
+                        firstFlavorRef={firstFlavorRef}
+                        secondFlavorRef={secondFlavorRef}
+                        borderRef={borderRef}
+                        addonsRef={addonsRef}
+                        observationRef={observationRef}
+                        selectedKind={selectedFlavorKind}
+                        allowedSizes={allowedSizes}
+                        selectedSize={selectedSize}
+                        flavor1={flavor1}
+                        flavor2={flavor2}
+                        flavor1Key={flavor1Key}
+                        flavor2Key={flavor2Key}
+                        flavor1Confirmed={confirmedHalves.flavor1}
+                        flavor2Confirmed={confirmedHalves.flavor2}
+                        filteredFlavors={filteredFlavors}
+                        flavorSearch={flavorSearch}
+                        borderChoices={borderChoices}
+                        selectedBorderKey={borderKey}
+                        suggestedTotal={
+                          focusedDirectFooterOpen
+                            ? undefined
+                            : doubleSuggestedTotal
+                        }
+                        optionalChoicesUnlocked={doubleOptionalChoicesUnlocked}
+                        half1AddonGroups={visualHalf1ComplementGroups}
+                        half2AddonGroups={visualHalf2ComplementGroups}
+                        addonGroups={visualGlobalComplementGroups}
+                        selectedComplements={visualSelectedComplements}
+                        preview={visualAddonsArePreview}
+                        flavor1RemovableIngredients={
+                          flavor1RemovableIngredients
+                        }
+                        flavor2RemovableIngredients={
+                          flavor2RemovableIngredients
+                        }
+                        removedIngredients={removedIngredients}
+                        observation={observation}
+                        feedbackKey={selectionFeedbackKey}
+                        activeStep={activeStep}
+                        firstHalfGuidanceActive={halfGuidanceKey === "flavor1"}
+                        secondHalfGuidanceActive={halfGuidanceKey === "flavor2"}
+                        observationGuidanceActive={observationGuidanceActive}
+                        prefersReducedMotion={prefersReducedMotion}
+                        onSelectKind={(kind) => {
+                          triggerSelectionFeedback(`type:${kind}`);
+                          setSelectedFlavorKind(kind);
+                          setSelectedSize(null);
+                          setBorderKey(null);
+                          setFlavor1Key(null);
+                          setFlavor2Key(null);
+                          setConfirmedHalves({
+                            flavor1: false,
+                            flavor2: false,
+                          });
+                          setRemovedIngredients({ flavor1: [], flavor2: [] });
+                          setFlavorSearch("");
+                          setHalf1EditPending(false);
+                          setHalf2EditPending(false);
+                          runAfterSelectionFeedback(() => {
+                            setOpenGlobalEditor(null);
+                            setActiveStep("size");
+                          });
+                        }}
+                        onSelectSize={(size) => {
+                          triggerSelectionFeedback(`size:${size}`);
+                          setSelectedSize(size);
+                          setBorderKey(null);
+                          setFlavorSearch("");
+                          runAfterSelectionFeedback(() => {
+                            setOpenGlobalEditor(null);
+                            setActiveStep(
+                              borderChoices.length > 0 ? "border" : "flavor1",
+                            );
+                            if (borderChoices.length === 0) {
+                              triggerHalfGuidance("flavor1");
+                            }
+                          });
+                        }}
+                        onEditFlavor1={() => {
+                          setFlavorSearch("");
+                          setActiveStep("flavor1");
+                        }}
+                        onEditFlavor2={() => {
+                          if (!flavor1) return;
+                          setFlavorSearch("");
+                          setActiveStep("flavor2");
+                        }}
+                        onSearchChange={setFlavorSearch}
+                        onSelectFlavor1={(key) => {
+                          const sameFlavor = flavor1Key === key;
+                          triggerSelectionFeedback(`flavor1:${key}`);
+                          setFlavor1Key(key);
+                          setHalf1EditPending(false);
+                          if (flavor2Key === key) setFlavor2Key(null);
+                          setConfirmedHalves((current) => ({
+                            flavor1: false,
+                            flavor2:
+                              flavor2Key === key ? false : current.flavor2,
+                          }));
+                          setRemovedIngredients((current) => ({
+                            flavor1: sameFlavor ? current.flavor1 : [],
+                            flavor2: flavor2Key === key ? [] : current.flavor2,
+                          }));
+                          if (!sameFlavor) {
+                            clearComplementSelectionsForGroups(
+                              visualHalf1ComplementGroups,
+                            );
+                          }
+                          if (flavor2Key === key) {
+                            clearComplementSelectionsForGroups(
+                              visualHalf2ComplementGroups,
+                            );
+                          }
+                          setFlavorSearch("");
+                          runAfterSelectionFeedback(() => {
+                            setActiveStep("flavor1Adjust");
+                          });
+                        }}
+                        onSelectFlavor2={(key) => {
+                          const selectedFlavor = compatibleFlavors.find(
+                            (flavor) => getPizzaKey(flavor) === key,
+                          );
+                          if (
+                            !arePizzaFlavorsCompatible(flavor1, selectedFlavor)
+                          ) {
+                            return;
+                          }
+                          const sameFlavor = flavor2Key === key;
+                          triggerSelectionFeedback(`flavor2:${key}`);
+                          setFlavor2Key(key);
+                          setHalf2EditPending(false);
+                          setConfirmedHalves((current) => ({
+                            ...current,
+                            flavor2: false,
+                          }));
+                          setRemovedIngredients((current) => ({
+                            ...current,
+                            flavor2: sameFlavor ? current.flavor2 : [],
+                          }));
+                          if (!sameFlavor) {
+                            clearComplementSelectionsForGroups(
+                              visualHalf2ComplementGroups,
+                            );
+                          }
+                          setFlavorSearch("");
+                          runAfterSelectionFeedback(() => {
+                            setActiveStep("flavor2Adjust");
+                          });
+                        }}
+                        onSelectBorder={(key) => {
+                          triggerSelectionFeedback(`border:${key}`);
+                          setBorderKey((current) =>
+                            current === key ? null : key,
+                          );
+                          runAfterSelectionFeedback(() => {
+                            setOpenGlobalEditor(null);
+                            if (!flavor1 || !confirmedHalves.flavor1) {
+                              setActiveStep("flavor1");
+                              triggerHalfGuidance("flavor1");
+                              return;
+                            }
+                            if (!flavor2 || !confirmedHalves.flavor2) {
+                              setActiveStep("flavor2");
+                              return;
+                            }
+                            setActiveStep(
+                              visualGlobalComplementGroups.length === 0
+                                ? "observation"
+                                : "addons",
+                            );
+                          });
+                        }}
+                        onEditGlobals={() => {
+                          setOpenGlobalEditor(null);
+                          setActiveStep("type");
+                        }}
+                        onConfirmFlavor1={confirmHalf1}
+                        onConfirmFlavor2={confirmHalf2}
+                        onToggleAddon={
+                          visualAddonsArePreview
+                            ? togglePreviewComplement
+                            : toggleComplement
+                        }
+                        onAddonQuantityChange={
+                          visualAddonsArePreview
+                            ? changePreviewComplementQuantity
+                            : changeComplementQuantity
+                        }
+                        onToggleRemoval={toggleRemovedIngredient}
+                        onObservationChange={setObservation}
+                      />
+                    )}
+
+                    {mode === "double" &&
+                      !showDoublePizzaSheet &&
+                      (!selectedFlavorKind || openGlobalEditor === "type") && (
+                        <PizzaTypeStep
+                          refTarget={typeRef}
+                          selectedKind={selectedFlavorKind}
+                          feedbackKey={selectionFeedbackKey}
+                          presentation="intro"
+                          onSelect={(kind) => {
+                            triggerSelectionFeedback(`type:${kind}`);
+                            setSelectedFlavorKind(kind);
+                            setSelectedSize(null);
+                            setBorderKey(null);
+                            setConfirmedHalves({
+                              flavor1: false,
+                              flavor2: false,
+                            });
+                            setFlavorSearch("");
+                            setHalf1EditPending(false);
+                            setHalf2EditPending(false);
+                            if (
+                              flavor1 &&
+                              getPizzaFlavorKind(flavor1) !== kind
+                            ) {
+                              setFlavor1Key(null);
+                            }
+                            if (
+                              flavor2 &&
+                              getPizzaFlavorKind(flavor2) !== kind
+                            ) {
+                              setFlavor2Key(null);
+                            }
+                            runAfterSelectionFeedback(() => {
+                              setOpenGlobalEditor("size");
+                              setActiveStep("size");
+                            });
+                          }}
+                        />
+                      )}
+
+                    {mode === "double" &&
+                      !showDoublePizzaSheet &&
+                      selectedFlavorKind &&
+                      openGlobalEditor !== "type" && (
+                        <CompactTypeSummary
+                          kind={selectedFlavorKind}
+                          onEdit={() => {
+                            setOpenGlobalEditor("type");
+                            setActiveStep("type");
+                          }}
+                        />
+                      )}
+
+                    {mode === "double" &&
+                      !showDoublePizzaSheet &&
+                      selectedFlavorKind &&
+                      openGlobalEditor !== "size" && (
+                        <CompactGlobalSettings
+                          selectedSize={selectedSize}
+                          className={
+                            openGlobalEditor === "type" ? "mt-2.5" : "mt-0"
+                          }
+                          onOpenSize={() => {
+                            setActiveStep("size");
+                            setOpenGlobalEditor("size");
+                          }}
+                        />
+                      )}
+
+                    {mode === "double" &&
+                      !showDoublePizzaSheet &&
+                      selectedFlavorKind &&
+                      (openGlobalEditor === "size" ||
+                        (activeStep === "size" && !selectedSize)) &&
+                      activeStep !== "type" && (
+                        <PizzaSizeStep
+                          refTarget={sizeRef}
+                          mode={mode}
+                          allowedSizes={allowedSizes}
+                          selectedSize={selectedSize}
+                          feedbackKey={selectionFeedbackKey}
+                          onSelect={(size) => {
+                            triggerSelectionFeedback(`size:${size}`);
+                            setSelectedSize(size);
+                            if (size === "P") setFlavor2Key(null);
+                            setBorderKey(null);
+                            setFlavorSearch("");
+                            runAfterSelectionFeedback(() => {
+                              setOpenGlobalEditor(null);
+                              if (mode === "double") {
+                                if (!flavor1 || !confirmedHalves.flavor1) {
+                                  setActiveStep(
+                                    flavor1 ? "flavor1Adjust" : "flavor1",
+                                  );
+                                  triggerHalfGuidance("flavor1");
+                                  return;
+                                }
+                                if (!flavor2 || !confirmedHalves.flavor2) {
+                                  setActiveStep(
+                                    flavor2 ? "flavor2Adjust" : "flavor2",
+                                  );
+                                  return;
+                                }
+                                setActiveStep(
+                                  borderChoices.length > 0
+                                    ? "border"
+                                    : visualGlobalComplementGroups.length > 0
+                                      ? "addons"
+                                      : "observation",
+                                );
+                                return;
+                              }
+                              setActiveStep(
+                                flavor1 && borderChoices.length > 0
+                                  ? "border"
+                                  : flavor1
+                                    ? "observation"
+                                    : "flavor1",
+                              );
+                            });
+                          }}
+                        />
+                      )}
+
+                    {mode === "double" &&
+                      !showDoublePizzaSheet &&
+                      selectedSize &&
+                      selectedFlavorKind &&
+                      showHalfTabs && (
+                        <PizzaHalvesStage
+                          activeHalf={activeHalf}
+                          choosingHalf={
+                            activeStep === "flavor1"
+                              ? "flavor1"
+                              : activeStep === "flavor2"
+                                ? "flavor2"
+                                : null
+                          }
+                          flavor1Name={flavor1?.name}
+                          flavor2Name={flavor2?.name}
+                          flavor1Confirmed={confirmedHalves.flavor1}
+                          flavor2Confirmed={confirmedHalves.flavor2}
+                          flavor1EditPending={half1EditPending}
+                          flavor2EditPending={half2EditPending}
+                          half2Unlocked={half2Unlocked}
+                          guidanceHalf={halfGuidanceKey}
+                          searchValue={flavorSearch}
+                          onSearchChange={setFlavorSearch}
+                          onSelectFlavor1={() => {
+                            setFlavorSearch("");
+                            if (confirmedHalves.flavor1) {
+                              setHalf1EditPending(true);
+                            }
+                            setHalf2EditPending(false);
+                            setActiveStep(
+                              activeHalf === "flavor1" && flavor1
+                                ? "flavor1"
+                                : flavor1
+                                  ? "flavor1Adjust"
+                                  : "flavor1",
+                            );
+                          }}
+                          onSelectFlavor2={() => {
+                            if (!half2Unlocked) return;
+                            setFlavorSearch("");
+                            setHalf1EditPending(false);
+                            if (confirmedHalves.flavor2) {
+                              setHalf2EditPending(true);
+                            }
+                            setActiveStep(
+                              activeHalf === "flavor2" && flavor2
+                                ? "flavor2"
+                                : flavor2
+                                  ? "flavor2Adjust"
+                                  : "flavor2",
+                            );
+                          }}
+                        >
+                          {activeHalf === "flavor1" ? (
+                            activeStep === "flavor1" || !flavor1 ? (
+                              <FlavorStep
+                                refTarget={firstFlavorRef}
+                                title="Metade 1"
+                                searchLabel="Metade 1"
+                                hint="Escolha o sabor da primeira metade."
+                                flavors={filteredFlavors}
+                                selectedKey={flavor1Key}
+                                selectedSize={selectedSize}
+                                searchValue={flavorSearch}
+                                onSearchChange={setFlavorSearch}
+                                hideSearchHeader
+                                onSelect={(key) => {
+                                  const sameFlavor = flavor1Key === key;
+                                  setFlavor1Key(key);
+                                  setHalf1EditPending(false);
+                                  if (flavor2Key === key) setFlavor2Key(null);
+                                  setConfirmedHalves((current) => ({
+                                    flavor1: false,
+                                    flavor2:
+                                      flavor2Key === key
+                                        ? false
+                                        : current.flavor2,
+                                  }));
+                                  setRemovedIngredients((current) => ({
+                                    flavor1: sameFlavor ? current.flavor1 : [],
+                                    flavor2:
+                                      flavor2Key === key ? [] : current.flavor2,
+                                  }));
+                                  setFlavorSearch("");
+                                  setActiveStep("flavor1Adjust");
+                                }}
+                              />
+                            ) : (
+                              <HalfAdjustmentStep
+                                refTarget={firstFlavorRef}
+                                ingredients={flavor1RemovableIngredients}
+                                selected={removedIngredients.flavor1}
+                                addonGroups={visualHalf1ComplementGroups}
+                                selectedComplements={visualSelectedComplements}
+                                preview={visualAddonsArePreview}
+                                slot="flavor1"
+                                editPending={half1EditPending}
+                                onToggle={toggleRemovedIngredient}
+                                onToggleComplement={
+                                  visualAddonsArePreview
+                                    ? togglePreviewComplement
+                                    : toggleComplement
+                                }
+                                onQuantityChange={
+                                  visualAddonsArePreview
+                                    ? changePreviewComplementQuantity
+                                    : changeComplementQuantity
+                                }
+                                onConfirm={confirmHalf1}
+                                confirmLabel="Confirmar Metade 1"
+                              />
+                            )
+                          ) : activeStep === "flavor2" || !flavor2 ? (
+                            <FlavorStep
+                              refTarget={secondFlavorRef}
+                              title="Metade 2"
+                              searchLabel="Metade 2"
+                              hint="Escolha o sabor da segunda metade."
+                              flavors={filteredFlavors.filter(
+                                (flavor) => getPizzaKey(flavor) !== flavor1Key,
+                              )}
+                              selectedKey={flavor2Key}
+                              selectedSize={selectedSize}
+                              searchValue={flavorSearch}
+                              onSearchChange={setFlavorSearch}
+                              hideSearchHeader
+                              onSelect={(key) => {
+                                const selectedFlavor = compatibleFlavors.find(
+                                  (flavor) => getPizzaKey(flavor) === key,
+                                );
+                                if (
+                                  !arePizzaFlavorsCompatible(
+                                    flavor1,
+                                    selectedFlavor,
+                                  )
+                                ) {
+                                  return;
+                                }
+                                const sameFlavor = flavor2Key === key;
+                                setFlavor2Key(key);
+                                setHalf2EditPending(false);
+                                setConfirmedHalves((current) => ({
+                                  ...current,
+                                  flavor2: false,
+                                }));
+                                setRemovedIngredients((current) => ({
+                                  ...current,
+                                  flavor2: sameFlavor ? current.flavor2 : [],
+                                }));
+                                setFlavorSearch("");
+                                setActiveStep("flavor2Adjust");
+                              }}
+                            />
+                          ) : (
+                            <HalfAdjustmentStep
+                              refTarget={secondFlavorRef}
+                              ingredients={flavor2RemovableIngredients}
+                              selected={removedIngredients.flavor2}
+                              addonGroups={visualHalf2ComplementGroups}
+                              selectedComplements={visualSelectedComplements}
+                              preview={visualAddonsArePreview}
+                              slot="flavor2"
+                              onToggle={toggleRemovedIngredient}
+                              onToggleComplement={
+                                visualAddonsArePreview
+                                  ? togglePreviewComplement
+                                  : toggleComplement
+                              }
+                              onQuantityChange={
+                                visualAddonsArePreview
+                                  ? changePreviewComplementQuantity
+                                  : changeComplementQuantity
+                              }
+                              onConfirm={confirmHalf2}
+                              confirmLabel="Confirmar Metade 2"
+                            />
+                          )}
+                        </PizzaHalvesStage>
+                      )}
+
+                    {mode === "single" &&
+                      selectedSize &&
+                      !showSinglePizzaSheet &&
+                      (activeStep === "flavor1" || !flavor1 ? (
                         <FlavorStep
                           refTarget={firstFlavorRef}
                           title="Metade 1"
-                          searchLabel="Metade 1"
+                          searchLabel="Sabor 1"
                           hint="Escolha o sabor da primeira metade."
                           flavors={filteredFlavors}
                           selectedKey={flavor1Key}
                           selectedSize={selectedSize}
                           searchValue={flavorSearch}
                           onSearchChange={setFlavorSearch}
-                          hideSearchHeader
                           onSelect={(key) => {
                             const sameFlavor = flavor1Key === key;
                             setFlavor1Key(key);
-                            setHalf1EditPending(false);
                             if (flavor2Key === key) setFlavor2Key(null);
                             setConfirmedHalves((current) => ({
                               flavor1: false,
@@ -1378,13 +2430,14 @@ export default function PizzaBuilder({
                             }));
                             setRemovedIngredients((current) => ({
                               flavor1: sameFlavor ? current.flavor1 : [],
-                              flavor2: flavor2Key === key ? [] : current.flavor2,
+                              flavor2:
+                                flavor2Key === key ? [] : current.flavor2,
                             }));
                             setFlavorSearch("");
                             setActiveStep("flavor1Adjust");
                           }}
                         />
-                      ) : (
+                      ) : activeStep === "flavor1Adjust" ? (
                         <HalfAdjustmentStep
                           refTarget={firstFlavorRef}
                           ingredients={flavor1RemovableIngredients}
@@ -1396,226 +2449,155 @@ export default function PizzaBuilder({
                           editPending={half1EditPending}
                           onToggle={toggleRemovedIngredient}
                           onToggleComplement={
-                            visualAddonsArePreview ? togglePreviewComplement : toggleComplement
+                            visualAddonsArePreview
+                              ? togglePreviewComplement
+                              : toggleComplement
+                          }
+                          onQuantityChange={
+                            visualAddonsArePreview
+                              ? changePreviewComplementQuantity
+                              : changeComplementQuantity
                           }
                           onConfirm={confirmHalf1}
-                          confirmLabel="Confirmar Metade 1"
+                          confirmLabel="Confirmar sabor"
                         />
-                      )
-                    ) : activeStep === "flavor2" || !flavor2 ? (
-                      <FlavorStep
-                        refTarget={secondFlavorRef}
-                        title="Metade 2"
-                        searchLabel="Metade 2"
-                        hint="Escolha o sabor da segunda metade."
-                        flavors={filteredFlavors.filter(
-                          (flavor) => getPizzaKey(flavor) !== flavor1Key,
+                      ) : null)}
+
+                    {!showDoublePizzaSheet && showConfirmedHalvesContext && (
+                      <ConfirmedHalvesContext
+                        flavor1Name={flavor1?.name}
+                        flavor2Name={flavor2?.name}
+                        flavor1Details={buildConfirmedHalfDetails(
+                          removedIngredients.flavor1.length,
+                          half1ComplementSummary,
                         )}
-                        selectedKey={flavor2Key}
-                        selectedSize={selectedSize}
-                        searchValue={flavorSearch}
-                        onSearchChange={setFlavorSearch}
-                        hideSearchHeader
-                        onSelect={(key) => {
-                          const selectedFlavor = compatibleFlavors.find(
-                            (flavor) => getPizzaKey(flavor) === key,
-                          );
-                          if (!arePizzaFlavorsCompatible(flavor1, selectedFlavor)) {
-                            return;
-                          }
-                          const sameFlavor = flavor2Key === key;
-                          setFlavor2Key(key);
-                          setHalf2EditPending(false);
-                          setConfirmedHalves((current) => ({
-                            ...current,
-                            flavor2: false,
-                          }));
-                          setRemovedIngredients((current) => ({
-                            ...current,
-                            flavor2: sameFlavor ? current.flavor2 : [],
-                          }));
-                          setFlavorSearch("");
-                          setActiveStep("flavor2Adjust");
-                        }}
-                      />
-                    ) : (
-                      <HalfAdjustmentStep
-                        refTarget={secondFlavorRef}
-                        ingredients={flavor2RemovableIngredients}
-                        selected={removedIngredients.flavor2}
-                        addonGroups={visualHalf2ComplementGroups}
-                        selectedComplements={visualSelectedComplements}
-                        preview={visualAddonsArePreview}
-                        slot="flavor2"
-                        onToggle={toggleRemovedIngredient}
-                        onToggleComplement={
-                          visualAddonsArePreview ? togglePreviewComplement : toggleComplement
-                        }
-                        onConfirm={confirmHalf2}
-                        confirmLabel="Confirmar Metade 2"
+                        flavor2Details={buildConfirmedHalfDetails(
+                          removedIngredients.flavor2.length,
+                          half2ComplementSummary,
+                        )}
+                        onEditFlavor1={() => jumpTo("flavor1Adjust")}
+                        onEditFlavor2={() => jumpTo("flavor2Adjust")}
                       />
                     )}
-                  </PizzaHalvesStage>
-                )}
 
-              {mode === "single" && selectedSize &&
-                (activeStep === "flavor1" || !flavor1 ? (
-                  <FlavorStep
-                    refTarget={firstFlavorRef}
-                    title="Metade 1"
-                    searchLabel="Sabor 1"
-                    hint="Escolha o sabor da primeira metade."
-                    flavors={filteredFlavors}
-                    selectedKey={flavor1Key}
-                    selectedSize={selectedSize}
-                    searchValue={flavorSearch}
-                    onSearchChange={setFlavorSearch}
-                    onSelect={(key) => {
-                      const sameFlavor = flavor1Key === key;
-                      setFlavor1Key(key);
-                      if (flavor2Key === key) setFlavor2Key(null);
-                      setConfirmedHalves((current) => ({
-                        flavor1: false,
-                        flavor2: flavor2Key === key ? false : current.flavor2,
-                      }));
-                      setRemovedIngredients((current) => ({
-                        flavor1: sameFlavor ? current.flavor1 : [],
-                        flavor2: flavor2Key === key ? [] : current.flavor2,
-                      }));
-                      setFlavorSearch("");
-                      setActiveStep("flavor1Adjust");
-                    }}
-                  />
-                ) : activeStep === "flavor1Adjust" ? (
-                  <HalfAdjustmentStep
-                    refTarget={firstFlavorRef}
-                    ingredients={flavor1RemovableIngredients}
-                    selected={removedIngredients.flavor1}
-                    addonGroups={visualHalf1ComplementGroups}
-                    selectedComplements={visualSelectedComplements}
-                    preview={visualAddonsArePreview}
-                    slot="flavor1"
-                    editPending={half1EditPending}
-                    onToggle={toggleRemovedIngredient}
-                    onToggleComplement={
-                      visualAddonsArePreview ? togglePreviewComplement : toggleComplement
-                    }
-                    onConfirm={confirmHalf1}
-                    confirmLabel="Confirmar sabor"
-                  />
-                ) : (
-                  <CollapsedStep
-                    refTarget={firstFlavorRef}
-                    title="Metade 1"
-                    value={flavor1.name}
-                    detail={flavor1RemovalLabel}
-                    onEdit={() => jumpTo("flavor1")}
-                  />
-                ))}
+                    {mode !== "single" &&
+                      !showDoublePizzaSheet &&
+                      canShowBorderControl &&
+                      activeStep !== "border" &&
+                      openGlobalEditor !== "border" && (
+                        <div className="mt-2">
+                          <CompactSettingRow
+                            label="Borda"
+                            value={selectedBorder?.name ?? "Escolher"}
+                            onClick={() => {
+                              setOpenGlobalEditor("border");
+                              setActiveStep("border");
+                            }}
+                          />
+                        </div>
+                      )}
 
-              {showConfirmedHalvesContext && (
-                <ConfirmedHalvesContext
-                  flavor1Name={flavor1?.name}
-                  flavor2Name={flavor2?.name}
-                  flavor1Details={buildConfirmedHalfDetails(
-                    removedIngredients.flavor1.length,
-                    half1ComplementSummary,
-                  )}
-                  flavor2Details={buildConfirmedHalfDetails(
-                    removedIngredients.flavor2.length,
-                    half2ComplementSummary,
-                  )}
-                  onEditFlavor1={() => jumpTo("flavor1Adjust")}
-                  onEditFlavor2={() => jumpTo("flavor2Adjust")}
-                />
-              )}
+                    {mode !== "single" &&
+                      !showDoublePizzaSheet &&
+                      (activeStep === "border" ||
+                        openGlobalEditor === "border") &&
+                      borderChoices.length > 0 && (
+                        <BorderStep
+                          refTarget={borderRef}
+                          choices={borderChoices}
+                          selectedKey={borderKey}
+                          feedbackKey={selectionFeedbackKey}
+                          onSelect={(key) => {
+                            triggerSelectionFeedback(`border:${key}`);
+                            setBorderKey((current) =>
+                              current === key ? null : key,
+                            );
+                            runAfterSelectionFeedback(() => {
+                              setOpenGlobalEditor(null);
+                              setActiveStep(
+                                visualGlobalComplementGroups.length === 0
+                                  ? "observation"
+                                  : "addons",
+                              );
+                              setSummaryExpanded(true);
+                            });
+                          }}
+                        />
+                      )}
 
-              {canRenderGlobalAddons &&
-                (activeStep === "addons" || openGlobalEditor === "addons") && (
-                <>
-                  <AddonsStep
-                    refTarget={addonsRef}
-                    title="Adicionais da pizza"
-                    groups={visualGlobalComplementGroups}
-                    selected={visualSelectedComplements}
-                    preview={visualAddonsArePreview}
-                    showGroupTitles={false}
-                    onToggle={visualAddonsArePreview ? togglePreviewComplement : toggleComplement}
-                  />
-                </>
-              )}
+                    {canRenderGlobalAddons &&
+                      mode !== "single" &&
+                      !showDoublePizzaSheet &&
+                      (activeStep === "addons" ||
+                        openGlobalEditor === "addons") && (
+                        <>
+                          <AddonsStep
+                            refTarget={addonsRef}
+                            title="Adicionais"
+                            groups={visualGlobalComplementGroups}
+                            selected={visualSelectedComplements}
+                            preview={visualAddonsArePreview}
+                            showGroupTitles={false}
+                            onToggle={
+                              visualAddonsArePreview
+                                ? togglePreviewComplement
+                                : toggleComplement
+                            }
+                            onQuantityChange={
+                              visualAddonsArePreview
+                                ? changePreviewComplementQuantity
+                                : changeComplementQuantity
+                            }
+                          />
+                        </>
+                      )}
 
-              {canShowBorderControl &&
-                activeStep !== "border" &&
-                openGlobalEditor !== "border" && (
-                  <div className="mt-2">
-                    <CompactSettingRow
-                      label="Borda"
-                      value={selectedBorder?.name ?? "Escolher"}
-                      onClick={() => {
-                        setOpenGlobalEditor("border");
-                        setActiveStep("border");
-                      }}
-                    />
-                  </div>
-                )}
+                    {mode !== "single" &&
+                      !showDoublePizzaSheet &&
+                      activeStep === "observation" &&
+                      openGlobalEditor !== "observation" && (
+                        <ObservationSummaryStep
+                          refTarget={observationRef}
+                          buttonRef={observationSummaryButtonRef}
+                          value={observation}
+                          onOpen={() => setOpenGlobalEditor("observation")}
+                        />
+                      )}
 
-              {(activeStep === "border" || openGlobalEditor === "border") && (
-                <BorderStep
-                  refTarget={borderRef}
-                  choices={borderChoices}
-                  selectedKey={borderKey}
-                  feedbackKey={selectionFeedbackKey}
-                  onSelect={(key) => {
-                    triggerSelectionFeedback(`border:${key}`);
-                    setBorderKey(key);
-                    runAfterSelectionFeedback(() => {
-                      setOpenGlobalEditor(null);
-                      setActiveStep("observation");
-                      setSummaryExpanded(true);
-                    });
-                  }}
-                />
-              )}
-
-              {activeStep === "observation" && openGlobalEditor !== "observation" && (
-                <ObservationSummaryStep
-                  refTarget={observationRef}
-                  buttonRef={observationSummaryButtonRef}
-                  value={observation}
-                  onOpen={() => setOpenGlobalEditor("observation")}
-                />
-              )}
-
-              {openGlobalEditor === "observation" && (
-                <ObservationStep
-                  refTarget={observationRef}
-                  value={observation}
-                  expanded={observationExpanded}
-                  onChange={setObservation}
-                  onExpandedChange={setObservationExpanded}
-                  onClose={concludeObservation}
-                />
-              )}
-
+                    {mode !== "single" &&
+                      !showDoublePizzaSheet &&
+                      openGlobalEditor === "observation" && (
+                        <ObservationStep
+                          refTarget={observationRef}
+                          value={observation}
+                          expanded={observationExpanded}
+                          onChange={setObservation}
+                          onExpandedChange={setObservationExpanded}
+                          onClose={concludeObservation}
+                        />
+                      )}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
-            {finalizationOpen ? (
+            {finalizationOpen || focusedDirectFooterOpen ? (
               (showQuantity || primaryCtaEnabled) && (
-                <footer className="shrink-0 border-t border-[#6f7429] bg-[#626a2d] px-3 pb-[calc(env(safe-area-inset-bottom)+0.55rem)] pt-2 text-white">
+                <footer
+                  ref={directFooterRef}
+                  data-catalog-bottom-dock="pizza"
+                  className="shrink-0 border-t border-[#6f7429] bg-[#626a2d] px-3 pb-[calc(env(safe-area-inset-bottom)+0.55rem)] pt-2 text-white"
+                >
                   <div className="flex items-center gap-2">
                     {showQuantity && (
-                      <div className="flex h-10 items-center gap-2 rounded-[13px] bg-white px-2">
+                      <div className="flex h-10 items-center gap-2 rounded-[13px] bg-white px-2 dark:bg-background/75">
                         <button
                           type="button"
                           disabled={quantity <= 1}
                           onClick={() =>
                             setQuantity((current) => Math.max(1, current - 1))
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#24241f] hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-45"
+                          className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#24241f] hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-45 dark:text-foreground dark:hover:bg-white/10"
                           aria-label="Diminuir quantidade"
                         >
                           <MinusIcon className="h-4 w-4" />
@@ -1623,61 +2605,124 @@ export default function PizzaBuilder({
                         <span
                           aria-live="polite"
                           aria-atomic="true"
-                          className="min-w-5 text-center text-[length:var(--catalog-text-title)] font-extrabold text-[#24241f]"
+                          className="min-w-5 text-center text-[length:var(--catalog-text-title)] font-extrabold text-[#24241f] dark:text-foreground"
                         >
                           {quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => setQuantity((current) => current + 1)}
-                          className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#24241f] hover:bg-black/5"
+                          className="flex h-8 w-8 items-center justify-center rounded-[10px] text-[#24241f] hover:bg-black/5 dark:text-foreground dark:hover:bg-white/10"
                           aria-label="Aumentar quantidade"
                         >
                           <PlusIcon className="h-4 w-4" />
                         </button>
                       </div>
                     )}
-                    {primaryCtaEnabled && (
-                      <Button
-                        className="h-10 flex-1 rounded-[13px] text-[length:var(--catalog-text-sm)] font-extrabold"
-                        onClick={handlePrimaryAction}
+                    {primaryCtaEnabled ? (
+                      <div
+                        data-catalog-dock-action-group
+                        className="flex min-w-0 flex-1 overflow-hidden rounded-[13px] bg-primary"
                       >
-                        {canAdd && <ShoppingCartIcon className="h-4 w-4" />}
-                        {canAdd && reviewTotal !== undefined
-                          ? `Adicionar · ${formatPizzaPrice(reviewTotal)}`
-                          : primaryCtaLabel}
-                      </Button>
+                        <Button
+                          className="h-10 min-w-0 flex-1 rounded-none text-[length:var(--catalog-text-sm)] font-extrabold shadow-none"
+                          onClick={handlePrimaryAction}
+                          aria-label={
+                            canAdd && reviewTotal !== undefined
+                              ? `${isEditing ? "Salvar alterações" : "Incluir"} · R$ ${formatPizzaPrice(reviewTotal)}`
+                              : undefined
+                          }
+                        >
+                          {canAdd &&
+                            (isEditing ? (
+                              <CheckIcon className="h-4 w-4" />
+                            ) : (
+                              <ShoppingBagIcon className="h-4 w-4" />
+                            ))}
+                          {canAdd && reviewTotal !== undefined ? (
+                            mode === "single" ? (
+                              <PizzaPriceFeedbackValue
+                                total={reviewTotal}
+                                feedbackValue={reviewComplementTotal}
+                                feedbackMultiplier={quantity}
+                                prefersReducedMotion={prefersReducedMotion}
+                                idleLabel={
+                                  isEditing ? (
+                                    <>
+                                      <span className="min-[350px]:hidden">
+                                        Salvar ·
+                                      </span>
+                                      <span className="hidden min-[350px]:inline">
+                                        Salvar alterações ·
+                                      </span>
+                                    </>
+                                  ) : (
+                                    "Incluir ·"
+                                  )
+                                }
+                                inline
+                              />
+                            ) : (
+                              `${isEditing ? "Salvar alterações" : "Incluir"} · R$ ${formatPizzaPrice(reviewTotal)}`
+                            )
+                          ) : (
+                            primaryCtaLabel
+                          )}
+                        </Button>
+                        {helpControl && (
+                          <div
+                            className={`shrink-0 ${catalogDockDividerClassName}`}
+                          >
+                            {helpControl}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      helpControl && (
+                        <div className="ml-auto">{helpControl}</div>
+                      )
                     )}
                   </div>
                 </footer>
               )
-            ) : (
-              <footer className="shrink-0 border-t border-[#6f7429] bg-[#626a2d] px-[7.8px] pb-[calc(env(safe-area-inset-bottom)+0.55rem)] pt-2 text-white dark:border-border/60">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (completion.complete) setSummaryExpanded(true);
-                  }}
-                  className="flex w-full items-center justify-between gap-3 rounded-[14px] px-3 py-1.5 text-left text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/55"
-                  aria-expanded={finalizationOpen}
-                  aria-disabled={!completion.complete}
-                >
-                  <span className="flex min-w-0 flex-col leading-tight">
-                    <span className="text-[length:var(--catalog-text-xs)] font-extrabold">
-                      Pizza Atual
+            ) : mode === "single" || showDoublePizzaSheet ? null : (
+              <footer
+                data-catalog-bottom-dock="pizza"
+                className="shrink-0 border-t border-[#6f7429] bg-[#626a2d] px-[7.8px] pb-[calc(env(safe-area-inset-bottom)+0.55rem)] pt-2 text-white dark:border-border/60"
+              >
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (completion.complete) setSummaryExpanded(true);
+                    }}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[14px] px-3 py-1.5 text-left text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/55"
+                    aria-expanded={finalizationOpen}
+                    aria-disabled={!completion.complete}
+                  >
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="text-[length:var(--catalog-text-sm)] font-extrabold">
+                        Pizza Atual
+                      </span>
+                      <span className="truncate text-[length:var(--catalog-text-sm)] font-semibold text-white/78">
+                        {summaryFooterStatus}
+                      </span>
                     </span>
-                    <span className="truncate text-[length:var(--catalog-text-xs)] font-semibold text-white/78">
-                      {summaryFooterStatus}
-                    </span>
-                  </span>
-                  <ChevronDownIcon className="h-4 w-4 shrink-0" />
-                </button>
+                    <ChevronDownIcon className="h-4 w-4 shrink-0" />
+                  </button>
+                  {helpControl && (
+                    <div className={`shrink-0 ${catalogDockDividerClassName}`}>
+                      {helpControl}
+                    </div>
+                  )}
+                </div>
               </footer>
             )}
           </motion.section>
           {exitConfirmationOpen && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/35 px-5">
               <div
+                data-catalog-blocks-help="true"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="pizza-exit-title"
@@ -1741,63 +2786,6 @@ function StepShell({
   );
 }
 
-function CollapsedStep({
-  refTarget,
-  title,
-  value,
-  detail,
-  onEdit,
-}: {
-  refTarget: RefObject<HTMLDivElement | null>;
-  title: string;
-  value: string;
-  detail?: string;
-  onEdit: () => void;
-}) {
-  const editLabel = title.toLowerCase().startsWith("metade")
-    ? `Editar ${title}, sabor ${value}`
-    : `Editar ${title}`;
-
-  return (
-    <StepShell refTarget={refTarget}>
-      <button
-        type="button"
-        onClick={onEdit}
-        aria-label={editLabel}
-        className="flex w-full items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-      >
-        <span>
-          <span className="block text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
-            {title}
-          </span>
-          <span className="mt-0.5 block text-[length:var(--catalog-text-sm)] font-extrabold text-[#24241f] dark:text-foreground">
-            {value}
-          </span>
-          {detail && (
-            <span className="mt-0.5 block text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60] dark:text-muted-foreground">
-              {detail}
-            </span>
-          )}
-        </span>
-        <ChevronDownIcon className="h-3.5 w-3.5 shrink-0 text-[#f04a2a]" aria-hidden="true" />
-      </button>
-    </StepShell>
-  );
-}
-
-function FutureStep({ title, hint }: { title: string; hint: string }) {
-  return (
-    <StepShell muted>
-      <p className="text-[length:var(--catalog-text-xs)] font-bold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
-        {title}
-      </p>
-      <p className="mt-0.5 text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60] dark:text-muted-foreground">
-        {hint}
-      </p>
-    </StepShell>
-  );
-}
-
 function SelectionSquare({
   active,
   disabled = false,
@@ -1805,20 +2793,7 @@ function SelectionSquare({
   active: boolean;
   disabled?: boolean;
 }) {
-  return (
-    <span
-      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
-        disabled
-          ? "border-[#ddd6ca] bg-[#f4f1eb] text-[#9b9488]"
-          : active
-          ? "border-[#f04a2a] bg-[#f04a2a] text-white"
-          : "border-[#d8d0c2] bg-white text-[#716c60]"
-      }`}
-      aria-hidden="true"
-    >
-      {active && <CheckIcon className="h-3 w-3" />}
-    </span>
-  );
+  return <CatalogChoiceMarker active={active} disabled={disabled} />;
 }
 
 function CompactTypeSummary({
@@ -1857,6 +2832,1852 @@ function CompactGlobalSettings({
       />
     </div>
   );
+}
+
+function PizzaSingleProductHero({
+  flavor,
+  heroImageUrl,
+  onClose,
+  showClose = true,
+}: {
+  flavor: PizzaFlavorChoice;
+  heroImageUrl?: string;
+  onClose: () => void;
+  showClose?: boolean;
+}) {
+  const imageUrl = heroImageUrl || flavor.imageUrl;
+  return (
+    <section className="overflow-hidden bg-[#fffdfa] dark:bg-[#181814]">
+      <div className="relative h-[232px] overflow-hidden bg-[#f3eadf] dark:bg-[#1b1713]">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={flavor.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-[#fde5d6] dark:bg-[#241b16]">
+            <span className="font-serif text-[72px] font-bold text-[#6a742b] dark:text-[#cbd8a8]">
+              A
+            </span>
+          </div>
+        )}
+        {showClose && (
+          <CatalogHeroCloseButton
+            onClose={onClose}
+            ariaLabel="Fechar ficha da pizza"
+          />
+        )}
+      </div>
+      <div className="border-b border-[#ddd4c6] px-4 pb-3 pt-3 dark:border-[#3a342c]">
+        <h3 className={catalogSheetTitleClassName}>{flavor.name}</h3>
+        {flavor.description && (
+          <p
+            className={`mt-1 ${catalogReadingTextClassName} font-medium ${catalogProductDescriptionToneClassName}`}
+          >
+            {flavor.description}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PizzaSingleCustomizationSheet({
+  flavor,
+  heroImageUrl,
+  onClose,
+  editing,
+  prefersReducedMotion,
+  editSection,
+  sizeRef,
+  borderRef,
+  addonsRef,
+  observationRef,
+  allowedSizes,
+  selectedSize,
+  sizePrices,
+  borderChoices,
+  selectedBorderKey,
+  optionalChoicesUnlocked,
+  addonGroups,
+  selectedComplements,
+  preview,
+  removableIngredients,
+  removedIngredients,
+  observation,
+  feedbackKey,
+  onSelectSize,
+  onSelectBorder,
+  onToggleAddon,
+  onAddonQuantityChange,
+  onToggleRemoval,
+  onObservationChange,
+  onEditSection,
+  onConcludeEditSection,
+}: {
+  flavor: PizzaFlavorChoice;
+  heroImageUrl?: string;
+  onClose: () => void;
+  editing: boolean;
+  prefersReducedMotion: boolean;
+  editSection: PizzaSingleEditSection | null;
+  sizeRef: RefObject<HTMLDivElement | null>;
+  borderRef: RefObject<HTMLDivElement | null>;
+  addonsRef: RefObject<HTMLDivElement | null>;
+  observationRef: RefObject<HTMLDivElement | null>;
+  allowedSizes: PizzaSize[];
+  selectedSize: PizzaSize | null;
+  sizePrices: Partial<Record<PizzaSize, number>>;
+  borderChoices: PizzaBorderChoice[];
+  selectedBorderKey: string | null;
+  optionalChoicesUnlocked: boolean;
+  addonGroups: ScopedPizzaComplementGroup[];
+  selectedComplements: Record<string, number>;
+  preview: boolean;
+  removableIngredients: string[];
+  removedIngredients: string[];
+  observation: string;
+  feedbackKey: string | null;
+  onSelectSize: (size: PizzaSize) => void;
+  onSelectBorder: (key: string) => void;
+  onToggleAddon: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+  ) => void;
+  onAddonQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
+  onToggleRemoval: (ingredient: string) => void;
+  onObservationChange: (value: string) => void;
+  onEditSection: (section: PizzaSingleEditSection) => void;
+  onConcludeEditSection: () => void;
+}) {
+  const selectedBorder = borderChoices.find(
+    (choice) => choice.key === selectedBorderKey,
+  );
+  const selectedAddons = addonGroups.flatMap((group) =>
+    group.items.flatMap((item) => {
+      const key = getCustomizationKey(item);
+      const quantity = key ? (selectedComplements[key] ?? 0) : 0;
+      if (quantity <= 0) return [];
+      return [quantity > 1 ? `${quantity}x ${item.name}` : item.name];
+    }),
+  );
+  const removalSummary = removedIngredients
+    .map(formatPizzaRemovalOptionLabel)
+    .join(" · ");
+
+  return (
+    <div className="-mx-[7.8px] overflow-x-hidden bg-[#fffdfa] dark:bg-[#181814]">
+      <PizzaSingleProductHero
+        flavor={flavor}
+        heroImageUrl={heroImageUrl}
+        onClose={onClose}
+        showClose={!editing}
+      />
+      <div
+        className={`px-4 pt-3 ${
+          optionalChoicesUnlocked
+            ? "pb-[calc(env(safe-area-inset-bottom)+88px)]"
+            : "pb-4"
+        }`}
+      >
+        {editing ? (
+          <>
+            <PizzaSingleEditStage
+              title="Tamanho"
+              summary={
+                selectedSize ? formatCompactSize(selectedSize) : "Escolher"
+              }
+              expanded={editSection === "size"}
+              prefersReducedMotion={prefersReducedMotion}
+              onEdit={() => onEditSection("size")}
+              onConclude={onConcludeEditSection}
+              autoConclude
+            >
+              <PizzaSingleSizeSection
+                refTarget={sizeRef}
+                allowedSizes={allowedSizes}
+                selectedSize={selectedSize}
+                sizePrices={sizePrices}
+                feedbackKey={feedbackKey}
+                onSelect={onSelectSize}
+              />
+            </PizzaSingleEditStage>
+
+            {borderChoices.length > 0 && (
+              <PizzaSingleDivider>
+                <PizzaSingleEditStage
+                  title="Borda"
+                  summary={selectedBorder?.name ?? "Opcional"}
+                  expanded={editSection === "border"}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onEdit={() => onEditSection("border")}
+                  onConclude={onConcludeEditSection}
+                  autoConclude
+                  optional
+                >
+                  <PizzaSingleBorderSection
+                    refTarget={borderRef}
+                    choices={borderChoices}
+                    selectedKey={selectedBorderKey}
+                    feedbackKey={feedbackKey}
+                    onSelect={onSelectBorder}
+                  />
+                </PizzaSingleEditStage>
+              </PizzaSingleDivider>
+            )}
+
+            {addonGroups.length > 0 && (
+              <PizzaSingleDivider>
+                <PizzaSingleEditStage
+                  title="Adicionais"
+                  summary={selectedAddons.join(" · ") || "Sem adicionais"}
+                  expanded={editSection === "addons"}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onEdit={() => onEditSection("addons")}
+                  onConclude={onConcludeEditSection}
+                  optional
+                >
+                  <PizzaSingleAddonsSection
+                    refTarget={addonsRef}
+                    groups={addonGroups}
+                    selected={selectedComplements}
+                    preview={preview}
+                    onToggle={onToggleAddon}
+                    onQuantityChange={onAddonQuantityChange}
+                  />
+                </PizzaSingleEditStage>
+              </PizzaSingleDivider>
+            )}
+
+            {removableIngredients.length > 0 && (
+              <PizzaSingleDivider>
+                <PizzaSingleEditStage
+                  title="Quer tirar algo?"
+                  summary={removalSummary || "Sem retiradas"}
+                  expanded={editSection === "removals"}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onEdit={() => onEditSection("removals")}
+                  onConclude={onConcludeEditSection}
+                  optional
+                >
+                  <PizzaSingleRemovalSection
+                    ingredients={removableIngredients}
+                    selected={removedIngredients}
+                    onToggle={onToggleRemoval}
+                  />
+                </PizzaSingleEditStage>
+              </PizzaSingleDivider>
+            )}
+
+            <PizzaSingleDivider>
+              <PizzaSingleEditStage
+                title="Observação"
+                summary={formatFinalObservationLine(observation)}
+                expanded={editSection === "observation"}
+                prefersReducedMotion={prefersReducedMotion}
+                onEdit={() => onEditSection("observation")}
+                onConclude={onConcludeEditSection}
+                optional
+              >
+                <PizzaSingleObservationSection
+                  refTarget={observationRef}
+                  value={observation}
+                  onChange={onObservationChange}
+                />
+              </PizzaSingleEditStage>
+            </PizzaSingleDivider>
+          </>
+        ) : (
+          <>
+            <PizzaSingleSizeSection
+              refTarget={sizeRef}
+              allowedSizes={allowedSizes}
+              selectedSize={selectedSize}
+              sizePrices={sizePrices}
+              feedbackKey={feedbackKey}
+              onSelect={onSelectSize}
+            />
+            {borderChoices.length > 0 && (
+              <PizzaSingleDivider>
+                <PizzaSingleBorderSection
+                  refTarget={borderRef}
+                  choices={borderChoices}
+                  selectedKey={selectedBorderKey}
+                  feedbackKey={feedbackKey}
+                  onSelect={onSelectBorder}
+                />
+              </PizzaSingleDivider>
+            )}
+            {!optionalChoicesUnlocked && (
+              <PizzaSingleInactiveOptionsPreview
+                hasAddons={addonGroups.length > 0}
+                hasRemovals={removableIngredients.length > 0}
+              />
+            )}
+            {optionalChoicesUnlocked && (
+              <div>
+                {addonGroups.length > 0 && (
+                  <PizzaSingleDivider>
+                    <PizzaSingleAddonsSection
+                      refTarget={addonsRef}
+                      groups={addonGroups}
+                      selected={selectedComplements}
+                      preview={preview}
+                      onToggle={onToggleAddon}
+                      onQuantityChange={onAddonQuantityChange}
+                    />
+                  </PizzaSingleDivider>
+                )}
+                {removableIngredients.length > 0 && (
+                  <PizzaSingleDivider>
+                    <PizzaSingleRemovalSection
+                      ingredients={removableIngredients}
+                      selected={removedIngredients}
+                      onToggle={onToggleRemoval}
+                    />
+                  </PizzaSingleDivider>
+                )}
+                <PizzaSingleDivider>
+                  <PizzaSingleObservationSection
+                    refTarget={observationRef}
+                    value={observation}
+                    onChange={onObservationChange}
+                  />
+                </PizzaSingleDivider>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PizzaDoubleCustomizationSheet({
+  imageUrl,
+  editing,
+  helpControl,
+  onClose,
+  typeRef,
+  sizeRef,
+  firstFlavorRef,
+  secondFlavorRef,
+  borderRef,
+  addonsRef,
+  observationRef,
+  selectedKind,
+  allowedSizes,
+  selectedSize,
+  flavor1,
+  flavor2,
+  flavor1Key,
+  flavor2Key,
+  flavor1Confirmed,
+  flavor2Confirmed,
+  filteredFlavors,
+  flavorSearch,
+  borderChoices,
+  selectedBorderKey,
+  suggestedTotal,
+  optionalChoicesUnlocked,
+  half1AddonGroups,
+  half2AddonGroups,
+  addonGroups,
+  selectedComplements,
+  preview,
+  flavor1RemovableIngredients,
+  flavor2RemovableIngredients,
+  removedIngredients,
+  observation,
+  feedbackKey,
+  activeStep,
+  firstHalfGuidanceActive,
+  secondHalfGuidanceActive,
+  observationGuidanceActive,
+  prefersReducedMotion,
+  onSelectKind,
+  onSelectSize,
+  onEditFlavor1,
+  onEditFlavor2,
+  onSearchChange,
+  onSelectFlavor1,
+  onSelectFlavor2,
+  onSelectBorder,
+  onEditGlobals,
+  onConfirmFlavor1,
+  onConfirmFlavor2,
+  onToggleAddon,
+  onAddonQuantityChange,
+  onToggleRemoval,
+  onObservationChange,
+}: {
+  imageUrl: string;
+  editing: boolean;
+  helpControl?: ReactNode;
+  onClose: () => void;
+  typeRef: RefObject<HTMLDivElement | null>;
+  sizeRef: RefObject<HTMLDivElement | null>;
+  firstFlavorRef: RefObject<HTMLDivElement | null>;
+  secondFlavorRef: RefObject<HTMLDivElement | null>;
+  borderRef: RefObject<HTMLDivElement | null>;
+  addonsRef: RefObject<HTMLDivElement | null>;
+  observationRef: RefObject<HTMLDivElement | null>;
+  selectedKind: PizzaFlavorKind | null;
+  allowedSizes: PizzaSize[];
+  selectedSize: PizzaSize | null;
+  flavor1?: PizzaFlavorChoice;
+  flavor2?: PizzaFlavorChoice;
+  flavor1Key: string | null;
+  flavor2Key: string | null;
+  flavor1Confirmed: boolean;
+  flavor2Confirmed: boolean;
+  filteredFlavors: PizzaFlavorChoice[];
+  flavorSearch: string;
+  borderChoices: PizzaBorderChoice[];
+  selectedBorderKey: string | null;
+  suggestedTotal?: number;
+  optionalChoicesUnlocked: boolean;
+  half1AddonGroups: ScopedPizzaComplementGroup[];
+  half2AddonGroups: ScopedPizzaComplementGroup[];
+  addonGroups: ScopedPizzaComplementGroup[];
+  selectedComplements: Record<string, number>;
+  preview: boolean;
+  flavor1RemovableIngredients: string[];
+  flavor2RemovableIngredients: string[];
+  removedIngredients: Record<"flavor1" | "flavor2", string[]>;
+  observation: string;
+  feedbackKey: string | null;
+  activeStep: PizzaActiveStep;
+  firstHalfGuidanceActive: boolean;
+  secondHalfGuidanceActive: boolean;
+  observationGuidanceActive: boolean;
+  prefersReducedMotion: boolean;
+  onSelectKind: (kind: PizzaFlavorKind) => void;
+  onSelectSize: (size: PizzaSize) => void;
+  onEditFlavor1: () => void;
+  onEditFlavor2: () => void;
+  onSearchChange: (value: string) => void;
+  onSelectFlavor1: (key: string) => void;
+  onSelectFlavor2: (key: string) => void;
+  onSelectBorder: (key: string) => void;
+  onEditGlobals: () => void;
+  onConfirmFlavor1: () => void;
+  onConfirmFlavor2: () => void;
+  onToggleAddon: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+  ) => void;
+  onAddonQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
+  onToggleRemoval: (slot: "flavor1" | "flavor2", ingredient: string) => void;
+  onObservationChange: (value: string) => void;
+}) {
+  const flavor1Selected = Boolean(flavor1 && flavor1Key);
+  const flavor2Selected = Boolean(flavor2 && flavor2Key);
+  const flavor1Done = Boolean(flavor1Selected && flavor1Confirmed);
+  const flavor2Done = Boolean(flavor2Selected && flavor2Confirmed);
+  const canChooseBorder =
+    borderChoices.length > 0 && Boolean(selectedKind && selectedSize);
+  const canChooseFlavor1 = Boolean(selectedKind && selectedSize);
+  const canChooseFlavor2 = Boolean(flavor1 && flavor1Key && flavor1Confirmed);
+  const showCompactGlobals =
+    Boolean(selectedKind && selectedSize) &&
+    activeStep !== "type" &&
+    activeStep !== "size" &&
+    activeStep !== "border";
+  const selectedBorder = borderChoices.find(
+    (choice) => choice.key === selectedBorderKey,
+  );
+  const flavor2Options = filteredFlavors.filter(
+    (flavor) => getPizzaKey(flavor) !== flavor1Key,
+  );
+  const flavor1AddonTotal = getPizzaAddonSelectionTotal(
+    half1AddonGroups,
+    selectedComplements,
+  );
+  const flavor2AddonTotal = getPizzaAddonSelectionTotal(
+    half2AddonGroups,
+    selectedComplements,
+  );
+  const contentBottomPadding = optionalChoicesUnlocked
+    ? "pb-[calc(env(safe-area-inset-bottom)+104px)]"
+    : suggestedTotal !== undefined
+      ? "pb-[calc(env(safe-area-inset-bottom)+76px)]"
+      : "pb-3";
+  const anchorPendingSecondHalf = !canChooseFlavor2 && !optionalChoicesUnlocked;
+  return (
+    <div className="-mx-[7.8px] flex min-h-full flex-col overflow-x-hidden bg-[#fffdfa] dark:bg-[#181814]">
+      <PizzaDoubleProductHero
+        illustrationImageUrl={imageUrl}
+        flavor1={flavor1}
+        flavor2={flavor2}
+        flavor1Confirmed={flavor1Confirmed}
+        flavor2Confirmed={flavor2Confirmed}
+        onClose={onClose}
+        showClose={!editing}
+      />
+      <div
+        className={`px-4 pt-3 ${contentBottomPadding} ${
+          anchorPendingSecondHalf ? "flex flex-1 flex-col" : ""
+        }`}
+      >
+        {showCompactGlobals ? (
+          <PizzaDoubleGlobalSummary
+            selectedKind={selectedKind}
+            selectedSize={selectedSize}
+            selectedBorder={selectedBorder}
+            onEdit={onEditGlobals}
+          />
+        ) : (
+          <>
+            <PizzaDoubleTypeSection
+              refTarget={typeRef}
+              selectedKind={selectedKind}
+              feedbackKey={feedbackKey}
+              onSelect={onSelectKind}
+            />
+
+            {selectedKind ? (
+              <PizzaSingleDivider>
+                <PizzaSingleSizeSection
+                  refTarget={sizeRef}
+                  allowedSizes={allowedSizes}
+                  selectedSize={selectedSize}
+                  sizePrices={{}}
+                  feedbackKey={feedbackKey}
+                  onSelect={onSelectSize}
+                />
+              </PizzaSingleDivider>
+            ) : (
+              <PizzaDoubleStandbySection
+                title="Tamanho"
+                description="Escolha salgada ou doce para continuar."
+              />
+            )}
+
+            {borderChoices.length > 0 &&
+              (canChooseBorder ? (
+                <PizzaSingleDivider>
+                  <PizzaSingleBorderSection
+                    refTarget={borderRef}
+                    choices={borderChoices}
+                    selectedKey={selectedBorderKey}
+                    feedbackKey={feedbackKey}
+                    onSelect={onSelectBorder}
+                  />
+                </PizzaSingleDivider>
+              ) : (
+                <PizzaDoubleStandbySection
+                  title="Borda"
+                  description="Escolha o tamanho para continuar."
+                />
+              ))}
+          </>
+        )}
+
+        {canChooseFlavor1 ? (
+          <PizzaSingleDivider>
+            {flavor1 && flavor1Key && activeStep === "flavor1Adjust" ? (
+              <PizzaDoubleHalfOptionsSection
+                refTarget={firstFlavorRef}
+                title="1ª metade"
+                flavor={flavor1}
+                selectedSize={selectedSize}
+                addonGroups={half1AddonGroups}
+                selectedComplements={selectedComplements}
+                preview={preview}
+                ingredients={flavor1RemovableIngredients}
+                selectedRemovals={removedIngredients.flavor1}
+                slot="flavor1"
+                confirmLabel="Confirmar 1ª metade"
+                onEditFlavor={onEditFlavor1}
+                onToggleAddon={onToggleAddon}
+                onAddonQuantityChange={onAddonQuantityChange}
+                onToggleRemoval={onToggleRemoval}
+                onConfirm={onConfirmFlavor1}
+              />
+            ) : (
+              <PizzaDoubleFlavorSection
+                refTarget={firstFlavorRef}
+                title="1ª metade"
+                selectedFlavor={flavor1}
+                selectedKey={flavor1Key}
+                selectedSize={selectedSize}
+                addonTotal={flavor1AddonTotal}
+                selectedRemovals={removedIngredients.flavor1}
+                selectedAddons={getPizzaAddonSelectedItems(
+                  half1AddonGroups,
+                  selectedComplements,
+                )}
+                flavors={filteredFlavors}
+                searchValue={activeStep === "flavor1" ? flavorSearch : ""}
+                feedbackKey={feedbackKey}
+                active={activeStep === "flavor1" || !flavor1Done}
+                guidanceActive={firstHalfGuidanceActive}
+                onSearchChange={onSearchChange}
+                onSelect={onSelectFlavor1}
+                onEdit={onEditFlavor1}
+              />
+            )}
+          </PizzaSingleDivider>
+        ) : (
+          <PizzaDoubleStandbySection
+            title="1ª metade"
+            description="Escolha o tamanho para liberar os sabores."
+          />
+        )}
+
+        {canChooseFlavor2 ? (
+          <PizzaSingleDivider>
+            {flavor2 && flavor2Key && activeStep === "flavor2Adjust" ? (
+              <PizzaDoubleHalfOptionsSection
+                refTarget={secondFlavorRef}
+                title="2ª metade"
+                flavor={flavor2}
+                selectedSize={selectedSize}
+                addonGroups={half2AddonGroups}
+                selectedComplements={selectedComplements}
+                preview={preview}
+                ingredients={flavor2RemovableIngredients}
+                selectedRemovals={removedIngredients.flavor2}
+                slot="flavor2"
+                confirmLabel="Confirmar 2ª metade"
+                onEditFlavor={onEditFlavor2}
+                onToggleAddon={onToggleAddon}
+                onAddonQuantityChange={onAddonQuantityChange}
+                onToggleRemoval={onToggleRemoval}
+                onConfirm={onConfirmFlavor2}
+              />
+            ) : (
+              <PizzaDoubleFlavorSection
+                refTarget={secondFlavorRef}
+                title="2ª metade"
+                selectedFlavor={flavor2}
+                selectedKey={flavor2Key}
+                selectedSize={selectedSize}
+                addonTotal={flavor2AddonTotal}
+                selectedRemovals={removedIngredients.flavor2}
+                selectedAddons={getPizzaAddonSelectedItems(
+                  half2AddonGroups,
+                  selectedComplements,
+                )}
+                flavors={flavor2Options}
+                searchValue={activeStep === "flavor2" ? flavorSearch : ""}
+                feedbackKey={feedbackKey}
+                active={activeStep === "flavor2" || !flavor2Done}
+                guidanceActive={secondHalfGuidanceActive}
+                onSearchChange={onSearchChange}
+                onSelect={onSelectFlavor2}
+                onEdit={onEditFlavor2}
+              />
+            )}
+          </PizzaSingleDivider>
+        ) : (
+          <PizzaDoubleStandbySection
+            title="2ª metade"
+            description="Finalize a 1ª metade para continuar."
+            anchorToBottom={anchorPendingSecondHalf}
+          />
+        )}
+
+        {optionalChoicesUnlocked && addonGroups.length > 0 && (
+          <PizzaSingleDivider>
+            <PizzaSingleAddonsSection
+              refTarget={addonsRef}
+              groups={addonGroups}
+              selected={selectedComplements}
+              preview={preview}
+              onToggle={onToggleAddon}
+              onQuantityChange={onAddonQuantityChange}
+            />
+          </PizzaSingleDivider>
+        )}
+        {optionalChoicesUnlocked && (
+          <PizzaSingleDivider>
+            <PizzaSingleObservationSection
+              refTarget={observationRef}
+              value={observation}
+              onChange={onObservationChange}
+              guidanceActive={observationGuidanceActive}
+              prefersReducedMotion={prefersReducedMotion}
+            />
+          </PizzaSingleDivider>
+        )}
+      </div>
+      <PizzaDoubleSuggestedPriceDock
+        total={suggestedTotal}
+        prefersReducedMotion={prefersReducedMotion}
+        helpControl={helpControl}
+      />
+    </div>
+  );
+}
+
+function PizzaDoubleProductHero({
+  illustrationImageUrl,
+  flavor1,
+  flavor2,
+  flavor1Confirmed,
+  flavor2Confirmed,
+  onClose,
+  showClose = true,
+}: {
+  illustrationImageUrl: string;
+  flavor1?: PizzaFlavorChoice;
+  flavor2?: PizzaFlavorChoice;
+  flavor1Confirmed: boolean;
+  flavor2Confirmed: boolean;
+  onClose: () => void;
+  showClose?: boolean;
+}) {
+  const confirmedFlavor1Image = flavor1Confirmed
+    ? flavor1?.imageUrl
+    : undefined;
+  const confirmedFlavor2Image = flavor2Confirmed
+    ? flavor2?.imageUrl
+    : undefined;
+  const confirmedFlavorNames = [
+    confirmedFlavor1Image ? flavor1?.name : undefined,
+    confirmedFlavor2Image ? flavor2?.name : undefined,
+  ].filter(Boolean);
+  const heroLabel = confirmedFlavorNames.length
+    ? `Pizza com ${confirmedFlavorNames.join(" e ")}`
+    : "Pizza com duas metades em destaque";
+
+  return (
+    <section className="overflow-hidden bg-[#fffdfa] dark:bg-[#181814]">
+      <div
+        className="relative h-[232px] overflow-hidden bg-[#f3eadf] dark:bg-[#1b1713]"
+        role="img"
+        aria-label={heroLabel}
+      >
+        <img
+          src={illustrationImageUrl}
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-cover saturate-[1.12] contrast-[1.08]"
+        />
+        {confirmedFlavor1Image ? (
+          <div className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+            <img
+              src={confirmedFlavor1Image}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 h-full w-[200%] max-w-none object-cover saturate-[1.12] contrast-[1.08] transition-opacity duration-300"
+            />
+          </div>
+        ) : null}
+        {confirmedFlavor2Image ? (
+          <div className="absolute inset-y-0 right-0 w-1/2 overflow-hidden">
+            <img
+              src={confirmedFlavor2Image}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-y-0 right-0 h-full w-[200%] max-w-none object-cover saturate-[1.12] contrast-[1.08] transition-opacity duration-300"
+            />
+          </div>
+        ) : null}
+        {showClose && (
+          <CatalogHeroCloseButton
+            onClose={onClose}
+            ariaLabel="Fechar ficha da pizza"
+          />
+        )}
+      </div>
+      <div className="border-b border-[#ddd4c6] px-4 pb-3 pt-3 dark:border-[#3a342c]">
+        <h3 className={catalogSheetTitleClassName}>Pizza com 2 sabores</h3>
+        <p className="mt-1 text-[length:var(--catalog-reading-text)] font-medium leading-[var(--catalog-reading-leading)] text-[#5f6258] dark:text-[#ddd5c8]">
+          Personalize do seu jeito.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function PizzaDoubleGlobalSummary({
+  selectedKind,
+  selectedSize,
+  selectedBorder,
+  onEdit,
+}: {
+  selectedKind: PizzaFlavorKind | null;
+  selectedSize: PizzaSize | null;
+  selectedBorder?: PizzaBorderChoice;
+  onEdit: () => void;
+}) {
+  const kindLabel = selectedKind ? pizzaFlavorKindLabels[selectedKind] : "Tipo";
+  const sizeLabel = selectedSize ? formatReadableSize(selectedSize) : "Tamanho";
+  const borderPrice = selectedBorder?.price ?? 0;
+
+  return (
+    <section className="mb-3 rounded-[10px] border border-[#ddd4c6] bg-[#fcfaf6] px-3 py-2 dark:border-[#3a342c] dark:bg-[#1b1b17]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[length:var(--catalog-reading-text)] font-extrabold leading-tight text-[#24241f] dark:text-[#efe3d1]">
+            {kindLabel} · {sizeLabel}
+          </p>
+          {selectedBorder && (
+            <p className="mt-1 flex min-w-0 items-baseline gap-2 text-[length:var(--catalog-reading-text)] font-semibold leading-tight text-[#5f6258] dark:text-[#ddd5c8]">
+              <span className="truncate">{selectedBorder.name}</span>
+              {borderPrice > 0 && (
+                <span className="shrink-0 font-extrabold text-[#3d402f] dark:text-[#efe3d1]">
+                  + R$ {formatPizzaPrice(borderPrice)}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="shrink-0 rounded-full px-2 py-1 text-[length:var(--catalog-text-sm)] font-bold text-[#A65312] transition-colors hover:bg-[#f4eadf] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#f0a36e] dark:hover:bg-white/10"
+        >
+          Alterar
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function PizzaDoubleSuggestedPriceDock({
+  total,
+  prefersReducedMotion,
+  helpControl,
+}: {
+  total?: number;
+  prefersReducedMotion: boolean;
+  helpControl?: ReactNode;
+}) {
+  if (total === undefined) return null;
+
+  return (
+    <div
+      data-catalog-bottom-dock="pizza"
+      className="pointer-events-none fixed bottom-0 left-1/2 z-[55] w-full max-w-md -translate-x-1/2 border-t border-[#6f7429] bg-[#626a2d] px-4 pb-[calc(env(safe-area-inset-bottom)+0.4rem)] pt-1.5 text-white"
+    >
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <span className="min-w-0 truncate text-[length:var(--catalog-text-sm)] font-semibold text-white/86">
+          Pizza em montagem
+        </span>
+        <PizzaPriceFeedbackValue
+          total={total}
+          prefersReducedMotion={prefersReducedMotion}
+        />
+        {helpControl && (
+          <span
+            className={`pointer-events-auto shrink-0 ${catalogDockDividerClassName}`}
+          >
+            {helpControl}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PizzaPriceFeedbackValue({
+  total,
+  feedbackValue = total,
+  feedbackMultiplier = 1,
+  prefersReducedMotion,
+  idleLabel,
+  inline = false,
+}: {
+  total: number;
+  feedbackValue?: number;
+  feedbackMultiplier?: number;
+  prefersReducedMotion: boolean;
+  idleLabel?: ReactNode;
+  inline?: boolean;
+}) {
+  const previousFeedbackValueRef = useRef<number | undefined>(feedbackValue);
+  const feedbackMultiplierRef = useRef(feedbackMultiplier);
+  const feedbackSequenceRef = useRef(0);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const [priceFeedback, setPriceFeedback] = useState<{
+    delta: number;
+    sequence: number;
+  } | null>(null);
+
+  feedbackMultiplierRef.current = feedbackMultiplier;
+
+  useEffect(() => {
+    const previousFeedbackValue = previousFeedbackValueRef.current;
+    previousFeedbackValueRef.current = feedbackValue;
+    if (
+      previousFeedbackValue === undefined ||
+      feedbackValue === undefined ||
+      feedbackValue === previousFeedbackValue
+    ) {
+      return;
+    }
+
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackSequenceRef.current += 1;
+    setPriceFeedback({
+      delta:
+        (feedbackValue - previousFeedbackValue) * feedbackMultiplierRef.current,
+      sequence: feedbackSequenceRef.current,
+    });
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setPriceFeedback(null);
+      feedbackTimerRef.current = null;
+    }, PRICE_FEEDBACK_DURATION_MS);
+  }, [feedbackValue]);
+
+  useEffect(
+    () => () => {
+      if (feedbackTimerRef.current) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  return (
+    <span
+      className={`flex shrink-0 items-center justify-end tabular-nums ${
+        inline ? "gap-1" : "gap-2"
+      }`}
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <span
+        className={
+          idleLabel
+            ? "relative grid min-w-[3.45rem] shrink-0 justify-items-end"
+            : "contents"
+        }
+      >
+        <AnimatePresence initial={false}>
+          {priceFeedback ? (
+            <motion.span
+              key={priceFeedback.sequence}
+              initial={
+                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 3 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -2 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0.12 : 0.18,
+                ease: "easeOut",
+              }}
+              className={`${
+                inline
+                  ? "col-start-1 row-start-1 text-[10px]"
+                  : "text-[length:var(--catalog-text-xs)]"
+              } font-extrabold leading-none ${
+                inline
+                  ? "rounded-[4px] bg-[#f3f5e8] px-1 py-0.5 text-[#4f5734] ring-1 ring-inset ring-[#d9dfc5]"
+                  : priceFeedback.delta > 0
+                    ? "text-[#ffe49a]"
+                    : "text-white/70"
+              }`}
+            >
+              {priceFeedback.delta > 0 ? "+" : "−"} R${" "}
+              {formatPizzaPrice(Math.abs(priceFeedback.delta))}
+            </motion.span>
+          ) : idleLabel ? (
+            <motion.span
+              key="idle-label"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
+              className="col-start-1 row-start-1 shrink-0 leading-none"
+            >
+              {idleLabel}
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+      </span>
+      <span
+        className={`relative grid justify-items-end ${
+          inline ? "min-w-[3.65rem]" : "min-w-[4.5rem]"
+        }`}
+      >
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={total}
+            initial={
+              prefersReducedMotion ? { opacity: 0.72 } : { opacity: 0.72, y: 3 }
+            }
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0.12 : 0.18,
+              ease: "easeOut",
+            }}
+            className={`col-start-1 row-start-1 rounded-[4px] px-1 py-0.5 font-extrabold leading-none ${
+              inline
+                ? "text-[length:var(--catalog-text-xs)]"
+                : "text-[length:var(--catalog-text-title)]"
+            } ${
+              priceFeedback
+                ? "[animation:pizzaPriceDockFeedback_650ms_ease-out_1_both]"
+                : ""
+            }`}
+          >
+            R$ {formatPizzaPrice(total)}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </span>
+  );
+}
+
+function PizzaDoubleTypeSection({
+  refTarget,
+  selectedKind,
+  feedbackKey,
+  onSelect,
+}: {
+  refTarget: RefObject<HTMLDivElement | null> | null;
+  selectedKind: PizzaFlavorKind | null;
+  feedbackKey: string | null;
+  onSelect: (kind: PizzaFlavorKind) => void;
+}) {
+  const options: PizzaFlavorKind[] = ["savory", "sweet"];
+
+  return (
+    <section ref={refTarget ?? undefined}>
+      <PizzaSingleSectionTitle>Tipo</PizzaSingleSectionTitle>
+      <div className="grid gap-1">
+        {options.map((kind) => {
+          const active = selectedKind === kind;
+          return (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => onSelect(kind)}
+              aria-pressed={active}
+              className={`flex items-center gap-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${catalogChoiceRowClassName} ${feedbackKey === `type:${kind}` ? selectionFeedbackClass : ""}`}
+            >
+              <SelectionSquare active={active} />
+              <CatalogChoiceLabel>
+                {pizzaFlavorKindLabels[kind]}
+              </CatalogChoiceLabel>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PizzaDoubleFlavorSection({
+  refTarget,
+  title,
+  selectedFlavor,
+  selectedKey,
+  selectedSize,
+  addonTotal,
+  selectedRemovals,
+  selectedAddons,
+  flavors,
+  searchValue,
+  feedbackKey,
+  active,
+  guidanceActive = false,
+  onSearchChange,
+  onSelect,
+  onEdit,
+}: {
+  refTarget: RefObject<HTMLDivElement | null>;
+  title: "1ª metade" | "2ª metade";
+  selectedFlavor?: PizzaFlavorChoice;
+  selectedKey: string | null;
+  selectedSize: PizzaSize | null;
+  addonTotal: number;
+  selectedRemovals: string[];
+  selectedAddons: PizzaAddonSelection[];
+  flavors: PizzaFlavorChoice[];
+  searchValue: string;
+  feedbackKey: string | null;
+  active: boolean;
+  guidanceActive?: boolean;
+  onSearchChange: (value: string) => void;
+  onSelect: (key: string) => void;
+  onEdit: () => void;
+}) {
+  const selectedFlavorPrice =
+    selectedFlavor && selectedSize
+      ? getPizzaFlavorPrice(selectedFlavor, selectedSize)
+      : undefined;
+  const personalizedFlavorPrice =
+    selectedFlavorPrice !== undefined
+      ? selectedFlavorPrice + addonTotal
+      : undefined;
+  const keepSearchVisible = () => {
+    refTarget.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    window.setTimeout(() => {
+      refTarget.current?.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      });
+    }, 260);
+  };
+
+  if (selectedFlavor && !active) {
+    return (
+      <section ref={refTarget}>
+        <PizzaSingleSectionTitle>{title}</PizzaSingleSectionTitle>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="flex min-h-[66px] w-full items-center gap-2 rounded-[10px] border border-[#ddd4c6] bg-white px-2.5 py-2 text-left transition-colors hover:bg-[#fbf7f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-[#3a342c] dark:bg-[#181814] dark:hover:bg-[#22221d]"
+        >
+          <PizzaFlavorImage flavor={selectedFlavor} />
+          <span className="min-w-0 flex-1">
+            <CatalogChoiceLabel className="block font-extrabold">
+              {selectedFlavor.name}
+            </CatalogChoiceLabel>
+            {selectedFlavor.description && (
+              <CatalogChoiceSupport className="mt-1 block break-words">
+                {selectedFlavor.description}
+              </CatalogChoiceSupport>
+            )}
+            {selectedRemovals.length > 0 && (
+              <CatalogChoiceSupport className="mt-1 block break-words">
+                <span className="font-extrabold">Retiradas: </span>
+                {selectedRemovals
+                  .map(formatPizzaRemovalOptionLabel)
+                  .join(" · ")}
+              </CatalogChoiceSupport>
+            )}
+            {selectedAddons.length > 0 && (
+              <CatalogChoiceSupport className="mt-1 block break-words">
+                <span className="font-extrabold">Adicionais: </span>
+                {selectedAddons.map(formatAddonSelectionName).join(" · ")}
+              </CatalogChoiceSupport>
+            )}
+            {personalizedFlavorPrice !== undefined && (
+              <CatalogChoicePrice className="mt-0.5 block text-left">
+                R$ {formatPizzaPrice(personalizedFlavorPrice)}
+              </CatalogChoicePrice>
+            )}
+            {addonTotal > 0 && (
+              <CatalogChoiceSupport className="mt-0.5 block">
+                Inclui + R$ {formatPizzaPrice(addonTotal)} em adicionais
+              </CatalogChoiceSupport>
+            )}
+          </span>
+          <span className="shrink-0 text-[length:var(--catalog-text-sm)] font-bold text-[#A65312] dark:text-[#f0a36e]">
+            Trocar
+          </span>
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={refTarget}>
+      <PizzaSingleSectionTitle active guidance={guidanceActive}>
+        {title}
+      </PizzaSingleSectionTitle>
+      <label
+        className={`relative mb-2 block h-9 rounded-[10px] border bg-white dark:bg-[#181814] ${
+          guidanceActive
+            ? "border-[#e87950] [animation:pizzaFlavorSearchGuidance_850ms_ease-out_1_both] motion-reduce:animate-none dark:border-[#e99a72]"
+            : "border-[#d9d1c4] dark:border-[#4a4036]"
+        }`}
+      >
+        <span className="sr-only">Buscar {title.toLowerCase()}</span>
+        <SearchIcon
+          className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#716c60] dark:text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          value={searchValue}
+          onChange={(event) => onSearchChange(event.target.value)}
+          onFocus={keepSearchVisible}
+          placeholder="Digite ou role para escolher"
+          aria-label={`Buscar ${title.toLowerCase()}`}
+          className="h-full border-0 bg-transparent pl-8 pr-8 text-[length:var(--catalog-reading-text)] shadow-none focus-visible:ring-0 dark:text-foreground dark:placeholder:text-[#aaa294]"
+        />
+        {searchValue.trim() && (
+          <button
+            type="button"
+            onClick={() => onSearchChange("")}
+            className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#716c60] hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-muted-foreground dark:hover:bg-white/10"
+            aria-label="Limpar busca de sabores"
+          >
+            <XIcon className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </label>
+      <div className="max-h-[224px] overflow-y-auto rounded-[10px] bg-white pr-1 dark:bg-[#181814]">
+        {flavors.length > 0 ? (
+          flavors.map((flavor, index) => {
+            const flavorKey = getPizzaKey(flavor);
+            const selected = selectedKey === flavorKey;
+            const price = selectedSize
+              ? getPizzaFlavorPrice(flavor, selectedSize)
+              : undefined;
+            return (
+              <Fragment key={flavorKey}>
+                {index > 0 && (
+                  <div
+                    className="h-px bg-[#eee6da] dark:bg-[#3a342c]"
+                    aria-hidden="true"
+                  />
+                )}
+                <button
+                  type="button"
+                  disabled={price === undefined}
+                  onClick={() => onSelect(flavorKey)}
+                  aria-pressed={selected}
+                  className={`flex min-h-[72px] w-full items-center gap-2 rounded-[9px] border border-transparent px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `${title === "1ª metade" ? "flavor1" : "flavor2"}:${flavorKey}` ? selectionFeedbackClass : ""} ${selected ? "bg-[#fff4ee] ring-1 ring-inset ring-[#f04a2a] dark:bg-[#321a12] dark:ring-[#e98a6d]" : "bg-transparent hover:bg-[#fbf7f0] dark:hover:bg-[#22221d]"}`}
+                >
+                  <PizzaFlavorImage flavor={flavor} />
+                  <span className="min-w-0 flex-1">
+                    <CatalogChoiceLabel className="block font-extrabold">
+                      {flavor.name}
+                    </CatalogChoiceLabel>
+                    {flavor.description && (
+                      <CatalogChoiceSupport className="mt-0.5 line-clamp-2 font-medium">
+                        {flavor.description}
+                      </CatalogChoiceSupport>
+                    )}
+                  </span>
+                  <CatalogChoicePrice>
+                    {price !== undefined
+                      ? `R$ ${formatPizzaPrice(price)}`
+                      : "pendente"}
+                  </CatalogChoicePrice>
+                </button>
+              </Fragment>
+            );
+          })
+        ) : (
+          <p className="rounded-[10px] border border-[#ddd4c6] bg-white px-3 py-3 text-[length:var(--catalog-text-sm)] font-medium text-[#716c60] dark:border-[#3a342c] dark:bg-[#181814] dark:text-[#c9c1b4]">
+            Nenhum sabor disponível.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PizzaDoubleHalfOptionsSection({
+  refTarget,
+  title,
+  flavor,
+  selectedSize,
+  addonGroups,
+  selectedComplements,
+  preview,
+  ingredients,
+  selectedRemovals,
+  slot,
+  confirmLabel,
+  onEditFlavor,
+  onToggleAddon,
+  onAddonQuantityChange,
+  onToggleRemoval,
+  onConfirm,
+}: {
+  refTarget: RefObject<HTMLDivElement | null>;
+  title: "1ª metade" | "2ª metade";
+  flavor: PizzaFlavorChoice;
+  selectedSize: PizzaSize | null;
+  addonGroups: ScopedPizzaComplementGroup[];
+  selectedComplements: Record<string, number>;
+  preview: boolean;
+  ingredients: string[];
+  selectedRemovals: string[];
+  slot: "flavor1" | "flavor2";
+  confirmLabel: string;
+  onEditFlavor: () => void;
+  onToggleAddon: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+  ) => void;
+  onAddonQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
+  onToggleRemoval: (slot: "flavor1" | "flavor2", ingredient: string) => void;
+  onConfirm: () => void;
+}) {
+  const hasAddons = addonGroups.length > 0;
+  const hasRemovals = ingredients.length > 0;
+  const price = selectedSize
+    ? getPizzaFlavorPrice(flavor, selectedSize)
+    : undefined;
+
+  return (
+    <section ref={refTarget}>
+      <PizzaSingleSectionTitle active>{title}</PizzaSingleSectionTitle>
+      <button
+        type="button"
+        onClick={onEditFlavor}
+        className="flex min-h-[66px] w-full items-center gap-2 rounded-[10px] border border-[#ddd4c6] bg-white px-2.5 py-2 text-left transition-colors hover:bg-[#fbf7f0] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-[#3a342c] dark:bg-[#181814] dark:hover:bg-[#22221d]"
+      >
+        <PizzaFlavorImage flavor={flavor} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[length:var(--catalog-text-sm)] font-bold text-[#716c60] dark:text-[#c9c1b4]">
+            Sabor escolhido
+          </span>
+          <CatalogChoiceLabel className="mt-0.5 block font-extrabold">
+            {flavor.name}
+          </CatalogChoiceLabel>
+          {flavor.description && (
+            <CatalogChoiceSupport className="mt-1 block break-words">
+              {flavor.description}
+            </CatalogChoiceSupport>
+          )}
+          {price !== undefined && (
+            <CatalogChoicePrice className="mt-0.5 block text-left">
+              R$ {formatPizzaPrice(price)}
+            </CatalogChoicePrice>
+          )}
+        </span>
+        <span className="shrink-0 text-[length:var(--catalog-text-sm)] font-bold text-[#A65312] dark:text-[#f0a36e]">
+          Trocar
+        </span>
+      </button>
+
+      {hasAddons && (
+        <div className="mt-4 border-t border-[#ddd4c6] pt-4 dark:border-[#3a342c]">
+          <PizzaSingleAddonsSection
+            refTarget={null}
+            groups={addonGroups}
+            selected={selectedComplements}
+            preview={preview}
+            onToggle={onToggleAddon}
+            onQuantityChange={onAddonQuantityChange}
+          />
+        </div>
+      )}
+
+      {hasRemovals && (
+        <div className="mt-4 border-t border-[#ddd4c6] pt-4 dark:border-[#3a342c]">
+          <PizzaSingleRemovalSection
+            ingredients={ingredients}
+            selected={selectedRemovals}
+            onToggle={(ingredient) => onToggleRemoval(slot, ingredient)}
+          />
+        </div>
+      )}
+
+      {!hasAddons && !hasRemovals && (
+        <p className="mt-3 rounded-[10px] border border-[#ddd4c6] bg-[#fbf7f0] px-3 py-2 text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-medium text-[#716c60] dark:border-[#3a342c] dark:bg-[#22221d] dark:text-[#c9c1b4]">
+          Sem opcionais para esta metade.
+        </p>
+      )}
+
+      <Button
+        type="button"
+        onClick={onConfirm}
+        className="mt-4 h-9 w-full rounded-[10px] bg-[#e85a3a] text-[length:var(--catalog-text-sm)] font-extrabold text-white shadow-none hover:bg-[#d64c2f]"
+      >
+        {confirmLabel}
+      </Button>
+    </section>
+  );
+}
+
+function PizzaDoubleStandbySection({
+  title,
+  description,
+  anchorToBottom = false,
+}: {
+  title: string;
+  description: string;
+  anchorToBottom?: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none border-t border-[#ddd4c6] pt-4 opacity-45 dark:border-[#3a342c] ${
+        anchorToBottom ? "mt-auto" : "mt-4"
+      }`}
+    >
+      <p className="text-[length:var(--catalog-text-title)] font-extrabold leading-tight text-[#191815] dark:text-[#f7f2ec]">
+        {title}
+      </p>
+      <p className="mt-0.5 text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-medium text-[#8a8579] dark:text-[#aaa294]">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function PizzaSingleInactiveOptionsPreview({
+  hasAddons,
+  hasRemovals,
+  description = "Disponíveis após o tamanho",
+}: {
+  hasAddons: boolean;
+  hasRemovals: boolean;
+  description?: string;
+}) {
+  const rows = [
+    hasAddons ? "Adicionais" : null,
+    hasRemovals ? "Quer tirar algo?" : null,
+    "Observação",
+  ].filter(Boolean) as string[];
+
+  if (!rows.length) {
+    return null;
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none mt-4 select-none border-t border-[#ddd4c6] pt-4 opacity-45 dark:border-[#3a342c]"
+    >
+      <div className="mb-2">
+        <p className="text-[length:var(--catalog-text-sm)] font-extrabold uppercase tracking-wide text-[#716c60] dark:text-[#c9c1b4]">
+          Opcionais
+        </p>
+        <p className="mt-0.5 text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-medium text-[#8a8579] dark:text-[#aaa294]">
+          {description}
+        </p>
+      </div>
+      <div className="grid gap-1">
+        {rows.map((label) => (
+          <div
+            key={label}
+            className="flex min-h-[32px] items-center justify-between gap-3 rounded-[8px] px-0.5"
+          >
+            <span className="text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-medium text-[#716c60] dark:text-[#aaa294]">
+              {label}
+            </span>
+            <span className="h-px w-10 bg-[#d8d0c2] dark:bg-[#4a4036]" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PizzaSingleEditStage({
+  title,
+  summary,
+  expanded,
+  prefersReducedMotion,
+  optional = false,
+  autoConclude = false,
+  onEdit,
+  onConclude,
+  children,
+}: {
+  title: string;
+  summary: string;
+  expanded: boolean;
+  prefersReducedMotion: boolean;
+  optional?: boolean;
+  autoConclude?: boolean;
+  onEdit: () => void;
+  onConclude: () => void;
+  children: ReactNode;
+}) {
+  const stageRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!expanded) return;
+
+    const timeout = window.setTimeout(
+      () => {
+        const stageNode = stageRef.current;
+        const scrollContainer = stageNode?.closest<HTMLElement>(
+          "[data-pizza-content-scroll]",
+        );
+        if (!stageNode || !scrollContainer) return;
+
+        const stageTop =
+          scrollContainer.scrollTop +
+          stageNode.getBoundingClientRect().top -
+          scrollContainer.getBoundingClientRect().top;
+        scrollContainer.scrollTo({
+          top: Math.max(0, stageTop - 12),
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      },
+      prefersReducedMotion ? 0 : 60,
+    );
+
+    return () => window.clearTimeout(timeout);
+  }, [expanded, prefersReducedMotion]);
+
+  if (expanded) {
+    return (
+      <section
+        ref={stageRef}
+        aria-label={`Editando ${title.toLocaleLowerCase("pt-BR")}`}
+      >
+        {children}
+        {!autoConclude && (
+          <div className="mt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={onConclude}
+              className="inline-flex min-h-9 items-center gap-1 rounded-[8px] px-2 text-[length:var(--catalog-text-sm)] font-extrabold text-[#A65312] transition-colors hover:bg-[#f4eadf] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#f0a36e] dark:hover:bg-white/10"
+            >
+              <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Concluir
+            </button>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section ref={stageRef} aria-label={`${title}: ${summary}`}>
+      <PizzaSingleSectionTitle
+        trailing={
+          <span className="flex shrink-0 items-center gap-2">
+            {optional ? <PizzaSingleOptionalLabel /> : null}
+            <button
+              type="button"
+              onClick={onEdit}
+              className="inline-flex min-h-8 items-center gap-0.5 rounded-[8px] px-1.5 text-[length:var(--catalog-text-sm)] font-extrabold text-[#A65312] transition-colors hover:bg-[#f4eadf] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#f0a36e] dark:hover:bg-white/10"
+              aria-label={`Alterar ${title.toLocaleLowerCase("pt-BR")}`}
+            >
+              Alterar
+              <ChevronRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </span>
+        }
+      >
+        {title}
+      </PizzaSingleSectionTitle>
+      <p className="line-clamp-2 pr-2 text-[length:var(--catalog-reading-text)] font-medium leading-[var(--catalog-reading-leading)] text-[#5f6258] dark:text-[#ddd5c8]">
+        {summary}
+      </p>
+    </section>
+  );
+}
+
+function PizzaSingleDivider({ children }: { children: ReactNode }) {
+  return (
+    <div className="mt-4 border-t border-[#ddd4c6] pt-4 dark:border-[#3a342c]">
+      {children}
+    </div>
+  );
+}
+
+function PizzaSingleSectionTitle({
+  children,
+  trailing,
+  active = false,
+  guidance = false,
+}: {
+  children: ReactNode;
+  trailing?: ReactNode;
+  active?: boolean;
+  guidance?: boolean;
+}) {
+  return (
+    <div className="mb-2 flex min-h-[21px] items-center justify-between gap-3">
+      <p
+        className={`${catalogSectionTitleClassName} inline-block origin-left ${
+          active ? "!text-[#e85a3a] dark:!text-[#f0a36e]" : ""
+        } ${guidance ? `-mx-1 rounded-[6px] px-1 ${nextHalfTitleGuidanceClass}` : ""}`}
+      >
+        {children}
+      </p>
+      {trailing}
+    </div>
+  );
+}
+
+function PizzaSingleOptionalLabel() {
+  return <span className={catalogSectionHintClassName}>Opcional</span>;
+}
+
+function PizzaSingleTitleTrailing({ preview }: { preview?: boolean }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1.5">
+      <PizzaSingleOptionalLabel />
+      {preview ? <DevPreviewBadge /> : null}
+    </span>
+  );
+}
+
+function PizzaSingleSizeSection({
+  refTarget,
+  allowedSizes,
+  selectedSize,
+  sizePrices,
+  feedbackKey,
+  onSelect,
+}: {
+  refTarget: RefObject<HTMLDivElement | null> | null;
+  allowedSizes: PizzaSize[];
+  selectedSize: PizzaSize | null;
+  sizePrices: Partial<Record<PizzaSize, number>>;
+  feedbackKey: string | null;
+  onSelect: (size: PizzaSize) => void;
+}) {
+  return (
+    <section ref={refTarget ?? undefined}>
+      <PizzaSingleSectionTitle>Tamanho</PizzaSingleSectionTitle>
+      <div className="grid grid-cols-3 gap-2">
+        {allowedSizes.map((size) => {
+          const active = selectedSize === size;
+          const price = sizePrices[size];
+          const label =
+            size === "P" ? "Pequena" : size === "M" ? "Média" : "Grande";
+          return (
+            <button
+              key={size}
+              type="button"
+              onClick={() => onSelect(size)}
+              aria-pressed={active}
+              className={`relative flex min-h-[84px] flex-col rounded-[8px] border px-1 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `size:${size}` ? selectionFeedbackClass : ""} ${active ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]" : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"}`}
+            >
+              <span className="min-w-0 pr-4">
+                <CatalogChoiceLabel sizeCard className="block">
+                  {label}
+                </CatalogChoiceLabel>
+                <CatalogChoiceSupport className="mt-0.5 block">
+                  {pizzaSizeLabels[size].slices.toLowerCase()}
+                </CatalogChoiceSupport>
+              </span>
+              <span className="absolute right-1 top-2">
+                <SelectionSquare active={active} />
+              </span>
+              {price !== undefined && (
+                <CatalogChoicePrice className="mt-auto block text-left">
+                  R$ {formatPizzaPrice(price)}
+                </CatalogChoicePrice>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PizzaSingleBorderSection({
+  refTarget,
+  choices,
+  selectedKey,
+  feedbackKey,
+  onSelect,
+}: {
+  refTarget: RefObject<HTMLDivElement | null>;
+  choices: PizzaBorderChoice[];
+  selectedKey: string | null;
+  feedbackKey: string | null;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <section ref={refTarget}>
+      <PizzaSingleSectionTitle trailing={<PizzaSingleOptionalLabel />}>
+        Borda
+      </PizzaSingleSectionTitle>
+      <div className="grid gap-1">
+        {choices.map((choice) => {
+          const active = selectedKey === choice.key;
+          return (
+            <button
+              key={choice.key}
+              type="button"
+              onClick={() => onSelect(choice.key)}
+              aria-pressed={active}
+              className={`flex items-center justify-between gap-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${catalogChoiceRowClassName} ${feedbackKey === `border:${choice.key}` ? selectionFeedbackClass : ""}`}
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <SelectionSquare active={active} />
+                <CatalogChoiceLabel>{choice.name}</CatalogChoiceLabel>
+              </span>
+              {choice.price ? (
+                <CatalogChoicePrice>
+                  + R$ {formatPizzaPrice(choice.price)}
+                </CatalogChoicePrice>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PizzaSingleAddonsSection({
+  refTarget,
+  groups,
+  selected,
+  preview,
+  onToggle,
+  onQuantityChange,
+}: {
+  refTarget: RefObject<HTMLDivElement | null> | null;
+  groups: ScopedPizzaComplementGroup[];
+  selected: Record<string, number>;
+  preview: boolean;
+  onToggle: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+  ) => void;
+  onQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
+}) {
+  return (
+    <section ref={refTarget ?? undefined}>
+      <PizzaSingleSectionTitle
+        trailing={<PizzaSingleTitleTrailing preview={preview} />}
+      >
+        Adicionais
+      </PizzaSingleSectionTitle>
+      <div className="grid gap-1">
+        {groups.map((group) => (
+          <Fragment key={group.documentKey ?? group.name}>
+            {groups.length > 1 && (
+              <p className="pt-1 text-[length:var(--catalog-text-sm)] font-bold text-[#716c60] dark:text-muted-foreground">
+                {group.name}
+              </p>
+            )}
+            {group.items.map((item) => {
+              const key = getCustomizationKey(item);
+              const quantity = key ? (selected[key] ?? 0) : 0;
+              const active = quantity > 0;
+              const maxQuantity = getPizzaAddonMaxQuantity(item);
+              const showQuantityStepper = maxQuantity > 1;
+              const stepperQuantity = active ? quantity : 0;
+              return (
+                <div
+                  key={key || item.name}
+                  className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(58px,auto)] items-center gap-x-3 gap-y-1 ${catalogChoiceRowClassName}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onToggle(item, group)}
+                    aria-pressed={active}
+                    className="flex min-w-0 items-center gap-2 rounded-[8px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  >
+                    <SelectionSquare active={active} />
+                    <CatalogChoiceLabel>{item.name}</CatalogChoiceLabel>
+                  </button>
+                  {showQuantityStepper && (
+                    <CatalogChoiceQuantity>
+                      <PizzaAddonQuantityStepper
+                        itemName={item.name}
+                        quantity={stepperQuantity}
+                        maxQuantity={maxQuantity}
+                        minQuantity={0}
+                        onChange={(nextQuantity) =>
+                          onQuantityChange(item, group, nextQuantity)
+                        }
+                      />
+                    </CatalogChoiceQuantity>
+                  )}
+                  {!showQuantityStepper && (
+                    <span className="h-6 w-14" aria-hidden="true" />
+                  )}
+                  <CatalogChoicePrice className="min-w-[58px]">
+                    + R$ {formatPizzaPrice(item.price ?? 0)}
+                  </CatalogChoicePrice>
+                </div>
+              );
+            })}
+          </Fragment>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PizzaSingleRemovalSection({
+  ingredients,
+  selected,
+  onToggle,
+}: {
+  ingredients: string[];
+  selected: string[];
+  onToggle: (ingredient: string) => void;
+}) {
+  return (
+    <section>
+      <PizzaSingleSectionTitle trailing={<PizzaSingleOptionalLabel />}>
+        Quer tirar algo?
+      </PizzaSingleSectionTitle>
+      <div className="grid gap-1">
+        {ingredients.map((ingredient) => {
+          const active = selected.includes(ingredient);
+          return (
+            <button
+              key={ingredient}
+              type="button"
+              onClick={() => onToggle(ingredient)}
+              aria-pressed={active}
+              className={`flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${catalogChoiceRowClassName}`}
+            >
+              <SelectionSquare active={active} />
+              <CatalogChoiceLabel
+                className={active ? "line-through decoration-[#A65312]/50" : ""}
+              >
+                {formatPizzaRemovalOptionLabel(ingredient)}
+              </CatalogChoiceLabel>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PizzaSingleObservationSection({
+  refTarget,
+  value,
+  onChange,
+  guidanceActive = false,
+  prefersReducedMotion = false,
+}: {
+  refTarget: RefObject<HTMLDivElement | null>;
+  value: string;
+  onChange: (value: string) => void;
+  guidanceActive?: boolean;
+  prefersReducedMotion?: boolean;
+}) {
+  return (
+    <section ref={refTarget}>
+      <PizzaSingleSectionTitle
+        active={guidanceActive}
+        trailing={<PizzaSingleOptionalLabel />}
+      >
+        Observação
+      </PizzaSingleSectionTitle>
+      <textarea
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Ex.: Alguma observação sobre seu pedido?"
+        className={`min-h-[calc(var(--catalog-reading-leading)+var(--catalog-reading-leading)+18px)] w-full resize-none rounded-[8px] border border-[#d9d1c4] bg-white px-3 py-2 text-[length:var(--catalog-reading-text)] font-medium leading-[var(--catalog-reading-leading)] text-[#24241f] outline-none placeholder:text-[#9aa0a6] focus-visible:border-[#d9c7b6] focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-[#4a4036] dark:bg-[#181814] dark:text-[#f7f2ec] dark:placeholder:text-[#aaa294] ${
+          guidanceActive
+            ? prefersReducedMotion
+              ? "border-[#e87950] bg-[#fff9f5] dark:border-[#e99a72] dark:bg-[#251c17]"
+              : "border-[#e87950] bg-[#fff9f5] [animation:pizzaObservationGuidance_700ms_ease-out_1_both] dark:border-[#e99a72] dark:bg-[#251c17]"
+            : ""
+        }`}
+      />
+    </section>
+  );
+}
+
+function formatPizzaRemovalOptionLabel(ingredient: string) {
+  return `Sem ${ingredient.trim().toLowerCase()}`;
 }
 
 function CompactSettingRow({
@@ -1958,7 +4779,9 @@ function PizzaHalvesStage({
       confirmed={flavor1Confirmed}
       disabled={false}
       highlight={guidanceHalf === "flavor1"}
-      searchCollapsed={halfSearchCollapsed && choosingHalf === "flavor1" && !flavor1Name}
+      searchCollapsed={
+        halfSearchCollapsed && choosingHalf === "flavor1" && !flavor1Name
+      }
       onSearchOpen={() => {
         flavorListRef.current?.scrollTo({ top: 0 });
         setHalfSearchCollapsed(false);
@@ -1976,7 +4799,9 @@ function PizzaHalvesStage({
       editPending={flavor2EditPending}
       confirmed={flavor2Confirmed}
       disabled={!half2Unlocked}
-      searchCollapsed={halfSearchCollapsed && choosingHalf === "flavor2" && !flavor2Name}
+      searchCollapsed={
+        halfSearchCollapsed && choosingHalf === "flavor2" && !flavor2Name
+      }
       onSearchOpen={() => {
         flavorListRef.current?.scrollTo({ top: 0 });
         setHalfSearchCollapsed(false);
@@ -1986,6 +4811,7 @@ function PizzaHalvesStage({
     />
   );
   const halfGridClass = "grid w-full grid-cols-2";
+  const halfGridSurfaceClass = `${halfGridClass} overflow-hidden rounded-[13px]`;
   const activeHalfLabel = choosingHalf === "flavor2" ? "Metade 2" : "Metade 1";
 
   const renderTopHalf = (
@@ -1998,7 +4824,8 @@ function PizzaHalvesStage({
     const tone = getHalfTone(slot);
     const isChoosing = choosingHalf === slot;
     const confirmed = slot === "flavor1" ? flavor1Confirmed : flavor2Confirmed;
-    const editPending = slot === "flavor1" ? flavor1EditPending : flavor2EditPending;
+    const editPending =
+      slot === "flavor1" ? flavor1EditPending : flavor2EditPending;
     const visual = getPizzaHalfVisualStateClasses(
       slot,
       resolvePizzaHalfVisualState(slot, {
@@ -2010,14 +4837,17 @@ function PizzaHalvesStage({
       }),
     );
     const flavorLabel = flavorName?.replace(/^Pizza\s+/i, "");
-    const showFlavorSummary = Boolean(flavorLabel && (!isChoosing || editPending));
-    const ariaLabel = confirmed && flavorLabel
-      ? `${label} concluída, sabor ${flavorLabel}. Toque para alterar.`
-      : flavorName
-        ? `${label}: ${flavorName}`
-        : disabled
-          ? label
-          : `${label}: escolher sabor`;
+    const showFlavorSummary = Boolean(
+      flavorLabel && (!isChoosing || editPending),
+    );
+    const ariaLabel =
+      confirmed && flavorLabel
+        ? `${label} concluída, sabor ${flavorLabel}. Toque para alterar.`
+        : flavorName
+          ? `${label}: ${flavorName}`
+          : disabled
+            ? label
+            : `${label}: escolher sabor`;
 
     return (
       <button
@@ -2026,14 +4856,16 @@ function PizzaHalvesStage({
         onClick={onClick}
         aria-label={ariaLabel}
         title={flavorName}
-        className={`flex h-[26px] min-w-0 flex-col justify-center px-2.5 text-left transition-colors disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${slot === "flavor1" ? "border-r border-[#e8dfd2]" : ""} ${visual.surface}`}
+        className={`flex h-[26px] min-w-0 flex-col justify-center px-2.5 text-left transition-colors disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${slot === "flavor1" ? "border-r border-[#e8dfd2] dark:border-[#332f28]" : ""} ${visual.surface}`}
       >
-        <span className={`block w-full truncate text-[8px] font-extrabold uppercase tracking-wide ${visual.title}`}>
+        <span
+          className={`block w-full truncate text-[8px] font-extrabold uppercase tracking-wide ${visual.title}`}
+        >
           {label}
         </span>
         {showFlavorSummary && (
           <span className="mt-[1px] flex w-full min-w-0 items-center gap-1">
-            <span className="block min-w-0 flex-1 truncate text-[10px] font-bold leading-[11px] text-[#2f2b25] dark:text-foreground/85">
+            <span className="block min-w-0 flex-1 truncate text-[10px] font-bold leading-[11px] text-[#2f2b25] dark:text-[#f7f2ec]">
               {flavorLabel}
             </span>
             {!isChoosing && (
@@ -2055,44 +4887,65 @@ function PizzaHalvesStage({
       {choosingHalf ? (
         <>
           <div
-            className={`overflow-hidden rounded-[13px] ${searchVisual.contextualSurface} dark:bg-background/55 ${
+            className={`overflow-hidden rounded-[13px] ${searchVisual.contextualSurface} ${
               halfSearchCollapsed
                 ? "border-0"
-                : `border ${searchVisual.border} ${searchVisual.elevation} dark:border-border/35`
+                : `border ${searchVisual.border} ${searchVisual.elevation}`
             } ${guidanceHalf === searchHalf ? nextHalfGuidanceClass : ""}`}
             style={
               guidanceHalf === searchHalf
-                ? ({ "--pizza-half-pulse-rgb": searchVisual.pulseRgb } as CSSProperties)
+                ? ({
+                    "--pizza-half-pulse-rgb": searchVisual.pulseRgb,
+                  } as CSSProperties)
                 : undefined
             }
           >
             {halfSearchCollapsed ? (
-              <div className={halfGridClass}>
+              <div className={halfGridSurfaceClass}>
                 {firstHalfCard}
                 {secondHalfCard}
               </div>
             ) : (
               <div>
                 <div className={halfGridClass}>
-                  {renderTopHalf("flavor1", "Metade 1", flavor1Name, false, onSelectFlavor1)}
-                  {renderTopHalf("flavor2", "Metade 2", flavor2Name, !half2Unlocked, onSelectFlavor2)}
+                  {renderTopHalf(
+                    "flavor1",
+                    "Metade 1",
+                    flavor1Name,
+                    false,
+                    onSelectFlavor1,
+                  )}
+                  {renderTopHalf(
+                    "flavor2",
+                    "Metade 2",
+                    flavor2Name,
+                    !half2Unlocked,
+                    onSelectFlavor2,
+                  )}
                 </div>
-                <label className={`relative flex h-[30px] items-center border-t ${searchVisual.border} ${searchVisual.contextualSurface} px-2.5 transition-colors dark:border-border/35 dark:bg-background/55`}>
-                  <span className="sr-only">Buscar sabor para {activeHalfLabel}</span>
-                  <SearchIcon className={`h-4 w-4 shrink-0 ${searchVisual.title}`} aria-hidden="true" />
+                <label
+                  className={`relative flex h-[30px] items-center border-t ${searchVisual.border} ${searchVisual.contextualSurface} px-2.5 transition-colors`}
+                >
+                  <span className="sr-only">
+                    Buscar sabor para {activeHalfLabel}
+                  </span>
+                  <SearchIcon
+                    className={`h-4 w-4 shrink-0 ${searchVisual.title}`}
+                    aria-hidden="true"
+                  />
                   <input
                     value={searchValue}
                     onChange={(event) => onSearchChange(event.target.value)}
                     placeholder="Digite ou role para escolher"
                     aria-label={`Buscar sabor para ${activeHalfLabel}`}
-                    className="h-full min-w-0 flex-1 border-0 bg-transparent pl-2 pr-7 text-[length:var(--catalog-text-sm)] font-medium text-[#2f2b25] outline-none placeholder:text-[#9aa2aa] focus-visible:outline-none"
+                    className="h-full min-w-0 flex-1 border-0 bg-transparent pl-2 pr-7 text-[length:var(--catalog-reading-text)] font-medium text-[#2f2b25] outline-none placeholder:text-[#9aa2aa] focus-visible:outline-none dark:text-foreground dark:placeholder:text-[#aaa294]"
                     autoFocus
                   />
                   {searchValue.trim() && (
                     <button
                       type="button"
                       onClick={() => onSearchChange("")}
-                      className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#716c60] hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                      className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#716c60] hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-muted-foreground dark:hover:bg-white/10"
                       aria-label="Limpar busca de sabores"
                     >
                       <XIcon className="h-3.5 w-3.5" />
@@ -2112,7 +4965,7 @@ function PizzaHalvesStage({
         </>
       ) : (
         <>
-          <div className={`${halfGridClass} border-b border-[#e8dfd2]`}>
+          <div className={halfGridSurfaceClass}>
             {firstHalfCard}
             {secondHalfCard}
           </div>
@@ -2165,14 +5018,18 @@ function HalfChoiceCard({
   );
   const flavorLabel = flavorName?.replace(/^Pizza\s+/i, "");
   const isCurrent = (active || choosing) && !disabled;
-  const detailLabel = flavorLabel ?? (isCurrent && searchCollapsed ? "Escolher sabor" : "");
-  const ariaLabel = confirmed && flavorLabel && !editPending
-    ? `${label} concluída, sabor ${flavorLabel}. Toque para alterar.`
-    : `${label}${flavorName ? `: ${flavorName}` : isCurrent ? ": escolher sabor" : ""}`;
+  const detailLabel =
+    flavorLabel ?? (isCurrent && searchCollapsed ? "Escolher sabor" : "");
+  const externalRadiusClass =
+    tone === "flavor1" ? "rounded-l-[13px]" : "rounded-r-[13px]";
+  const ariaLabel =
+    confirmed && flavorLabel && !editPending
+      ? `${label} concluída, sabor ${flavorLabel}. Toque para alterar.`
+      : `${label}${flavorName ? `: ${flavorName}` : isCurrent ? ": escolher sabor" : ""}`;
 
   return (
     <div
-      className={`relative min-w-0 border-b transition-colors dark:border-border/35 ${visual.border} ${visual.surface} ${visual.elevation} ${
+      className={`relative min-w-0 overflow-hidden border-b transition-colors ${externalRadiusClass} ${visual.border} ${visual.surface} ${visual.elevation} ${
         highlight ? nextHalfGuidanceClass : ""
       }`}
       style={
@@ -2191,18 +5048,28 @@ function HalfChoiceCard({
         aria-label={ariaLabel}
       >
         <span className="flex min-w-0 items-center gap-1">
-          <span className={`block min-w-0 flex-1 truncate text-[9px] font-extrabold uppercase tracking-wide ${visual.title}`}>
+          <span
+            className={`block min-w-0 flex-1 truncate text-[9px] font-extrabold uppercase tracking-wide ${visual.title}`}
+          >
             {label}
           </span>
         </span>
         <span className="flex min-w-0 items-center gap-1">
-          <span className={`block min-w-0 flex-1 truncate text-[10px] font-bold leading-[12px] ${detailLabel ? "text-[#2f2b25] dark:text-foreground/85" : "text-transparent"}`}>
+          <span
+            className={`block min-w-0 flex-1 truncate text-[10px] font-bold leading-[12px] ${detailLabel ? "text-[#2f2b25] dark:text-[#f7f2ec]" : "text-transparent"}`}
+          >
             {detailLabel || "-"}
           </span>
           {searchCollapsed && isCurrent ? (
-            <SearchIcon className={`h-3.5 w-3.5 shrink-0 ${halfTone.title}`} aria-hidden="true" />
+            <SearchIcon
+              className={`h-3.5 w-3.5 shrink-0 ${halfTone.title}`}
+              aria-hidden="true"
+            />
           ) : flavorLabel && !disabled ? (
-            <ChevronDownIcon className={`h-3.5 w-3.5 shrink-0 ${halfTone.title}`} aria-hidden="true" />
+            <ChevronDownIcon
+              className={`h-3.5 w-3.5 shrink-0 ${halfTone.title}`}
+              aria-hidden="true"
+            />
           ) : null}
         </span>
       </button>
@@ -2214,39 +5081,80 @@ function PizzaTypeStep({
   refTarget,
   selectedKind,
   feedbackKey,
+  presentation = "default",
   onSelect,
 }: {
   refTarget: RefObject<HTMLDivElement | null>;
   selectedKind: PizzaFlavorKind | null;
   feedbackKey: string | null;
+  presentation?: "default" | "intro";
   onSelect: (kind: PizzaFlavorKind) => void;
 }) {
   const options: PizzaFlavorKind[] = ["savory", "sweet"];
+  const intro = presentation === "intro";
+  const renderOptions = () =>
+    options.map((kind) => {
+      const active = selectedKind === kind;
+      return (
+        <button
+          key={kind}
+          type="button"
+          onClick={() => onSelect(kind)}
+          aria-pressed={intro ? undefined : active}
+          className={
+            intro
+              ? `flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[12px] border px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `type:${kind}` ? selectionFeedbackClass : ""} ${active ? "border-[#f04a2a] bg-[#fff0e9] text-[#24140d] dark:border-[#dd7349] dark:bg-[#321a12] dark:text-[#fff4ec]" : "border-[#eadfce] bg-[#fcfaf6] text-[#27241f] dark:border-[#3a342c] dark:bg-[#181814] dark:text-[#f1ece4]"}`
+              : `flex min-h-[45px] w-full items-center gap-3 px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `type:${kind}` ? selectionFeedbackClass : ""} ${active ? "bg-[#fff0e9] text-[#24140d] dark:bg-[#321a12] dark:text-[#fff4ec]" : "bg-transparent text-[#38342d] dark:text-[#f1ece4]"}`
+          }
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <SelectionSquare active={active} />
+            <span className="font-extrabold text-[length:var(--catalog-text-sm)]">
+              {pizzaFlavorKindLabels[kind]}
+            </span>
+          </span>
+          {intro && (
+            <ChevronRightIcon
+              className="h-4 w-4 shrink-0 text-[#f04a2a]"
+              aria-hidden="true"
+            />
+          )}
+        </button>
+      );
+    });
 
   return (
-    <section ref={refTarget} className="mt-3">
-      <p className={pizzaSectionTitleClass}>
-        Tipo
-      </p>
-      <div className="mt-2 overflow-hidden rounded-[13px] border border-[#e8dfd2]">
-        {options.map((kind) => {
-          const active = selectedKind === kind;
-          return (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => onSelect(kind)}
-              aria-pressed={active}
-              className={`flex min-h-[45px] w-full items-center gap-3 px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `type:${kind}` ? selectionFeedbackClass : ""} ${active ? "bg-[#fff0e9] text-[#24140d]" : "bg-transparent text-[#38342d]"}`}
-            >
-              <SelectionSquare active={active} />
-              <span className="font-extrabold text-[length:var(--catalog-text-sm)]">
-                {pizzaFlavorKindLabels[kind]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <section ref={refTarget} className={intro ? "mt-0" : "mt-3"}>
+      {intro ? (
+        <div className="overflow-hidden rounded-[18px] border border-[#eee1d5] bg-white shadow-[0_10px_26px_rgba(43,32,22,0.10)] dark:border-[#3a342c] dark:bg-[#181814]">
+          <div className="relative h-[168px] overflow-hidden bg-[#f3eadf] dark:bg-[#1b1713]">
+            <img
+              src={pizzaDoisSaboresImage}
+              alt="Pizza com duas metades em destaque"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/82 via-black/46 to-transparent px-3 pb-3 pt-14 text-white">
+              <h3 className="text-[19px] font-extrabold leading-[21px]">
+                Pizza com 2 sabores
+              </h3>
+              <p className="mt-1 max-w-[250px] text-[12px] font-bold leading-[15px] text-white">
+                Escolha salgada ou doce para começar.
+              </p>
+            </div>
+          </div>
+          <div className="px-3 pb-3 pt-3">
+            <p className={pizzaSectionTitleClass}>Escolha o estilo</p>
+            <div className="mt-2 grid gap-2">{renderOptions()}</div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className={pizzaSectionTitleClass}>Tipo</p>
+          <div className="mt-2 overflow-hidden rounded-[13px] border border-[#e8dfd2] dark:border-[#3a342c] dark:bg-[#151513]">
+            {renderOptions()}
+          </div>
+        </>
+      )}
     </section>
   );
 }
@@ -2257,6 +5165,8 @@ function PizzaSizeStep({
   allowedSizes,
   selectedSize,
   feedbackKey,
+  priceBySize,
+  layout = "list",
   onSelect,
 }: {
   refTarget: RefObject<HTMLDivElement | null>;
@@ -2264,33 +5174,71 @@ function PizzaSizeStep({
   allowedSizes: PizzaSize[];
   selectedSize: PizzaSize | null;
   feedbackKey: string | null;
+  priceBySize?: Partial<Record<PizzaSize, number>>;
+  layout?: "list" | "cards";
   onSelect: (size: PizzaSize) => void;
 }) {
   void mode;
 
   return (
     <section ref={refTarget} className="mt-3">
-      <p className={pizzaSectionTitleClass}>
-        Tamanho
-      </p>
-      <div className="mt-2 overflow-hidden rounded-[13px] border border-[#e8dfd2]">
+      <p className={pizzaSectionTitleClass}>Tamanho</p>
+      <div
+        className={
+          layout === "cards"
+            ? "mt-2 grid grid-cols-3 gap-2"
+            : "mt-2 overflow-hidden rounded-[13px] border border-[#e8dfd2] dark:border-[#3a342c] dark:bg-[#151513]"
+        }
+      >
         {allowedSizes.map((size) => {
           const active = selectedSize === size;
+          const price = priceBySize?.[size];
+          const label =
+            size === "P" ? "Pequena" : size === "M" ? "Média" : "Grande";
+          const slices = pizzaSizeLabels[size].slices.toLowerCase();
+          if (layout === "cards") {
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() => onSelect(size)}
+                aria-pressed={active}
+                className={`relative flex min-h-[70px] flex-col justify-between rounded-[12px] border px-2.5 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `size:${size}` ? selectionFeedbackClass : ""} ${active ? "border-[#e95532] bg-[#fff3ed] text-[#24140d] dark:border-[#e98a6d] dark:bg-[#321a12] dark:text-[#fff4ec]" : "border-[#e8dfd2] bg-[#fffdfa] text-[#38342d] dark:border-[#3a342c] dark:bg-[#181814] dark:text-[#f1ece4]"}`}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block truncate text-[length:var(--catalog-text-sm)] font-extrabold">
+                      {label}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#716c60] dark:text-[#c9c1b4]">
+                      {slices}
+                    </span>
+                  </span>
+                  <SelectionSquare active={active} />
+                </span>
+                {price !== undefined && (
+                  <span className="mt-1 block text-[length:var(--catalog-text-sm)] font-extrabold leading-tight text-[#3d402f] dark:text-[#efe3d1]">
+                    R$ {formatPizzaPrice(price)}
+                  </span>
+                )}
+              </button>
+            );
+          }
           return (
             <button
               key={size}
               type="button"
               onClick={() => onSelect(size)}
               aria-pressed={active}
-              className={`flex min-h-[45px] w-full items-center gap-3 border-t border-[#eee6da] px-3 text-left first:border-t-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `size:${size}` ? selectionFeedbackClass : ""} ${active ? "bg-[#fff0e9] text-[#24140d]" : "bg-transparent text-[#38342d]"}`}
+              className={`flex min-h-[45px] w-full items-center gap-3 border-t border-[#eee6da] px-3 text-left first:border-t-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-[#3a342c] ${feedbackKey === `size:${size}` ? selectionFeedbackClass : ""} ${active ? "bg-[#fff0e9] text-[#24140d] dark:bg-[#321a12] dark:text-[#fff4ec]" : "bg-transparent text-[#38342d] dark:text-[#f1ece4]"}`}
             >
               <SelectionSquare active={active} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[length:var(--catalog-text-sm)] font-extrabold">
-                  {size === "P" ? "Pequena" : size === "M" ? "Média" : "Grande"}
+                  {label}
                 </span>
-                <span className="block text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]">
-                  {pizzaSizeLabels[size].slices.toLowerCase()}
+                <span className="block text-[length:var(--catalog-text-sm)] font-semibold text-[#716c60] dark:text-muted-foreground">
+                  {slices}
                 </span>
               </span>
             </button>
@@ -2332,27 +5280,30 @@ function FlavorStep({
     <div ref={refTarget}>
       {!hideSearchHeader && (
         <StepShell>
-          <p className={pizzaSectionTitleClass}>
-            {title}
-          </p>
-          <p className="mt-0.5 text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]">
+          <p className={pizzaSectionTitleClass}>{title}</p>
+          <p className="mt-0.5 text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-semibold text-[#716c60] dark:text-muted-foreground">
             {hint}
           </p>
-          <label className="relative mt-2 block h-9 rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7]">
-            <span className="sr-only">Buscar {searchLabel.toLowerCase()} de pizza</span>
-            <SearchIcon className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#716c60]" aria-hidden="true" />
+          <label className="relative mt-2 block h-9 rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7] dark:border-[#3a342c] dark:bg-[#181814]">
+            <span className="sr-only">
+              Buscar {searchLabel.toLowerCase()} de pizza
+            </span>
+            <SearchIcon
+              className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#716c60] dark:text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               value={searchValue}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Digite ou role para escolher"
               aria-label={`Buscar ${searchLabel.toLowerCase()} de pizza`}
-              className="h-full border-0 bg-transparent pl-8 pr-8 shadow-none focus-visible:ring-0"
+              className="h-full border-0 bg-transparent pl-8 pr-8 shadow-none focus-visible:ring-0 dark:text-foreground dark:placeholder:text-[#aaa294]"
             />
             {searchValue.trim() && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#716c60] hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#716c60] hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-muted-foreground dark:hover:bg-white/10"
                 aria-label="Limpar busca de sabores"
               >
                 <XIcon className="h-3.5 w-3.5" />
@@ -2365,7 +5316,9 @@ function FlavorStep({
         {flavors.map((flavor) => {
           const flavorKey = getPizzaKey(flavor);
           const active = selectedKey === flavorKey;
-          const price = selectedSize ? getPizzaFlavorPrice(flavor, selectedSize) : undefined;
+          const price = selectedSize
+            ? getPizzaFlavorPrice(flavor, selectedSize)
+            : undefined;
           return (
             <button
               key={flavorKey}
@@ -2374,17 +5327,19 @@ function FlavorStep({
               onClick={() => onSelect(flavorKey)}
               className={`flex min-h-[68px] items-center gap-2 rounded-[13px] border px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                 active
-                  ? "border-[#f04a2a] bg-[#fff0e9]"
+                  ? "border-[#f04a2a] bg-[#fff0e9] dark:bg-[#321a12]"
                   : "border-[#ece7dd] bg-[#fbfaf7] dark:border-border/40 dark:bg-card"
               }`}
             >
               <PizzaFlavorImage flavor={flavor} />
               <span className="min-w-0 flex-1">
-                <span className="block line-clamp-2 text-[length:var(--catalog-text-sm)] font-extrabold leading-tight text-[#191815] dark:text-foreground">
+                <span className="block line-clamp-2 text-[length:var(--catalog-text-title)] font-extrabold leading-tight text-[#191815] dark:text-foreground">
                   {flavor.name}
                 </span>
                 {flavor.description && (
-                  <span className="mt-0.5 line-clamp-2 text-[length:var(--catalog-text-xs)] leading-[var(--catalog-leading-sm)] text-[#667078] dark:text-muted-foreground">
+                  <span
+                    className={`mt-0.5 ${catalogReadingTextClassName} ${catalogProductDescriptionToneClassName}`}
+                  >
                     {flavor.description}
                   </span>
                 )}
@@ -2410,6 +5365,7 @@ function HalfAdjustmentStep({
   editPending = false,
   onToggle,
   onToggleComplement,
+  onQuantityChange,
   onConfirm,
   confirmLabel,
 }: {
@@ -2426,6 +5382,11 @@ function HalfAdjustmentStep({
     item: ScopedPizzaComplementItem,
     group: ScopedPizzaComplementGroup,
   ) => void;
+  onQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
   onConfirm: () => void;
   confirmLabel: string;
 }) {
@@ -2441,7 +5402,9 @@ function HalfAdjustmentStep({
     <div
       ref={refTarget}
       className={`mt-2 rounded-[12px] px-1 pb-1 ${
-        editPending ? "border border-[#f1d78f] bg-[#fff8e8] p-2" : ""
+        editPending
+          ? "border border-[#f1d78f] bg-[#fff8e8] p-2 dark:border-[#8a6b20] dark:bg-[#272214]"
+          : ""
       }`}
     >
       <IngredientRemovalChecklist
@@ -2460,11 +5423,12 @@ function HalfAdjustmentStep({
         preview={preview}
         onOpenChange={setAddonsOpen}
         onToggle={onToggleComplement}
+        onQuantityChange={onQuantityChange}
       />
       <Button
         type="button"
         onClick={onConfirm}
-        className="mx-auto mt-4 flex h-[34px] w-full max-w-[236px] rounded-[11px] text-[length:var(--catalog-text-xs)] font-bold"
+        className="mx-auto mt-4 flex h-[34px] w-full max-w-[236px] rounded-[11px] text-[length:var(--catalog-text-sm)] font-bold"
       >
         {confirmLabel}
       </Button>
@@ -2495,31 +5459,42 @@ function IngredientRemovalChecklist({
 
   const isHalf2 = slot === "flavor2";
   const shellClassName = isHalf2
-    ? "border-[#d7deca] bg-[#f3f6ec]"
-    : "border-[#edcdbb] bg-[#fff4ee]";
-  const titleClassName = isHalf2 ? "text-[#626A49]" : "text-[#8a4a18]";
+    ? "border-[#d7deca] bg-[#f3f6ec] dark:border-[#78835d] dark:bg-[#1d2118]"
+    : "border-[#edcdbb] bg-[#fff4ee] dark:border-[#8f4c1f] dark:bg-[#241b16]";
+  const titleClassName = isHalf2
+    ? "text-[#626A49] dark:text-[#cbd8a8]"
+    : "text-[#8a4a18] dark:text-[#f0a36e]";
   const selectedDecorationClassName = isHalf2
     ? "decoration-[#626A49]/50"
     : "decoration-[#A65312]/50";
 
   return (
-    <div className={`rounded-[12px] border ${shellClassName}`}>
+    <div className={`overflow-hidden rounded-[12px] border ${shellClassName}`}>
       <button
         type="button"
         onClick={() => onOpenChange(!open)}
         className="flex min-h-[34px] w-full items-center justify-between gap-3 px-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
         aria-expanded={open}
       >
-        <span className={`text-[length:var(--catalog-text-xs)] font-extrabold ${titleClassName}`}>
+        <span
+          className={`text-[length:var(--catalog-text-sm)] font-extrabold ${titleClassName}`}
+        >
           {title}
         </span>
-        <span className="flex items-center gap-2 text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]">
-          <span>{selected.length > 0 ? `${selected.length} marcado(s)` : "(opcional)"}</span>
-          <ChevronDownIcon className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        <span className="flex items-center gap-2 text-[length:var(--catalog-text-sm)] font-semibold text-[#716c60] dark:text-[#c9c1b4]">
+          <span>
+            {selected.length > 0
+              ? `${selected.length} marcado(s)`
+              : "(opcional)"}
+          </span>
+          <ChevronDownIcon
+            className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </span>
       </button>
       {open && (
-        <div className="border-t border-[#e8dfd2] bg-[#fbfaf7] px-3 pb-2 pt-2">
+        <div className="border-t border-[#e8dfd2] bg-[#fbfaf7] px-3 pb-2 pt-2 dark:border-[#3a342c] dark:bg-[#181814]">
           <div className="grid gap-1.5">
             {ingredients.map((ingredient) => {
               const active = selected.includes(ingredient);
@@ -2528,11 +5503,17 @@ function IngredientRemovalChecklist({
                   key={ingredient}
                   type="button"
                   onClick={() => onToggle(slot, ingredient)}
-                  className="flex min-h-[30px] items-center gap-2 rounded-[9px] text-left text-[length:var(--catalog-text-xs)] font-semibold text-[#525846] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  className="flex min-h-[30px] items-center gap-2 rounded-[9px] text-left text-[length:var(--catalog-reading-text)] font-semibold text-[#525846] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#ddd5c8]"
                   aria-pressed={active}
                 >
                   <SelectionSquare active={active} />
-                  <span className={active ? `line-through ${selectedDecorationClassName}` : ""}>
+                  <span
+                    className={
+                      active
+                        ? `line-through ${selectedDecorationClassName}`
+                        : ""
+                    }
+                  >
                     {active ? `Retirar ${ingredient}` : ingredient}
                   </span>
                 </button>
@@ -2552,6 +5533,7 @@ function HalfAddonsChecklist({
   preview = false,
   onOpenChange,
   onToggle,
+  onQuantityChange,
 }: {
   groups: ScopedPizzaComplementGroup[];
   selected: Record<string, number>;
@@ -2562,6 +5544,11 @@ function HalfAddonsChecklist({
     item: ScopedPizzaComplementItem,
     group: ScopedPizzaComplementGroup,
   ) => void;
+  onQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
 }) {
   const selectedCount = getPizzaAddonSelectedItems(groups, selected).reduce(
     (total, selection) => total + selection.quantity,
@@ -2571,7 +5558,7 @@ function HalfAddonsChecklist({
   if (groups.length === 0) return null;
 
   return (
-    <div className="mt-2 rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7]">
+    <div className="mt-2 overflow-hidden rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7] dark:border-[#3a342c] dark:bg-[#181814]">
       <button
         type="button"
         onClick={() => onOpenChange(!open)}
@@ -2579,12 +5566,12 @@ function HalfAddonsChecklist({
         aria-expanded={open}
       >
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="text-[length:var(--catalog-text-xs)] font-extrabold text-[#8a4a18]">
+          <span className="text-[length:var(--catalog-text-sm)] font-extrabold text-[#8a4a18] dark:text-[#f0a36e]">
             {selectedCount > 0 ? "Adicionais" : "Quer adicionar algo?"}
           </span>
           {preview && <DevPreviewBadge />}
         </span>
-        <span className="flex items-center gap-2 text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]">
+        <span className="flex items-center gap-2 text-[length:var(--catalog-text-sm)] font-semibold text-[#716c60] dark:text-[#c9c1b4]">
           <span>
             {selectedCount > 0
               ? `${selectedCount} selecionado${selectedCount > 1 ? "s" : ""}`
@@ -2600,9 +5587,12 @@ function HalfAddonsChecklist({
         <div className="px-3 pb-2">
           <div className="grid gap-1.5">
             {groups.map((group) => (
-              <div key={group.documentKey ?? group.name} className="grid gap-1.5">
+              <div
+                key={group.documentKey ?? group.name}
+                className="grid gap-1.5"
+              >
                 {groups.length > 1 && (
-                  <p className="px-0.5 text-[10px] font-bold text-[#716c60]">
+                  <p className="px-0.5 text-[10px] font-bold text-[#716c60] dark:text-muted-foreground">
                     {group.name}
                     {group.maxSelections !== undefined
                       ? ` · até ${group.maxSelections}`
@@ -2611,25 +5601,48 @@ function HalfAddonsChecklist({
                 )}
                 {group.items.map((item) => {
                   const key = getCustomizationKey(item);
-                  const active = key ? (selected[key] ?? 0) > 0 : false;
+                  const quantity = key ? (selected[key] ?? 0) : 0;
+                  const active = quantity > 0;
+                  const maxQuantity = getPizzaAddonMaxQuantity(item);
+                  const showQuantityStepper = active && maxQuantity > 1;
                   return (
-                    <button
+                    <div
                       key={key || item.name}
-                      type="button"
-                      onClick={() => onToggle(item, group)}
-                      aria-pressed={active}
-                      className={`flex min-h-[32px] items-center justify-between gap-3 rounded-[9px] text-left text-[length:var(--catalog-text-xs)] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${
-                        active ? "text-[#8a4a18]" : "text-[#525846]"
+                      className={`flex min-h-[36px] items-center justify-between gap-3 rounded-[9px] text-left text-[length:var(--catalog-reading-text)] font-semibold ${
+                        active
+                          ? "text-[#8a4a18] dark:text-[#f0a36e]"
+                          : "text-[#525846] dark:text-[#ddd5c8]"
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onToggle(item, group)}
+                        aria-pressed={active}
+                        className="flex min-w-0 flex-1 items-center gap-2 rounded-[8px] py-1 pr-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                      >
                         <SelectionSquare active={active} />
                         <span className="truncate">{item.name}</span>
+                      </button>
+                      {showQuantityStepper && (
+                        <PizzaAddonQuantityStepper
+                          itemName={item.name}
+                          quantity={quantity}
+                          maxQuantity={maxQuantity}
+                          onChange={(nextQuantity) =>
+                            onQuantityChange(item, group, nextQuantity)
+                          }
+                        />
+                      )}
+                      {!showQuantityStepper && (
+                        <span
+                          className="h-6 w-14 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="min-w-[58px] shrink-0 text-right font-extrabold text-[#3d402f] dark:text-[#efe3d1]">
+                        + R$ {formatPizzaPrice(item.price ?? 0)}
                       </span>
-                      <span className="shrink-0 font-extrabold text-[#f04a2a]">
-                        +{formatPizzaPrice(item.price ?? 0)}
-                      </span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -2643,7 +5656,7 @@ function HalfAddonsChecklist({
 
 function DevPreviewBadge() {
   return (
-    <span className="inline-flex h-[16px] shrink-0 items-center rounded-full border border-[#ded6c7] bg-[#f7f4ed] px-1.5 text-[8px] font-extrabold uppercase tracking-wide text-[#716c60]">
+    <span className="inline-flex h-[16px] shrink-0 items-center rounded-full border border-[#ded6c7] bg-[#f7f4ed] px-1.5 text-[8px] font-extrabold uppercase tracking-wide text-[#716c60] dark:border-[#5a5548] dark:bg-[#24221c] dark:text-[#ddd5c8]">
       PRÉVIA DEV
     </span>
   );
@@ -2664,12 +5677,7 @@ function BorderStep({
 }) {
   return (
     <section ref={refTarget} className="mt-3">
-      <p className={pizzaSectionTitleClass}>
-        Borda
-      </p>
-      <p className="mt-0.5 text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]">
-        A mesma borda vale para a pizza inteira.
-      </p>
+      <p className={pizzaSectionTitleClass}>Borda</p>
       <div className="mt-2 grid gap-1.5">
         {choices.map((choice) => {
           const active = selectedKey === choice.key;
@@ -2679,17 +5687,19 @@ function BorderStep({
               type="button"
               onClick={() => onSelect(choice.key)}
               aria-pressed={active}
-              className={`flex min-h-[42px] items-center justify-between gap-3 rounded-[11px] border px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `border:${choice.key}` ? selectionFeedbackClass : ""} ${active ? "border-[#f04a2a] bg-[#fff0e9]" : "border-[#e8dfd2] bg-[#fbfaf7]"}`}
+              className={`flex min-h-[42px] items-center justify-between gap-3 rounded-[11px] border px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${feedbackKey === `border:${choice.key}` ? selectionFeedbackClass : ""} ${active ? "border-[#f04a2a] bg-[#fff0e9] dark:bg-[#321a12]" : "border-[#e8dfd2] bg-[#fbfaf7] dark:border-[#3a342c] dark:bg-[#181814]"}`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <SelectionSquare active={active} />
-                <span className="truncate font-extrabold text-[length:var(--catalog-text-sm)] text-[#24241f]">
+                <span className="truncate font-extrabold text-[length:var(--catalog-text-sm)] text-[#24241f] dark:text-foreground">
                   {choice.name}
                 </span>
               </span>
-              <span className="text-[length:var(--catalog-text-xs)] font-extrabold text-[#f04a2a]">
-                {choice.price ? `+${formatPizzaPrice(choice.price)}` : "0,00"}
-              </span>
+              {choice.price ? (
+                <span className="text-[length:var(--catalog-text-sm)] font-extrabold text-[#3d402f] dark:text-[#efe3d1]">
+                  + R$ {formatPizzaPrice(choice.price)}
+                </span>
+              ) : null}
             </button>
           );
         })}
@@ -2714,7 +5724,7 @@ function ConfirmedHalvesContext({
   onEditFlavor2: () => void;
 }) {
   return (
-    <section className="mt-3 grid gap-2 text-[length:var(--catalog-text-xs)]">
+    <section className="mt-3 grid gap-2 text-[length:var(--catalog-reading-text)]">
       <div className="grid gap-1.5">
         <GlobalAddonsHalfSummary
           label="Metade 1"
@@ -2739,7 +5749,10 @@ function formatGlobalAddonsRemovalContext(count: number) {
   return `${count} itens retirados`;
 }
 
-function buildConfirmedHalfDetails(removalCount: number, complementSummary: string) {
+function buildConfirmedHalfDetails(
+  removalCount: number,
+  complementSummary: string,
+) {
   const details = [formatGlobalAddonsRemovalContext(removalCount)];
   if (complementSummary) {
     details.push(`Adicionais: ${complementSummary}`);
@@ -2776,40 +5789,44 @@ function FinalHalfSummary({
 }) {
   const isHalf2 = label === "Metade 2";
   const shellClassName = isHalf2
-    ? "rounded-[12px] border border-[#d7deca] bg-[#f3f6ec] px-3 py-[7px]"
-    : "rounded-[12px] border border-[#edcdbb] bg-[#fff4ee] px-3 py-[7px]";
-  const titleClassName = isHalf2 ? "text-[#626A49]" : "text-[#8a4a18]";
+    ? "rounded-[12px] border border-[#d7deca] bg-[#f3f6ec] px-3 py-[7px] dark:border-[#78835d] dark:bg-[#1d2118]"
+    : "rounded-[12px] border border-[#edcdbb] bg-[#fff4ee] px-3 py-[7px] dark:border-[#8f4c1f] dark:bg-[#241b16]";
+  const titleClassName = isHalf2
+    ? "text-[#626A49] dark:text-[#cbd8a8]"
+    : "text-[#8a4a18] dark:text-[#f0a36e]";
   const editLabel = `Editar ${label}`;
 
   return (
     <section className={shellClassName}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`text-[10px] font-extrabold uppercase tracking-wide ${titleClassName}`}>
+          <p
+            className={`text-[length:var(--catalog-text-sm)] font-extrabold uppercase tracking-wide ${titleClassName}`}
+          >
             {label}
           </p>
-          <p className="mt-0.5 line-clamp-2 text-[length:var(--catalog-text-sm)] font-extrabold leading-snug text-[#24241f]">
+          <p className="mt-0.5 line-clamp-2 text-[length:var(--catalog-reading-text)] font-extrabold leading-snug text-[#24241f] dark:text-foreground">
             {flavorName ?? "pendente"}
           </p>
         </div>
         <FinalReviewChevronButton ariaLabel={editLabel} onEdit={onEdit} />
       </div>
-      <div className="mt-1.5 grid gap-1 text-[length:var(--catalog-text-xs)]">
+      <div className="mt-1.5 grid gap-1 text-[length:var(--catalog-reading-text)]">
         <div>
-          <p className="font-semibold leading-snug text-[#6d685d]">
+          <p className="font-semibold leading-snug text-[#6d685d] dark:text-[#c9c1b4]">
             <span className="font-extrabold">Retiradas</span>
-            <span className="text-[#8a8579]"> · </span>
-            <span className="text-[#525846]">
+            <span className="text-[#8a8579] dark:text-[#aaa294]"> · </span>
+            <span className="text-[#525846] dark:text-[#ddd5c8]">
               {removed.length > 0 ? removed.join(", ") : "Sem retiradas"}
             </span>
           </p>
         </div>
         {addons.length > 0 && (
           <div>
-            <p className="font-semibold leading-snug text-[#6d685d]">
+            <p className="font-semibold leading-snug text-[#6d685d] dark:text-[#c9c1b4]">
               <span className="font-extrabold">Adicionais</span>
-              <span className="text-[#8a8579]"> · </span>
-              <span className="text-[#525846]">
+              <span className="text-[#8a8579] dark:text-[#aaa294]"> · </span>
+              <span className="text-[#525846] dark:text-[#ddd5c8]">
                 {addons.map(formatAddonSelectionName).join(", ")}
               </span>
             </p>
@@ -2830,16 +5847,16 @@ function FinalGlobalAddonsSummary({
   onEdit: () => void;
 }) {
   return (
-    <section className="rounded-[12px] border border-[#eee6da] bg-white px-3 py-2 dark:border-border/40 dark:bg-background/65">
+    <section className="rounded-[12px] border border-[#eee6da] bg-white px-3 py-2 dark:border-[#3a342c] dark:bg-[#181814]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#716c60]">
+            <p className="text-[length:var(--catalog-text-sm)] font-extrabold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
               {items.length > 1 ? "Adicionais da pizza" : "Adicional da pizza"}
             </p>
             {preview && <DevPreviewBadge />}
           </div>
-          <div className="mt-1 grid gap-0.5 text-[length:var(--catalog-text-xs)] font-semibold text-[#525846]">
+          <div className="mt-1 grid gap-0.5 text-[length:var(--catalog-reading-text)] font-semibold text-[#525846] dark:text-[#ddd5c8]">
             {items.map((selection) => (
               <p key={getCustomizationKey(selection.item)}>
                 {formatAddonSelectionName(selection)}
@@ -2886,9 +5903,16 @@ function FinalPriceSummary({
   const rows = [
     flavorUnitPrice !== undefined
       ? {
-          label: mode === "double" ? "Pizza com 2 sabores" : "Pizza",
+          label: mode === "double" ? "Sabores pela média" : "Pizza",
           value: flavorUnitPrice,
           prefix: "",
+        }
+      : null,
+    borderPrice !== undefined && borderPrice > 0
+      ? {
+          label: "Borda",
+          value: borderPrice,
+          prefix: "+",
         }
       : null,
     half1AddonsTotal > 0
@@ -2912,19 +5936,12 @@ function FinalPriceSummary({
           prefix: "+",
         }
       : null,
-    borderPrice !== undefined
-      ? {
-          label: "Borda",
-          value: borderPrice,
-          prefix: "+",
-        }
-      : null,
   ].filter(Boolean) as Array<{ label: string; value: number; prefix: string }>;
 
   return (
-    <section className="rounded-[13px] border border-[#eee6da] bg-white px-3 py-3 dark:border-border/40 dark:bg-background/65">
+    <section className="rounded-[13px] border border-[#eee6da] bg-white px-3 py-3 dark:border-[#3a342c] dark:bg-[#181814]">
       <div className="flex items-end justify-between gap-3">
-        <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#716c60]">
+        <p className="text-[length:var(--catalog-text-sm)] font-extrabold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
           {preview ? "Total da prévia" : "Total da pizza"}
         </p>
         {total !== undefined && (
@@ -2933,19 +5950,26 @@ function FinalPriceSummary({
           </p>
         )}
       </div>
-      <div className="mt-3 grid gap-1 border-t border-[#eee6da] pt-2 text-[length:var(--catalog-text-xs)]">
+      <div className="mt-3 grid gap-1 border-t border-[#eee6da] pt-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] dark:border-[#3a342c]">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-3">
-            <span className="font-medium text-[#756f63]">{row.label}</span>
-            <span className="shrink-0 font-bold text-[#3a3831]">
+          <div
+            key={row.label}
+            className="flex items-center justify-between gap-3"
+          >
+            <span className="font-medium text-[#756f63] dark:text-[#c9c1b4]">
+              {row.label}
+            </span>
+            <span className="shrink-0 font-bold text-[#3a3831] dark:text-foreground">
               {row.prefix}
               {formatPizzaPrice(row.value)}
             </span>
           </div>
         ))}
         {total !== undefined && (
-          <div className="mt-1 flex items-center justify-between gap-3 border-t border-[#eee6da] pt-2">
-            <span className="font-extrabold text-[#24241f]">Total</span>
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-[#eee6da] pt-2 dark:border-[#3a342c]">
+            <span className="font-extrabold text-[#24241f] dark:text-foreground">
+              Total
+            </span>
             <span className="shrink-0 font-extrabold text-[#f04a2a]">
               {formatPizzaPrice(total)}
             </span>
@@ -2964,11 +5988,18 @@ type FinalReviewCompactRow = {
 };
 
 function FinalReviewCompactGroup({ rows }: { rows: FinalReviewCompactRow[] }) {
+  if (rows.length === 0) return null;
+
   return (
-    <section className="overflow-hidden rounded-[12px] border border-[#eee6da] bg-white dark:border-border/40 dark:bg-background/65">
+    <section className="overflow-hidden rounded-[12px] border border-[#eee6da] bg-white dark:border-[#3a342c] dark:bg-[#181814]">
       {rows.map((row, index) => (
         <Fragment key={row.label}>
-          {index > 0 && <div className="h-px bg-[#eee6da]" aria-hidden="true" />}
+          {index > 0 && (
+            <div
+              className="h-px bg-[#eee6da] dark:bg-[#3a342c]"
+              aria-hidden="true"
+            />
+          )}
           <FinalReviewCompactLine {...row} />
         </Fragment>
       ))}
@@ -2994,10 +6025,10 @@ function FinalReviewCompactLine({
       className="grid min-h-[42px] w-full grid-cols-[82px_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
       aria-label={ariaLabel}
     >
-      <span className="text-[length:var(--catalog-text-xs)] font-bold text-[#716c60]">
+      <span className="text-[length:var(--catalog-reading-text)] font-bold text-[#716c60] dark:text-muted-foreground">
         {label}
       </span>
-      <span className="min-w-0 truncate text-[length:var(--catalog-text-xs)] font-semibold text-[#525846]">
+      <span className="min-w-0 break-words text-[length:var(--catalog-reading-text)] font-semibold text-[#525846] dark:text-[#ddd5c8]">
         {value}
       </span>
       <FinalReviewChevronRightIcon />
@@ -3025,7 +6056,9 @@ function FinalReviewChevronButton({
 }
 
 function FinalReviewChevronRightIcon() {
-  return <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+  return (
+    <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+  );
 }
 
 function formatFinalObservationLine(value: string) {
@@ -3049,8 +6082,8 @@ function GlobalAddonsHalfSummary({
 }) {
   const isHalf2 = label === "Metade 2";
   const shellClassName = isHalf2
-    ? "rounded-[12px] border border-[#d7deca] bg-[#f3f6ec] px-3 py-2"
-    : "rounded-[12px] border border-[#eee6da] bg-[#fcfaf6] px-3 py-2";
+    ? "rounded-[12px] border border-[#d7deca] bg-[#f3f6ec] px-3 py-2 dark:border-[#78835d] dark:bg-[#1d2118]"
+    : "rounded-[12px] border border-[#eee6da] bg-[#fcfaf6] px-3 py-2 dark:border-[#8f4c1f] dark:bg-[#241b16]";
   const ariaFlavorName = flavorName ?? "pendente";
 
   return (
@@ -3063,27 +6096,32 @@ function GlobalAddonsHalfSummary({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p
-            className={`text-[10px] font-extrabold uppercase tracking-wide ${
-              isHalf2 ? "text-[#626A49]" : "text-[#8a4a18]"
+            className={`text-[length:var(--catalog-text-sm)] font-extrabold uppercase tracking-wide ${
+              isHalf2
+                ? "text-[#626A49] dark:text-[#cbd8a8]"
+                : "text-[#8a4a18] dark:text-[#f0a36e]"
             }`}
           >
             {label}
           </p>
-          <p className="mt-0.5 line-clamp-2 text-[length:var(--catalog-text-sm)] font-extrabold leading-snug text-[#24241f]">
+          <p className="mt-0.5 line-clamp-2 text-[length:var(--catalog-reading-text)] font-extrabold leading-snug text-[#24241f] dark:text-foreground">
             {flavorName ?? "pendente"}
           </p>
           <div className="mt-1 grid gap-0.5">
             {details.map((detail) => (
               <p
                 key={detail}
-                className="truncate text-[length:var(--catalog-text-xs)] font-semibold text-[#716c60]"
+                className="break-words text-[length:var(--catalog-reading-text)] font-semibold text-[#716c60] dark:text-[#c9c1b4]"
               >
                 {detail}
               </p>
             ))}
           </div>
         </div>
-        <ChevronDownIcon className="mt-4 h-3.5 w-3.5 shrink-0 text-[#f04a2a]" aria-hidden="true" />
+        <ChevronDownIcon
+          className="mt-4 h-3.5 w-3.5 shrink-0 text-[#f04a2a]"
+          aria-hidden="true"
+        />
       </div>
     </button>
   );
@@ -3097,6 +6135,7 @@ function AddonsStep({
   preview = false,
   showGroupTitles = true,
   onToggle,
+  onQuantityChange,
 }: {
   refTarget: RefObject<HTMLDivElement | null>;
   title: string;
@@ -3108,52 +6147,115 @@ function AddonsStep({
     item: ScopedPizzaComplementItem,
     group: ScopedPizzaComplementGroup,
   ) => void;
+  onQuantityChange: (
+    item: ScopedPizzaComplementItem,
+    group: ScopedPizzaComplementGroup,
+    quantity: number,
+  ) => void;
 }) {
   if (groups.length === 0) return null;
 
   return (
     <section ref={refTarget} className="mt-3">
       <div className="flex items-center gap-1.5">
-        <p className={pizzaSectionTitleClass}>
-          {title}
-        </p>
+        <p className={pizzaSectionTitleClass}>{title}</p>
         {preview && <DevPreviewBadge />}
       </div>
       <div className="mt-2 grid gap-2">
         {groups.map((group) => (
           <div key={group.name} className="grid gap-1.5">
             {showGroupTitles && (
-              <p className="text-[length:var(--catalog-text-xs)] font-bold text-[#716c60]">
+              <p className="text-[length:var(--catalog-text-sm)] font-bold text-[#716c60] dark:text-muted-foreground">
                 {group.name}
               </p>
             )}
             {group.items.map((item) => {
               const key = getCustomizationKey(item);
-              const active = key ? (selected[key] ?? 0) > 0 : false;
+              const quantity = key ? (selected[key] ?? 0) : 0;
+              const active = quantity > 0;
+              const maxQuantity = getPizzaAddonMaxQuantity(item);
+              const showQuantityStepper = active && maxQuantity > 1;
               return (
-                <button
+                <div
                   key={key || item.name}
-                  type="button"
-                  onClick={() => onToggle(item, group)}
-                  aria-pressed={active}
-                  className={`flex min-h-[38px] items-center justify-between rounded-[10px] border px-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 ${active ? "border-[#f04a2a] bg-[#fff0e9]" : "border-[#e8dfd2] bg-[#fbfaf7]"}`}
+                  className={`flex min-h-[42px] items-center gap-3 rounded-[10px] border px-2.5 py-1.5 text-left transition-colors ${active ? "border-[#efb8a7] bg-[#fff7f2] dark:border-[#744033] dark:bg-[#271a15]" : "border-[#e8dfd2] bg-[#fbfaf7] dark:border-[#3a342c] dark:bg-[#181814]"}`}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onToggle(item, group)}
+                    aria-pressed={active}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-[8px] py-1 pr-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+                  >
                     <SelectionSquare active={active} />
-                    <span className="truncate font-bold text-[length:var(--catalog-text-xs)] text-[#24241f]">
+                    <span className="break-words font-bold text-[length:var(--catalog-reading-text)] text-[#24241f] dark:text-foreground">
                       {item.name}
                     </span>
+                  </button>
+                  {showQuantityStepper && (
+                    <PizzaAddonQuantityStepper
+                      itemName={item.name}
+                      quantity={quantity}
+                      maxQuantity={maxQuantity}
+                      onChange={(nextQuantity) =>
+                        onQuantityChange(item, group, nextQuantity)
+                      }
+                    />
+                  )}
+                  {!showQuantityStepper && (
+                    <span className="h-6 w-14 shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="min-w-[58px] text-right font-extrabold text-[length:var(--catalog-text-sm)] text-[#3d402f] dark:text-[#efe3d1]">
+                    {item.price
+                      ? `+ R$ ${formatPizzaPrice(item.price)}`
+                      : "R$ 0,00"}
                   </span>
-                  <span className="font-extrabold text-[length:var(--catalog-text-xs)] text-[#f04a2a]">
-                    {item.price ? `+${formatPizzaPrice(item.price)}` : "0,00"}
-                  </span>
-                </button>
+                </div>
               );
             })}
           </div>
         ))}
       </div>
     </section>
+  );
+}
+
+function PizzaAddonQuantityStepper({
+  itemName,
+  quantity,
+  maxQuantity,
+  minQuantity = 1,
+  onChange,
+}: {
+  itemName: string;
+  quantity: number;
+  maxQuantity: number;
+  minQuantity?: number;
+  onChange: (quantity: number) => void;
+}) {
+  return (
+    <div className="grid h-6 grid-cols-[18px_20px_18px] overflow-hidden rounded-[7px] border border-[#d9cfc2] bg-white/78 text-[#24241f] dark:border-[#4a4036] dark:bg-white/8 dark:text-[#f7f2ec]">
+      <button
+        type="button"
+        disabled={quantity <= minQuantity}
+        onClick={() => onChange(Math.max(minQuantity, quantity - 1))}
+        className="flex items-center justify-center text-[16px] font-bold leading-none transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
+        aria-label={`Diminuir quantidade de ${itemName}`}
+      >
+        <MinusIcon className="h-3 w-3" />
+      </button>
+      <span className="flex items-center justify-center border-x border-[#e4ddd3] text-[length:var(--catalog-text-sm)] font-extrabold dark:border-white/10">
+        {quantity}
+      </span>
+      <button
+        type="button"
+        disabled={quantity >= maxQuantity}
+        onClick={() => onChange(Math.min(maxQuantity, quantity + 1))}
+        className="flex items-center justify-center text-[16px] font-bold leading-none transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
+        aria-label={`Aumentar quantidade de ${itemName}`}
+      >
+        <PlusIcon className="h-3 w-3" />
+      </button>
+    </div>
   );
 }
 
@@ -3184,10 +6286,7 @@ function ObservationSummaryStep({
 }
 
 function formatObservationSummaryValue(value: string) {
-  const firstLine = value
-    .split(/\r?\n/)[0]
-    .replace(/\s+/g, " ")
-    .trim();
+  const firstLine = value.split(/\r?\n/)[0].replace(/\s+/g, " ").trim();
   return firstLine || "Sem observação";
 }
 
@@ -3216,15 +6315,13 @@ function ObservationStep({
 }) {
   return (
     <section ref={refTarget} className="mt-3">
-      <p className={pizzaSectionTitleClass}>
-        Observação
-      </p>
+      <p className={pizzaSectionTitleClass}>Observação</p>
       <div className="relative mt-2">
         <textarea
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Algum detalhe para esta pizza?"
-          className={`w-full resize-none rounded-[12px] border border-[#e4dbcf] bg-[#fbfaf7] px-3 py-2 pb-8 pr-11 text-[length:var(--catalog-text-sm)] font-medium outline-none transition-[height,border-color] duration-200 ease-out placeholder:text-[#8f948b] focus-visible:border-[#d9c7b6] focus-visible:ring-2 focus-visible:ring-primary/20 motion-reduce:transition-none ${
+          className={`w-full resize-none rounded-[12px] border border-[#e4dbcf] bg-[#fbfaf7] px-3 py-2 pb-8 pr-11 text-[length:var(--catalog-reading-text)] font-medium outline-none transition-[height,border-color] duration-200 ease-out placeholder:text-[#8f948b] focus-visible:border-[#d9c7b6] focus-visible:ring-2 focus-visible:ring-primary/20 motion-reduce:transition-none dark:border-[#3a342c] dark:bg-[#181814] dark:text-foreground dark:placeholder:text-[#aaa294] dark:focus-visible:border-[#6d5c4c] ${
             expanded ? "h-[132px]" : "h-[68px]"
           }`}
         />
@@ -3232,7 +6329,7 @@ function ObservationStep({
           type="button"
           onClick={() => onExpandedChange(!expanded)}
           aria-label={expanded ? "Recolher observação" : "Expandir observação"}
-          className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[#716c60] transition-colors hover:bg-[#eee6da] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+          className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-[#716c60] transition-colors hover:bg-[#eee6da] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-muted-foreground dark:hover:bg-white/10"
         >
           {expanded ? (
             <Minimize2Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3245,7 +6342,7 @@ function ObservationStep({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[34px] rounded-[11px] border border-[#e1d8c8] bg-[#fbfaf7] px-3 text-[length:var(--catalog-text-xs)] font-bold text-[#626a49] transition-colors hover:bg-[#f3eee5] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+          className="min-h-[34px] rounded-[11px] border border-[#e1d8c8] bg-[#fbfaf7] px-3 text-[length:var(--catalog-text-sm)] font-bold text-[#626a49] transition-colors hover:bg-[#f3eee5] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-[#3a342c] dark:bg-[#181814] dark:text-[#cbd8a8] dark:hover:bg-[#22221d]"
         >
           Concluir
         </button>
@@ -3276,20 +6373,27 @@ function resolvePizzaHalfVisualState(
 ): PizzaHalfVisualState {
   if (state.editPending) return "editPending";
   if (state.disabled) return "unavailable";
-  if (state.active || state.choosing) return tone === "flavor1" ? "activeHalf1" : "activeHalf2";
-  if (state.confirmed) return tone === "flavor1" ? "confirmedInactiveHalf1" : "confirmedInactiveHalf2";
+  if (state.active || state.choosing)
+    return tone === "flavor1" ? "activeHalf1" : "activeHalf2";
+  if (state.confirmed)
+    return tone === "flavor1"
+      ? "confirmedInactiveHalf1"
+      : "confirmedInactiveHalf2";
   return "unavailable";
 }
 
-function getPizzaHalfVisualStateClasses(tone: PizzaHalfTone, visualState: PizzaHalfVisualState) {
+function getPizzaHalfVisualStateClasses(
+  tone: PizzaHalfTone,
+  visualState: PizzaHalfVisualState,
+) {
   const halfTone = getHalfTone(tone);
 
   if (visualState === "editPending") {
     return {
-      surface: "bg-[#fff8e8]",
-      contextualSurface: "bg-[#fff8e8]",
-      border: "border-[#f1d78f]",
-      title: "text-[#8a5a0a]",
+      surface: "bg-[#fff8e8] dark:bg-[#272214]",
+      contextualSurface: "bg-[#fff8e8] dark:bg-[#272214]",
+      border: "border-[#f1d78f] dark:border-[#8a6b20]",
+      title: "text-[#8a5a0a] dark:text-[#f0ca6a]",
       elevation: "",
       pulseRgb: halfTone.pulseRgb,
     };
@@ -3297,10 +6401,11 @@ function getPizzaHalfVisualStateClasses(tone: PizzaHalfTone, visualState: PizzaH
 
   if (visualState === "unavailable") {
     return {
-      surface: "bg-[#ebe8df] text-[#777164]",
-      contextualSurface: "bg-[#f6f4ef]",
-      border: "border-transparent",
-      title: "text-[#777164]",
+      surface:
+        "bg-[#ebe8df] text-[#777164] dark:bg-[#1a1a17] dark:text-[#aaa294]",
+      contextualSurface: "bg-[#f6f4ef] dark:bg-[#171713]",
+      border: "border-transparent dark:border-[#2a2923]",
+      title: "text-[#777164] dark:text-[#aaa294]",
       elevation: "",
       pulseRgb: halfTone.pulseRgb,
     };
@@ -3331,23 +6436,25 @@ function getHalfTone(tone: PizzaHalfTone) {
   if (tone === "flavor2") {
     return {
       border: "border-[#d7deca]",
-      activeSurface: "bg-[#e7ebdd]",
-      contentSurface: "bg-[#f3f6ec]",
-      confirmedSurface: "bg-[#f8faf3]",
-      title: "text-[#626A49]",
-      activeTitle: "text-[#4f5734]",
-      activeElevation: "shadow-[0_2px_8px_rgba(98,106,73,0.12)]",
+      activeSurface: "bg-[#e7ebdd] dark:bg-[#24271e]",
+      contentSurface: "bg-[#f3f6ec] dark:bg-[#1d2118]",
+      confirmedSurface: "bg-[#f8faf3] dark:bg-[#191d15]",
+      title: "text-[#626A49] dark:text-[#cbd8a8]",
+      activeTitle: "text-[#4f5734] dark:text-[#dce8bd]",
+      activeElevation:
+        "shadow-[0_2px_8px_rgba(98,106,73,0.12)] dark:shadow-[0_2px_8px_rgba(148,161,105,0.14)]",
       pulseRgb: "98, 106, 73",
     };
   }
   return {
-    border: "border-[#edcdbb]",
-    activeSurface: "bg-[#ffeadf]",
-    contentSurface: "bg-[#fff4ee]",
-    confirmedSurface: "bg-[#fff8f4]",
-    title: "text-[#A65312]",
-    activeTitle: "text-[#8c410d]",
-    activeElevation: "shadow-[0_2px_8px_rgba(166,83,18,0.11)]",
+    border: "border-[#edcdbb] dark:border-[#8f4c1f]",
+    activeSurface: "bg-[#ffeadf] dark:bg-[#2b211a]",
+    contentSurface: "bg-[#fff4ee] dark:bg-[#241b16]",
+    confirmedSurface: "bg-[#fff8f4] dark:bg-[#1f1b17]",
+    title: "text-[#A65312] dark:text-[#f0a36e]",
+    activeTitle: "text-[#8c410d] dark:text-[#ffc19b]",
+    activeElevation:
+      "shadow-[0_2px_8px_rgba(166,83,18,0.11)] dark:shadow-[0_2px_8px_rgba(224,130,74,0.13)]",
     pulseRgb: "166, 83, 18",
   };
 }
@@ -3368,54 +6475,5 @@ function PizzaFlavorImage({ flavor }: { flavor: PizzaFlavorChoice }) {
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] bg-[#fde5d6]">
       <span className="font-serif text-[18px] font-bold text-[#6a742b]">A</span>
     </span>
-  );
-}
-
-function SummaryLine({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string;
-  value: string;
-  strong?: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-0.5">
-      <span className="font-semibold text-[#716c60] dark:text-muted-foreground">
-        {label}
-      </span>
-      <span
-        className={`min-w-0 text-right ${strong ? "font-extrabold text-[#f04a2a]" : "font-bold text-[#24241f] dark:text-foreground"}`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function SummaryEditLine({
-  label,
-  value,
-  onEdit,
-}: {
-  label: string;
-  value: string;
-  onEdit: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-0.5">
-      <span className="font-semibold text-[#716c60] dark:text-muted-foreground">
-        {label}
-      </span>
-      <button
-        type="button"
-        onClick={onEdit}
-        className="flex min-w-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-right font-bold text-[#24241f] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-foreground"
-      >
-        <span className="truncate">{value}</span>
-        <ChevronRightIcon className="h-3 w-3 shrink-0 text-[#f04a2a]" />
-      </button>
-    </div>
   );
 }

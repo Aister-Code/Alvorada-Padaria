@@ -10,7 +10,7 @@ type ConversaStatus =
   | "convertida_pedido"
   | "encerrada";
 
-type MensagemTipo = "texto" | "imagem" | "audio" | "documento" | "sistema";
+
 
 function normalizarTelefone(telefone: string): string {
   return telefone.replace(/\D/g, "");

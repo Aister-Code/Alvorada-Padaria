@@ -96,6 +96,69 @@ Regras:
 - Até 3 opções podem usar segmented control.
 - Padrão preferencial de configuração: lista compacta com valor à direita e dropdown contextual.
 
+### Primitivas Canônicas de Popovers
+
+Regra de adoção:
+
+- A linguagem é global, mas a migração é local por módulo.
+- O Catálogo é a primeira aplicação funcional deste contrato.
+- Demais módulos não são migrados automaticamente.
+- Cada módulo futuro exige auditoria, mapa antigo → primitiva, comparação antes/depois, guards, testes, validação visual e homologação própria.
+
+Princípios:
+
+- Equivalência óptica prevalece sobre igualdade numérica cega.
+- Componentes de mesma função usam a mesma hierarquia visual.
+- Estados ativo e inativo não podem parecer tamanhos diferentes.
+- Área de toque é independente do tamanho visual.
+- Chevrons e ícones devem ter escala óptica coerente com o texto.
+- Cada primitiva possui um único contrato visual; exceções locais precisam de decisão.
+
+Tipografia:
+
+| Papel | Faixa |
+| --- | --- |
+| PopoverTitle | 15–16px |
+| SectionLabel | 11–12px |
+| PrimaryInfo | 14–15px |
+| SecondaryInfo | 13–14px |
+| ActionRow | ~14px |
+| OptionPill | 12–13px |
+
+Componentes:
+
+- `PopoverTitle`: título de superfícies contextuais, alto contraste, peso semibold/extrabold conforme tema, alinhado ao X canônico.
+- `SectionLabel`: cabeçalho estrutural em caixa alta, cor secundária, respiro superior maior que inferior, sem aparência de ação.
+- `PrimaryInfo`: informação principal de leitura imediata, 14–15px, alto contraste.
+- `SecondaryInfo`: informação auxiliar, 13–14px, neutra e não clicável.
+- `ActionRow`: linha navegável com texto ~14px, conteúdo visual compacto em ~36–40px, hit target real mínimo de 44px independente da altura aparente, hover/pressed discreto, sem caixa permanente.
+- `OptionPill`: escolha segmentada compacta, mesma altura, raio, padding, baseline e família visual em todos os estados.
+- `CanonicalChevron`: chevron de navegação, 14–16px ópticos, stroke consistente, cor secundária e centro vertical no eixo da linha.
+- `HeaderSurfaceCloseButton`: X visual 16×16 com hit target real de 44×44, foco visível e paridade claro/black.
+
+Regras de pills:
+
+- `aa`, `Aa`, `AA`, `Claro` e `Noite` pertencem à mesma família visual.
+- `Aa` é a referência óptica para massa visual.
+- Microajustes de fonte, peso ou tracking devem ficar centralizados em `OptionPill`.
+- Estado ativo muda por fundo, contraste e peso discreto; não muda altura, baseline ou geometria estrutural.
+- Claro/Noite usam a mesma primitiva de aa/Aa/AA.
+
+Regras de chevron:
+
+- Usar chevron apenas quando a linha navega ou abre nível adicional.
+- Não usar chevron decorativo em informação estática.
+- A escala deve parecer coerente com texto de aproximadamente 14px.
+- A posição relativa deve ser única dentro de `ActionRow`.
+
+Regras de ActionRow:
+
+- O alvo efetivo de toque deve ser no mínimo 44px, mesmo quando a linha aparente for mais compacta.
+- A zona clicável pode ser invisível, centralizada na linha visual e separada da geometria aparente.
+- Zonas interativas vizinhas não podem se sobrepor.
+- Não usar padding visual excessivo apenas para cumprir acessibilidade.
+- A densidade deve parecer mobile, premium e confortável, sem aparência de painel administrativo.
+
 ## Docks, Resumos e Expansíveis
 
 Todo dock operacional, resumo retrátil ou filtro expansível possui itens principais fixos e pode possuir itens secundários sob demanda.
