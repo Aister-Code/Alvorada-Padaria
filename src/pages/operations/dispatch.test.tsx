@@ -37,7 +37,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConvexError } from "convex/values";
 import { getFunctionName, type FunctionReturnType } from "convex/server";
-import { toast } from "sonner";
 import type { api } from "@/convex/_generated/api";
 import { buildDeliveryPayment } from "@/convex/operations/orderDeliveryModel";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -68,6 +67,7 @@ import { OrderSearchVisitContext } from "./OrderSearchContext";
 import { OrderHistoryPage } from "../catalog/_components/OrderTracking";
 import { OperationalStageConversations } from "../catalog/_components/OperationalStageConversations";
 import { OrderDeliveryPayment } from "../catalog/_components/OrderDeliveryPayment";
+import { OrderTransferNoticeBoundary } from "./OrderQueueTransition";
 
 it.each([
   ["pending", 0, 12300, "Saldo a pagar", "R$ 123,00"],
@@ -557,12 +557,45 @@ it("DEC613 confirma fila vazia quando o último cursor também não contém fich
   expect(screen.queryByRole("button", { name: "Carregar mais" })).toBeNull();
 });
 
-it("DEC608 abre Minhas entregas em rota e separa Entregues de Acerto", () => {
+it("DEC608/699 abre Minhas entregas em rota e mantém os totais de Entregues e Acerto ao paginar", () => {
   const read = transport.read.getMockImplementation();
-  transport.read.mockImplementation((name: string, args: unknown) =>
-    name === "operations/finance:counts"
-      ? { assigned: 2, en_route: 1, delivered: 3, settlement: 4, finalized: 5 }
-      : read?.(name, args));
+  const returned = [1, 2, 3].map((number) => ({
+    ...detail,
+    number: `#00${number}`,
+    order: { ...order, pedidoId: `lote-0-${number}` },
+    currentDelivery: true,
+    dispatch: {
+      ...dispatch,
+      state: "delivered",
+      departed: fact,
+      delivered: fact,
+      outingKey: `saida-${number}`,
+    },
+  }));
+  transport.read.mockImplementation((
+    name: string,
+    args: { order?: { pedidoId?: string }; state?: string; paginationOpts?: { cursor: string | null } },
+  ) => {
+    if (name === "operations/finance:counts")
+      return { assigned: 2, en_route: 1, delivered: 3, settlement: 4, finalized: 5 };
+    if (name === "operations/dispatch:list" && args.state === "delivered")
+      return args.paginationOpts?.cursor === "retornos-pagina-2"
+        ? page(returned.slice(1))
+        : page(returned.slice(0, 1), false, "retornos-pagina-2");
+    if (name === "operations/finance:courierHomeSettlement") {
+      const row = returned.find((entry) => entry.order.pedidoId === args.order?.pedidoId);
+      return row ? {
+        courier: row.dispatch.assignedName,
+        returned: false,
+        equipmentNames: [],
+        orders: [{
+          order: row.order, number: row.number, customer: row.customer, payments: [],
+          balanceCents: 0, cashCents: 0, fundCents: 0, needsAction: false,
+        }],
+      } : null;
+    }
+    return read?.(name, args);
+  });
   const agenda = vi.fn();
   render(view(<DispatchPage courierHome mode="delivery" onBack={vi.fn()} onOpenAgenda={agenda} />, "delivery"));
   expect(screen.getByRole("heading", { name: "Minhas entregas" })).toBeTruthy();
@@ -570,12 +603,29 @@ it("DEC608 abre Minhas entregas em rota e separa Entregues de Acerto", () => {
   expect(stages.getByRole("button", { name: /^Em rota/ }).getAttribute("aria-pressed")).toBe("true");
   const delivered = stages.getByRole("button", { name: /^Entregues/ });
   const settlement = stages.getByRole("button", { name: /^Acerto/ });
-  expect(delivered.textContent).toContain("3");
-  expect(settlement.textContent).toContain("4");
+  expect(delivered.textContent).toMatch(/^Entregues\s*3$/);
+  expect(settlement.textContent).toMatch(/^Acerto\s*7$/);
+  expect(transport.read).toHaveBeenCalledWith(
+    "operations/finance:counts",
+    expect.objectContaining({ ...scope, mode: "delivery", filters: {} }),
+  );
   fireEvent.click(delivered);
   expect(delivered.getAttribute("aria-pressed")).toBe("true");
   expect(transport.read.mock.calls.some(([name, args]) =>
     name === "operations/dispatch:list" && (args as { state: string }).state === "delivered")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Carregar mais" }));
+  expect(transport.read).toHaveBeenCalledWith(
+    "operations/dispatch:list",
+    expect.objectContaining({
+      ...scope, mode: "delivery", state: "delivered", filters: {},
+      paginationOpts: expect.objectContaining({ cursor: "retornos-pagina-2" }),
+    }),
+  );
+  expect(delivered.textContent).toMatch(/^Entregues\s*3$/);
+  expect(settlement.textContent).toMatch(/^Acerto\s*7$/);
+  fireEvent.click(settlement);
+  expect(settlement.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("Aguardando volta à loja")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
   expect(agenda).toHaveBeenCalledOnce();
 });
@@ -2396,7 +2446,7 @@ describe("DEC381 próxima ação no resumo", () => {
     ["list", false],
     ["list", true],
   ] as const)(
-    "confirma volta na ficha, com bloqueio de duplo envio em %s noite=%s",
+    "DEC699 confirma volta na ficha após resposta perdida, com bloqueio de duplo envio em %s noite=%s",
     async (layout, night) => {
       localStorage.setItem("alvorada_order_queue_view", layout);
       document.documentElement.classList.toggle("dark", night);
@@ -2421,14 +2471,22 @@ describe("DEC381 próxima ação no resumo", () => {
               }
             : page([]),
       );
-      let finish!: () => void;
+      let finish!: (error?: Error) => void;
       transport.write.mockImplementation(
         () =>
-          new Promise((resolve) => {
-            finish = () => resolve({ version: 4 });
+          new Promise((resolve, reject) => {
+            finish = (error) => {
+              if (error) reject(error);
+              else resolve({ version: 4 });
+            };
           }),
       );
-      render(view(<DispatchPanel {...scope} queue="delivered" />, "delivery"));
+      render(view(
+        <OrderTransferNoticeBoundary>
+          <DispatchPanel {...scope} queue="delivered" />
+        </OrderTransferNoticeBoundary>,
+        "delivery",
+      ));
       fireEvent.click(screen.getByRole("button", { name: "Expandir pedido #001" }));
       const button = screen.getByRole("button", {
         name: "Voltei à loja",
@@ -2448,10 +2506,26 @@ describe("DEC381 próxima ação no resumo", () => {
           expectedVersion: 3,
         }),
       );
-      const success = vi.spyOn(toast, "success").mockImplementation(() => "test");
-      expect(success).not.toHaveBeenCalled();
+      const confirmation = () => screen.queryByRole("dialog", { name: "Retorno registrado" });
+      expect(confirmation()).toBeNull();
+      const originalRequest = transport.write.mock.calls[0][1];
+      await act(async () => finish(new Error("resposta perdida")));
+      expect(await screen.findByText("Não foi possível salvar. Tente novamente.")).toBeTruthy();
+      expect(confirmation()).toBeNull();
+      const retry = screen.getByRole("button", { name: "Voltei à loja" });
+      fireEvent.click(retry);
+      fireEvent.click(retry);
+      expect(transport.write).toHaveBeenCalledTimes(2);
+      expect(transport.write.mock.calls[1][1]).toEqual(originalRequest);
+      expect(confirmation()).toBeNull();
       await act(async () => finish());
-      expect(success).toHaveBeenCalledExactlyOnceWith("Retorno registrado.");
+      const notice = await screen.findByRole("dialog", { name: "Retorno registrado" });
+      expect(notice.querySelector("[data-order-transfer-notice]")?.textContent).toBe("Pedido 001");
+      const ok = within(notice).getByRole("button", { name: "OK" });
+      const close = within(notice).getByRole("button", { name: "Fechar painel" });
+      fireEvent.click(layout === "grid" ? ok : close);
+      await waitFor(() => expect(confirmation()).toBeNull());
+      expect(transport.write).toHaveBeenCalledTimes(2);
       localStorage.removeItem("alvorada_order_queue_view");
       document.documentElement.classList.remove("dark");
     },

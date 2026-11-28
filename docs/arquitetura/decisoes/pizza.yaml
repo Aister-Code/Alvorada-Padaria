@@ -9520,6 +9520,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-698-fonte.md
     statement: "Preparar na branch feature/m005-caixa um checkpoint reproduzível com código, configuração, documentação e fixtures necessárias. Excluir credenciais, bancos locais, saídas de build e evidências temporárias. Conferir a lista e o staging. Commit e push são executados pelo usuário."
 
+  - id: DEC-ERP-699
+    status: approved_later
+    title: Lote 0 da Matriz — Acerto e retorno à loja
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
+    statement: "Em Minhas entregas, contar em Acerto os pedidos únicos tratáveis na aba, incluindo os que aguardam retorno. Entregues mostra 3 e Acerto mostra 7 no cenário aprovado. Na mudança de etapa ao voltar à loja, confirmar o retorno no aviso central com OK e X após confirmação do servidor. Cobrir toque duplo e repetição da mesma operação após perda da resposta."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

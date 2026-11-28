@@ -1,62 +1,37 @@
 schema_version: 1
-task_id: erp-698-checkpoint-matriz
-summary: Preparar o checkpoint do projeto auditado da Matriz para commit e publicação pelo usuário.
+task_id: erp-699-lote-0-acerto-retorno
+summary: Confirmar a contagem e a confirmação de retorno aprovadas no Lote 0 da Matriz.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-698
+  - DEC-ERP-699
+  - DEC-CATALOGO-381
+  - DEC-CATALOGO-608
+  - DEC-CATALOGO-630
+  - DEC-CATALOGO-690
 allowed_files:
-  - .gitignore
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - checkpoint-matriz.arquivos
-  - package.json
-  - package-lock.json
-  - pnpm-lock.yaml
-  - pnpm-workspace.yaml
-  - vite.config.ts
-  - .codex/qa/*
-  - convex/*
-  - convex/*/*
-  - docs/*/*
-  - docs/*/*/*
-  - docs/*/*/*/*
-  - docs/*/*/*/*/*
-  - public/*
-  - public/*/*/*
-  - public/*/*/*/*
-  - scripts/*/*
-  - src/*
-  - src/*/*
-  - src/*/*/*
-  - src/*/*/*/*
-  - src/*/*/*/*/*
+  - docs/arquitetura/decisoes/pizza.yaml
+  - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
+  - src/pages/operations/dispatch.test.tsx
 protected_files:
   - AGENTS.md
-  - convex.json
-  - .env*
-  - "**/.env*"
+  - .env.local
   - .aws/**
   - .convex/**
-  - "*.sqlite*"
-  - "**/*.sqlite*"
-  - "*.db"
-  - "**/*.db"
-  - "*.db-wal"
-  - "**/*.db-wal"
-  - "*.db-shm"
-  - "**/*.db-shm"
-  - "*.db-journal"
-  - "**/*.db-journal"
-  - "*.key"
-  - "**/*.key"
-  - "*.pfx"
-  - "**/*.pfx"
-  - "*.p12"
-  - "**/*.p12"
+  - convex.json
+  - convex/_generated/**
+  - convex/auth/**
+  - src/auth/**
+  - src/pages/dashboard/_components/OperationalDialog.tsx
+  - src/pages/operations/ReasonMedia.tsx
+  - src/pages/chat/**
+  - package.json
+  - package-lock.json
+  - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-698-fonte.md
-  - AGENTS.md
-  - .gitignore
-  - convex/venda/resumeDraft.test.ts
-  - convex/venda/draftContinuation.test.ts
-  - src/pages/catalog/_components/OperationalSaleEntry.test.tsx
+  - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-381-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-630-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-690-fonte.md
+  - C:/Users/aiste/.codex/visualizations/2026/11/27/01a21d6d-ad62-7d61-8130-d618555bf6ee/lote-0-acerto-e-retorno.html
