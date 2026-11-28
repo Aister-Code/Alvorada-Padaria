@@ -1,0 +1,14 @@
+# DEC-CATALOGO-513 — validação
+
+Implementação em três componentes canônicos, sem alteração de cálculo, leitura financeira ou backend. OrderSummaryCard mantém contagem, divisória e total na linha existente do parcial; total usa negrito e margem automática à direita. A linha de status do Balcão ocupa toda a largura somente com parcial para que o alinhamento alcance a borda interna da ficha. OrderCardFinancialSummary mantém o total do expandido à direita, em negrito; caixa Parcial e saldo maior preservados. As fichas sem parcial não recebem mudança de disposição.
+
+O atalho antigo Entrega foi removido somente da modalidade consumo_local em presencial/page.tsx. Transferir atendimento permanece no menu, confirmado pela interface. Retirada e Delivery conservam Entrega, com controles e dados existentes. Mesas e demais modalidades mantêm sua composição.
+
+- 306 testes aprovados em 8 suítes: ficha compartilhada (90), resumo financeiro (1), página presencial (56), menu (102), transferência (4), CounterOrderPayment (24), OperationalAccountPayment (6) e OrderPaymentDetails (23). Casos novos verificam que, mesmo liberada a transferência, Entrega não aparece no consumo local, mas permanece em Retirada e Delivery, sem mutação. As verificações financeiras foram preservadas.
+- A suíte de 90 testes da ficha foi repetida e aprovada após o último ajuste da largura da linha parcial. Lint e Prettier dos seis arquivos de código/teste aprovados. Sem mudanças de tipos públicos ou funções do servidor; compilação dos componentes via Vitest e Vite.
+- Conferência visual: Balcão retraído/expandido no mobile dia, 320 px no modo noite com texto ampliado, menu com Transferir atendimento e desktop dia retraído/expandido. Total 120, recebido acumulado 80, saldo 40; fichas sem parcial de 9 e 18 preservadas. DOM do mobile confirmou total coincidente com a borda direita da sua linha, font-weight 700 e text-align right.
+- Evidências em C:\Users\aiste\.codex\visualizations\2026\10\26\01a17864-91a6-7222-b672-1b70dc7720da\qa-total-parcial-513: mobile-day-compact.png, mobile-day-expanded.png, mobile-transfer-menu.png, mobile-night-320-compact.png, desk-day-compact.png, desk-day-expanded.png. QA em memória, sem transações comerciais reais. As mesmas composições canônicas cobrem os elegíveis listados em 513-elegiveis.md.
+- Rede local: https://padaria.local:5173/?v=513, 5 respostas HTTP 200, arquivos atuais e certificado validado com a CA existente. Interface disponível no endereço do atalho, sem implantação de funções.
+- npm run guard:all no fechamento; resultado em guard-all.log. Contrato e baseline fixados antes da implementação, arquivos protegidos e alterações anteriores preservados. Sem staging, commit ou push.
+
+Decisões utilizadas: DEC-CATALOGO-513, DEC-CATALOGO-512, DEC-CATALOGO-511, DEC-CATALOGO-509, DEC-CATALOGO-508, DEC-CATALOGO-506.

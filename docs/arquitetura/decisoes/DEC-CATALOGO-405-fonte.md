@@ -1,0 +1,23 @@
+# DEC-CATALOGO-405 — Corrigir a omissão de mídia no problema do Entregador
+
+Status: approved_later. Data: 20/10/2026.
+
+## Fonte humana e alcance
+
+O usuário aprovou em DEC402: “no motivo insere opcao de audio, foto e video para todos os elegiveis.” Em DEC403 aprovou: “Aprovado, implemente texto ou áudio como motivo obrigatório em todos os elegíveis, dia e noite, validando no servidor e mantendo permissões, autorização gerencial, Corrigido, nova conferência e comunicação externa em espera.”
+
+Após instalar a CA e confirmar que o HTTPS abriu no celular, o usuário informou “nao aparecertam as opcoes de midia”, com a captura C:/Users/aiste/AppData/Local/Temp/codex-clipboard-8d55ec8d-00a0-4dd0-b396-e84e408acd31.jpg. Ela mostra Registrar problema na linha Entregador, textarea Problema e Salvar, sem controles de mídia. A leitura local confirma a omissão no Control de DispatchPanel.tsx: somente textarea e note, sem ReasonMediaComposer, e change em dispatch.ts aceita apenas note. Esta tarefa corrige esse consumidor operacional omitido, sem criar novo fluxo ou papel. A descrição dos três consumidores em DEC403 não é uma revogação do alcance humano para todos os elegíveis; esta fonte identifica explicitamente o ponto agora reportado pelo usuário.
+
+## Implementação delimitada por fontes verificáveis
+
+- DispatchControl/Control é compartilhado pelas telas elegíveis da entrega e do entregador, nos temas dia/noite. Reutilizar OperationalReasonField, ReasonMediaComposer, ReasonMediaList e useReasonMedia já existentes, sem variante visual local. Problema e Solução continuam no mesmo formulário e mantêm ações, scroll do teclado, bloqueio durante gravação/envio, reintento e cancelamento. Texto ou áudio validado satisfaz o motivo; foto/vídeo são complementares, limites e tipos permanecem os de DEC402/403.
+- dispatch.ts authorize, owns, change e events são as fontes das permissões: atendimento/gerência registram e resolvem; modo delivery registra somente nos pedidos do próprio entregador e não resolve. Extrair os autorizadores compartilhados sem mudar suas condições para que a reserva, envio e leitura de mídia usem os mesmos acessos. Não usar o autorizador da conferência para abrir acesso ao entregador a anexos de retorno/conferência.
+- reasonMedia.ts/Contracts e ReasonMedia.tsx são as fontes do transporte privado, validação de arquivo, reserva, vinculação atômica, autoria/pedido/unidade/finalidade, expiração e limpeza. Acrescentar finalidades próprias de problema e solução de entrega, rejeitando anexos trocados entre finalidades e ações. Somente o comando autorizado confirma a vinculação; anexo inválido ou falha não altera problema/versão/histórico. Argumentos/campos opcionais preservam clientes e registros anteriores.
+- dispatchContracts.ts dispatchFields/result/event são as fontes do estado e histórico. Referências privadas opcionais no problema vigente e no evento correspondente; solução limpa o problema vigente e preserva ambos os eventos e suas mídias no Histórico do pedido. O texto original do evento permanece vazio no motivo só por áudio; o resumo de problema usa o rótulo canônico Motivo em áudio para manter o bloqueio operacional existente por problema pendente. Leitura de mídia exige o mesmo acesso ao despacho e vínculo verificável ao evento. Sem URL pública ou credencial na URL.
+- Preservar estado de entrega/recebimento/saída, atribuição, permissões, confirmações, bloqueios por problema, autorização gerencial para retorno físico, Corrigido e nova conferência. Não encaminhar o problema para outro setor automaticamente nem resolver/reabrir etapas por causa de anexos. Não habilitar push, domínio, túnel, transcrição ou comunicação externa. HTTPS/CA/mDNS atuais permanecem intactos. Sem staging, commit ou push.
+
+## Validações e ativação
+
+Baseline suja anterior a edições em qa405/before.json, fora do repositório, e contrato próprio antes do reparo funcional. Testar UI dia/noite com áudio/foto/vídeo, texto ou áudio, remoção/gravação ativa, upload falho/reintento, histórico e permissões. Servidor: texto/áudio, foto/vídeo sem motivo, mídia inválida/reservada/de outro autor/unidade/pedido/finalidade, ligação atômica, idempotência e ausência de mídia em ações não elegíveis; acesso do próprio entregador, recusa de outro entregador e resolução restrita. Regressões de despacho, mídia anterior e conferência. Build, tipos, lint e npm run guard:all.
+
+Ativar exclusivamente no backend local após backup SQLite consistente e dry run, sem codegen ou migração de registros existentes. Comprovar operadores/documentos/configuração privada/gerados preservados como nas evidências DEC404. QA não altera pedidos reais nem grava microfone físico automaticamente. A gravação no celular requer teste do usuário.

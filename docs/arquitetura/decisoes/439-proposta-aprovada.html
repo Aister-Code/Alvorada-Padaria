@@ -1,0 +1,146 @@
+<div id="ap-atalhos-correcoes" aria-label="Proposta de cabeçalho com atalhos e correções">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    #ap-atalhos-correcoes .ap-stage{padding:16px 0;min-height:670px;box-sizing:border-box}
+    #ap-atalhos-correcoes .ap-phone{--ap-bg:light-dark(#f8faf4,#171a18);--ap-panel:light-dark(#ffffff,#222925);--ap-ink:light-dark(#22251c,#f0f2ed);--ap-muted:light-dark(#68705f,#b7beb4);--ap-line:light-dark(#d5d9ce,#444c46);--ap-soft:light-dark(#edf1e5,#353b3a);--ap-header:light-dark(#515735,#3d4634);--ap-peach:#f7c6a8;--ap-gold:light-dark(#79530b,#f0d69b);--ap-gold-soft:light-dark(#f5e9c6,#484331);--ap-blue:light-dark(#28687a,#a3d3e0);--ap-blue-soft:light-dark(#e8f1f4,#263b40);--ap-shadow:light-dark(#1b26172b,#00000040);color-scheme:light;position:relative;isolation:isolate;box-sizing:border-box;width:min(var(--ap-width,390px),100%);min-height:630px;margin:auto;border:1px solid var(--ap-line);border-radius:22px;background:var(--ap-bg);color:var(--ap-ink);font:400 15px/1.5 Poppins,system-ui,sans-serif;container-type:inline-size}
+    #ap-atalhos-correcoes .ap-phone[data-theme="Noite"]{color-scheme:dark}
+    #ap-atalhos-correcoes .ap-phone *{box-sizing:border-box}
+    #ap-atalhos-correcoes .ap-phone button{font:inherit;color:inherit;border:0;background:transparent}
+    #ap-atalhos-correcoes .ap-phone svg{width:21px;height:21px;flex:none;stroke-width:1.8}
+    #ap-atalhos-correcoes .ap-phone [hidden]{display:none!important}
+    #ap-atalhos-correcoes .ap-header{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:0 4px;padding:8px;background:var(--ap-header);color:var(--ap-peach);border-radius:21px 21px 0 0}
+    #ap-atalhos-correcoes .ap-heading{display:flex;align-items:center;gap:2px;min-width:0}
+    #ap-atalhos-correcoes .ap-title{font-size:22px;font-weight:800;line-height:1.2;margin:0;min-width:0}
+    #ap-atalhos-correcoes .ap-icon{display:inline-flex;align-items:center;justify-content:center;position:relative;width:44px;height:44px;flex:none;border-radius:12px;padding:0}
+    #ap-atalhos-correcoes .ap-icon[aria-expanded="true"]{background:light-dark(#f7c6a81a,#f7c6a81f)}
+    #ap-atalhos-correcoes .ap-back span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--ap-soft);color:var(--ap-ink)}
+    #ap-atalhos-correcoes .ap-tools{display:flex;align-items:center;justify-content:flex-end}
+    #ap-atalhos-correcoes .ap-new{position:absolute;top:8px;right:8px;width:6px;height:6px;background:var(--ap-peach);border-radius:50%}
+    #ap-atalhos-correcoes .ap-queue{display:flex;align-items:center;gap:5px;justify-self:start;min-height:44px;padding:4px 8px;font-size:13px!important;font-weight:500!important;white-space:nowrap}
+    #ap-atalhos-correcoes .ap-queue svg{width:14px;height:14px}
+    #ap-atalhos-correcoes .ap-correction-trigger{display:flex;align-items:center;justify-content:center;justify-self:end;gap:5px;min-height:44px;min-width:44px;padding:4px 8px;border-radius:12px;color:light-dark(#ffe1aa,#f0d69b)!important;font-size:13px!important;font-weight:500!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+    #ap-atalhos-correcoes .ap-correction-trigger svg{width:14px;height:14px}
+    #ap-atalhos-correcoes .ap-correction-trigger[aria-expanded="true"] svg,#ap-atalhos-correcoes .ap-pending-toggle[aria-expanded="true"] svg,#ap-atalhos-correcoes .ap-expand[aria-expanded="true"] svg{transform:rotate(180deg)}
+    #ap-atalhos-correcoes .ap-content{padding:16px 12px 88px}
+    #ap-atalhos-correcoes .ap-search{display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:2px 4px 2px 12px;border:1px solid var(--ap-line);background:var(--ap-panel);border-radius:14px;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-search input{font:400 16px/1.5 Poppins,system-ui,sans-serif;color:var(--ap-ink);background:transparent;border:0;min-width:0;width:100%;height:44px;padding:0}
+    #ap-atalhos-correcoes .ap-search input::placeholder{color:var(--ap-muted);opacity:1}
+    #ap-atalhos-correcoes .ap-orders{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    #ap-atalhos-correcoes .ap-orders[data-format="Grade"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #ap-atalhos-correcoes .ap-order{min-width:0;padding:15px 14px 10px;border:1px solid var(--ap-line);border-radius:17px;background:var(--ap-panel)}
+    #ap-atalhos-correcoes .ap-order-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+    #ap-atalhos-correcoes .ap-customer{font-size:18px;font-weight:800;line-height:1.35;margin:0;overflow-wrap:anywhere}
+    #ap-atalhos-correcoes .ap-protocol{font-size:13px;font-weight:600;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:7px 0 14px;font-size:13px;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-summary{display:flex;align-items:center;gap:12px}
+    #ap-atalhos-correcoes .ap-summary small{font-size:13px;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-summary strong{font-size:23px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;margin-left:auto}
+    #ap-atalhos-correcoes .ap-expand{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin-top:8px;border-radius:11px;background:var(--ap-soft)!important}
+    #ap-atalhos-correcoes .ap-order-detail{padding:12px 0 2px;font-size:13px}
+    #ap-atalhos-correcoes .ap-item{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
+    #ap-atalhos-correcoes .ap-item span:last-child{white-space:nowrap}
+    #ap-atalhos-correcoes .ap-orders[data-format="Grade"] .ap-order{padding:12px 9px 9px}
+    #ap-atalhos-correcoes .ap-orders[data-format="Grade"] .ap-summary{display:block;text-align:center}
+    #ap-atalhos-correcoes .ap-orders[data-format="Grade"] .ap-summary strong{display:block}
+    #ap-atalhos-correcoes .ap-empty{font-size:14px;color:var(--ap-muted);margin:20px 0}
+    #ap-atalhos-correcoes .ap-footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:14px;background:var(--ap-panel);border-top:1px solid var(--ap-line);padding:12px 16px;font-size:12px;color:var(--ap-muted);border-radius:0 0 21px 21px}
+    #ap-atalhos-correcoes .ap-footer strong{display:block;color:var(--ap-ink);font-weight:600}
+    #ap-atalhos-correcoes .ap-footer span:last-child{text-align:right}
+    #ap-atalhos-correcoes .ap-scrim{position:absolute;inset:104px 0 0;z-index:1;width:100%;border-radius:0 0 21px 21px;background:light-dark(#17201328,#00000066)!important}
+    #ap-atalhos-correcoes .ap-panel{position:absolute;top:114px;left:10px;right:10px;z-index:2;margin:0;padding:8px;background:var(--ap-panel);border:1px solid var(--ap-line);border-radius:17px;box-shadow:0 8px 24px var(--ap-shadow)}
+    #ap-atalhos-correcoes .ap-panel + .ap-content{padding-top:16px}
+    #ap-atalhos-correcoes .ap-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:8px}
+    #ap-atalhos-correcoes .ap-panel-heading h2{font-size:16px;font-weight:700;margin:0}
+    #ap-atalhos-correcoes .ap-panel-heading h2 span{color:var(--ap-muted);font-size:13px;font-weight:400;white-space:nowrap}
+    #ap-atalhos-correcoes .ap-pending + .ap-pending{border-top:1px solid var(--ap-line);margin-top:6px;padding-top:6px}
+    #ap-atalhos-correcoes .ap-pending-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:72px;width:100%;padding:10px 8px;text-align:left}
+    #ap-atalhos-correcoes .ap-pending-toggle strong{display:block;font-size:15px;font-weight:700}
+    #ap-atalhos-correcoes .ap-pending-toggle small{font-weight:500;font-size:12px;color:var(--ap-muted);white-space:nowrap}
+    #ap-atalhos-correcoes .ap-pending-toggle p{margin:5px 0 0;font-size:13px}
+    #ap-atalhos-correcoes .ap-pending-toggle b{color:var(--ap-gold);font-weight:600}
+    #ap-atalhos-correcoes .ap-pending-toggle svg{width:19px;height:19px}
+    #ap-atalhos-correcoes .ap-detail{padding:0 8px 12px;font-size:13px}
+    #ap-atalhos-correcoes .ap-detail p{margin:0 0 12px;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-detail strong{display:block;margin-bottom:6px;font-weight:600}
+    #ap-atalhos-correcoes .ap-primary{min-height:44px;padding:8px 14px;border-radius:11px;background:var(--ap-soft)!important;font-weight:600!important;font-size:13px!important}
+    #ap-atalhos-correcoes .ap-message{display:flex;align-items:start;gap:10px;padding:14px 8px;font-size:13px}
+    #ap-atalhos-correcoes .ap-message svg{color:var(--ap-blue);margin-top:2px}
+    #ap-atalhos-correcoes .ap-message strong{display:block;font-size:14px}
+    #ap-atalhos-correcoes .ap-message p{margin:5px 0 0;color:var(--ap-muted)}
+    #ap-atalhos-correcoes .ap-group-title{margin:8px 8px 7px;color:var(--ap-muted);font-size:12px;font-weight:600}
+    #ap-atalhos-correcoes .ap-view{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 6px}
+    #ap-atalhos-correcoes .ap-view button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:11px;font-size:14px;font-weight:600}
+    #ap-atalhos-correcoes .ap-view button[aria-pressed="true"]{background:var(--ap-soft)}
+    #ap-atalhos-correcoes .ap-action{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:10px 8px;text-align:left;border-radius:11px;font-size:14px!important}
+    #ap-atalhos-correcoes .ap-action:hover{background:var(--ap-soft)}
+    #ap-atalhos-correcoes .ap-rule{height:1px;background:var(--ap-line);margin:9px 4px}
+    #ap-atalhos-correcoes .ap-status{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--ap-soft);font-size:13px}
+    @container (max-width:340px){#ap-atalhos-correcoes .ap-heading{gap:0}#ap-atalhos-correcoes .ap-title{font-size:22px;letter-spacing:-.6px}#ap-atalhos-correcoes .ap-header{padding:8px 6px;gap:0 2px}#ap-atalhos-correcoes .ap-order-top{gap:2px 6px}}
+  </style>
+  <div class="viz-carousel viz-dotted-background" aria-label="Cabeçalho e correções sob demanda" data-previous-label="Anterior" data-next-label="Próximo">
+    <section class="ap-stage" data-variant="Cabeçalho · Dia">
+      <div class="ap-phone" data-phone="main" data-theme="Dia" aria-label="Mesas com atalhos no cabeçalho">
+        <header class="ap-header">
+          <div class="ap-heading"><button type="button" class="ap-icon ap-back cursor-interaction" data-action="Voltar a Pedidos" aria-label="Voltar a Pedidos"><span><i data-lucide="chevron-left" aria-hidden="true"></i></span></button><h1 class="ap-title">Mesas</h1></div>
+          <div class="ap-tools">
+            <button type="button" class="ap-icon cursor-interaction" data-toggle="catalog" aria-label="Cardápio" data-tooltip="Cardápio" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i></button>
+            <button type="button" class="ap-icon cursor-interaction" data-toggle="messages" aria-label="Mensagens de Mesas — há novidades" data-tooltip="Mensagens de Mesas" aria-expanded="false"><i data-lucide="message-circle" aria-hidden="true"></i><span class="ap-new" aria-hidden="true"></span></button>
+            <button type="button" class="ap-icon cursor-interaction" data-search-toggle aria-label="Pesquisar nome ou pedido" data-tooltip="Pesquisar" aria-expanded="false"><i data-lucide="search" aria-hidden="true"></i></button>
+            <button type="button" class="ap-icon cursor-interaction" data-toggle="menu" aria-label="Menu" data-tooltip="Menu" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i></button>
+          </div>
+          <button type="button" class="ap-queue cursor-interaction" data-action="Etapas de Mesas" aria-label="Mesas — etapa Servidos, 2 pedidos">Servidos · 2<i data-lucide="chevron-down" aria-hidden="true"></i></button>
+          <button type="button" class="ap-correction-trigger cursor-interaction" data-toggle="corrections" aria-label="A corrigir — 2 pedidos de Mesas" data-tooltip="A corrigir · Mesas" aria-expanded="false"><span>A corrigir · 2</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+        </header>
+        <button type="button" class="ap-scrim cursor-interaction" data-close-panel aria-label="Fechar painel aberto" hidden></button>
+        <section class="ap-panel" data-panel="corrections" aria-label="A corrigir em Mesas" hidden>
+          <div class="ap-panel-heading"><h2>A corrigir <span>· Mesas</span></h2><button type="button" class="ap-icon cursor-interaction" data-close-panel aria-label="Fechar correções"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <article class="ap-pending"><button type="button" class="ap-pending-toggle cursor-interaction" data-pending="ana" aria-label="Expandir correção de Ana, pedido 000021" aria-expanded="false"><span><strong>Ana <small>#000021</small></strong><p><b>A corrigir:</b> trocar bebida</p></span><i data-lucide="chevron-down" aria-hidden="true"></i></button><div class="ap-detail" data-detail="ana" hidden><strong>Coca 600 ml → Fanta 600 ml</strong><p>Cliente solicitou a troca.</p><button type="button" class="ap-primary cursor-interaction" data-open-order="ana">Ver pedido</button></div></article>
+          <article class="ap-pending"><button type="button" class="ap-pending-toggle cursor-interaction" data-pending="bruno" aria-label="Expandir correção de Bruno, pedido 000022" aria-expanded="false"><span><strong>Bruno <small>#000022</small></strong><p><b>A corrigir:</b> retirar cebola</p></span><i data-lucide="chevron-down" aria-hidden="true"></i></button><div class="ap-detail" data-detail="bruno" hidden><strong>Alvorada Burguer</strong><p>Preparar sem cebola, conforme solicitado.</p><button type="button" class="ap-primary cursor-interaction" data-open-order="bruno">Ver pedido</button></div></article>
+        </section>
+        <section class="ap-panel" data-panel="messages" aria-label="Mensagens de Mesas" hidden><div class="ap-panel-heading"><h2>Mensagens <span>· Mesas</span></h2><button type="button" class="ap-icon cursor-interaction" data-close-panel aria-label="Fechar mensagens"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="ap-message"><i data-lucide="message-circle" aria-hidden="true"></i><div><strong>Ana · #000021</strong><p>Cliente pediu a troca da bebida.</p></div></div></section>
+        <section class="ap-panel" data-panel="menu" aria-label="Menu único de Mesas" hidden><div class="ap-panel-heading"><h2>Menu</h2><button type="button" class="ap-icon cursor-interaction" data-close-panel aria-label="Fechar menu"><i data-lucide="x" aria-hidden="true"></i></button></div><p class="ap-group-title">Nesta tela</p><div class="ap-view" role="group" aria-label="Formato dos pedidos"><button type="button" class="cursor-interaction" data-view="Lista" aria-pressed="true"><i data-lucide="rows-2" aria-hidden="true"></i>Lista</button><button type="button" class="cursor-interaction" data-view="Grade" aria-pressed="false"><i data-lucide="layout-grid" aria-hidden="true"></i>Grade</button></div><button type="button" class="ap-action cursor-interaction" data-action="Novo atendimento no PDV"><i data-lucide="receipt-text" aria-hidden="true"></i>Novo atendimento no PDV</button><div class="ap-rule"></div><p class="ap-group-title">Geral</p><button type="button" class="ap-action cursor-interaction" data-action="Histórico e central"><i data-lucide="history" aria-hidden="true"></i>Histórico e central</button><button type="button" class="ap-action cursor-interaction" data-action="Saúde do sistema"><i data-lucide="activity" aria-hidden="true"></i>Saúde do sistema</button><button type="button" class="ap-action cursor-interaction" data-action="Ajuda"><i data-lucide="circle-help" aria-hidden="true"></i>Ajuda</button></section>
+        <section class="ap-panel" data-panel="catalog" aria-label="Cardápio" hidden><div class="ap-panel-heading"><h2>Cardápio</h2><button type="button" class="ap-icon cursor-interaction" data-close-panel aria-label="Fechar cardápio"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="ap-detail"><div class="ap-item"><span>Coca 600 ml</span><span>R$ 9,00</span></div><div class="ap-item"><span>Fanta 600 ml</span><span>R$ 8,00</span></div></div></section>
+        <main class="ap-content">
+          <div class="ap-search" hidden><i data-lucide="search" aria-hidden="true"></i><input type="search" aria-label="Pesquisar por nome, mesa ou pedido" placeholder="Nome, mesa ou pedido" autocomplete="off"><button type="button" class="ap-icon cursor-interaction" data-close-search aria-label="Fechar pesquisa"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="ap-status" role="status" aria-live="polite" hidden></div>
+          <div class="ap-orders" data-format="Lista" aria-live="polite">
+            <article class="ap-order" data-order="ana" data-terms="ana 000021 mesa 12"><div class="ap-order-top"><h2 class="ap-customer">Ana</h2><span class="ap-protocol">#000021</span></div><p class="ap-meta"><span>Mesa 12</span><span>16:39</span></p><div class="ap-summary"><small>2 itens</small><strong>R$ 33,00</strong></div><div class="ap-order-detail" data-items="ana" hidden><div class="ap-item"><span>Alvorada Burguer</span><span>R$ 24,00</span></div><div class="ap-item"><span>Coca 600 ml</span><span>R$ 9,00</span></div></div><button type="button" class="ap-expand cursor-interaction" data-order-toggle="ana" aria-label="Expandir pedido 000021" aria-expanded="false"><i data-lucide="chevron-down" aria-hidden="true"></i></button></article>
+            <article class="ap-order" data-order="bruno" data-terms="bruno 000022 mesa 13"><div class="ap-order-top"><h2 class="ap-customer">Bruno</h2><span class="ap-protocol">#000022</span></div><p class="ap-meta"><span>Mesa 13</span><span>16:42</span></p><div class="ap-summary"><small>1 item</small><strong>R$ 24,00</strong></div><div class="ap-order-detail" data-items="bruno" hidden><div class="ap-item"><span>Alvorada Burguer</span><span>R$ 24,00</span></div></div><button type="button" class="ap-expand cursor-interaction" data-order-toggle="bruno" aria-label="Expandir pedido 000022" aria-expanded="false"><i data-lucide="chevron-down" aria-hidden="true"></i></button></article>
+          </div>
+          <p class="ap-empty" role="status" hidden>Nenhum pedido encontrado.</p>
+        </main>
+        <footer class="ap-footer"><span>Anterior<strong>‹ Prontos · 0</strong></span><span>Próxima<strong>Concluídos ›</strong></span></footer>
+      </div>
+    </section>
+    <section class="ap-stage" data-variant="A corrigir · Noite" hidden><div data-preview="corrections"></div></section>
+    <section class="ap-stage" data-variant="Busca sob demanda · Dia" hidden><div data-preview="search"></div></section>
+  </div>
+  <script>
+    (function(){
+      const root=document.getElementById('ap-atalhos-correcoes');
+      const first=root.querySelector('[data-phone="main"]');
+      const correctionPhone=first.cloneNode(true);correctionPhone.dataset.phone='corrections';root.querySelector('[data-preview="corrections"]').appendChild(correctionPhone);
+      const searchPhone=first.cloneNode(true);searchPhone.dataset.phone='search';root.querySelector('[data-preview="search"]').appendChild(searchPhone);
+      const phones=[first,correctionPhone,searchPhone];
+      const version='atalhos-correcoes-compactos-v1';
+      const previous=window.openai?.widgetState;
+      const saved=previous?.modelContent?.proposta===version?previous:null;
+      const theme=value=>['Dia e noite','Dia','Noite'].includes(value)?value:'Dia e noite';
+      const panel=value=>['corrections','messages','menu','catalog'].includes(value)?value:null;
+      const width=value=>typeof value==='number'&&value>=320&&value<=390?value:390;
+      const state={tema:theme(saved?.modelContent?.tema),formato:saved?.modelContent?.formato==='Grade'?'Grade':'Lista',largura:width(saved?.privateContent?.largura)};
+      const defaults=[{panel:null,search:false,query:'',details:[],orders:[]},{panel:'corrections',search:false,query:'',details:['ana'],orders:[]},{panel:null,search:true,query:'Ana',details:[],orders:[]}];
+      function readViews(source){return defaults.map((d,i)=>{const v=source?.[i];return v?{panel:panel(v.panel),search:v.search===true,query:typeof v.query==='string'?v.query.slice(0,70):'',details:Array.isArray(v.details)?v.details.filter(x=>['ana','bruno'].includes(x)):[],orders:Array.isArray(v.orders)?v.orders.filter(x=>['ana','bruno'].includes(x)):[]}:{...d,details:[...d.details],orders:[...d.orders]};});}
+      let views=readViews(saved?.privateContent?.views);
+      function render(){phones.forEach((phone,i)=>{const v=views[i];phone.dataset.theme=state.tema==='Dia e noite'?(i===1?'Noite':'Dia'):state.tema;phone.style.setProperty('--ap-width',state.largura+'px');phone.querySelector('.ap-scrim').hidden=!v.panel;phone.querySelectorAll('[data-panel]').forEach(el=>{el.hidden=el.dataset.panel!==v.panel;});phone.querySelectorAll('[data-toggle]').forEach(el=>el.setAttribute('aria-expanded',String(el.dataset.toggle===v.panel)));phone.querySelector('.ap-search').hidden=!v.search;phone.querySelector('[data-search-toggle]').setAttribute('aria-expanded',String(v.search));const input=phone.querySelector('input');if(input.value!==v.query)input.value=v.query;phone.querySelector('.ap-orders').dataset.format=state.formato;phone.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===state.formato)));phone.querySelectorAll('[data-pending]').forEach(el=>{const open=v.details.includes(el.dataset.pending);el.setAttribute('aria-expanded',String(open));});phone.querySelectorAll('[data-detail]').forEach(el=>{el.hidden=!v.details.includes(el.dataset.detail);});let count=0;phone.querySelectorAll('[data-order]').forEach(el=>{const match=el.dataset.terms.includes(v.query.toLowerCase().trim());el.hidden=!match;if(match)count++;});phone.querySelector('.ap-empty').hidden=count>0;phone.querySelectorAll('[data-items]').forEach(el=>{el.hidden=!v.orders.includes(el.dataset.items);});phone.querySelectorAll('[data-order-toggle]').forEach(el=>{const open=v.orders.includes(el.dataset.orderToggle);el.setAttribute('aria-expanded',String(open));});});}
+      function save(){const result=window.openai?.setWidgetState?.({modelContent:{proposta:version,tema:state.tema,formato:state.formato,mensagensNoCabecalho:true,buscaSobDemanda:true,correcoes:'contador abaixo dos atalhos; lista e detalhes ao expandir'},privateContent:{largura:state.largura,views}});result?.catch?.(()=>{});}
+      function toggle(list,key){return list.includes(key)?list.filter(x=>x!==key):[...list,key];}
+      root.addEventListener('click',event=>{const button=event.target.closest('button');const phone=button?.closest('.ap-phone');if(!phone)return;const i=phones.indexOf(phone);const v=views[i];phone.querySelector('.ap-status').hidden=true;if(button.dataset.toggle){v.panel=v.panel===button.dataset.toggle?null:button.dataset.toggle;}else if(button.hasAttribute('data-close-panel')){v.panel=null;}else if(button.hasAttribute('data-search-toggle')){v.search=!v.search;if(!v.search)v.query='';v.panel=null;}else if(button.hasAttribute('data-close-search')){v.search=false;v.query='';}else if(button.dataset.pending){v.details=toggle(v.details,button.dataset.pending);}else if(button.dataset.orderToggle){v.orders=toggle(v.orders,button.dataset.orderToggle);}else if(button.dataset.openOrder){v.panel=null;v.query='';v.orders=[button.dataset.openOrder];}else if(button.dataset.view){state.formato=button.dataset.view;v.panel=null;}else if(button.dataset.action){const output=phone.querySelector('.ap-status');output.textContent=button.dataset.action;output.hidden=false;v.panel=null;}render();if(button.hasAttribute('data-search-toggle')&&v.search)phone.querySelector('input').focus();if(button.hasAttribute('data-close-panel'))phone.querySelector('[data-toggle="corrections"]')?.focus();save();});
+      root.addEventListener('input',event=>{if(event.target.tagName!=='INPUT')return;const i=phones.indexOf(event.target.closest('.ap-phone'));views[i].query=event.target.value;render();save();});
+      root.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const phone=event.target.closest('.ap-phone');if(!phone)return;const v=views[phones.indexOf(phone)];if(v.panel){const old=v.panel;v.panel=null;render();phone.querySelector('[data-toggle="'+old+'"]')?.focus();}else if(v.search){v.search=false;v.query='';render();phone.querySelector('[data-search-toggle]').focus();}save();});
+      window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState;if(next?.modelContent?.proposta!==version)return;state.tema=theme(next.modelContent.tema);state.formato=next.modelContent.formato==='Grade'?'Grade':'Lista';state.largura=width(next.privateContent?.largura);views=readViews(next.privateContent?.views);render();});
+      render();if(globalThis.lucide?.createIcons)globalThis.lucide.createIcons({attrs:{width:21,height:21}});
+      if(globalThis.Tweak){const controls=new Tweak({container:root,onChange:()=>{render();save();}});controls.addSelect(state,'tema',{label:'Tema',options:['Dia e noite','Dia','Noite']});controls.addSlider(state,'largura',{label:'Largura mobile',min:320,max:390,step:10,unit:'px'});}
+    })();
+  </script>
+</div>

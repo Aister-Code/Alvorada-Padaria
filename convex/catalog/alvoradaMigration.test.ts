@@ -12,6 +12,14 @@ import {
   alvoradaProducts,
   alvoradaUpgradeLinks,
   expectedSourceCounts,
+  photoBatchProductSeeds,
+  sweetsAndSnacksProductSeeds,
+  iceCreamsAndBakedSnacksProductSeeds,
+  drinksAndBiscuitProductSeeds,
+  confirmedPhotoProductSeeds,
+  beverageBatch298ProductSeeds,
+  managerVolumePendingIds,
+  managerDocumentPendingIssues,
 } from "./alvoradaCatalogData";
 
 const modules = {
@@ -21,6 +29,344 @@ const modules = {
 };
 
 describe("migração controlada do catálogo real Alvorada", () => {
+  it("DEC-CATALOGO-298: preserva identidades das novas bebidas e pendências de todos os tamanhos de cerveja", () => {
+    expect(
+      beverageBatch298ProductSeeds.map((p) => [
+        p.documentalId,
+        p.name,
+        p.subcategory ?? null,
+      ]),
+    ).toEqual([
+      ["BEB-026", "Guaraná Antarctica 1 litro", null],
+      ["BEB-027", "Ou Mais - Tradicional 400 ml", null],
+      ["BEB-028", "Guaraná Antarctica 600 ml", null],
+      ["BEB-029", "Coca-Cola - Retornável 1 litro", null],
+      ["BEB-030", "Del Valle FRUT - Uva", null],
+      ["BEB-031", "Del Valle - Laranja 1 litro", null],
+      ["BEB-032", "Del Valle FRUT - Laranja 1,5 litro", null],
+      ["BEB-033", "H2OH! - Limoneto 1,5 litro", null],
+      ["BEB-034", "Guaraná Antarctica 2 litros", null],
+      ["CER-004", "Caracu", "Cervejas"],
+      ["CER-005", "Corona Cero", "Cervejas"],
+      ["BEB-035", "Beats Senses", null],
+      ["CER-006", "Michelob Ultra", "Cervejas"],
+      ["CER-007", "Heineken", "Cervejas"],
+      ["CER-008", "Stella Artois Pure Gold", "Cervejas"],
+    ]);
+    for (const p of beverageBatch298ProductSeeds) {
+      expect(p).toMatchObject({
+        categoryCode: "BEBIDAS",
+        origin: "revendido",
+        basePrice: 1,
+        priceStatus: "confirmado",
+        active: true,
+        migrationStatus: "aplicado_com_pendencias",
+      });
+      expect(
+        alvoradaProductOptions.filter(
+          (o) => o.productDocumentalId === p.documentalId,
+        ),
+      ).toEqual([]);
+      expect(p.shortDescription).toBeUndefined();
+      if (p.subcategory === "Cervejas")
+        expect(p.name).not.toMatch(/\d+\s*(ml|l|litro)/i);
+    }
+    for (const id of [
+      "CER-001",
+      "CER-002",
+      "CER-003",
+      "CER-004",
+      "CER-005",
+      "CER-006",
+      "CER-007",
+      "CER-008",
+      "BEB-030",
+      "BEB-035",
+    ])
+      expect(managerVolumePendingIds).toContain(id);
+    expect(
+      managerDocumentPendingIssues.filter((p) => p.key.endsWith("lote-298")),
+    ).toHaveLength(2);
+    expect(alvoradaProducts.filter((p) => p.name === "Brahma")).toHaveLength(1);
+    expect(
+      alvoradaProducts.find((p) => p.documentalId === "BEB-023")?.name,
+    ).toBe("H2OH! - Limão 1,5 litro");
+  });
+
+  it("DEC-CATALOGO-296: cadastra produção própria e duas Coca-Colas sem deduzir volumes ou alterar preços anteriores", () => {
+    expect(
+      confirmedPhotoProductSeeds.map((product) => [
+        product.documentalId,
+        product.origin,
+        product.categoryCode,
+      ]),
+    ).toEqual([
+      ["PAD-021", "produzido", "PADARIA"],
+      ["BEB-024", "revendido", "BEBIDAS"],
+      ["BEB-025", "revendido", "BEBIDAS"],
+    ]);
+    for (const product of confirmedPhotoProductSeeds) {
+      expect(product.basePrice).toBe(1);
+      expect(
+        alvoradaProductOptions.filter(
+          (option) => option.productDocumentalId === product.documentalId,
+        ),
+      ).toEqual([]);
+    }
+    expect(
+      confirmedPhotoProductSeeds
+        .filter((product) => product.categoryCode === "BEBIDAS")
+        .every((product) => !/\d/.test(product.name)),
+    ).toBe(true);
+    expect(
+      alvoradaProductOptions
+        .filter((option) => option.productDocumentalId === "BEB-001")
+        .map((option) => option.price),
+    ).toEqual([6, 9, 12, 15]);
+    expect(
+      alvoradaProductOptions
+        .filter((option) => option.productDocumentalId === "BEB-004")
+        .map((option) => option.price),
+    ).toEqual([4, 5]);
+  });
+  it("DEC-CATALOGO-295: mantém identidade das novas embalagens e deixa correspondências pendentes fora do cadastro", () => {
+    expect(
+      drinksAndBiscuitProductSeeds.map(
+        ({ documentalId, name, slug, origin, categoryCode }) => ({
+          documentalId,
+          name,
+          slug,
+          origin,
+          categoryCode,
+        }),
+      ),
+    ).toEqual([
+      {
+        documentalId: "BEB-010",
+        name: "Gatorade - Morango e maracujá 500 ml",
+        slug: "gatorade-morango-e-maracuja-500ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-011",
+        name: "Gatorade - Laranja 500 ml",
+        slug: "gatorade-laranja-500ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-012",
+        name: "Tampico Frutas Cítricas 450 ml",
+        slug: "tampico-frutas-citricas-450ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-013",
+        name: "Gatorade - Uva 500 ml",
+        slug: "gatorade-uva-500ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-014",
+        name: "Gatorade - Tangerina 500 ml",
+        slug: "gatorade-tangerina-500ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-015",
+        name: "Puragua Citrus 497 ml",
+        slug: "puragua-citrus-497ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-016",
+        name: "Monster Energy",
+        slug: "monster-energy",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-017",
+        name: "Puragua Soda - Com gás 497 ml",
+        slug: "puragua-soda-com-gas-497ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-018",
+        name: "Blue Ray Energy Drink 350 ml",
+        slug: "blue-ray-energy-drink-350ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-019",
+        name: "Del Valle - Uva 1 litro",
+        slug: "del-valle-uva-1l",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-020",
+        name: "Guaraná Antarctica 269 ml",
+        slug: "guarana-antarctica-269ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-021",
+        name: "Guaraná Antarctica 350 ml",
+        slug: "guarana-antarctica-350ml",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-022",
+        name: "Tônica Antarctica - Zero açúcares",
+        slug: "tonica-antarctica-zero-acucares",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+      {
+        documentalId: "BEB-023",
+        name: "H2OH! - Limão 1,5 litro",
+        slug: "h2oh-limao-1-5l",
+        origin: "revendido",
+        categoryCode: "BEBIDAS",
+      },
+    ]);
+    for (const product of drinksAndBiscuitProductSeeds) {
+      expect(product).toMatchObject({
+        basePrice: 1,
+        priceStatus: "confirmado",
+        active: true,
+        featured: false,
+        migrationStatus: "aplicado_com_pendencias",
+      });
+      expect(product.shortDescription).toBeUndefined();
+      expect(
+        alvoradaProductOptions.filter(
+          (option) => option.productDocumentalId === product.documentalId,
+        ),
+      ).toEqual([]);
+    }
+    expect(
+      alvoradaProducts.find((p) => p.documentalId === "BEB-009")?.name,
+    ).toBe("Tampico Frutas Cítricas");
+    expect(
+      alvoradaProducts.filter((p) => p.name === "Biscoito de polvilho"),
+    ).toHaveLength(1);
+  });
+
+  it("DEC-CATALOGO-294: mantém os salgados produzidos e sorvetes revendidos simples e com preço provisório", () => {
+    expect(iceCreamsAndBakedSnacksProductSeeds).toHaveLength(24);
+    expect(
+      iceCreamsAndBakedSnacksProductSeeds
+        .filter((p) => p.origin === "produzido")
+        .map((p) => p.documentalId),
+    ).toEqual(["PAD-016", "PAD-017", "PAD-018", "PAD-019", "PAD-020"]);
+    expect(
+      iceCreamsAndBakedSnacksProductSeeds.filter(
+        (p) => p.origin === "revendido",
+      ),
+    ).toHaveLength(19);
+    for (const product of iceCreamsAndBakedSnacksProductSeeds) {
+      expect(product).toMatchObject({
+        active: true,
+        featured: false,
+        basePrice: 1,
+        priceStatus: "confirmado",
+        migrationStatus: "aplicado_com_pendencias",
+      });
+      expect(product.pendingReason).toContain(
+        "Revisar custos e preço de venda",
+      );
+      expect(product.shortDescription).toBeUndefined();
+      expect(
+        alvoradaProductOptions.filter(
+          (option) => option.productDocumentalId === product.documentalId,
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it("DEC-CATALOGO-293: registra sete salgados produzidos e dez embalados revendidos sem opções inventadas", () => {
+    expect(sweetsAndSnacksProductSeeds).toHaveLength(17);
+    expect(
+      sweetsAndSnacksProductSeeds
+        .filter((product) => product.origin === "produzido")
+        .map((product) => product.documentalId),
+    ).toEqual([
+      "PAD-008",
+      "PAD-009",
+      "PAD-010",
+      "PAD-011",
+      "PAD-012",
+      "PAD-013",
+      "PAD-014",
+    ]);
+    expect(
+      sweetsAndSnacksProductSeeds.filter(
+        (product) => product.origin === "revendido",
+      ),
+    ).toHaveLength(10);
+    for (const product of sweetsAndSnacksProductSeeds) {
+      expect(product).toMatchObject({
+        active: true,
+        featured: false,
+        basePrice: 1,
+        priceStatus: "confirmado",
+        migrationStatus: "aplicado_com_pendencias",
+      });
+      expect(product.pendingReason).toContain(
+        "Revisar custos e preço de venda",
+      );
+      expect(product.shortDescription).toBeUndefined();
+      expect(
+        alvoradaProductOptions.filter(
+          (option) => option.productDocumentalId === product.documentalId,
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it("DEC-CATALOGO-292: mantém os novos itens simples e registra as cinco origens produzidas confirmadas", () => {
+    expect(photoBatchProductSeeds).toHaveLength(30);
+    expect(
+      photoBatchProductSeeds
+        .filter((product) => product.origin === "produzido")
+        .map((product) => product.documentalId),
+    ).toEqual(["CON-001", "CON-002", "PAD-005", "PAD-006", "PAD-007"]);
+    expect(
+      photoBatchProductSeeds.filter(
+        (product) => product.origin === "revendido",
+      ),
+    ).toHaveLength(25);
+    for (const product of photoBatchProductSeeds) {
+      expect(product).toMatchObject({
+        active: true,
+        featured: false,
+        basePrice: 1,
+        priceStatus: "confirmado",
+        migrationStatus: "aplicado_com_pendencias",
+      });
+      expect(product.pendingReason).toContain(
+        "Revisar custos e preço de venda",
+      );
+      expect(product.shortDescription).toBeUndefined();
+      expect(
+        alvoradaProductOptions.filter(
+          (option) => option.productDocumentalId === product.documentalId,
+        ),
+      ).toEqual([]);
+    }
+  });
+
   it("mantém as contagens da fonte sem inventar opções além do documento", () => {
     expect(alvoradaProducts).toHaveLength(expectedSourceCounts.products);
     expect(alvoradaProductOptions).toHaveLength(
@@ -209,10 +555,14 @@ describe("migração controlada do catálogo real Alvorada", () => {
       target: "DEV",
       confirm: "APPLY_CATALOG_INSTANCE_ALVORADA_001_TO_DEV",
     });
-    expect(first.totals.sourceProductsAppliedOrUpdated).toBe(59);
+    expect(first.totals.sourceProductsAppliedOrUpdated).toBe(
+      expectedSourceCounts.products,
+    );
     expect(first.totals.sourceProductOptionsAppliedOrUpdated).toBe(94);
     expect(first.totals.activeProductsOutsideSource).toBe(0);
-    expect(first.totals.finalActiveProducts).toBe(59);
+    expect(first.totals.finalActiveProducts).toBe(
+      expectedSourceCounts.products,
+    );
     expect(first.totals.conflicts).toBe(0);
 
     const second = await t.mutation(api.catalog.alvoradaMigration.applyToDev, {
@@ -230,8 +580,8 @@ describe("migração controlada do catálogo real Alvorada", () => {
       api.catalog.alvoradaMigration.postMigrationSummary,
       {},
     );
-    expect(summary.database.sourceProducts).toBe(59);
-    expect(summary.database.activeProducts).toBe(59);
+    expect(summary.database.sourceProducts).toBe(expectedSourceCounts.products);
+    expect(summary.database.activeProducts).toBe(expectedSourceCounts.products);
     expect(summary.database.activeProductsOutsideSource).toBe(0);
     expect(summary.database.sourceProductOptions).toBe(94);
     expect(summary.database.pendingOptions).toBe(0);
@@ -316,9 +666,9 @@ describe("migração controlada do catálogo real Alvorada", () => {
       api.catalog.alvoradaMigration.postMigrationSummary,
       {},
     );
-    expect(summary.database.activeProducts).toBe(59);
+    expect(summary.database.activeProducts).toBe(expectedSourceCounts.products);
     expect(summary.database.activeProductsOutsideSource).toBe(0);
-    expect(summary.database.products).toBe(59);
+    expect(summary.database.products).toBe(expectedSourceCounts.products);
   });
 
   it("remove a cadeia de pedido demonstrativo confirmada e fica idempotente", async () => {

@@ -1,7 +1,12 @@
+import {
+  CatalogPinSettingsAccess,
+  type CatalogPinSettingsProps,
+} from "./CatalogPinSettingsAccess";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import { Tag, Trash2Icon } from "lucide-react";
+import { CatalogSettingsSection } from "./CatalogSettingsSection";
+import { toast } from "@/components/providers/operationToast";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type {
@@ -20,9 +25,22 @@ import {
 
 export default function CatalogHighlightsSettings({
   operatorId,
+  collapsible,
 }: {
   operatorId: string;
+  collapsible?: boolean;
 }) {
+  return (
+    <CatalogPinSettingsAccess operatorId={operatorId}>
+      {(props) => <Settings {...props} collapsible={collapsible} />}
+    </CatalogPinSettingsAccess>
+  );
+}
+function Settings({
+  access,
+  isCurrent,
+  collapsible,
+}: CatalogPinSettingsProps & { collapsible?: boolean }) {
   const settings = useQuery(api.catalog.highlights.get, {});
   const products = useQuery(api.catalog.list.listProducts, {});
   const save = useMutation(api.catalog.highlights.save);
@@ -55,7 +73,7 @@ export default function CatalogHighlightsSettings({
     setBusy(true);
     try {
       await save({
-        operatorId,
+        ...access,
         pinHash: `pin_${pin}`,
         categoryLimits: draft.categoryLimits.map((item) => ({
           ...item,
@@ -66,15 +84,17 @@ export default function CatalogHighlightsSettings({
           productId: item.productId as Id<"products">,
         })),
       });
+      if (!isCurrent()) return;
       setDirty(false);
       setPin("");
       toast.success("Destaques atualizados");
     } catch (error) {
+      if (!isCurrent()) return;
       toast.error(
         error instanceof Error ? error.message : "Não foi possível salvar.",
       );
     } finally {
-      setBusy(false);
+      if (isCurrent()) setBusy(false);
     }
   };
   const activate = async () => {
@@ -82,10 +102,11 @@ export default function CatalogHighlightsSettings({
     setBusy(true);
     try {
       await startCounting({
-        operatorId,
+        ...access,
         pinHash: `pin_${pin}`,
         action: settings.mode === "demo" ? "start" : "restart",
       });
+      if (!isCurrent()) return;
       setPin("");
       toast.success(
         settings.mode === "demo"
@@ -93,13 +114,14 @@ export default function CatalogHighlightsSettings({
           : "Contagem reiniciada",
       );
     } catch (error) {
+      if (!isCurrent()) return;
       toast.error(
         error instanceof Error
           ? error.message
           : "Não foi possível iniciar a contagem.",
       );
     } finally {
-      setBusy(false);
+      if (isCurrent()) setBusy(false);
     }
   };
   const categories = settings?.categories ?? [];
@@ -138,13 +160,12 @@ export default function CatalogHighlightsSettings({
     : null;
 
   return (
-    <section
-      className="rounded-xl border bg-card p-4"
-      aria-labelledby="catalog-highlights-title"
+    <CatalogSettingsSection
+      id="catalog-highlights"
+      title="Destaques e tags"
+      icon={Tag}
+      disclosure={collapsible ? "page" : undefined}
     >
-      <h2 id="catalog-highlights-title" className="text-lg font-semibold">
-        Destaques e tags
-      </h2>
       {!settings || !draft || !products ? (
         <p className="mt-4 text-sm">Carregando destaques…</p>
       ) : (
@@ -368,6 +389,6 @@ export default function CatalogHighlightsSettings({
           </p>
         </form>
       )}
-    </section>
+    </CatalogSettingsSection>
   );
 }

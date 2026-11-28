@@ -1,0 +1,350 @@
+{
+  "decision": "DEC-CATALOGO-502",
+  "decision_ids": [
+    "DEC-CATALOGO-502",
+    "DEC-CATALOGO-501",
+    "DEC-CATALOGO-500",
+    "DEC-CATALOGO-499",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-483"
+  ],
+  "at": "2026-10-30T14:40:22.631Z",
+  "baseline": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-direta-502/baseline.json",
+  "preTask": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-direta-502/pre-task.json",
+  "tests": {
+    "at": "2026-10-30T14:10:19.448Z",
+    "total": 308,
+    "passed": 308,
+    "files": [
+      {
+        "file": "OrderChanges.test.tsx",
+        "total": 78,
+        "passed": 78,
+        "failed": 0
+      },
+      {
+        "file": "OrderItemRemovalDialog.test.tsx",
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "OrderSummaryCard.test.tsx",
+        "total": 87,
+        "passed": 87,
+        "failed": 0
+      },
+      {
+        "file": "OrderActionsMenu.test.tsx",
+        "total": 102,
+        "passed": 102,
+        "failed": 0
+      },
+      {
+        "file": "TablesPanel.test.tsx",
+        "total": 33,
+        "passed": 33,
+        "failed": 0
+      }
+    ]
+  },
+  "typescriptPassed": true,
+  "eslintPassed": true,
+  "prettierPassed": true,
+  "ui": {
+    "directRemoval": {
+      "before": {
+        "rows": [
+          {
+            "key": "000000000000000010635itensPedido",
+            "text": "02 un.Pizza GTradicional / Moda AlvoradaTeste de sistema\n1ª metade · Tradicional\nRetiradas: Sem cebola, Sem orégano\n2ª metade · Moda Alvorada\nRetiradas: Sem cebola, Sem oréganoR$ 120,00",
+            "top": 261.5
+          },
+          {
+            "key": "000000000000000010636itensPedido",
+            "text": "01 un.Misto QuenteR$ 9,00",
+            "top": 638.5
+          }
+        ],
+        "top": 139.5
+      },
+      "after": {
+        "rows": [
+          {
+            "key": "000000000000000010636itensPedido",
+            "text": "01 un.Misto QuenteR$ 9,00",
+            "top": 261.5
+          }
+        ],
+        "top": 139.5
+      },
+      "noEditDialog": true,
+      "noRemainingDialog": true,
+      "normalMetrics": {
+        "buttons": [
+          {
+            "clientWidth": 119,
+            "font": "17px",
+            "height": 66.75,
+            "padding": "10px 8px",
+            "scrollWidth": 119,
+            "text": "Adicionar itens",
+            "width": 119,
+            "x": 29,
+            "y": 378.5
+          },
+          {
+            "clientWidth": 119,
+            "font": "17px",
+            "height": 66.75,
+            "padding": "10px 8px",
+            "scrollWidth": 119,
+            "text": "Confirmar pedido",
+            "width": 119,
+            "x": 156,
+            "y": 378.5
+          }
+        ],
+        "columns": "119px 119px",
+        "row": {
+          "height": 66.75,
+          "width": 246,
+          "x": 29,
+          "y": 378.5
+        },
+        "viewport": 319
+      }
+    },
+    "openBefore": 3,
+    "openAfter": 3,
+    "preparingBefore": 0,
+    "preparingAfter": 0,
+    "totalBeforeCents": 12900,
+    "totalAfterCents": 900,
+    "historyPreserved": true,
+    "mobile320": {
+      "buttons": [
+        {
+          "clientWidth": 120,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 120,
+          "text": "Adicionar itens",
+          "width": 119.5,
+          "x": 29,
+          "y": 297.09375
+        },
+        {
+          "clientWidth": 120,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 120,
+          "text": "Confirmar pedido",
+          "width": 119.5,
+          "x": 156.5,
+          "y": 297.09375
+        }
+      ],
+      "columns": "119.5px 119.5px",
+      "row": {
+        "height": 70.46875,
+        "width": 247,
+        "x": 29,
+        "y": 297.09375
+      },
+      "viewport": 320
+    },
+    "mobile360": {
+      "buttons": [
+        {
+          "clientWidth": 140,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 140,
+          "text": "Adicionar itens",
+          "width": 139.5,
+          "x": 29,
+          "y": 311.703125
+        },
+        {
+          "clientWidth": 140,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 140,
+          "text": "Confirmar pedido",
+          "width": 139.5,
+          "x": 176.5,
+          "y": 311.703125
+        }
+      ],
+      "columns": "139.5px 139.5px",
+      "row": {
+        "height": 70.46875,
+        "width": 287,
+        "x": 29,
+        "y": 311.703125
+      },
+      "viewport": 360
+    },
+    "tableLarge": {
+      "buttons": [
+        {
+          "clientWidth": 123,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 123,
+          "text": "Adicionar itens",
+          "width": 123,
+          "x": 25,
+          "y": 549.875
+        },
+        {
+          "clientWidth": 123,
+          "font": "18.36px",
+          "height": 70.46875,
+          "padding": "10px 8px",
+          "scrollWidth": 123,
+          "text": "Concluir preparo",
+          "width": 123,
+          "x": 156,
+          "y": 549.875
+        }
+      ],
+      "columns": "123px 123px",
+      "row": {
+        "height": 70.46875,
+        "width": 254,
+        "x": 25,
+        "y": 549.875
+      },
+      "viewport": 319
+    },
+    "desktop": {
+      "buttons": [
+        {
+          "clientWidth": 300,
+          "font": "17px",
+          "height": 44,
+          "padding": "10px 8px",
+          "scrollWidth": 300,
+          "text": "Adicionar itens",
+          "width": 299.5,
+          "x": 329,
+          "y": 554
+        },
+        {
+          "clientWidth": 300,
+          "font": "17px",
+          "height": 44,
+          "padding": "10px 8px",
+          "scrollWidth": 300,
+          "text": "Concluir preparo",
+          "width": 299.5,
+          "x": 636.5,
+          "y": 554
+        }
+      ],
+      "columns": "299.5px 299.5px",
+      "row": {
+        "height": 44,
+        "width": 607,
+        "x": 329,
+        "y": 554
+      },
+      "viewport": 1280
+    }
+  },
+  "scope": [
+    "Balcão",
+    "Mesas/comandas com inclusão e envio nativos",
+    "Atendimento/Cardápio/Delivery",
+    "Encomendas",
+    "demais entradas comerciais autorizadas"
+  ],
+  "preserved": [
+    "Seleção canônica e solicitante obrigatório",
+    "Cancelamento do último item",
+    "Revisão da edição coletiva",
+    "Permissões e autorização pendente",
+    "Histórico e personalizações",
+    "Fingerprint, operationId, erro e retry",
+    "Etapas, conferência e pagamentos",
+    "Texto configurado completo, temas e mínimo de toque"
+  ],
+  "backendChanges": 0,
+  "realBusinessMutations": 0,
+  "codeHashes": {
+    "src/pages/operations/OrderChanges.tsx": "2d2c633f3093ea89d80d30d0d47cb4a4e7f7e22aa1ab56d39c153c6ae8febf37",
+    "src/pages/operations/OrderItemRemovalDialog.tsx": "0f842b73a0b9c7085d86cc52e16fd3bd50bee27d80c338194742530c61e90424",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "d619402e576aac283656ea37c6578ff062990ac10845053b59ec4f89e5318e66",
+    "src/pages/operations/OrderActionsMenu.tsx": "a22e2a06bd334915616299eb8a7fd53bfe2e4dc3f6ec09f5a5b438e6f16fadeb",
+    "src/pages/presencial/TablesPanel.tsx": "28e9aca5cd03c652029911ca2ad7c6955439f413653f439f641059a0225e97c2"
+  },
+  "lan": {
+    "at": "2026-10-30T14:36:01.079Z",
+    "url": "https://padaria.local:5173/?v=502",
+    "address": "192.168.1.165",
+    "certificateValidated": true,
+    "checks": [
+      {
+        "path": "/?v=502",
+        "status": 200,
+        "marker": null,
+        "sha256": "9cf1940371e36ef9102d2cb74f3f36e25f4a50bd7ba37cdf232c7978369122e0"
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "marker": "isRemoval",
+        "sha256": "7d19bef1c506775606445223d1a94c1dace873af50cc49d2ff580151c9b808c0"
+      },
+      {
+        "path": "/src/pages/operations/OrderItemRemovalDialog.tsx",
+        "status": 200,
+        "marker": "Solicitar exclusão",
+        "sha256": "873cf246178f960196407886000d240769693ef65bca226eff13f90e9cc32c1a"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "marker": "nativePrimaryActionHost",
+        "sha256": "33cd0fc8a3db0d2b85feb91169f447fc87b7497a8cac043f38936c059c390cfc"
+      },
+      {
+        "path": "/src/pages/operations/OrderActionsMenu.tsx",
+        "status": 200,
+        "marker": "card.detailsOpen",
+        "sha256": "ee828db056d74e6dea819c79239345f0987278b10a2e7b4cdd3b13df11a821ac"
+      },
+      {
+        "path": "/src/pages/presencial/TablesPanel.tsx",
+        "status": 200,
+        "marker": "placePrimaryAction",
+        "sha256": "51420daa5ab9410c2ed89ab2093a80513a176b6b52b8963cc7bff960dd98cbd0"
+      }
+    ]
+  },
+  "screenshots": [
+    "mobile-apos-exclusao.jpg",
+    "mobile-320-noite-ampliado.jpg",
+    "mobile-360-noite-ampliado.jpg",
+    "mesas-noite-ampliado.jpg",
+    "desktop-encomenda.jpg",
+    "historico-remocao.jpg"
+  ],
+  "preview": {
+    "port": 5217,
+    "path": "/.codex/qa/502-preview.html",
+    "inMemory": true,
+    "hmr": false
+  },
+  "requiredGuard": {
+    "command": "npm run guard:all",
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-direta-502/guard-all.log"
+  }
+}

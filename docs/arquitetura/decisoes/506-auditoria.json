@@ -1,0 +1,184 @@
+{
+  "decision_ids": ["DEC-CATALOGO-506", "DEC-CATALOGO-473", "DEC-CATALOGO-495"],
+  "evidence": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-recebimento-parcial-506",
+  "tests": {
+    "passed": 225,
+    "reports": [
+      {
+        "file": "fields-final.json",
+        "passed": 4,
+        "total": 4,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/ReceiptPaymentFields.test.tsx"
+        ]
+      },
+      {
+        "file": "finance-final.json",
+        "passed": 54,
+        "total": 54,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/finance.test.tsx"
+        ]
+      },
+      {
+        "file": "src_pages_operations_CounterOrderPayment_test_tsx-final.json",
+        "passed": 21,
+        "total": 21,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/CounterOrderPayment.test.tsx"
+        ]
+      },
+      {
+        "file": "order-payment-final.json",
+        "passed": 23,
+        "total": 23,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderPaymentDetails.test.tsx"
+        ]
+      },
+      {
+        "file": "src_pages_operations_OperationalAccountPayment_test_tsx.json",
+        "passed": 5,
+        "total": 5,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OperationalAccountPayment.test.tsx"
+        ]
+      },
+      {
+        "file": "src_pages_operations_DeliveryFinanceAction_test_tsx.json",
+        "passed": 9,
+        "total": 9,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/DeliveryFinanceAction.test.tsx"
+        ]
+      },
+      {
+        "file": "backend-final.json",
+        "passed": 22,
+        "total": 22,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/finance.test.ts"
+        ]
+      },
+      {
+        "file": "src_pages_catalog__components_OrderSummaryCard_test_tsx-final.json",
+        "passed": 87,
+        "total": 87,
+        "suites": [
+          "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderSummaryCard.test.tsx"
+        ]
+      }
+    ]
+  },
+  "baseline": {
+    "initialFileHashesPreserved": true,
+    "recapture": false,
+    "authorizedTestException": {
+      "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+      "before": "8c472393c86155c17f02fd1bae2f34e6d333fb6525f59bad2b79682e7505725f",
+      "authorization": "Autorizar somente esse teste",
+      "baselinePreserved": true,
+      "change": "Mover somente o teste autorizado de protected_files para allowed_files antes de editar as expectativas do CTA."
+    }
+  },
+  "backend": {
+    "target": "http://127.0.0.1:3210",
+    "local": true,
+    "exitCode": 0,
+    "protectedPreserved": [
+      ".env.local",
+      "convex/schema.ts",
+      "convex/_generated/api.d.ts",
+      "convex/_generated/dataModel.d.ts",
+      "convex/_generated/server.d.ts",
+      "convex/_generated/server.js"
+    ],
+    "codegen": false,
+    "businessCommandsExecuted": 0,
+    "backups": ["local-backup-before-retry", "local-backup-after-retry"]
+  },
+  "lan": {
+    "at": "2026-10-30T18:58:22.817Z",
+    "url": "https://padaria.local:5173/?v=506",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=506",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "d393a3c0112469269d3c2d4383bd19c397d07c0b001e6c2677f9964acfa0800d"
+      },
+      {
+        "path": "/src/pages/operations/PaymentControl.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "cd3d72747c3357bfdaacf30485e25949cc996e3eb0a7f0da6423e2d61e45e315"
+      },
+      {
+        "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "bda42a20ea5f47efe38b2dff285d037e20bd8cb79d61c129580ae63bd4b7d815"
+      },
+      {
+        "path": "/src/pages/operations/CounterOrderPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "f0e178763014ec8e42cda13e18db3955849a1b62ad06c70112d957b5c38e4a08"
+      },
+      {
+        "path": "/src/pages/operations/OperationalAccountPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "971e9296471316a30f1559a06438f8206d52d0e47c73c3ace3fcba74650e228f"
+      },
+      {
+        "path": "/src/pages/operations/DeliveryFinanceAction.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "f5afe867acae447f055fa67d057675d340f16e8317143ac4747fade1b7d2e21d"
+      }
+    ]
+  },
+  "commercialTestWrites": 0,
+  "staging": false,
+  "commit": false,
+  "push": false,
+  "validations": {
+    "typescript": true,
+    "eslint": true,
+    "prettier": true,
+    "guardAll": true
+  },
+  "visual": {
+    "balcao": {
+      "totalCents": 6000,
+      "partialCents": 2000,
+      "balanceCents": 4000,
+      "paidAfterSupplement": true,
+      "stage": "Prontos",
+      "count": 1,
+      "nextStage": "Entregues",
+      "nextCount": 0
+    },
+    "mesas": {
+      "viewport": 320,
+      "theme": "night",
+      "scale": "large",
+      "partialCents": 2000,
+      "paidAfterSupplement": true,
+      "paymentSectionCollapsed": true,
+      "headingVisible": true,
+      "stage": "Prontos",
+      "count": 1,
+      "nextStage": "Servidos",
+      "nextCount": 0
+    }
+  }
+}

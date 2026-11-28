@@ -1,0 +1,499 @@
+import { catalogContactFieldClassName } from "../catalog/_components/CatalogContactFields";
+import { useRef, useState } from "react";
+import { useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
+import { Bike } from "lucide-react";
+import type { Id } from "@/convex/_generated/dataModel";
+import { api } from "@/convex/_generated/api";
+import {
+  courierShiftNames,
+  courierShifts,
+  defaultCourierShiftHours,
+  sameCourierShiftHours,
+  validCourierShiftHours,
+  type CourierShift,
+  type CourierShiftHours,
+} from "@/convex/operations/courierShiftHours";
+import { isManagerRole } from "@/convex/auth/rolePermissions";
+import { useOperatorAccess } from "@/auth/sessionCredential";
+import { Button } from "@/components/ui/button";
+import { InlineOrderSection } from "../catalog/_components/InlineOrderSection";
+import { OperationalMenuGroup } from "../dashboard/_components/OperationalMenuSection";
+import {
+  CatalogChoiceMarker,
+  catalogChoiceRowClassName,
+  catalogReadingTextClassName,
+} from "../catalog/_components/CatalogChoicePrimitives";
+import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
+import { useClientRequests, clientRequestId } from "../clientes/clientRequests";
+import { CourierRecurringPeriods } from "./CourierRecurringPeriods";
+
+import {
+  courierAvailable,
+  courierActiveWindow,
+  periodList,
+  periodSave,
+  shiftHoursRead,
+  shiftHoursSave,
+  useCourierMinute,
+  courierPeriodTime,
+  courierPeriodInputValue,
+  courierShiftRange,
+  todayForCourierPeriod,
+  type CourierPeriodApi as Api,
+} from "./courierPeriodApi";
+type Scope = { credential: string; unit: string };
+type ActiveWindow = NonNullable<Api["activeWindow"]["_returnType"]>;
+export function CourierPeriodsControl({
+  scope: { credential, unit },
+  presentation = "inline",
+}: {
+  scope: Scope;
+  presentation?: "inline" | "menu";
+}) {
+  const scope = { credential, unit };
+  const { operator } = useOperatorAccess();
+  const [open, setOpen] = useState(false);
+  if (!isManagerRole(operator?.role)) return null;
+  const form = open && <PeriodWorkspace scope={scope} />;
+  if (presentation === "menu")
+    return (
+      <OperationalMenuGroup title="Entregadores por período" icon={Bike} open={open} onOpenChange={setOpen}>
+        {form}
+      </OperationalMenuGroup>
+    );
+  return (
+    <InlineOrderSection
+      title="Entregadores por período"
+      open={open}
+      onOpenChange={setOpen}
+    >
+      {form}
+    </InlineOrderSection>
+  );
+}
+function PeriodWorkspace({ scope }: { scope: Scope }) {
+  const [frequency, setFrequency] = useState<"once" | "daily" | "weekly">("once");
+  const [configOpen, setConfigOpen] = useState(false);
+  const settings = useQuery(shiftHoursRead, frequency !== "once" ? scope : "skip");
+  return (
+    <div className="space-y-3">
+      <label className="block font-semibold">
+        Frequência
+        <select className={`mt-1 w-full ${catalogContactFieldClassName}`} value={frequency}
+          onChange={event => setFrequency(event.target.value as typeof frequency)}>
+          <option value="once">Uma vez</option><option value="daily">Diária</option><option value="weekly">Semanal</option>
+        </select>
+      </label>
+      {frequency === "once" ? <PeriodForm scope={scope} /> : (
+        <>
+          <CourierRecurringPeriods key={frequency} scope={scope} frequency={frequency} hours={settings?.hours} />
+          <InlineOrderSection title="Configurar horários" open={configOpen} onOpenChange={setConfigOpen}>
+            {configOpen && settings && <ShiftHoursForm scope={scope} settings={settings}
+              onSaved={() => setConfigOpen(false)} />}
+          </InlineOrderSection>
+        </>
+      )}
+    </div>
+  );
+}
+export function AddCouriersToShift({
+  scope,
+  currentCourierId,
+  excluded,
+  onSaved,
+}: {
+  scope: Scope;
+  currentCourierId?: Id<"operators">;
+  excluded: readonly Id<"operators">[];
+  onSaved: () => void;
+}) {
+  const refreshMinute = useCourierMinute();
+  const window = useQuery(courierActiveWindow, { ...scope, currentCourierId, refreshMinute });
+  if (window === undefined) return <p role="status">Carregando turno…</p>;
+  return <PeriodForm scope={scope} initialWindow={window ?? undefined} excluded={excluded} onSaved={onSaved} />;
+}
+
+function PeriodForm({
+  scope,
+  initialWindow,
+  excluded = [],
+  onSaved,
+}: {
+  scope: Scope;
+  initialWindow?: ActiveWindow;
+  excluded?: readonly Id<"operators">[];
+  onSaved?: () => void;
+}) {
+  const minute = useCourierMinute();
+  const current = useQuery(courierAvailable, {
+    ...scope,
+    refreshMinute: minute,
+  });
+  const people = useQuery(api.operations.dispatch.couriers, {
+    ...scope,
+    mode: "atendimento",
+  });
+  const shiftSettings = useQuery(shiftHoursRead, scope);
+  const shiftHours = shiftSettings?.hours ?? defaultCourierShiftHours;
+  const http = useClientRequests(),
+    feedback = useCatalogOperationFeedback();
+  const initialStart = initialWindow ? courierPeriodInputValue(initialWindow.startAt) : "";
+  const [couriers, setCouriers] = useState<Id<"operators">[]>([]),
+    [shift, setShift] = useState<CourierShift | "">(initialWindow?.shift ?? ""),
+    [day, setDay] = useState(() => initialStart.slice(0, 10) || todayForCourierPeriod()),
+    [configOpen, setConfigOpen] = useState(false),
+    [start, setStart] = useState(initialStart),
+    [end, setEnd] = useState(() => initialWindow ? courierPeriodInputValue(initialWindow.endAt) : ""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const pending = useRef<{ intent: string; args: Api["save"]["_args"] } | null>(
+      null,
+    ),
+    locked = useRef(false);
+  const choices = people?.filter((person) => !excluded.includes(person.id)) ?? [];
+  const selected = choices.filter((person) => couriers.includes(person.id)).map((person) => person.id);
+
+  function fillShift(nextShift: CourierShift, nextDay: string) {
+    const range = courierShiftRange(nextDay, shiftHours[nextShift]);
+    setStart(range.start);
+    setEnd(range.end);
+  }
+
+  async function save(cancel?: {
+    _id: Id<"deliveryCourierPeriods">;
+    courierId: Id<"operators">;
+    startAt: number;
+    endAt: number;
+  }) {
+    if (!current || locked.current) return;
+    const values = cancel
+      ? {
+          courierId: cancel.courierId,
+          startAt: cancel.startAt,
+          endAt: cancel.endAt,
+          cancelId: cancel._id,
+        }
+      : {
+          courierId: selected[0],
+          ...(selected.length > 1 ? { additionalCourierIds: selected.slice(1) } : {}),
+          startAt: Date.parse(`${start}:00-04:00`),
+          endAt: Date.parse(`${end}:00-04:00`),
+          ...(shift ? { shift } : {}),
+        };
+    if (
+      !values.courierId ||
+      !Number.isFinite(values.startAt) ||
+      !Number.isFinite(values.endAt) ||
+      values.startAt >= values.endAt
+    ) {
+      setError("Selecione pelo menos um entregador e confira o início e o fim.");
+      return;
+    }
+    const intent = JSON.stringify(values);
+    if (pending.current?.intent !== intent)
+      pending.current = {
+        intent,
+        args: {
+          ...scope,
+          ...values,
+          expectedVersion: current.version,
+          operationId: clientRequestId(),
+        },
+      };
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    feedback.clear();
+    try {
+      await http.mutation(periodSave, pending.current.args);
+      pending.current = null;
+      feedback.show({
+        kind: "success",
+        message: cancel ? "Período removido." : "Período salvo.",
+      });
+      if (!cancel) {
+        setCouriers([]);
+        setShift("");
+        setStart("");
+        setEnd("");
+        onSaved?.();
+      }
+    } catch (e) {
+      if (e instanceof ConvexError && e.data === "dispatch_conflict")
+        pending.current = null;
+      setError(
+        "Não foi possível salvar. Confira os períodos e tente novamente.",
+      );
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <div className={`space-y-3 ${catalogReadingTextClassName}`}>
+      <p>
+        Escolha um período para preencher o horário ou informe início e fim.
+        Com mais de um entregador disponível, escolha no cartão do pedido.
+      </p>
+      <fieldset disabled={busy} className="space-y-3">
+        <fieldset className="min-w-0 space-y-1">
+          <legend className="font-semibold">Entregadores do turno</legend>
+          {people === undefined ? (
+            <p role="status">Carregando entregadores…</p>
+          ) : !choices.length ? (
+            <p>Nenhum entregador habilitado para adicionar.</p>
+          ) : choices.map((person) => {
+            const checked = couriers.includes(person.id);
+            return (
+              <button
+                key={person.id}
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                className={`flex w-full items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
+                onClick={() => setCouriers((current) => current.includes(person.id)
+                  ? current.filter((id) => id !== person.id)
+                  : [...current, person.id])}
+              >
+                <CatalogChoiceMarker active={checked} />
+                {person.name}
+              </button>
+            );
+          })}
+        </fieldset>
+        <label className="block font-semibold">
+          Período
+          <select
+            className={`mt-1 w-full ${catalogContactFieldClassName}`}
+            value={shift}
+            onChange={(event) => {
+              const value = event.target.value as CourierShift | "";
+              setShift(value);
+              if (value) fillShift(value, day);
+            }}
+          >
+            <option value="">Personalizado</option>
+            {courierShifts.map((value) => (
+              <option key={value} value={value} disabled={!shiftSettings}>
+                {courierShiftNames[value]} · {shiftHours[value].start}–{shiftHours[value].end}
+              </option>
+            ))}
+          </select>
+        </label>
+        {shift && (
+          <label className="block font-semibold">
+            Data do período
+            <input
+              type="date"
+              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+              value={day}
+              onChange={(event) => {
+                setDay(event.target.value);
+                fillShift(shift, event.target.value);
+              }}
+            />
+          </label>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block min-w-0 font-semibold">
+            Início
+            <input
+              type="datetime-local"
+              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+              value={start}
+              onChange={(event) => {
+                setStart(event.target.value);
+                if (event.target.value) setDay(event.target.value.slice(0, 10));
+              }}
+            />
+          </label>
+          <label className="block min-w-0 font-semibold">
+            Fim
+            <input
+              type="datetime-local"
+              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+          </label>
+        </div>
+        <Button
+          disabled={!current || !selected.length || !start || !end || busy}
+          onClick={() => void save()}
+        >
+          {busy ? "Salvando…" : "Salvar período"}
+        </Button>
+      </fieldset>
+      {feedback.node}
+      {error && (
+        <p role="alert" className="text-red-700 dark:text-red-300">
+          {error}
+        </p>
+      )}
+      {!onSaved && <InlineOrderSection
+        title="Configurar horários"
+        open={configOpen}
+        onOpenChange={setConfigOpen}
+      >
+        {configOpen && (
+          shiftSettings ? (
+            <ShiftHoursForm
+              scope={scope}
+              settings={shiftSettings}
+              onSaved={() => {
+                setConfigOpen(false);
+                feedback.show({ kind: "success", message: "Horários salvos." });
+              }}
+            />
+          ) : <p role="status">Carregando horários…</p>
+        )}
+      </InlineOrderSection>}
+      {!onSaved && <PeriodsPage
+        scope={scope}
+        busy={busy}
+        onCancel={(row) => void save(row)}
+      />}
+    </div>
+  );
+}
+
+function ShiftHoursForm({
+  scope,
+  settings,
+  onSaved,
+}: {
+  scope: Scope;
+  settings: Api["shiftHours"]["_returnType"];
+  onSaved: () => void;
+}) {
+  const http = useClientRequests();
+  const [draft, setDraft] = useState<typeof settings | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const locked = useRef(false);
+  const edit = draft ?? settings;
+  const valid = validCourierShiftHours(edit.hours);
+  const changed = !sameCourierShiftHours(settings.hours, edit.hours);
+
+  function change(shift: CourierShift | "business", field: keyof CourierShiftHours["morning"], value: string) {
+    const hours = { ...edit.hours[shift], [field]: value };
+    setDraft({
+      ...edit,
+      hours: { ...edit.hours, [shift]: { start: hours.start ?? "", end: hours.end ?? "" } },
+    });
+    setError("");
+  }
+
+  async function save() {
+    if (locked.current || !changed || !valid) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await http.mutation(shiftHoursSave, {
+        ...scope,
+        hours: edit.hours,
+        expectedVersion: edit.version,
+      });
+      onSaved();
+    } catch (e) {
+      if (e instanceof ConvexError && e.data === "dispatch_conflict") {
+        setDraft(null);
+        setError("Os horários mudaram em outra tela. Confira antes de editar novamente.");
+      } else {
+        setError("Não foi possível salvar os horários. Tente novamente.");
+      }
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <fieldset disabled={busy} className="space-y-3">
+      <p>Os horários valem para os próximos períodos. Se o fim for antes do início, o período termina no dia seguinte.</p>
+      {[...courierShifts, "business" as const].map((shift) => {
+        const name = shift === "business" ? "Expediente completo" : courierShiftNames[shift];
+        return (
+        <fieldset key={shift} className="grid min-w-0 grid-cols-2 gap-2">
+          <legend className="font-semibold">{name}</legend>
+          {(["start", "end"] as const).map((field) => (
+            <label key={field} className="min-w-0">
+              {field === "start" ? "Início" : "Fim"}
+              <input
+                type="time"
+                aria-label={`${name} · ${field === "start" ? "Início" : "Fim"}`}
+                className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+                value={edit.hours[shift]?.[field] ?? ""}
+                onChange={(event) => change(shift, field, event.target.value)}
+              />
+            </label>
+          ))}
+        </fieldset>
+      )})}
+      {!valid && <p>Preencha horários de início e fim diferentes para cada período.</p>}
+      {error && <p role="alert">{error}</p>}
+      <Button type="button" disabled={!changed || !valid || busy} onClick={() => void save()}>
+        {busy ? "Salvando…" : "Salvar horários"}
+      </Button>
+    </fieldset>
+  );
+}
+
+function PeriodsPage({
+  scope,
+  busy,
+  onCancel,
+  cursor = null,
+}: {
+  scope: Scope;
+  busy: boolean;
+  onCancel: (row: Api["list"]["_returnType"]["page"][number]) => void;
+  cursor?: string | null;
+}) {
+  const data = useQuery(periodList, {
+      ...scope,
+      paginationOpts: { numItems: 10, cursor },
+    }),
+    [more, setMore] = useState<string | null>(null);
+  if (!data) return <p role="status">Carregando períodos…</p>;
+  return (
+    <>
+      <ul className="space-y-2">
+        {data.page.map((row) => (
+          <li key={row._id} className="rounded-xl border border-border p-3">
+            <p className="font-bold">{row.name}{row.shift && ` · ${courierShiftNames[row.shift]}`}</p>
+            <p>
+              {courierPeriodTime(row.startAt)} → {courierPeriodTime(row.endAt)}
+            </p>
+            {row.cancelled ? (
+              <p>Removido</p>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => onCancel(row)}
+              >
+                Remover período
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {more ? (
+        <PeriodsPage
+          scope={scope}
+          busy={busy}
+          onCancel={onCancel}
+          cursor={more}
+        />
+      ) : !data.isDone ? (
+        <Button variant="outline" onClick={() => setMore(data.continueCursor)}>
+          Mais períodos
+        </Button>
+      ) : null}
+    </>
+  );
+}

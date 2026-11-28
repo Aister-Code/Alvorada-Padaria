@@ -1,0 +1,257 @@
+{
+  "decision": "DEC-CATALOGO-500",
+  "decision_ids": [
+    "DEC-CATALOGO-500",
+    "DEC-CATALOGO-499",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-483"
+  ],
+  "at": "2026-10-30T04:18:56.064Z",
+  "baseline": {
+    "path": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cancelamento-direto-500/baseline.json",
+    "repoPath": ".codex/worktree-baseline.json",
+    "preTask": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cancelamento-direto-500/pre-task.json"
+  },
+  "frontend": {
+    "total": 83,
+    "passed": 83,
+    "failed": 0,
+    "files": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChanges.test.tsx",
+        "total": 70,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderItemRemoval.test.tsx",
+        "total": 6,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderItemRemovalDialog.test.tsx",
+        "total": 7,
+        "status": "passed"
+      }
+    ],
+    "pool": "threads",
+    "initialWorkerStartupFailures": "Processos anteriores com forks não executaram todos os arquivos; não contados no total final."
+  },
+  "typescriptPassed": true,
+  "eslintPassed": true,
+  "prettierPassed": true,
+  "mobileDay": {
+    "buttons": [
+      {
+        "bottom": 63,
+        "disabled": false,
+        "height": 44,
+        "label": "Fechar painel",
+        "pressed": null,
+        "width": 44,
+        "x": 254.1875,
+        "y": 19
+      },
+      {
+        "bottom": 248,
+        "disabled": false,
+        "height": 44,
+        "label": "Cliente",
+        "pressed": "false",
+        "width": 277.390625,
+        "x": 20.796875,
+        "y": 204
+      },
+      {
+        "bottom": 296,
+        "disabled": false,
+        "height": 44,
+        "label": "Estabelecimento",
+        "pressed": "true",
+        "width": 277.390625,
+        "x": 20.796875,
+        "y": 252
+      },
+      {
+        "bottom": 377,
+        "disabled": false,
+        "height": 56,
+        "label": "Cancelar",
+        "pressed": null,
+        "width": 134.6875,
+        "x": 20.796875,
+        "y": 321
+      },
+      {
+        "bottom": 377,
+        "disabled": false,
+        "height": 56,
+        "label": "Confirmar cancelamento",
+        "pressed": null,
+        "width": 134.703125,
+        "x": 163.484375,
+        "y": 321
+      }
+    ],
+    "dialog": {
+      "bottom": 390,
+      "height": 380,
+      "width": 303.390625,
+      "x": 7.796875,
+      "y": 10
+    },
+    "inputs": 0,
+    "overflow": false,
+    "viewport": {
+      "height": 704,
+      "width": 319
+    }
+  },
+  "desktop": {
+    "buttons": [
+      {
+        "bottom": 63,
+        "disabled": false,
+        "height": 44,
+        "label": "Fechar painel",
+        "pressed": null,
+        "width": 44,
+        "x": 839,
+        "y": 19
+      },
+      {
+        "bottom": 248,
+        "disabled": false,
+        "height": 44,
+        "label": "Cliente",
+        "pressed": "false",
+        "width": 486,
+        "x": 397,
+        "y": 204
+      },
+      {
+        "bottom": 296,
+        "disabled": false,
+        "height": 44,
+        "label": "Estabelecimento",
+        "pressed": "true",
+        "width": 486,
+        "x": 397,
+        "y": 252
+      },
+      {
+        "bottom": 365,
+        "disabled": false,
+        "height": 44,
+        "label": "Cancelar",
+        "pressed": null,
+        "width": 239,
+        "x": 397,
+        "y": 321
+      },
+      {
+        "bottom": 365,
+        "disabled": false,
+        "height": 44,
+        "label": "Confirmar cancelamento",
+        "pressed": null,
+        "width": 239,
+        "x": 644,
+        "y": 321
+      }
+    ],
+    "dialog": {
+      "bottom": 378,
+      "height": 368,
+      "width": 512,
+      "x": 384,
+      "y": 10
+    },
+    "inputs": 0,
+    "overflow": false,
+    "viewport": {
+      "height": 720,
+      "width": 1280
+    }
+  },
+  "realMemoryFlow": {
+    "singleCancellationClick": true,
+    "openBefore": 3,
+    "openAfter": 2,
+    "noRemainingDialog": true,
+    "historyRequesterPreserved": true,
+    "flavorsPreserved": true,
+    "removalsPreserved": true,
+    "notePreserved": true,
+    "nightViewport": {
+      "height": 704,
+      "width": 319
+    }
+  },
+  "lan": {
+    "at": "2026-10-30T04:17:44.788Z",
+    "url": "https://padaria.local:5173/?v=500",
+    "address": "192.168.1.165",
+    "certificateValidated": true,
+    "checks": [
+      {
+        "path": "/?v=500",
+        "status": 200,
+        "sha256": "56c8400e5b21d12dfaa881533ae377a9b1b6d30b6780268eaa4d072eaaf3eafc",
+        "markers": {}
+      },
+      {
+        "path": "/src/pages/operations/OrderItemRemovalDialog.tsx",
+        "status": 200,
+        "sha256": "52fd3189676233929667235c3adb23189282fb61834de6c16e9af81bc311cb35",
+        "markers": {
+          "Cancelar este pedido?": true,
+          "Confirmar cancelamento": true,
+          "Solicitar cancelamento": true
+        }
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "sha256": "d70d5fdae9044660e7e742143b7f7fd84b79754a8b4fabf02ca0fb15252b318b",
+        "markers": {
+          "cancellingFromRemoval": true
+        }
+      }
+    ]
+  },
+  "scope": [
+    "OrderChangeEditor compartilhado: Balcão, Mesas/comandas, Delivery/Atendimento/Cardápio, Encomendas e demais entradas autorizadas",
+    "Confirmação canônica do último item, sem ampliar permissões"
+  ],
+  "preserved": [
+    "Cliente/Estabelecimento obrigatórios e seletores canônicos",
+    "Histórico, sabores, retiradas e observação",
+    "Revisão de alterações com outros itens",
+    "Cancelamento integral iniciado por outros comandos",
+    "Fingerprint, operationId, conflito, retry e autorização"
+  ],
+  "backendChanges": 0,
+  "realBusinessMutations": 0,
+  "screenshots": [
+    "mobile-dia-confirmacao.jpg",
+    "mobile-noite-confirmacao.jpg",
+    "desktop-confirmacao.jpg",
+    "mobile-historico.jpg",
+    "mobile-apos-cancelar.jpg"
+  ],
+  "codeHashes": {
+    "src/pages/operations/OrderChanges.tsx": "575c8112dc90694c29b0628cd3eb68e37c87c51ca1ec6d8a2947b72d6dc1cd21",
+    "src/pages/operations/OrderChanges.test.tsx": "997d1b7d8df218a5a1cbc9397a72397607bf148114cd0439617a7364c3b91577",
+    "src/pages/operations/OrderItemRemovalDialog.tsx": "1091c41f910c781ad48f55d1f7cd70c734988480c05c295e8012cbf06ce77013",
+    "src/pages/operations/OrderItemRemovalDialog.test.tsx": "22a2a0d8a73cbd4e1c5953a49184437f55b5b9a80611c27b2ed70e17a09019c1"
+  },
+  "requiredGuard": {
+    "command": "npm run guard:all",
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cancelamento-direto-500/guard-all.log"
+  },
+  "preview": {
+    "port": 5216,
+    "path": "/.codex/qa/500-preview.html",
+    "transport": "Sessão 498 isolada em memória"
+  }
+}

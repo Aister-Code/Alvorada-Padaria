@@ -1,7 +1,31 @@
+const pizzaProductSource = readFileSync(
+  "src/pages/catalog/_components/catalogPizzaProducts.ts",
+  "utf8",
+);
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+const itemActionsSource = readFileSync(
+  "src/pages/catalog/_components/CatalogItemActions.tsx",
+  "utf8",
+);
 const catalogSource = readFileSync("src/pages/catalog/page.tsx", "utf8");
+const catalogSearchFieldSource = readFileSync(
+  "src/pages/catalog/_components/CatalogSearchField.tsx",
+  "utf8",
+);
+const categoryRailSource = readFileSync(
+  "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+  "utf8",
+);
+const searchFieldActionSource = readFileSync(
+  "src/pages/catalog/_components/SearchFieldAction.tsx",
+  "utf8",
+);
+const contactFieldsSource = readFileSync(
+  "src/pages/catalog/_components/CatalogContactFields.tsx",
+  "utf8",
+);
 const productSheetSource = readFileSync(
   "src/pages/catalog/_components/ProductSheet.tsx",
   "utf8",
@@ -20,6 +44,14 @@ const headerBackSource = readFileSync(
 );
 const heroCloseSource = readFileSync(
   "src/pages/catalog/_components/CatalogHeroCloseButton.tsx",
+  "utf8",
+);
+const footerHelpSource = readFileSync(
+  "src/pages/catalog/_components/CatalogFooterHelp.tsx",
+  "utf8",
+);
+const headerCloseSource = readFileSync(
+  "src/pages/catalog/_components/HeaderSurfaceCloseButton.tsx",
   "utf8",
 );
 const choicePrimitivesSource = readFileSync(
@@ -152,21 +184,25 @@ describe("Catalog floating cart and help decision contract", () => {
 
   it("renders one dock surface with separate cart and help actions when cart has items", () => {
     expect(catalogSource).toContain("{visualCartQuantity > 0 && (");
-    expect(catalogSource).toContain("flex h-[48px] w-full overflow-hidden");
-    expect(catalogSource).toContain(
+    expect(itemActionsSource).toContain(
+      "flex min-h-[var(--catalog-bag-height,48px)] w-full overflow-hidden",
+    );
+    expect(itemActionsSource).toContain(
       "border-[#394822]/40 bg-[#4f642e] text-white",
     );
     expect(catalogSource).not.toContain("border-[#e8ded1] bg-[#fffdfa]");
-    expect(catalogSource).toContain(
+    expect(itemActionsSource).toContain(
       'ShoppingBagIcon className="h-[24px] w-[24px] stroke-[1.9]"',
     );
     expect(catalogSource).toContain(
-      "bg-[#f04a2a] px-1 text-[length:var(--catalog-text-tiny)]",
+      "bg-[#f04a2a] px-1 text-[length:var(--catalog-cart-count)]",
     );
     expect(catalogSource).toContain(
       "formatCatalogPublicPrice(visualCartTotal)",
     );
-    expect(catalogSource).toContain("text-white/82");
+    expect(catalogSource).toContain(
+      "font-extrabold tabular-nums leading-tight text-white",
+    );
     const helpTriggerSource = catalogSource.slice(
       catalogSource.indexOf("function CatalogHelpTrigger"),
       catalogSource.indexOf("function CatalogHelpSheet"),
@@ -175,10 +211,14 @@ describe("Catalog floating cart and help decision contract", () => {
     expect(helpTriggerSource).not.toContain("bg-[#5f8f3a]");
     expect(helpTriggerSource).toMatch(/>\s*Ajuda\s*</);
     expect(catalogSource).toContain('aria-hidden="true"');
-    expect(catalogSource).toContain("w-[92px] shrink-0");
+    expect(footerHelpSource).toContain("w-[92px] shrink-0");
+    expect(footerHelpSource).toContain("min-h-11");
+    expect(helpTriggerSource).toContain(
+      "<CatalogFooterHelp placement={placement} onOpen={onOpen} />",
+    );
     expect(catalogSource).not.toContain(">Ver sacola<");
     expect(catalogSource).toContain(
-      "aria-label={`Ver sacola: ${formatCatalogItemCount",
+      "label={`Ver sacola: ${formatCatalogItemCount",
     );
     expect(catalogSource).toContain('aria-label="Abrir ajuda"');
   });
@@ -189,13 +229,11 @@ describe("Catalog floating cart and help decision contract", () => {
       helpIndex,
       catalogSource.indexOf("function CatalogInstallSheet"),
     );
-    const whatsappIndex = catalogSource.indexOf(
-      "const CATALOG_WHATSAPP_HELP_URL",
+    const chatIndex = catalogSource.indexOf("const handleOpenCatalogChat =");
+    const chatEndIndex = catalogSource.indexOf(
+      "const handleVisitorContactSave =",
     );
-    const whatsappBlock = catalogSource.slice(
-      whatsappIndex,
-      whatsappIndex + 240,
-    );
+    const chatBlock = catalogSource.slice(chatIndex, chatEndIndex);
 
     expect(decisionSource).toContain("id: DEC-CATALOGO-173");
     expect(decisionSource).toContain(
@@ -204,12 +242,23 @@ describe("Catalog floating cart and help decision contract", () => {
     expect(helpBlock).toContain("data-catalog-help-sheet");
     expect(helpBlock).toContain("Falar com atendente");
     expect(helpBlock).not.toContain("Atendimento pelo WhatsApp");
-    expect(helpBlock).toContain("TextScaleSelector");
-    expect(helpBlock).toContain("ThemeModeSelector");
-    expect(helpBlock).toContain('aria-label="Aparência"');
-    expect(catalogSource).toContain("https://wa.me/5569992720689?text=");
-    expect(whatsappBlock).not.toContain("customerName");
-    expect(whatsappBlock).not.toContain("visitorContact");
+    expect(helpBlock).toContain("AppearanceControls");
+    expect(helpBlock).toContain("onThemeChange");
+    expect(helpBlock).toContain('aria-label="Aparência e zoom"');
+    expect(decisionSource).toContain("id: DEC-CATALOGO-338");
+    expect(chatIndex).toBeGreaterThan(-1);
+    expect(chatEndIndex).toBeGreaterThan(chatIndex);
+    expect(helpBlock).toContain("onClick={onOpenChat}");
+    expect(catalogSource).toContain("onOpenChat={handleOpenCatalogChat}");
+    expect(catalogSource).toContain("<CustomerChatEntry");
+    expect(catalogSource).toContain("openRequested={chatRequested}");
+    expect(chatBlock).toContain("setHelpOpen(false)");
+    expect(chatBlock).toContain("setChatRequested(true)");
+    expect(chatBlock).not.toContain("window.open");
+    expect(chatBlock).not.toContain("customerName");
+    expect(chatBlock).not.toContain("visitorContact");
+    expect(helpBlock).not.toContain("https://wa.me/");
+    expect(catalogSource).not.toContain("CATALOG_WHATSAPP_HELP_URL");
     expect(decisionSource).toContain("id: DEC-CATALOGO-187");
     expect(decisionSource).toContain(
       "Ajuda persistente e adaptativa aos docks do catalogo",
@@ -294,16 +343,16 @@ describe("Catalog floating cart and help decision contract", () => {
     );
     expect(catalogSource).toContain("!isStandalone");
     expect(catalogSource).toContain(
-      'aria-label="Instalar catálogo neste aparelho"',
+      'aria-label="Instalar cardápio neste aparelho"',
     );
     expect(catalogSource).toContain("installationLabel={installationLabel}");
     expect(catalogSource).toContain("onOpenInstallation");
-    expect(installBlock).toContain("Catálogo instalado neste aparelho.");
-    expect(installBlock).toContain("Instalar catálogo");
+    expect(installBlock).toContain("Cardápio instalado neste aparelho.");
+    expect(installBlock).toContain("Instalar cardápio");
     expect(installBlock).not.toContain("Instalar no celular");
     expect(installBlock).toContain("Ver como instalar");
-    expect(installBlock).toContain("Instale o catálogo");
-    expect(installBlock).not.toContain("Instalar o catálogo?");
+    expect(installBlock).toContain("Instale o cardápio");
+    expect(installBlock).not.toContain("Instalar o cardápio?");
     expect(installBlock).toContain("Peça com mais facilidade pelo celular.");
     expect(installBlock).toContain("manualInstructionsOpen");
     expect(installBlock).toContain("manualInstallSteps.map");
@@ -326,8 +375,8 @@ describe("Catalog floating cart and help decision contract", () => {
       "Clique para instalar Alvorada no celular",
     );
     expect(catalogSource).not.toContain("installationDescription");
-    expect(catalogSource).toContain('? "Catálogo instalado"');
-    expect(catalogSource).toContain(': "Instalar catálogo"');
+    expect(catalogSource).toContain('? "Cardápio instalado"');
+    expect(catalogSource).toContain(': "Instalar cardápio"');
     expect(catalogSource).not.toContain('"Instalar Alvorada"');
     expect(manifestSource).toContain('"name": "Alvorada Padaria"');
     expect(manifestSource).toContain('"short_name": "Alvorada"');
@@ -345,7 +394,9 @@ describe("Catalog floating cart and help decision contract", () => {
     expect(catalogSource).toContain("const formatCatalogItemCount");
     expect(catalogSource).toContain('quantity === 1 ? "item" : "itens"');
     expect(catalogSource).toContain("formatCatalogItemCount(");
-    expect(catalogSource).toContain("visualCartQuantity,");
+    expect(catalogSource).toMatch(
+      /formatCatalogItemCount\(\s*visualCartQuantity[,)]/,
+    );
     expect(catalogSource).toContain(
       "formatCatalogPublicPrice(visualCartTotal)",
     );
@@ -699,7 +750,10 @@ describe("Catalog category menu distribution contract", () => {
       'className="grid h-11 min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-x-0.5"',
     );
     expect(categoryNavBlock).toContain(
-      'className="flex min-w-0 items-center justify-between"',
+      "className={catalogCategoryPrimaryRailClassName}",
+    );
+    expect(categoryNavBlock).toContain(
+      "className={catalogCategorySecondaryRailClassName}",
     );
     expect(categoryNavBlock).not.toContain(
       "const slotCount = showFullSearch ? 5 : 6",
@@ -712,8 +766,20 @@ describe("Catalog category menu distribution contract", () => {
     expect(decisionSource).toContain("id: DEC-CATALOGO-154");
     expect(decisionSource).toContain("Busca focada com fechamento unico por X");
     expect(categoryNavBlock).toContain("{!showFullSearch && (");
+    expect(catalogSearchFieldSource).toContain(
+      '"relative mx-auto mb-1.5 mt-1.5 flex h-11 w-full max-w-[352px] items-center px-1"',
+    );
+    expect(categoryNavBlock).toContain("<CatalogSearchField");
+    expect(categoryNavBlock).toContain("inputRef={searchInputRef}");
+    expect(categoryNavBlock).toContain("value={searchTerm}");
     expect(categoryNavBlock).toContain(
-      'className="relative mx-auto mb-1.5 mt-1.5 flex h-11 w-full max-w-[352px] items-center px-1"',
+      "onValueChange={handleSearchTermChange}",
+    );
+    expect(categoryNavBlock).toContain(
+      "onActivate={activateSearchPressHighlight}",
+    );
+    expect(categoryNavBlock).toContain(
+      "highlighted={isSearchPressHighlighted}",
     );
     expect(catalogSource).toContain("className={`flex-1 px-[7.8px] pt-2 ${");
     expect(catalogSource).not.toContain(
@@ -722,9 +788,11 @@ describe("Catalog category menu distribution contract", () => {
     expect(primaryCategoriesIndex).toBeLessThan(secondaryCategoriesIndex);
     expect(secondaryCategoriesIndex).toBeLessThan(compactSearchIndex);
     expect(compactSearchIndex).toBeLessThan(fullSearchIndex);
-    expect(categoryNavBlock).toContain('aria-label="Fechar busca"');
+    expect(catalogSearchFieldSource).toContain("<SearchFieldAction");
+    expect(searchFieldActionSource).toContain('"Limpar pesquisa"');
+    expect(searchFieldActionSource).toContain('"Fechar pesquisa"');
     expect(categoryNavBlock).toContain(
-      "onClick={clearSearchAndRestoreCategory}",
+      "onClose={clearSearchAndRestoreCategory}",
     );
     expect(categoryNavBlock).not.toContain('ariaLabel="Voltar às categorias"');
     expect(catalogSource).toContain("compactSearchButtonRef");
@@ -734,12 +802,12 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain(
       "!categoryNavRef.current?.contains(event.target as Node)",
     );
-    expect(categoryNavBlock).toContain("pl-10 pr-11");
+    expect(catalogSearchFieldSource).toContain("pl-10 pr-11");
     expect(categoryNavBlock).not.toContain("grid-cols-[28px_minmax(0,1fr)]");
     expect(categoryNavBlock).not.toContain(
       "max-[340px]:grid-cols-[52px_minmax(0,1fr)]",
     );
-    expect(categoryNavBlock).not.toContain("overflow-x-auto");
+    expect(categoryRailSource).toContain("overflow-x-auto");
     expect(categoryNavBlock).not.toContain("scroll-smooth");
     expect(categoryNavBlock).not.toContain('aria-label="Limpar busca"');
     expect(categoryNavBlock).not.toContain("onClick={clearSearchTerm}");
@@ -783,7 +851,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).not.toContain("catalogDaypartCategoryOrder");
     expect(catalogSource).not.toContain("getCategorySlotsForDaypart");
   });
-  it("keeps four primary categories and an icon-only expander without horizontal scrolling", () => {
+  it("keeps frozen priorities with horizontal categories and the icon-only expander", () => {
     const primaryGridIndex = catalogSource.indexOf(
       "data-category-primary-grid",
     );
@@ -797,9 +865,9 @@ describe("Catalog category menu distribution contract", () => {
       'data-category-search-visual="compact"',
     );
 
-    expect(decisionSource).toContain("id: DEC-CATALOGO-152");
+    expect(decisionSource).toContain("id: DEC-CATALOGO-522");
     expect(decisionSource).toContain(
-      "Navegacao de categorias em duas linhas sem rolagem horizontal",
+      "Rolagem horizontal compartilhada no catalogo e seletor",
     );
     expect(primaryGridIndex).toBeGreaterThan(-1);
     expect(sequentialExpanderIndex).toBeGreaterThan(-1);
@@ -808,12 +876,22 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("grid-cols-[minmax(0,1fr)_40px]");
     expect(catalogSource).toContain("data-category-primary-options");
     expect(catalogSource).not.toContain("data-category-search-fixed");
-    expect(catalogSource).not.toContain("data-category-scroll-rail");
+    expect(catalogSource).toContain('data-category-scroll-rail="primary"');
+    expect(catalogSource).toContain('data-category-scroll-rail="secondary"');
     expect(catalogSource).not.toContain('{expanded ? "Menos" : "Mais"}');
     expect(catalogSource).not.toContain("data-category-expander-fixed");
-    expect(catalogSource).toContain("}, [activeCatalogKey, showFullSearch]);");
-    expect(catalogSource).not.toContain(
-      "}, [activeCatalogKey, categoriesExpanded, showFullSearch]);",
+    expect(catalogSource).toContain(
+      "const primaryCategoryRail = useCatalogCategoryRail({",
+    );
+    expect(catalogSource).toContain(
+      "const secondaryCategoryRail = useCatalogCategoryRail({",
+    );
+    expect(catalogSource).toMatch(
+      /categoriesExpanded\s*\?\s*primaryCategorySlots\s*:\s*orderedCategorySlots/,
+    );
+    expect(categoryRailSource).not.toContain("scrollIntoView");
+    expect(categoryRailSource).toContain(
+      'rail.scrollTo({ left, behavior: "auto" })',
     );
   });
 
@@ -1167,7 +1245,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("navigator.share");
     expect(catalogSource).toContain("navigator.clipboard.writeText");
     expect(catalogSource).toContain(
-      'toast.success("Mensagem do cardápio copiada")',
+      'showSuccess("Mensagem do cardápio copiada")',
     );
     expect(catalogSource).toContain('aria-label="Compartilhar cardápio"');
     expect(catalogSource).toContain(
@@ -1186,7 +1264,7 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(catalogSource).toContain("py-[2px]");
     expect(catalogSource).toContain(
-      'aria-label="Voltar ao início do catálogo"',
+      'aria-label="Voltar ao início do cardápio"',
     );
     expect(catalogSource).toContain("pageScrollRef.current?.scrollTo");
     expect(catalogSource).not.toContain('toggleHeaderSurface("rail"');
@@ -1202,14 +1280,14 @@ describe("Catalog category menu distribution contract", () => {
       "alvorada-wordmark-horizontal-v1-dark.png",
     );
     expect(catalogSource).not.toContain("-translate-y-[64%]");
-    expect(catalogSource).toContain("MoonIcon");
-    expect(catalogSource).toContain("SunIcon");
+    expect(catalogSource).toContain("AppearanceControls");
+    expect(catalogSource).toContain("onThemeChange");
     expect(catalogSource).toContain(': "Identificar cliente"');
     expect(catalogSource).toContain("border border-[#f7c6a8]/65");
     expect(catalogSource).not.toContain("menuButtonRef");
     expect(catalogSource).toContain("showHeaderInstallAction");
     expect(catalogSource).toContain(
-      'aria-label="Instalar catálogo neste aparelho"',
+      'aria-label="Instalar cardápio neste aparelho"',
     );
     expect(catalogSource).not.toContain("{!customerDisplayName && (");
     expect(catalogSource).not.toContain("<ClockIcon");
@@ -1270,33 +1348,34 @@ describe("Catalog category menu distribution contract", () => {
       "function CatalogHeaderFunctioningPanel",
     );
     const panelTitleIndex = catalogSource.indexOf("function PopoverTitle");
-    const closeButtonIndex = catalogSource.indexOf(
-      "function HeaderSurfaceCloseButton",
-    );
+    const panelTitleEndIndex = catalogSource.indexOf("function SectionLabel");
     const functionBlock = catalogSource.slice(
       functionPanelIndex,
       catalogSource.indexOf("function ThemeModeSelector"),
     );
     const panelTitleBlock = catalogSource.slice(
       panelTitleIndex,
-      closeButtonIndex,
-    );
-    const closeButtonBlock = catalogSource.slice(
-      closeButtonIndex,
-      catalogSource.indexOf("function CustomerParticipationArea"),
+      panelTitleEndIndex,
     );
 
     expect(functionPanelIndex).toBeGreaterThan(-1);
     expect(panelTitleIndex).toBeGreaterThan(functionPanelIndex);
-    expect(closeButtonIndex).toBeGreaterThan(panelTitleIndex);
-    expect(catalogSource).toContain("function HeaderSurfaceCloseButton");
-    expect(closeButtonBlock).toContain('aria-label="Fechar painel"');
-    expect(closeButtonBlock).toContain(
-      "relative -mr-1 -mt-0.5 h-7 w-7 shrink-0",
+    expect(panelTitleEndIndex).toBeGreaterThan(panelTitleIndex);
+    expect(catalogSource).toContain(
+      'import { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton"',
     );
-    expect(closeButtonBlock).toContain("flex h-11 w-11");
-    expect(closeButtonBlock).toContain('XIcon className="h-4 w-4"');
-    expect(closeButtonBlock).toContain("focus-visible:ring-2");
+    expect(catalogSource).toContain(
+      'export { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton"',
+    );
+    expect(headerCloseSource).toContain(
+      "export function HeaderSurfaceCloseButton",
+    );
+    expect(headerCloseSource).toContain('ariaLabel = "Fechar painel"');
+    expect(headerCloseSource).toContain("aria-label={ariaLabel}");
+    expect(headerCloseSource).toContain("onClick={onClose}");
+    expect(headerCloseSource).toContain('variant="contextual"');
+    expect(headerCloseSource).toContain("flex size-11 shrink-0");
+    expect(headerCloseSource).toContain('XIcon className="size-5" aria-hidden="true"');
     expect(functionBlock).toContain("onClose: (force?: boolean) => void");
     expect(functionBlock).toContain(
       '<PopoverTitle title="Funcionamento" onClose={() => onClose()} />',
@@ -1345,8 +1424,8 @@ describe("Catalog category menu distribution contract", () => {
     expect(functionBlock).not.toContain('aria-label="Modo"');
     expect(functionBlock).not.toContain("ThemeModeSelector");
     expect(helpBlock).not.toContain("Atendimento e preferências do cardápio");
-    expect(helpBlock).toContain("TextScaleSelector");
-    expect(helpBlock).toContain("ThemeModeSelector");
+    expect(helpBlock).toContain("AppearanceControls");
+    expect(helpBlock).toContain("onThemeChange");
     expect(helpBlock).not.toContain("Funcionamento");
     expect(catalogSource).toContain('compact: "aa"');
     expect(catalogSource).toContain('normal: "Aa"');
@@ -1489,9 +1568,7 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(headerBackSource).toContain("h-11 w-11");
     expect(headerBackSource).toContain('"h-5 w-5 stroke-[2.35]"');
-    expect(headerBackSource).toContain("border-[#cbd3ba]");
-    expect(headerBackSource).toContain("bg-[#eef1e7]");
-    expect(headerBackSource).toContain("text-[#4f642e]");
+    expect(headerBackSource).toContain('${contextualControlClassName}');
     expect(headerBackSource).toContain("group-active:scale-[0.96]");
     expect(catalogSource).toContain("grid-cols-[44px_minmax(0,1fr)_44px]");
     expect(catalogSource).toContain('surface === "promotions"');
@@ -1530,8 +1607,8 @@ describe("Catalog category menu distribution contract", () => {
 
     expect(decisionSource).toContain("id: DEC-CATALOGO-183");
     expect(decisionSource).toContain("Hierarquia editorial limpa em Promocoes");
-    expect(catalogSource).toContain(
-      'surface === "promotions"\n                    ? "text-[length:var(--catalog-text-lg)] font-bold"',
+    expect(catalogSource).toMatch(
+      /surface === "promotions"\s*\? "text-\[length:var\(--catalog-text-lg\)\] font-bold"/,
     );
     expect(promotionsPanel).not.toContain("SparklesIcon");
     expect(promotionsPanel).not.toContain("CheckIcon");
@@ -1551,9 +1628,7 @@ describe("Catalog category menu distribution contract", () => {
     const textScaleIndex = catalogSource.indexOf("function TextScaleSelector");
     const customerPanelIndex = catalogSource.indexOf("function CustomerPanel");
     const panelTitleIndex = catalogSource.indexOf("function PopoverTitle");
-    const closeButtonIndex = catalogSource.indexOf(
-      "function HeaderSurfaceCloseButton",
-    );
+    const panelTitleEndIndex = catalogSource.indexOf("function SectionLabel");
     const memberAreaIndex = catalogSource.indexOf(
       "function CustomerParticipationArea",
     );
@@ -1572,7 +1647,7 @@ describe("Catalog category menu distribution contract", () => {
     );
     const panelTitleBlock = catalogSource.slice(
       panelTitleIndex,
-      closeButtonIndex,
+      panelTitleEndIndex,
     );
     const memberAreaBlock = catalogSource.slice(
       memberAreaIndex,
@@ -1587,7 +1662,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("function SectionLabel");
     expect(catalogSource).toContain("function PrimaryInfo");
     expect(catalogSource).toContain("function SecondaryInfo");
-    expect(catalogSource).toContain("function FieldLabel");
+    expect(catalogSource).toContain("AppearanceControls");
     expect(catalogSource).toContain("function OptionPill");
     expect(catalogSource).toContain("function ActionRow");
     expect(catalogSource).toContain("function CanonicalChevron");
@@ -1598,7 +1673,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(functionBlock).toContain("Confira a programação do dia");
     expect(functionBlock).not.toContain("Horário divulgado para cada data");
     expect(functionBlock).toMatch(
-      /<SecondaryInfo as="dt">\s*Segunda a quinta\s*<\/SecondaryInfo>/,
+      /<SecondaryInfo as="dt"(?: className={scheduleInfoClass})?>\s*Segunda a quinta\s*<\/SecondaryInfo>/,
     );
     expect(functionBlock).toContain(
       "text-[length:var(--catalog-text-body)] font-extrabold",
@@ -1607,12 +1682,12 @@ describe("Catalog category menu distribution contract", () => {
     expect(panelTitleBlock).toContain(
       "text-[length:var(--catalog-text-body)] leading-snug",
     );
-    expect(helpBlock).toContain("<FieldLabel>Texto</FieldLabel>");
-    expect(helpBlock).toContain("<FieldLabel>Aparência</FieldLabel>");
-    expect(helpBlock).toContain("grid-cols-[40px_minmax(0,1fr)_auto]");
+    expect(helpBlock).toContain("onTextScaleChange");
+    expect(helpBlock).toContain("AppearanceControls");
+    expect(helpBlock).toContain("interfaceScale={textScale");
     expect(helpBlock).toContain("min-h-14");
-    expect(helpBlock).toContain("TextScaleSelector");
-    expect(helpBlock).toContain("ThemeModeSelector");
+    expect(helpBlock).toContain("AppearanceControls");
+    expect(helpBlock).toContain("onThemeChange");
     expect(themeModeBlock).toContain("<OptionPill");
     expect(themeModeBlock).toContain("lightSurface = false");
     expect(textScaleBlock).toContain("<OptionPill");
@@ -1645,9 +1720,12 @@ describe("Catalog category menu distribution contract", () => {
       "text-[length:var(--catalog-text-xs)] font-bold",
     );
     expect(catalogSource).toContain("w-[min(18rem,calc(100vw-15.6px))]");
-    expect(catalogSource).toContain("w-[min(306px,calc(100vw-12px))]");
+    expect(catalogSource).toContain("w-[min(360px,calc(100vw-12px))]");
     expect(functionBlock).toContain(
-      "text-right text-[length:var(--catalog-text-body)] font-semibold leading-snug",
+      "${scheduleInfoClass} text-right font-semibold leading-snug",
+    );
+    expect(functionBlock).toContain(
+      'const scheduleInfoClass = "whitespace-nowrap"',
     );
     expect(functionBlock).not.toContain(
       "whitespace-nowrap text-right text-[12px] font-semibold",
@@ -1769,13 +1847,15 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("saved = saveVisitorContact(");
     expect(visitorBlock).toContain('title={editing ? "Editar dados" : "Olá!"}');
     expect(visitorBlock).toContain("Informe seu nome e celular.");
-    expect(visitorBlock).toContain("Celular");
+    expect(contactFieldsSource).toContain("Celular");
     expect(visitorBlock).not.toContain("autoFocus");
-    expect(visitorBlock).toContain('htmlFor="catalog-customer-name"');
-    expect(visitorBlock).toContain('id="catalog-customer-phone"');
-    expect(visitorBlock).toContain('type="tel"');
-    expect(visitorBlock).toContain('inputMode="tel"');
-    expect(visitorBlock).toContain('autoComplete="tel"');
+    expect(visitorBlock).toContain("<CatalogContactFields");
+    expect(visitorBlock).toContain('idPrefix="catalog-customer"');
+    expect(contactFieldsSource).toContain("htmlFor={`${idPrefix}-name`}");
+    expect(contactFieldsSource).toContain("id={`${idPrefix}-phone`}");
+    expect(contactFieldsSource).toContain('type="tel"');
+    expect(contactFieldsSource).toContain('inputMode="tel"');
+    expect(contactFieldsSource).toContain('autoComplete="tel"');
     expect(visitorBlock).toContain("Fique por dentro das promoções.");
     expect(visitorBlock).toContain("Salvar");
     expect(visitorBlock).toContain("Agora não");
@@ -1858,7 +1938,10 @@ describe("Catalog category menu distribution contract", () => {
     expect(compactSearchIndex).toBeGreaterThan(-1);
     expect(compactSearchIndex).toBeGreaterThan(secondaryCategoriesIndex);
     expect(compactSearchTouchIndex).toBeGreaterThan(-1);
-    expect(catalogSource).toContain('placeholder="Buscar produto ou sabor..."');
+    expect(catalogSearchFieldSource).toContain(
+      'placeholder = "Buscar produto ou sabor..."',
+    );
+    expect(catalogSearchFieldSource).toContain("placeholder={placeholder}");
     expect(catalogSource).toContain(
       "flex h-10 w-10 items-center justify-center justify-self-end",
     );
@@ -1903,9 +1986,9 @@ describe("Catalog category menu distribution contract", () => {
   });
 
   it("recognizes manager-marked pizza products before falling back to name or technical options", () => {
-    const pizzaDetectionBlock = catalogSource.slice(
-      catalogSource.indexOf("const isManagerPizzaProductType"),
-      catalogSource.indexOf("const getFallbackPizzaFlavors"),
+    const pizzaDetectionBlock = pizzaProductSource.slice(
+      pizzaProductSource.indexOf("const isManagerPizzaProductType"),
+      pizzaProductSource.indexOf("const getFallbackPizzaFlavors"),
     );
 
     expect(decisionSource).toContain("id: DEC-CATALOGO-100");
@@ -2143,7 +2226,7 @@ describe("Catalog category menu distribution contract", () => {
       /"--catalog-product-description-leading":\s*"calc\(18px \* var\(--catalog-text-scale\)\)"/,
     );
     expect(scaleBlock).toContain(
-      '"--catalog-product-price": "calc(16px * var(--catalog-text-scale))"',
+      '"--catalog-product-price": "calc(18px * var(--catalog-text-scale))"',
     );
     expect(scaleBlock).not.toContain("--catalog-product-badge");
     expect(pizzaFlavorBlock).toContain(
@@ -2175,7 +2258,7 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(pizzaFlavorBlock).toContain("formatCatalogPublicPrice(minPrice)");
     expect(pizzaFlavorBlock).toContain(
-      "dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none",
+      "dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none",
     );
     expect(pizzaFlavorBlock).toContain(
       'className="mt-1 flex min-h-[74px] items-stretch gap-1.5"',
@@ -2189,7 +2272,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(pizzaFlavorBlock).toContain(
       "text-[11px] font-semibold leading-[11px]",
     );
-    expect(pizzaFlavorBlock).toContain(
+    expect(pizzaFlavorBlock).not.toContain(
       "max-[360px]:text-[15px] max-[330px]:text-[14px]",
     );
     expect(pizzaFlavorBlock).toContain("leading-[1.08]");
@@ -2213,7 +2296,7 @@ describe("Catalog category menu distribution contract", () => {
       'className="mt-1 flex min-h-[74px] items-stretch gap-1.5"',
     );
     expect(twoFlavorsBlock).toContain(
-      "dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none",
+      "dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none",
     );
     expect(twoFlavorsBlock).toContain(
       'className="grid h-8 grid-cols-[minmax(0,1fr)_auto] items-end gap-1.5"',
@@ -2224,7 +2307,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(twoFlavorsBlock).toContain(
       "text-[11px] font-semibold leading-[11px]",
     );
-    expect(twoFlavorsBlock).toContain(
+    expect(twoFlavorsBlock).not.toContain(
       "max-[360px]:text-[15px] max-[330px]:text-[14px]",
     );
     expect(twoFlavorsBlock).toContain("leading-[1.08]");
@@ -2284,9 +2367,9 @@ describe("Catalog category menu distribution contract", () => {
       "col-start-1 flex h-8 min-w-0 flex-col justify-end overflow-visible",
     );
     expect(productCardBlock).toContain(
-      "flex min-w-0 flex-nowrap items-baseline gap-x-1 overflow-visible",
+      "flex min-w-0 flex-wrap items-baseline gap-x-1 overflow-visible",
     );
-    expect(productCardBlock).toContain(
+    expect(productCardBlock).not.toContain(
       "max-[360px]:text-[15px] max-[330px]:text-[14px]",
     );
     expect(productCardBlock).toContain("leading-[1.08]");
@@ -2315,7 +2398,7 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(productCardBlock).toContain("getProductPublicPriceUnit(product)");
     expect(productCardBlock).toContain(
-      "dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none",
+      "dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none",
     );
     expect(productCardBlock).toContain(
       "formatCatalogPublicPrice(displayPrice)",
@@ -2389,9 +2472,15 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).not.toContain("Finalizar pedido");
     expect(catalogSource).not.toContain("Confirmar pedido");
     expect(catalogSource).toContain("CatalogOpeningVisual");
-    expect(catalogSource).toContain(
-      "Frete grátis em pedidos acima de R$ 60,00",
+    expect(decisionSource).toContain("id: DEC-CATALOGO-228");
+    expect(catalogSource).toMatch(
+      /const catalogTopAnnouncement: CatalogAnnouncementConfig = \{\s*id: "frete-gratis-60",\s*enabled: false,/,
     );
+    expect(catalogSource).toMatch(
+      /id: "frete-gratis-60",\s*title: "Frete grátis",\s*description: "Em pedidos acima de R\$ 60,00",\s*state: "available",\s*published: false,/,
+    );
+    expect(catalogSource).toContain("if (!announcement.enabled) return false;");
+    expect(catalogSource).toContain("(promotion) => promotion.published");
     expect(catalogSource).toContain("type CatalogAnnouncementDismissPolicy");
     expect(catalogSource).toContain("const catalogTopAnnouncement");
     expect(catalogSource).toContain('dismissPolicy: "next_access"');
@@ -2471,10 +2560,9 @@ describe("Catalog category menu distribution contract", () => {
       "images.unsplash.com/photo-1509440159596",
     );
     expect(catalogSource).toContain("VisualBagSheet");
-    expect(catalogSource).toContain(
-      "Fechar pedido · {formatCatalogPublicPrice(total)}",
-    );
-    expect(catalogSource).toContain("Trash2Icon");
+    expect(catalogSource).toContain("formatCatalogPublicPrice(total)");
+    expect(itemActionsSource).toContain("Trash2Icon");
+    expect(catalogSource).toContain("CatalogItemRemove");
     expect(catalogSource).toContain("Editar");
   });
 
@@ -2486,8 +2574,8 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(catalogSource).toContain("item.product.cartObservation &&");
     expect(catalogSource).toContain("Observação");
-    expect(catalogSource).toContain(
-      "normalizeText(item.product.cartObservation)",
+    expect(catalogSource).toMatch(
+      /normalizeText\(\s*item\.product\.cartObservation\s*,?\s*\)/,
     );
     expect(catalogSource).toContain("hasReviewDetails && (");
   });
@@ -2528,9 +2616,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("Retiradas:");
     expect(catalogSource).toContain("aria-expanded={detailsExpanded}");
     expect(catalogSource).toContain("flex-1 space-y-2 overflow-y-auto");
-    expect(catalogSource).toContain(
-      "Fechar pedido · {formatCatalogPublicPrice(total)}",
-    );
+    expect(catalogSource).toContain("formatCatalogPublicPrice(total)");
   });
 
   it("uses a single Retiradas label for standalone removal groups in the bag", () => {
@@ -2617,18 +2703,37 @@ describe("Catalog category menu distribution contract", () => {
     expect(decisionSource).toContain(
       "Back contextual e salvamento seguro na edicao de produtos",
     );
-    expect(productSheetSource).toContain(
-      'from "./HeaderSurfaceBackButton.tsx"',
-    );
+    expect(productSheetSource).toContain('from "./CatalogPanelHeader"');
     expect(productSheetSource).toContain("isEditing?: boolean");
     expect(productSheetSource).toContain("cartProductSelection?:");
-    expect(productSheetSource).toContain(
-      "getProductEditTitle(product, Boolean(pizzaConfiguration))",
+    expect(productSheetSource).toMatch(
+      /getProductEditTitle\(\s*product,\s*Boolean\(pizzaConfiguration\),?\s*\)/,
     );
     expect(productSheetSource).toContain("Voltar para a sacola");
-    expect(productSheetSource).toContain("grid-cols-[44px_minmax(0,1fr)_44px]");
+    expect(
+      readFileSync(
+        "src/pages/catalog/_components/CatalogPanelHeader.tsx",
+        "utf8",
+      ),
+    ).toContain("grid-cols-[44px_minmax(0,1fr)_44px]");
     expect(productSheetSource).toContain("{!isEditing && (");
-    expect(productSheetSource).toContain('? "Salvar alterações"');
+    expect(productSheetSource).toContain(
+      'editActionLabel = "Salvar alterações"',
+    );
+    const editActionIndex = productSheetSource.indexOf(") : isEditing ? (");
+    const editActionEndIndex = productSheetSource.indexOf(
+      "</Button>",
+      editActionIndex,
+    );
+    expect(editActionIndex).toBeGreaterThan(-1);
+    expect(editActionEndIndex).toBeGreaterThan(editActionIndex);
+    const editActionBlock = productSheetSource.slice(
+      editActionIndex,
+      editActionEndIndex,
+    );
+    expect(editActionBlock).toContain("<CatalogActionLabel label={editActionLabel} />");
+    expect(editActionBlock).toContain("{formatSheetPrice(total)}");
+    expect(productSheetSource).toContain("onSave?.(configuredProduct, qty)");
     expect(catalogSource).toContain("const [editingProductKey");
     expect(catalogSource).toContain("handleSaveProductEdit");
     expect(catalogSource).toContain("if (returnToBag) setVisualBagOpen(true)");
@@ -2643,8 +2748,7 @@ describe("Catalog category menu distribution contract", () => {
       'className="relative h-11 w-11 shrink-0"',
     );
     expect(headerBackSource).toContain("absolute inset-0 flex h-11 w-11");
-    expect(headerBackSource).toContain("border-[#cbd3ba] bg-[#eef1e7]");
-    expect(headerBackSource).toContain("text-[#4f642e]");
+    expect(headerBackSource).toContain('${contextualControlClassName}');
     expect(headerBackSource).not.toContain("relative h-7 w-7 shrink-0");
   });
 
@@ -2705,9 +2809,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(productSheetSource).toContain("getSheetPriceUnit");
     expect(productSheetSource).toContain('return "/kg"');
     expect(productSheetSource).toContain('return "/100g"');
-    expect(productSheetSource).toContain(
-      "Incluir · ${formatSheetPrice(total)}",
-    );
+    expect(productSheetSource).toContain('<CatalogActionLabel label="Incluir ·" />');
     expect(productSheetSource).toContain("fixed inset-0 z-40 bg-black/65");
     expect(productSheetSource).toContain(
       "h-[42dvh] min-h-[184px] max-h-[255px]",
@@ -2717,12 +2819,8 @@ describe("Catalog category menu distribution contract", () => {
     );
     expect(productSheetSource).not.toContain("Ajuda pelo WhatsApp");
     expect(productSheetSource).not.toContain("MessageCircleIcon");
-    expect(productSheetSource).toContain(
-      "h-10 min-h-10 min-w-0 flex-1 rounded-none bg-[#f04a2a]",
-    );
-    expect(productSheetSource).toContain(
-      "overflow-hidden rounded-full bg-[#f04a2a]",
-    );
+    expect(productSheetSource).toContain("catalogPrimaryActionClassName");
+    expect(productSheetSource).toContain("<CatalogActionBar");
     expect(productSheetSource).not.toContain(
       'ShoppingBagIcon className="h-4 w-4 shrink-0"',
     );
@@ -2752,7 +2850,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain("visualCartQuantity === 0 &&");
     expect(catalogSource).toContain("hasCatalogScrolled &&");
     expect(catalogSource).toContain(
-      'visualCartQuantity > 0 ? "pb-24" : "pb-28"',
+      "pb-[calc(var(--catalog-bag-height)+env(safe-area-inset-bottom)+3rem)]",
     );
     expect(catalogSource).toContain(
       "bottom-[calc(env(safe-area-inset-bottom)+1.35rem)]",
@@ -2760,11 +2858,13 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain(
       '`[data-catalog-bottom-dock="${surface}"]`',
     );
-    expect(catalogSource).toContain('placement="dockIcon"');
+    expect(catalogSource).not.toContain("<CatalogHelpButton");
+    expect(catalogSource).toContain('placement="contextual"');
+    expect(catalogSource).toContain("CatalogContextualHelpContext.Provider");
     expect(catalogSource).toContain('placement="dock"');
     expect(catalogSource).not.toContain("viewportBottom - activeDock.top + 10");
     expect(productSheetSource).toContain("helpControl?: ReactNode");
-    expect(productSheetSource).toContain("{helpControl}");
+    expect(productSheetSource).toContain("helpControl={helpControl}");
     expect(catalogSource).toContain(
       "catalogViewportMetrics.keyboardInset > 96",
     );
@@ -2774,36 +2874,16 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain('aria-label="Abrir ajuda"');
   });
 
-  it("keeps Help at the far right and visually attached to eligible primary actions", () => {
-    expect(decisionSource).toContain("id: DEC-CATALOGO-188");
-    expect(decisionSource).toContain("id: DEC-CATALOGO-189");
-    expect(decisionSource).toContain(
-      "Ajuda no extremo direito e integrada ao CTA do rodape",
+  it("preserves integrated Help and removes only duplicate header controls", () => {
+    expect(decisionSource).toContain("id: DEC-CATALOGO-327");
+    expect(catalogSource).toContain("<CatalogPanelHeader");
+    expect(catalogSource).toContain("<CatalogActionBar");
+    const productFooter = productSheetSource.slice(
+      productSheetSource.indexOf('data-catalog-bottom-dock="product"'),
     );
-    expect(decisionSource).toContain(
-      "Ajuda textual integrada pela cor do botao mestre",
-    );
-    expect(productSheetSource).toContain("data-catalog-dock-action-group");
-    expect(catalogSource).toContain("data-catalog-dock-action-group");
-
-    const productActionGroup = productSheetSource.slice(
-      productSheetSource.indexOf("data-catalog-dock-action-group"),
-      productSheetSource.indexOf("data-catalog-dock-action-group") + 3800,
-    );
-    expect(productActionGroup.indexOf("<Button")).toBeLessThan(
-      productActionGroup.indexOf("{helpControl &&"),
-    );
-    expect(productActionGroup).toContain("catalogDockDividerClassName");
-    expect(productActionGroup).not.toContain("bg-[#5f8f3a]");
-
-    const bagActionGroup = catalogSource.slice(
-      catalogSource.lastIndexOf("data-catalog-dock-action-group"),
-      catalogSource.lastIndexOf("data-catalog-dock-action-group") + 1800,
-    );
-    expect(bagActionGroup).toContain("overflow-hidden rounded-[14px]");
-    expect(bagActionGroup).toContain("catalogDockDividerClassName");
-    expect(bagActionGroup).not.toContain("bg-[#4f642e]");
-    expect(bagActionGroup).not.toContain("items-stretch gap-2");
+    expect(productFooter).toContain("catalogPrimaryActionClassName");
+    expect(productFooter).toContain("helpControl={footerHelpControl}");
+    expect(heroCloseSource).toContain("{helpControl}");
   });
 
   it("keeps closed scheduling preview explicit and isolated from runtime orders", () => {
@@ -2880,12 +2960,8 @@ describe("Catalog category menu distribution contract", () => {
     expect(catalogSource).toContain(
       'Share2Icon className="h-5 w-5 stroke-[1.9] min-[390px]:h-[21px] min-[390px]:w-[21px]"',
     );
-    expect(catalogSource).toContain(
-      'MoonIcon className="h-[18px] w-[18px] stroke-[1.9]"',
-    );
-    expect(catalogSource).toContain(
-      'SunIcon className="h-[18px] w-[18px] stroke-[1.9]"',
-    );
+    expect(catalogSource).toContain("AppearanceControls");
+    expect(catalogSource).toContain("onThemeChange");
     expect(catalogSource).toContain(
       'className="h-5 w-5 stroke-[1.9] min-[390px]:h-[22px] min-[390px]:w-[22px]"',
     );
@@ -2923,7 +2999,7 @@ describe("Catalog category menu distribution contract", () => {
     expect(decisionSource).toContain(
       "Acoes ampliadas e separacao premium no cabecalho",
     );
-    const brandIndex = catalogSource.indexOf("Voltar ao início do catálogo");
+    const brandIndex = catalogSource.indexOf("Voltar ao início do cardápio");
     const leftGroupIndex = catalogSource.indexOf(
       "flex min-w-0 items-center gap-2",
     );
@@ -2941,7 +3017,7 @@ describe("Catalog category menu distribution contract", () => {
       'aria-label="Compartilhar cardápio"',
     );
     const installIndex = actionsBlock.indexOf(
-      "Instalar catálogo neste aparelho",
+      "Instalar cardápio neste aparelho",
     );
     const visitorLoginIndex = actionsBlock.indexOf("Identificar cliente");
     const customerIndex = actionsBlock.indexOf("Abrir Área de Membros de");
@@ -3025,6 +3101,6 @@ describe("Catalog category menu distribution contract", () => {
     expect(productSheetSource).toContain("<CatalogHeroCloseButton");
     expect(productSheetSource).toContain('ariaLabel="Fechar ficha do produto"');
     expect(productSheetSource).not.toContain("bg-black/38");
-    expect(productSheetSource).toContain("<HeaderSurfaceBackButton");
+    expect(productSheetSource).toContain("<CatalogPanelHeader");
   });
 });

@@ -1,8 +1,25 @@
+import { isValidSaleQuantity, saleTotalCents } from "../catalog/saleQuantity";
+import {
+  orderTotalsWithDelivery,
+  storedDeliveryCents,
+} from "../operations/orderDeliveryFees";
+import { isOpenOrderDraft } from "./orderDraft";
+import { hasReceivedDeliveryProblems } from "../operations/receivedDelivery";
+import {
+  legacyScope,
+  authorizeLegacy,
+  scopedLegacyOrder,
+  scopedLegacyItem,
+  assertLegacyWorkflow,
+  legacyOrderSummary,
+} from "./legacyAccess";
 import { mutation, query } from "../_generated/server";
 import { v } from "convex/values";
 import { ConvexError } from "convex/values";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel.d.ts";
+import { authorize } from "./presencialUtils";
+import { enqueuePresencialItems } from "./presencialPreparation";
 import {
   buildCatalogCartItemSnapshot,
   calculatePizzaPrice,
@@ -127,8 +144,14 @@ async function recalcularTotais(
     .filter((i) => i.statusEntidade === "ativo")
     .reduce((acc, i) => acc + i.subtotal, 0);
   const desconto = pedido.desconto ?? 0;
-  const totalLiquido = Math.max(0, totalBruto - desconto);
-  await ctx.db.patch(pedidoId, { totalBruto, totalLiquido });
+  await ctx.db.patch(
+    pedidoId,
+    orderTotalsWithDelivery(
+      Math.round(totalBruto * 100),
+      Math.round(desconto * 100),
+      storedDeliveryCents(pedido),
+    ),
+  );
 }
 
 type CatalogSelections = {
@@ -242,7 +265,7 @@ async function resolverConfiguracaoPizza(
   return config?.active ? config : null;
 }
 
-async function resolverSnapshotCatalogo(
+export async function resolverSnapshotCatalogo(
   ctx: MutationCtx,
   args: {
     pedidoId: Id<"pedidos">;
@@ -252,14 +275,14 @@ async function resolverSnapshotCatalogo(
     selections: CatalogSelections;
   },
 ) {
-  if (!Number.isInteger(args.quantidade) || args.quantidade < 1) {
+  const produto = await ctx.db.get(args.produtoId);
+  if (!isValidSaleQuantity(args.quantidade, produto?.saleUnit)) {
     throw new ConvexError({
       message: "Quantidade deve ser maior que zero",
       code: "BAD_REQUEST",
     });
   }
 
-  const produto = await ctx.db.get(args.produtoId);
   if (!produto)
     throw new ConvexError({
       message: "Produto nao encontrado",
@@ -537,7 +560,11 @@ async function resolverSnapshotCatalogo(
   );
   const upgradeTotal = upgrade?.price ?? 0;
   const itemTotal =
-    (resolvedUnitPrice + complementsTotal + upgradeTotal) * args.quantidade;
+    saleTotalCents(
+      Math.round((resolvedUnitPrice + complementsTotal + upgradeTotal) * 100),
+      args.quantidade,
+      produto.saleUnit,
+    ) / 100;
   assertSameNumber(itemTotal, args.selections.clientItemTotal, "BAD_REQUEST");
 
   const now = new Date().toISOString();
@@ -556,6 +583,7 @@ async function resolverSnapshotCatalogo(
     productionSectorSnapshot: produto.productionSector,
     documentVersion: produto.documentVersion,
     quantity: args.quantidade,
+    ...(produto.saleUnit ? { saleUnit: produto.saleUnit } : {}),
     selectedOption: selectedOption
       ? {
           optionId: selectedOption._id,
@@ -617,10 +645,10 @@ async function resolverSnapshotCatalogo(
 
 export const criarPedido = mutation({
   args: {
-    unit: v.string(),
+    ...legacyScope,
     canalOrigem: v.string(),
     modalidadeAtendimento: v.string(),
-    operadorAberturaId: v.id("operators"),
+    operadorAberturaId: v.optional(v.id("operators")),
     clienteId: v.optional(v.id("clientes")),
     clienteNomeSnapshot: v.optional(v.string()),
     clienteNomeImpressaoSnapshot: v.optional(v.string()),
@@ -635,19 +663,25 @@ export const criarPedido = mutation({
     ctx,
     args,
   ): Promise<{ pedidoId: Id<"pedidos">; numero: string }> => {
-    const operadorNome = await resolverOperadorNome(
-      ctx,
-      args.operadorAberturaId,
-    );
+    const actor = await authorizeLegacy(ctx, args, args.operadorAberturaId);
+    const operadorNome = actor.name;
+    if (args.clienteId) {
+      const client = await ctx.db.get(args.clienteId);
+      if (!client || client.unit !== args.unit)
+        throw new ConvexError("client_forbidden");
+    }
     const numero = await gerarNumeroPedido(ctx, args.unit);
     const pedidoId = await ctx.db.insert("pedidos", {
       numero,
       unit: args.unit,
       canalOrigem: args.canalOrigem,
       modalidadeAtendimento: args.modalidadeAtendimento,
+      ...(args.unit === "matriz" && args.modalidadeAtendimento === "delivery"
+        ? { deliveryFeeRequired: true }
+        : {}),
       status: "aberto",
       statusEntidade: "ativo",
-      operadorAberturaId: args.operadorAberturaId,
+      operadorAberturaId: actor._id,
       operadorAberturaNomeSnapshot: operadorNome,
       clienteId: args.clienteId,
       clienteNomeSnapshot: args.clienteNomeSnapshot,
@@ -667,7 +701,7 @@ export const criarPedido = mutation({
       unit: args.unit,
       tipo: "pedido_criado",
       categoria: "operacional",
-      operadorId: args.operadorAberturaId,
+      operadorId: actor._id,
       operadorNomeSnapshot: operadorNome,
     });
     return { pedidoId, numero };
@@ -676,8 +710,9 @@ export const criarPedido = mutation({
 
 export const adicionarItem = mutation({
   args: {
+    ...legacyScope,
     pedidoId: v.id("pedidos"),
-    operadorId: v.id("operators"),
+    operadorId: v.optional(v.id("operators")),
     produtoId: v.id("products"),
     quantidade: v.number(),
     observacaoItem: v.optional(v.string()),
@@ -693,13 +728,15 @@ export const adicionarItem = mutation({
     ),
     catalogSelections: v.optional(catalogSelectionValidator),
   },
-  handler: async (ctx, args): Promise<Id<"itensPedido">> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
+  handler: async (ctx, input): Promise<Id<"itensPedido">> => {
+    const actor = await authorizeLegacy(ctx, input, input.operadorId);
+    const args = { ...input, operadorId: actor._id };
+    const scopedOrder = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, scopedOrder);
+    const pedido = scopedOrder;
+    if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+    if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+      throw new ConvexError("change_authorization_required");
     if (pedido.status !== "aberto" && pedido.status !== "reaberto")
       throw new ConvexError({
         message: "Pedido não está aberto para edição",
@@ -717,7 +754,7 @@ export const adicionarItem = mutation({
         code: "BAD_REQUEST",
       });
     const categoria = await ctx.db.get(produto.categoryId);
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+    const operadorNome = actor.name;
     let precoProdutoSnapshot: number;
     let subtotal: number;
     let catalogSnapshot: Doc<"itensPedido">["catalogSnapshot"] | undefined;
@@ -778,228 +815,372 @@ export const adicionarItem = mutation({
   },
 });
 
-export const removerItem = mutation({
-  args: { itemId: v.id("itensPedido"), operadorId: v.id("operators") },
-  handler: async (ctx, args): Promise<void> => {
-    const item = await ctx.db.get(args.itemId);
-    if (!item)
-      throw new ConvexError({
-        message: "Item não encontrado",
-        code: "NOT_FOUND",
-      });
-    const pedido = await ctx.db.get(item.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (pedido.status !== "aberto" && pedido.status !== "reaberto")
-      throw new ConvexError({
-        message: "Pedido não está aberto para edição",
-        code: "BAD_REQUEST",
-      });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
-    await ctx.db.patch(args.itemId, { statusEntidade: "cancelado" });
-    await recalcularTotais(ctx, item.pedidoId);
-    await registrarEvento(ctx, {
-      pedidoId: item.pedidoId,
-      unit: pedido.unit,
-      tipo: "item_removido",
-      categoria: "operacional",
-      operadorId: args.operadorId,
-      operadorNomeSnapshot: operadorNome,
-      payload: { itemId: args.itemId, produto: item.nomeProdutoSnapshot },
+export async function removeOrderItem(
+  ctx: MutationCtx,
+  args: { itemId: Id<"itensPedido">; operadorId: Id<"operators"> },
+): Promise<void> {
+  const item = await ctx.db.get(args.itemId);
+  if (!item)
+    throw new ConvexError({
+      message: "Item não encontrado",
+      code: "NOT_FOUND",
     });
+  const pedido = await ctx.db.get(item.pedidoId);
+  if (!pedido)
+    throw new ConvexError({
+      message: "Pedido não encontrado",
+      code: "NOT_FOUND",
+    });
+  if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+  if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+    throw new ConvexError("change_authorization_required");
+  if (pedido.status !== "aberto" && pedido.status !== "reaberto")
+    throw new ConvexError({
+      message: "Pedido não está aberto para edição",
+      code: "BAD_REQUEST",
+    });
+  const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+  await ctx.db.patch(args.itemId, { statusEntidade: "cancelado" });
+  await recalcularTotais(ctx, item.pedidoId);
+  await registrarEvento(ctx, {
+    pedidoId: item.pedidoId,
+    unit: pedido.unit,
+    tipo: "item_removido",
+    categoria: "operacional",
+    operadorId: args.operadorId,
+    operadorNomeSnapshot: operadorNome,
+    payload: { itemId: args.itemId, produto: item.nomeProdutoSnapshot },
+  });
+}
+
+export const removerItem = mutation({
+  args: {
+    ...legacyScope,
+    itemId: v.id("itensPedido"),
+    operadorId: v.optional(v.id("operators")),
+  },
+  handler: async (ctx, args) => {
+    const actor = await authorizeLegacy(ctx, args, args.operadorId);
+    const order = await scopedLegacyItem(ctx, args.unit, args.itemId);
+    await assertLegacyWorkflow(ctx, order);
+    return removeOrderItem(ctx, { ...args, operadorId: actor._id });
   },
 });
 
-export const confirmarPedido = mutation({
-  args: { pedidoId: v.id("pedidos"), operadorId: v.id("operators") },
-  handler: async (ctx, args): Promise<void> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (pedido.status !== "aberto")
-      throw new ConvexError({
-        message: "Apenas pedidos abertos podem ser confirmados",
-        code: "BAD_REQUEST",
-      });
-    const itens = await ctx.db
-      .query("itensPedido")
-      .withIndex("by_pedido", (q) => q.eq("pedidoId", args.pedidoId))
-      .collect();
-    if (itens.filter((i) => i.statusEntidade === "ativo").length === 0)
-      throw new ConvexError({
-        message: "Pedido sem itens ativos",
-        code: "BAD_REQUEST",
-      });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
-    await ctx.db.patch(args.pedidoId, { status: "enviado_producao" });
-    await registrarEvento(ctx, {
-      pedidoId: args.pedidoId,
-      unit: pedido.unit,
-      tipo: "pedido_enviado_producao",
-      categoria: "operacional",
-      operadorId: args.operadorId,
-      operadorNomeSnapshot: operadorNome,
+export async function confirmOpenOrder(
+  ctx: MutationCtx,
+  args: {
+    pedidoId: Id<"pedidos">;
+    operadorId: Id<"operators">;
+    credential?: string;
+  },
+): Promise<void> {
+  const pedido = await ctx.db.get(args.pedidoId);
+  if (!pedido)
+    throw new ConvexError({
+      message: "Pedido não encontrado",
+      code: "NOT_FOUND",
     });
+  if (
+    pedido.deliveryFeeRequired &&
+    pedido.modalidadeAtendimento === "delivery" &&
+    !pedido.fulfillmentAdjustment
+  )
+    throw new ConvexError("change_address_required");
+  if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+  if (pedido.unit === "matriz" && pedido.modalidadeAtendimento === "delivery" && !pedido.encomenda &&
+      await hasReceivedDeliveryProblems(ctx, pedido.unit, { kind: "presencial", pedidoId: pedido._id }))
+    throw new ConvexError("received_delivery_pending");
+  if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+    throw new ConvexError("change_authorization_required");
+  if (
+    args.credential &&
+    ((["balcao", "garcom"].includes(pedido.canalOrigem) &&
+      ["consumo_local", "retirada", "mesa"].includes(
+        pedido.modalidadeAtendimento,
+      )) ||
+      (pedido.unit === "matriz" && pedido.modalidadeAtendimento === "delivery"))
+  ) {
+    const actor = await authorize(ctx, {
+      credential: args.credential,
+      unit: pedido.unit,
+    });
+    if (actor._id !== args.operadorId)
+      throw new ConvexError("client_forbidden");
+    const selected = (
+      await ctx.db
+        .query("itensPedido")
+        .withIndex("by_pedido", (q) => q.eq("pedidoId", pedido._id))
+        .collect()
+    ).filter((item) => item.statusEntidade === "ativo");
+    if (
+      selected.length &&
+      selected.every((item) => item.presencialSentAt !== undefined)
+    )
+      return;
+    if (pedido.status !== "aberto") throw new ConvexError("mesas_closed");
+    await enqueuePresencialItems(
+      ctx,
+      pedido,
+      actor,
+      selected.map((item) => item._id),
+    );
+    return;
+  }
+  if (pedido.status !== "aberto")
+    throw new ConvexError({
+      message: "Apenas pedidos abertos podem ser confirmados",
+      code: "BAD_REQUEST",
+    });
+  const itens = await ctx.db
+    .query("itensPedido")
+    .withIndex("by_pedido", (q) => q.eq("pedidoId", args.pedidoId))
+    .collect();
+  if (itens.filter((i) => i.statusEntidade === "ativo").length === 0)
+    throw new ConvexError({
+      message: "Pedido sem itens ativos",
+      code: "BAD_REQUEST",
+    });
+  const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+  await ctx.db.patch(args.pedidoId, { status: "enviado_producao" });
+  await registrarEvento(ctx, {
+    pedidoId: args.pedidoId,
+    unit: pedido.unit,
+    tipo: "pedido_enviado_producao",
+    categoria: "operacional",
+    operadorId: args.operadorId,
+    operadorNomeSnapshot: operadorNome,
+  });
+}
+
+export const confirmarPedido = mutation({
+  args: {
+    ...legacyScope,
+    pedidoId: v.id("pedidos"),
+    operadorId: v.optional(v.id("operators")),
+  },
+  handler: async (ctx, args) => {
+    const actor = await authorizeLegacy(ctx, args, args.operadorId);
+    const order = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, order, true);
+    return confirmOpenOrder(ctx, { ...args, operadorId: actor._id });
   },
 });
+
+export async function cancelOrder(
+  ctx: MutationCtx,
+  args: {
+    pedidoId: Id<"pedidos">;
+    operadorId: Id<"operators">;
+    motivoCancelamento: string;
+  },
+): Promise<void> {
+  const pedido = await ctx.db.get(args.pedidoId);
+  if (!pedido)
+    throw new ConvexError({
+      message: "Pedido não encontrado",
+      code: "NOT_FOUND",
+    });
+  if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+  if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+    throw new ConvexError("change_authorization_required");
+  if (
+    pedido.unit === "matriz" &&
+    (pedido.adjustmentCancelled ||
+      !["aberto", "reaberto"].includes(pedido.status))
+  )
+    throw new ConvexError("change_authorization_required");
+  if (pedido.status === "pago" || pedido.status === "cancelado")
+    throw new ConvexError({
+      message: "Pedido não pode ser cancelado neste estado",
+      code: "BAD_REQUEST",
+    });
+  const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+  const agora = new Date().toISOString();
+  await ctx.db.patch(args.pedidoId, {
+    status: "cancelado",
+    statusEntidade: "cancelado",
+    operadorCancelamentoId: args.operadorId,
+    operadorCancelamentoNomeSnapshot: operadorNome,
+    motivoCancelamento: args.motivoCancelamento,
+    dataCancelamento: agora,
+  });
+  await registrarEvento(ctx, {
+    pedidoId: args.pedidoId,
+    unit: pedido.unit,
+    tipo: "pedido_cancelado",
+    categoria: "financeiro",
+    operadorId: args.operadorId,
+    operadorNomeSnapshot: operadorNome,
+    payload: { motivo: args.motivoCancelamento },
+  });
+}
 
 export const cancelarPedido = mutation({
   args: {
+    ...legacyScope,
     pedidoId: v.id("pedidos"),
-    operadorId: v.id("operators"),
+    operadorId: v.optional(v.id("operators")),
     motivoCancelamento: v.string(),
   },
-  handler: async (ctx, args): Promise<void> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (pedido.status === "pago" || pedido.status === "cancelado")
-      throw new ConvexError({
-        message: "Pedido não pode ser cancelado neste estado",
-        code: "BAD_REQUEST",
-      });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
-    const agora = new Date().toISOString();
-    await ctx.db.patch(args.pedidoId, {
-      status: "cancelado",
-      statusEntidade: "cancelado",
-      operadorCancelamentoId: args.operadorId,
-      operadorCancelamentoNomeSnapshot: operadorNome,
-      motivoCancelamento: args.motivoCancelamento,
-      dataCancelamento: agora,
-    });
-    await registrarEvento(ctx, {
-      pedidoId: args.pedidoId,
-      unit: pedido.unit,
-      tipo: "pedido_cancelado",
-      categoria: "financeiro",
-      operadorId: args.operadorId,
-      operadorNomeSnapshot: operadorNome,
-      payload: { motivo: args.motivoCancelamento },
-    });
+  handler: async (ctx, args) => {
+    const actor = await authorizeLegacy(ctx, args, args.operadorId);
+    const order = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, order);
+    if (!["aberto", "enviado_producao"].includes(order.status))
+      await authorizeLegacy(ctx, args, args.operadorId, true);
+    return cancelOrder(ctx, { ...args, operadorId: actor._id });
   },
 });
 
+export async function changeItemQuantity(
+  ctx: MutationCtx,
+  args: {
+    itemId: Id<"itensPedido">;
+    operadorId: Id<"operators">;
+    novaQuantidade: number;
+  },
+): Promise<void> {
+  const item = await ctx.db.get(args.itemId);
+  if (!item)
+    throw new ConvexError({
+      message: "Item não encontrado",
+      code: "NOT_FOUND",
+    });
+  if (item.statusEntidade !== "ativo")
+    throw new ConvexError({
+      message: "Item não está ativo",
+      code: "BAD_REQUEST",
+    });
+  const pedido = await ctx.db.get(item.pedidoId);
+  if (!pedido)
+    throw new ConvexError({
+      message: "Pedido não encontrado",
+      code: "NOT_FOUND",
+    });
+  if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+  if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+    throw new ConvexError("change_authorization_required");
+  if (pedido.status !== "aberto" && pedido.status !== "reaberto")
+    throw new ConvexError({
+      message: "Pedido não está aberto para edição",
+      code: "BAD_REQUEST",
+    });
+  const saleUnit =
+    item.configurationSnapshot?.saleUnit ?? item.catalogSnapshot?.saleUnit;
+  if (!isValidSaleQuantity(args.novaQuantidade, saleUnit))
+    throw new ConvexError("bag_invalid_quantity");
+  const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+  let novoSubtotal: number;
+  let catalogSnapshot = item.catalogSnapshot;
+  if (item.configurationSnapshot) {
+    novoSubtotal =
+      saleTotalCents(
+        item.configurationSnapshot.unitCents,
+        args.novaQuantidade,
+        saleUnit,
+      ) / 100;
+  } else if (
+    catalogSnapshot?.itemTotal !== undefined &&
+    catalogSnapshot.quantity > 0
+  ) {
+    const totalUnitarioSnapshot =
+      (catalogSnapshot.unitPrice ?? item.precoProdutoSnapshot) +
+      (catalogSnapshot.complements ?? []).reduce(
+        (sum, part) => sum + (part.unitPrice ?? 0) * part.quantity,
+        0,
+      ) +
+      (catalogSnapshot.upgrade?.price ?? 0);
+    novoSubtotal =
+      saleTotalCents(
+        Math.round(totalUnitarioSnapshot * 100),
+        args.novaQuantidade,
+        saleUnit,
+      ) / 100;
+    catalogSnapshot = {
+      ...catalogSnapshot,
+      quantity: args.novaQuantidade,
+      itemTotal: novoSubtotal,
+      updatedAt: new Date().toISOString(),
+    };
+  } else {
+    const totalAdicionais = (item.adicionais ?? []).reduce(
+      (acc, a) => acc + a.precoSnapshot * a.quantidade,
+      0,
+    );
+    novoSubtotal =
+      item.precoProdutoSnapshot * args.novaQuantidade + totalAdicionais;
+  }
+  await ctx.db.patch(args.itemId, {
+    quantidade: args.novaQuantidade,
+    subtotal: novoSubtotal,
+    catalogSnapshot,
+    configurationSnapshot: item.configurationSnapshot
+      ? {
+          ...item.configurationSnapshot,
+          quantity: args.novaQuantidade,
+          totalCents: saleTotalCents(
+            item.configurationSnapshot.unitCents,
+            args.novaQuantidade,
+            saleUnit,
+          ),
+        }
+      : undefined,
+  });
+  await recalcularTotais(ctx, item.pedidoId);
+  await registrarEvento(ctx, {
+    pedidoId: item.pedidoId,
+    unit: pedido.unit,
+    tipo: "item_alterado",
+    categoria: "operacional",
+    operadorId: args.operadorId,
+    operadorNomeSnapshot: operadorNome,
+    payload: {
+      itemId: args.itemId,
+      produto: item.nomeProdutoSnapshot,
+      quantidadeAnterior: item.quantidade,
+      novaQuantidade: args.novaQuantidade,
+    },
+  });
+}
+
 export const atualizarQuantidadeItem = mutation({
   args: {
+    ...legacyScope,
     itemId: v.id("itensPedido"),
-    operadorId: v.id("operators"),
+    operadorId: v.optional(v.id("operators")),
     novaQuantidade: v.number(),
   },
-  handler: async (ctx, args): Promise<void> => {
-    if (args.novaQuantidade < 1)
-      throw new ConvexError({
-        message: "Quantidade deve ser maior que zero",
-        code: "BAD_REQUEST",
-      });
-    const item = await ctx.db.get(args.itemId);
-    if (!item)
-      throw new ConvexError({
-        message: "Item não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (item.statusEntidade !== "ativo")
-      throw new ConvexError({
-        message: "Item não está ativo",
-        code: "BAD_REQUEST",
-      });
-    const pedido = await ctx.db.get(item.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (pedido.status !== "aberto" && pedido.status !== "reaberto")
-      throw new ConvexError({
-        message: "Pedido não está aberto para edição",
-        code: "BAD_REQUEST",
-      });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
-    let novoSubtotal: number;
-    let catalogSnapshot = item.catalogSnapshot;
-    if (
-      catalogSnapshot?.itemTotal !== undefined &&
-      catalogSnapshot.quantity > 0
-    ) {
-      const totalUnitarioSnapshot =
-        catalogSnapshot.itemTotal / catalogSnapshot.quantity;
-      novoSubtotal = totalUnitarioSnapshot * args.novaQuantidade;
-      catalogSnapshot = {
-        ...catalogSnapshot,
-        quantity: args.novaQuantidade,
-        itemTotal: novoSubtotal,
-        updatedAt: new Date().toISOString(),
-      };
-    } else {
-      const totalAdicionais = (item.adicionais ?? []).reduce(
-        (acc, a) => acc + a.precoSnapshot * a.quantidade,
-        0,
-      );
-      novoSubtotal =
-        item.precoProdutoSnapshot * args.novaQuantidade + totalAdicionais;
-    }
-    await ctx.db.patch(args.itemId, {
-      quantidade: args.novaQuantidade,
-      subtotal: novoSubtotal,
-      catalogSnapshot,
-    });
-    await recalcularTotais(ctx, item.pedidoId);
-    await registrarEvento(ctx, {
-      pedidoId: item.pedidoId,
-      unit: pedido.unit,
-      tipo: "item_alterado",
-      categoria: "operacional",
-      operadorId: args.operadorId,
-      operadorNomeSnapshot: operadorNome,
-      payload: {
-        itemId: args.itemId,
-        produto: item.nomeProdutoSnapshot,
-        quantidadeAnterior: item.quantidade,
-        novaQuantidade: args.novaQuantidade,
-      },
-    });
+  handler: async (ctx, args) => {
+    const actor = await authorizeLegacy(ctx, args, args.operadorId);
+    const order = await scopedLegacyItem(ctx, args.unit, args.itemId);
+    await assertLegacyWorkflow(ctx, order);
+    return changeItemQuantity(ctx, { ...args, operadorId: actor._id });
   },
 });
 
 export const reabrirPedido = mutation({
   args: {
+    ...legacyScope,
     pedidoId: v.id("pedidos"),
-    operadorId: v.id("operators"),
+    operadorId: v.optional(v.id("operators")),
     motivoReabertura: v.string(),
   },
-  handler: async (ctx, args): Promise<void> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
+  handler: async (ctx, input): Promise<void> => {
+    const actor = await authorizeLegacy(ctx, input, input.operadorId, true);
+    const args = { ...input, operadorId: actor._id };
+    const scopedOrder = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, scopedOrder);
+    const pedido = scopedOrder;
+    if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+    if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+      throw new ConvexError("change_authorization_required");
     if (pedido.status !== "cancelado")
       throw new ConvexError({
         message: "Apenas pedidos cancelados podem ser reabertos",
         code: "BAD_REQUEST",
       });
-    const operador = await ctx.db.get(args.operadorId);
-    if (!operador)
-      throw new ConvexError({
-        message: "Operador não encontrado",
-        code: "NOT_FOUND",
-      });
-    if (operador.role !== "gerente" && operador.role !== "superadmin")
-      throw new ConvexError({
-        message: "Apenas gerentes podem reabrir pedidos",
-        code: "FORBIDDEN",
-      });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+    const operadorNome = actor.name;
     await ctx.db.patch(args.pedidoId, {
       status: "aberto",
       statusEntidade: "ativo",
@@ -1025,36 +1206,38 @@ export const reabrirPedido = mutation({
 
 export const marcarEntregue = mutation({
   args: {
+    ...legacyScope,
     pedidoId: v.id("pedidos"),
-    operadorId: v.id("operators"),
+    operadorId: v.optional(v.id("operators")),
     forcar: v.optional(v.boolean()),
   },
-  handler: async (ctx, args): Promise<void> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
+  handler: async (ctx, input): Promise<void> => {
+    const actor = await authorizeLegacy(
+      ctx,
+      input,
+      input.operadorId,
+      Boolean(input.forcar),
+    );
+    const args = { ...input, operadorId: actor._id };
+    const scopedOrder = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, scopedOrder);
+    if (
+      scopedOrder.unit === "matriz" &&
+      scopedOrder.modalidadeAtendimento === "delivery"
+    )
+      throw new ConvexError("dispatch_unavailable");
+    const pedido = scopedOrder;
+    if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+    if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+      throw new ConvexError("change_authorization_required");
     const statusPermitidos = ["pronto"];
-    if (args.forcar) {
-      const operador = await ctx.db.get(args.operadorId);
-      if (
-        !operador ||
-        (operador.role !== "gerente" && operador.role !== "superadmin")
-      )
-        throw new ConvexError({
-          message: "Apenas gerentes podem forçar entrega",
-          code: "FORBIDDEN",
-        });
-      statusPermitidos.push("em_producao", "enviado_producao");
-    }
+    if (args.forcar) statusPermitidos.push("em_producao", "enviado_producao");
     if (!statusPermitidos.includes(pedido.status))
       throw new ConvexError({
         message: `Pedido no status "${pedido.status}" não pode ser marcado como entregue`,
         code: "BAD_REQUEST",
       });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+    const operadorNome = actor.name;
     const itensAtivos = await ctx.db
       .query("itensPedido")
       .withIndex("by_pedido", (q) => q.eq("pedidoId", args.pedidoId))
@@ -1081,14 +1264,25 @@ export const marcarEntregue = mutation({
 });
 
 export const avancarStatus = mutation({
-  args: { pedidoId: v.id("pedidos"), operadorId: v.id("operators") },
-  handler: async (ctx, args): Promise<{ novoStatus: string }> => {
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido)
-      throw new ConvexError({
-        message: "Pedido não encontrado",
-        code: "NOT_FOUND",
-      });
+  args: {
+    ...legacyScope,
+    pedidoId: v.id("pedidos"),
+    operadorId: v.optional(v.id("operators")),
+  },
+  handler: async (ctx, input): Promise<{ novoStatus: string }> => {
+    const actor = await authorizeLegacy(ctx, input, input.operadorId, false);
+    const args = { ...input, operadorId: actor._id };
+    const scopedOrder = await scopedLegacyOrder(ctx, args.unit, args.pedidoId);
+    await assertLegacyWorkflow(ctx, scopedOrder);
+    if (
+      scopedOrder.unit === "matriz" &&
+      scopedOrder.modalidadeAtendimento === "delivery"
+    )
+      throw new ConvexError("dispatch_unavailable");
+    const pedido = scopedOrder;
+    if (pedido.presencialComandaId) throw new ConvexError("mesas_registered");
+    if (pedido.unit === "matriz" && pedido.adjustmentCancelled)
+      throw new ConvexError("change_authorization_required");
     const maquinaEstados: Record<string, string> = {
       enviado_producao: "em_producao",
       em_producao: "pronto",
@@ -1100,7 +1294,7 @@ export const avancarStatus = mutation({
         message: `Pedido no status "${pedido.status}" não pode avançar`,
         code: "BAD_REQUEST",
       });
-    const operadorNome = await resolverOperadorNome(ctx, args.operadorId);
+    const operadorNome = actor.name;
     if (novoStatus === "entregue") {
       await ctx.db.patch(args.pedidoId, {
         status: novoStatus,
@@ -1125,8 +1319,11 @@ export const avancarStatus = mutation({
 });
 
 export const listarPedidosEmAndamento = query({
-  args: { unit: v.string() },
+  args: {
+    ...legacyScope,
+  },
   handler: async (ctx, args) => {
+    await authorizeLegacy(ctx, args);
     const statusFila = [
       "enviado_producao",
       "em_producao",
@@ -1146,28 +1343,42 @@ export const listarPedidosEmAndamento = query({
     );
     return resultados
       .flat()
-      .sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura));
+      .sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura))
+      .map(legacyOrderSummary);
   },
 });
 
 export const listarPedidosAbertos = query({
-  args: { unit: v.string() },
+  args: {
+    ...legacyScope,
+  },
   handler: async (ctx, args) => {
-    return await ctx.db
+    await authorizeLegacy(ctx, args);
+    const orders = [];
+    for await (const order of ctx.db
       .query("pedidos")
       .withIndex("by_unit_status", (q) =>
         q.eq("unit", args.unit).eq("status", "aberto"),
       )
-      .order("desc")
-      .take(50);
+      .order("desc")) {
+      if (await isOpenOrderDraft(ctx, order)) continue;
+      orders.push(legacyOrderSummary(order));
+      if (orders.length === 50) break;
+    }
+    return orders;
   },
 });
 
 export const getPedidoDetalhe = query({
-  args: { pedidoId: v.id("pedidos") },
+  args: {
+    ...legacyScope,
+    pedidoId: v.id("pedidos"),
+  },
   handler: async (ctx, args) => {
+    await authorizeLegacy(ctx, args);
     const pedido = await ctx.db.get(args.pedidoId);
     if (!pedido) return null;
+    if (pedido.unit !== args.unit) throw new ConvexError("client_forbidden");
     const itens = await ctx.db
       .query("itensPedido")
       .withIndex("by_pedido", (q) => q.eq("pedidoId", args.pedidoId))
@@ -1178,21 +1389,36 @@ export const getPedidoDetalhe = query({
       .order("asc")
       .collect();
     return {
-      pedido,
-      itens: itens.filter((i) => i.statusEntidade === "ativo"),
-      eventos,
+      pedido: {
+        ...legacyOrderSummary(pedido),
+        operadorAberturaNomeSnapshot: pedido.operadorAberturaNomeSnapshot,
+      },
+      itens: itens.filter(
+        (i) => i.statusEntidade === "ativo" && i.unit === args.unit,
+      ),
+      eventos: eventos
+        .filter((event) => event.unit === args.unit)
+        .map((event) => ({
+          _id: event._id,
+          tipo: event.tipo,
+          operadorNomeSnapshot: event.operadorNomeSnapshot,
+          timestamp: event.timestamp,
+        })),
     };
   },
 });
 
 export const listarPedidosDoDia = query({
-  args: { unit: v.string() },
+  args: {
+    ...legacyScope,
+  },
   handler: async (ctx, args) => {
+    await authorizeLegacy(ctx, args);
     const inicioDia = new Date();
     inicioDia.setUTCHours(0, 0, 0, 0);
     const fimDia = new Date();
     fimDia.setUTCHours(23, 59, 59, 999);
-    return await ctx.db
+    const orders = await ctx.db
       .query("pedidos")
       .withIndex("by_unit_data", (q) =>
         q
@@ -1202,5 +1428,6 @@ export const listarPedidosDoDia = query({
       )
       .order("desc")
       .take(200);
+    return orders.map(legacyOrderSummary);
   },
 });

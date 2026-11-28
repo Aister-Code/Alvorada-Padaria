@@ -1,0 +1,32 @@
+@keyframes operational-guide-double-pulse {
+  0%, 4.375%, 6.25%, 10.625%, 100% {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  2.1875%, 8.4375% {
+    outline: 3px solid var(--operational-guide-ring);
+    outline-offset: 4px;
+  }
+}
+
+[data-operational-guide-pulse] {
+  --operational-guide-ring: #b34e2b;
+  animation: operational-guide-double-pulse 8s ease-in-out infinite;
+}
+
+.dark [data-operational-guide-pulse] {
+  --operational-guide-ring: #ffa780;
+}
+
+[data-operational-guide-pulse]:focus-visible {
+  outline: 2px solid var(--operational-guide-ring) !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-operational-guide-pulse] {
+    animation: none;
+    outline: 2px solid var(--operational-guide-ring);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,283 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#pdv-quantidade-mesas .qm-stage{display:flex;align-items:flex-start;justify-content:center;min-height:910px;padding:16px 6px 22px}
+#pdv-quantidade-mesas .qm-phone{--qm-bg:#f7f9f1;--qm-paper:#fff;--qm-fg:#22271e;--qm-muted:#667060;--qm-border:#d4dacb;--qm-soft:#e8eddd;--qm-soft-fg:#4d593b;--qm-header:#515735;--qm-header-fg:#f7c6a8;--qm-action:#be4128;--qm-action-fg:#fff;--qm-good:#386542;--qm-good-bg:#e9f0e4;--qm-danger:#a92f25;width:100%;max-width:390px;min-height:790px;position:relative;display:flex;flex-direction:column;overflow:clip;box-sizing:border-box;border:1px solid var(--qm-border);border-radius:24px;background:var(--qm-bg);color:var(--qm-fg);font-family:Poppins,system-ui,sans-serif;font-size:14px;line-height:1.5;box-shadow:0 12px 32px #00000012}
+#pdv-quantidade-mesas .qm-phone[data-theme="night"]{--qm-bg:#151a17;--qm-paper:#1e2520;--qm-fg:#f0f3e9;--qm-muted:#b0b8ae;--qm-border:#3c453e;--qm-soft:#343c38;--qm-soft-fg:#e3e8df;--qm-header:#3d4634;--qm-header-fg:#f7c6a8;--qm-action:#ed4b28;--qm-action-fg:#fff;--qm-good:#c2d2b7;--qm-good-bg:#2a352c;--qm-danger:#ffb1a6}
+#pdv-quantidade-mesas .qm-phone *{box-sizing:border-box}
+#pdv-quantidade-mesas .qm-phone [hidden]{display:none!important}
+#pdv-quantidade-mesas .qm-phone p,#pdv-quantidade-mesas .qm-phone h2,#pdv-quantidade-mesas .qm-phone h3{margin:0}
+#pdv-quantidade-mesas .qm-phone button,#pdv-quantidade-mesas .qm-phone input,#pdv-quantidade-mesas .qm-phone textarea{font:inherit}
+#pdv-quantidade-mesas .qm-phone button{min-height:44px;padding:9px 12px;border:0;border-radius:12px;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+#pdv-quantidade-mesas .qm-phone button:disabled{opacity:.45;cursor:default}
+#pdv-quantidade-mesas .qm-phone input,#pdv-quantidade-mesas .qm-phone textarea{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--qm-border);border-radius:12px;background:var(--qm-paper);color:var(--qm-fg);font-size:16px}
+#pdv-quantidade-mesas .qm-phone input::placeholder,#pdv-quantidade-mesas .qm-phone textarea::placeholder{color:var(--qm-muted);opacity:1}
+#pdv-quantidade-mesas .qm-phone textarea{min-height:76px;resize:vertical}
+#pdv-quantidade-mesas .qm-phone label{display:block;margin-bottom:6px;font-size:12px;font-weight:500;color:var(--qm-muted)}
+#pdv-quantidade-mesas .qm-phone svg{width:24px!important;height:24px!important;flex-shrink:0}
+#pdv-quantidade-mesas .qm-num{font-variant-numeric:tabular-nums}
+#pdv-quantidade-mesas .qm-secondary{font-size:12px;color:var(--qm-muted)}
+#pdv-quantidade-mesas .qm-phone .qm-icon{width:44px;min-width:44px;padding:9px}
+#pdv-quantidade-mesas .qm-head{display:flex;align-items:center;gap:6px;padding:16px 12px;background:var(--qm-header);color:var(--qm-header-fg)}
+#pdv-quantidade-mesas .qm-head h2{font-size:22px;font-weight:700;line-height:1.2;min-width:0;flex:1}
+#pdv-quantidade-mesas .qm-context{padding:12px 16px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--qm-muted);font-size:12px}
+#pdv-quantidade-mesas .qm-context strong{font-weight:600;color:var(--qm-fg)}
+#pdv-quantidade-mesas .qm-phone .qm-client{padding:0;min-height:40px;max-width:65%;text-align:right;overflow-wrap:anywhere;font-size:12px}
+#pdv-quantidade-mesas .qm-content{padding:12px 16px 16px;flex:1;min-width:0}
+#pdv-quantidade-mesas .qm-entry{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:24px}
+#pdv-quantidade-mesas .qm-entry input{height:50px}
+#pdv-quantidade-mesas .qm-entry-qty input{text-align:center;font-size:22px;font-weight:600;padding:8px}
+#pdv-quantidade-mesas .qm-query{position:relative;min-width:0}
+#pdv-quantidade-mesas .qm-query input{padding-right:45px}
+#pdv-quantidade-mesas .qm-query .qm-icon{position:absolute;right:3px;top:3px;color:var(--qm-muted)}
+#pdv-quantidade-mesas .qm-results{grid-column:1/-1;display:grid;margin-top:0}
+#pdv-quantidade-mesas .qm-phone .qm-results button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;justify-content:stretch;text-align:left;border-bottom:1px solid var(--qm-border);border-radius:0;padding:12px 0;min-height:62px}
+#pdv-quantidade-mesas .qm-results strong{font-weight:500;display:block}
+#pdv-quantidade-mesas .qm-result-add{display:flex;align-items:center;gap:6px;color:var(--qm-soft-fg);font-weight:600}
+#pdv-quantidade-mesas .qm-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px}
+#pdv-quantidade-mesas .qm-caption h3{font-size:16px;font-weight:600}
+#pdv-quantidade-mesas .qm-columns{display:grid;grid-template-columns:44px minmax(0,1fr) auto 14px;gap:6px;padding:8px 0;color:var(--qm-muted);font-size:12px;border-bottom:1px solid var(--qm-border)}
+#pdv-quantidade-mesas .qm-phone .qm-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 14px;gap:6px;align-items:center;width:100%;min-height:74px;border-bottom:1px solid var(--qm-border);border-radius:0;padding:12px 0;text-align:left}
+#pdv-quantidade-mesas .qm-item .qm-row-qty{font-weight:600;color:var(--qm-soft-fg);text-align:center}
+#pdv-quantidade-mesas .qm-row-name{min-width:0;overflow-wrap:anywhere}
+#pdv-quantidade-mesas .qm-row-name strong{display:block;font-weight:500}
+#pdv-quantidade-mesas .qm-row-value{font-weight:600;white-space:nowrap}
+#pdv-quantidade-mesas .qm-item .qm-chevron{width:14px!important;height:18px!important;color:var(--qm-muted)}
+#pdv-quantidade-mesas .qm-phone .qm-item-static{cursor:default}
+#pdv-quantidade-mesas .qm-dock{margin-top:auto;background:var(--qm-bg);border-top:1px solid var(--qm-border);padding:16px}
+#pdv-quantidade-mesas .qm-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#pdv-quantidade-mesas .qm-total>strong{font-size:28px;font-weight:700;line-height:1.3;white-space:nowrap}
+#pdv-quantidade-mesas .qm-phone .qm-primary{background:var(--qm-action);color:var(--qm-action-fg);font-weight:600;width:100%;min-height:52px;padding:12px 16px;justify-content:space-between}
+#pdv-quantidade-mesas .qm-phone .qm-soft{background:var(--qm-soft);color:var(--qm-soft-fg)}
+#pdv-quantidade-mesas .qm-feedback{font-size:12px;margin-top:12px!important;color:var(--qm-good)}
+#pdv-quantidade-mesas .qm-error{font-size:12px;margin-top:8px!important;color:var(--qm-danger)}
+#pdv-quantidade-mesas .qm-phone .qm-menu{display:grid;background:var(--qm-paper);padding:8px 16px;border-bottom:1px solid var(--qm-border)}
+#pdv-quantidade-mesas .qm-menu button{justify-content:flex-start}
+#pdv-quantidade-mesas .qm-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:130px 12px 16px}
+#pdv-quantidade-mesas .qm-phone .qm-scrim{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:#00000070}
+#pdv-quantidade-mesas .qm-sheet{position:relative;width:100%;background:var(--qm-paper);color:var(--qm-fg);border:1px solid var(--qm-border);border-radius:20px;box-shadow:0 16px 36px #00000030;padding:18px;min-width:0}
+#pdv-quantidade-mesas .qm-sheet-head{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+#pdv-quantidade-mesas .qm-sheet-head>div{flex:1;min-width:0}
+#pdv-quantidade-mesas .qm-sheet h3{font-size:18px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+#pdv-quantidade-mesas .qm-stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-bottom:16px}
+#pdv-quantidade-mesas .qm-stepper input{text-align:center;font-size:28px;font-weight:600;min-height:64px;padding:6px}
+#pdv-quantidade-mesas .qm-phone .qm-stepper button{background:var(--qm-soft);color:var(--qm-soft-fg);min-height:48px}
+#pdv-quantidade-mesas .qm-subtotal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0}
+#pdv-quantidade-mesas .qm-subtotal strong{font-size:22px;font-weight:700;white-space:nowrap}
+#pdv-quantidade-mesas .qm-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pdv-quantidade-mesas .qm-phone .qm-remove{color:var(--qm-danger);padding-left:0;justify-content:flex-start}
+#pdv-quantidade-mesas .qm-history-row{padding:12px 0;border-bottom:1px solid var(--qm-border);overflow-wrap:anywhere}
+#pdv-quantidade-mesas .qm-pay-total>strong{display:block;font-size:32px;font-weight:700;line-height:1.4;margin:2px 0}
+#pdv-quantidade-mesas .qm-phone .qm-see-items{padding:0;min-height:40px;color:var(--qm-muted);font-size:12px}
+#pdv-quantidade-mesas .qm-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 8px}
+#pdv-quantidade-mesas .qm-phone .qm-methods button{justify-content:flex-start;background:var(--qm-soft);color:var(--qm-soft-fg);min-height:50px;padding:10px}
+#pdv-quantidade-mesas .qm-phone .qm-methods button[aria-pressed="true"]{background:var(--qm-soft-fg);color:var(--qm-soft)}
+#pdv-quantidade-mesas .qm-phone .qm-split{padding-left:0;font-size:12px;color:var(--qm-muted);margin-bottom:10px}
+#pdv-quantidade-mesas .qm-money-input input{font-size:25px;font-weight:600;min-height:60px}
+#pdv-quantidade-mesas .qm-notes{display:flex;gap:8px;margin:10px 0 16px}
+#pdv-quantidade-mesas .qm-phone .qm-notes button{flex:1;background:var(--qm-soft);color:var(--qm-soft-fg);font-size:12px;min-width:0;white-space:nowrap}
+#pdv-quantidade-mesas .qm-change{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px;border-radius:14px;background:var(--qm-good-bg);color:var(--qm-good);margin:16px 0 4px}
+#pdv-quantidade-mesas .qm-change strong{font-size:26px;font-weight:700;white-space:nowrap}
+#pdv-quantidade-mesas .qm-change.qm-missing{background:var(--qm-soft);color:var(--qm-fg)}
+#pdv-quantidade-mesas .qm-part{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--qm-border)}
+#pdv-quantidade-mesas .qm-part>span{flex:1;min-width:0}
+#pdv-quantidade-mesas .qm-phone .qm-add-part{width:100%;border:1px solid var(--qm-border);margin-top:12px}
+#pdv-quantidade-mesas .qm-done{text-align:center;padding:30px 0;display:grid;justify-items:center;gap:12px}
+#pdv-quantidade-mesas .qm-done>strong{font-size:32px;font-weight:700}
+#pdv-quantidade-mesas .qm-check{width:64px;height:64px;border-radius:50%;background:var(--qm-good-bg);color:var(--qm-good);display:flex;align-items:center;justify-content:center}
+#pdv-quantidade-mesas .qm-done h3{font-size:22px;font-weight:700}
+#pdv-quantidade-mesas .qm-phone[data-density="comfortable"] .qm-item{padding-top:18px;padding-bottom:18px;min-height:86px}
+@media(max-width:420px){#pdv-quantidade-mesas .qm-stage{min-height:940px;padding:8px 0 20px}#pdv-quantidade-mesas .qm-phone{min-height:810px;border-radius:18px}#pdv-quantidade-mesas .qm-content,#pdv-quantidade-mesas .qm-dock{padding-left:12px;padding-right:12px}#pdv-quantidade-mesas .qm-sheet{padding:16px}#pdv-quantidade-mesas .qm-overlay{padding-left:8px;padding-right:8px}}
+</style>
+<div id="pdv-quantidade-mesas" class="viz-carousel viz-dotted-background" aria-label="PDV e garçom — quantidade digitável e edição pela linha" data-previous-label="Anterior" data-next-label="Próxima">
+  <section data-variant="PDV · Dia" aria-label="Lançamento no PDV durante o dia"><div class="qm-stage"><div class="qm-phone" data-view="pdv-day" data-theme="day" aria-label="PDV — dia"></div></div></section>
+  <section data-variant="Editar item · Dia" aria-label="Edição de quantidade no modo dia" hidden><div class="qm-stage"><div class="qm-phone" data-view="edit-day" data-theme="day" aria-label="Editar item — dia"></div></div></section>
+  <section data-variant="Garçom · Dia" aria-label="Lançamento pelo garçom na Mesa 12 durante o dia" hidden><div class="qm-stage"><div class="qm-phone" data-view="table-day" data-theme="day" aria-label="Mesa 12 — dia"></div></div></section>
+  <section data-variant="PDV · Noite" aria-label="Lançamento no PDV durante a noite" hidden><div class="qm-stage"><div class="qm-phone" data-view="pdv-night" data-theme="night" aria-label="PDV — noite"></div></div></section>
+  <section data-variant="Editar item · Noite" aria-label="Edição de quantidade no modo noite" hidden><div class="qm-stage"><div class="qm-phone" data-view="edit-night" data-theme="night" aria-label="Editar item — noite"></div></div></section>
+  <section data-variant="Garçom · Noite" aria-label="Lançamento pelo garçom na Mesa 12 durante a noite" hidden><div class="qm-stage"><div class="qm-phone" data-view="table-night" data-theme="night" aria-label="Mesa 12 — noite"></div></div></section>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('pdv-quantidade-mesas');
+  if(!root)return;
+  const products=[
+    {id:'bread',code:'4001',name:'Pão francês',cents:100},
+    {id:'coxinha',code:'4002',name:'Coxinha',cents:350},
+    {id:'burger',code:'1001',name:'X-salada',cents:1500},
+    {id:'coca',code:'2001',name:'Coca-Cola 600 ml',cents:900},
+    {id:'fanta',code:'2002',name:'Fanta 600 ml',cents:800},
+    {id:'milk',code:'3001',name:'Leite de caixinha',cents:400}
+  ];
+  const methods=[{id:'cash',name:'Dinheiro',icon:'banknote'},{id:'pix',name:'Pix',icon:'qr-code'},{id:'debit',name:'Débito',icon:'credit-card'},{id:'credit',name:'Crédito',icon:'credit-card'}];
+  const keys=['pdv-day','edit-day','table-day','pdv-night','edit-night','table-night'];
+  const product=id=>products.find(p=>p.id===id);
+  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon=(name,classes='')=>`<i data-lucide="${name}" class="${classes}" aria-hidden="true"></i>`;
+  const qty=value=>/^[1-9]\d{0,3}$/.test(String(value))?Number(value):null;
+  const amount=value=>{
+    const raw=String(value).trim();if(!raw||!/^[\d.,\s]+$/.test(raw))return null;
+    const n=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);
+    return Number.isFinite(n)&&n>=0&&n<=999999?Math.round(n*100):null;
+  };
+  const fresh=key=>({
+    table:key.startsWith('table'),stage:'sale',entryQty:'1',query:'',client:'Consumidor final',
+    items:key.startsWith('table')?[{id:'burger',qty:1,note:''},{id:'fanta',qty:1,note:''},{id:'milk',qty:2,note:''}]:[{id:'bread',qty:15,note:''},{id:'coxinha',qty:2,note:''},{id:'fanta',qty:1,note:''}],
+    editing:key.startsWith('edit')?'bread':null,editQty:'15',editNote:'',panel:null,menu:false,feedback:'',error:'',sent:false,changed:false,history:[],density:'compact',
+    method:'cash',tender:'50,00',split:false,part:'',parts:[],receipt:false
+  });
+  const views=Object.fromEntries(keys.map(key=>[key,fresh(key)]));
+  const total=state=>state.items.reduce((sum,item)=>sum+product(item.id).cents*item.qty,0);
+  const units=state=>state.items.reduce((sum,item)=>sum+item.qty,0);
+  const remaining=state=>Math.max(0,total(state)-state.parts.reduce((sum,p)=>sum+p.cents,0));
+  const target=state=>state.split?amount(state.part):remaining(state);
+  const validPayment=state=>{
+    const value=target(state),tender=amount(state.tender);
+    return value!==null&&value>0&&value<=remaining(state)&&(state.method!=='cash'||(tender!==null&&tender>=value));
+  };
+  const actor=state=>state.table?'Ana · Garçom':'Clara · Caixa';
+  function audit(state,message){state.history.push({message,actor:actor(state),at:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});state.history=state.history.slice(-12);}
+  function restore(snapshot){
+    const saved=snapshot?.privateContent?.views??snapshot?.views;if(!saved)return;
+    for(const key of keys){
+      const value=saved[key];if(!value||!Array.isArray(value.items))continue;
+      const state={...fresh(key),...value,table:key.startsWith('table')};
+      state.items=value.items.filter(item=>product(item.id)&&qty(item.qty)).map(item=>({id:item.id,qty:Number(item.qty),note:String(item.note||'').slice(0,200)}));
+      if(!['sale','pay','done'].includes(state.stage)||state.table)state.stage='sale';
+      if(!methods.some(m=>m.id===state.method))state.method='cash';
+      state.parts=Array.isArray(value.parts)?value.parts.filter(p=>methods.some(m=>m.id===p.method)&&Number.isSafeInteger(p.cents)&&p.cents>0&&Number.isSafeInteger(p.change)&&p.change>=0):[];
+      if(state.parts.reduce((n,p)=>n+p.cents,0)>total(state))state.parts=[];
+      state.history=Array.isArray(value.history)?value.history.slice(-12):[];
+      state.editing=state.items.some(item=>item.id===state.editing)?state.editing:null;
+      state.client=String(state.client||'Consumidor final').slice(0,60);
+      Object.assign(views[key],state);
+    }
+  }
+  restore(window.openai?.widgetState);
+  function persist(){
+    if(!window.openai?.setWidgetState)return;
+    window.openai.setWidgetState({modelContent:{proposal:'PDV sem atalhos, quantidade digitável e edição pela linha; garçom por mesa',views:keys.map(key=>({view:key,stage:views[key].stage,quantity:views[key].entryQty,total:money(total(views[key])),items:views[key].items.map(i=>({product:product(i.id).name,quantity:i.qty}))}))},privateContent:{views}}).catch(()=>{});
+  }
+  function rows(state,editable=true){
+    if(!state.items.length)return '<p class="qm-secondary" style="padding:24px 0">Nenhum item lançado</p>';
+    return `<div class="qm-columns"><span>Qtd.</span><span>Produto</span><span>Valor</span><span></span></div>`+state.items.map(item=>{
+      const p=product(item.id);
+      const content=`<span class="qm-row-qty qm-num">${item.qty}×</span><span class="qm-row-name"><strong>${p.name}</strong><span class="qm-secondary qm-num">${money(p.cents)} un.${item.note?` · ${esc(item.note)}`:''}</span></span><span class="qm-row-value qm-num">${money(p.cents*item.qty)}</span>${editable?icon('chevron-right','qm-chevron'):'<span></span>'}`;
+      return editable?`<button type="button" class="qm-item cursor-interaction" data-action="edit" data-product="${p.id}" aria-label="Editar ${p.name}, quantidade ${item.qty}">${content}</button>`:`<div class="qm-item qm-item-static">${content}</div>`;
+    }).join('');
+  }
+  function launch(state,key){
+    const query=String(state.query).trim().toLocaleLowerCase('pt-BR');
+    const found=products.filter(p=>p.name.toLocaleLowerCase('pt-BR').includes(query)||p.code.includes(query));
+    return `<div class="qm-content"><div class="qm-entry"><div class="qm-entry-qty"><label for="${key}-qty">Qtd.</label><input id="${key}-qty" data-field="entryQty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${esc(state.entryQty)}" aria-label="Quantidade para lançar" autocomplete="off" /></div><div><label for="${key}-query">Produto ou código</label><div class="qm-query"><input id="${key}-query" data-field="query" type="search" placeholder="Buscar produto" value="${esc(state.query)}" autocomplete="off" /><button type="button" class="qm-icon cursor-interaction" data-action="code" aria-label="Digitar código do produto">${icon('scan-barcode')}</button></div></div>${query?`<div class="qm-results">${found.length?found.map(p=>`<button type="button" class="cursor-interaction" data-action="add" data-product="${p.id}" ${qty(state.entryQty)?'':'disabled'} aria-label="Adicionar ${qty(state.entryQty)||0} ${p.name}"><span><strong>${p.name}</strong><span class="qm-secondary qm-num">${money(p.cents)} un. · Cód. ${p.code}</span></span><span class="qm-result-add qm-num">${qty(state.entryQty)||0}×${icon('plus')}</span></button>`).join(''):'<p class="qm-secondary" style="padding:12px 0">Produto não encontrado</p>'}</div>`:''}</div><div class="qm-caption"><h3>${state.table?'Itens da mesa':'Cupom'}</h3><span class="qm-secondary">${state.table?'Ana · Garçom':'Venda #DEMO'}</span></div>${rows(state)}${state.feedback?`<p role="status" class="qm-feedback">${esc(state.feedback)}</p>`:''}${state.error?`<p role="alert" class="qm-error">${esc(state.error)}</p>`:''}</div><div class="qm-dock"><div class="qm-total"><div><span class="qm-secondary">${units(state)} ${units(state)===1?'item':'itens'}</span><p>Total</p></div><strong class="qm-num" aria-live="polite">${money(total(state))}</strong></div><button type="button" class="qm-primary cursor-interaction" data-action="${state.table?'send':'checkout'}" ${!state.items.length||(state.table&&state.sent&&!state.changed)?'disabled':''}><span>${state.table?(state.sent?(state.changed?'Enviar alterações':'Pedido enviado'):'Enviar pedido'):'Receber'}</span>${icon(state.table?'send':'arrow-right')}</button></div>`;
+  }
+  function editor(state,key){
+    const p=product(state.editing),value=qty(state.editQty);if(!p)return '';
+    return `<div class="qm-overlay"><button type="button" class="qm-scrim cursor-interaction" data-action="close" aria-label="Fechar edição"></button><section class="qm-sheet" role="dialog" aria-modal="true" aria-labelledby="${key}-edit-title"><div class="qm-sheet-head"><div><h3 id="${key}-edit-title">${p.name}</h3><span class="qm-secondary qm-num">${money(p.cents)} por unidade</span></div><button type="button" class="qm-icon qm-soft cursor-interaction" data-action="close" aria-label="Fechar edição do item">${icon('x')}</button></div><label for="${key}-edit-qty">Quantidade</label><div class="qm-stepper"><button type="button" class="cursor-interaction" data-action="minus" aria-label="Diminuir quantidade" ${value===1?'disabled':''}>${icon('minus')}</button><input id="${key}-edit-qty" data-field="editQty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${esc(state.editQty)}" aria-label="Quantidade do item" autocomplete="off" /><button type="button" class="cursor-interaction" data-action="plus" aria-label="Aumentar quantidade" ${value===9999?'disabled':''}>${icon('plus')}</button></div><label for="${key}-note">Observação</label><textarea id="${key}-note" data-field="editNote" maxlength="200" placeholder="Opcional">${esc(state.editNote)}</textarea><div class="qm-subtotal" aria-live="polite"><span>Subtotal</span><strong class="qm-num">${money(p.cents*(value||0))}</strong></div>${state.editQty&&!value?'<p role="alert" class="qm-error" style="margin-bottom:12px">Digite uma quantidade inteira maior que zero.</p>':''}<div class="qm-sheet-actions"><button type="button" class="qm-remove cursor-interaction" data-action="remove">${icon('trash-2')}Retirar item</button><button type="button" class="qm-primary cursor-interaction" data-action="save" ${value?'':'disabled'}><span>Salvar</span>${icon('check')}</button></div></section></div>`;
+  }
+  function auxiliary(state,key){
+    if(!state.panel)return '';
+    const history=state.panel==='history';
+    return `<div class="qm-overlay"><button type="button" class="qm-scrim cursor-interaction" data-action="close" aria-label="Fechar painel"></button><section class="qm-sheet" role="dialog" aria-modal="true" aria-labelledby="${key}-panel-title"><div class="qm-sheet-head"><h3 id="${key}-panel-title" style="flex:1">${history?'Histórico':'Cliente'}</h3><button type="button" class="qm-icon qm-soft cursor-interaction" data-action="close" aria-label="Fechar painel de ${history?'histórico':'cliente'}">${icon('x')}</button></div>${history?(state.history.length?state.history.slice().reverse().map(e=>`<div class="qm-history-row"><p>${esc(e.message)}</p><span class="qm-secondary">${esc(e.actor)} · ${esc(e.at)}</span></div>`).join(''):'<p class="qm-secondary">Nenhuma alteração nesta demonstração.</p>'):`<label for="${key}-client">Nome do cliente</label><input id="${key}-client" data-field="client" value="${esc(state.client)}" maxlength="60" /><button type="button" class="qm-primary cursor-interaction" style="margin-top:16px" data-action="close"><span>Salvar</span>${icon('check')}</button>`}</section></div>`;
+  }
+  function payment(state,key){
+    const balance=remaining(state),value=target(state),tender=amount(state.tender),cash=state.method==='cash';
+    const missing=cash?Math.max(0,(value||0)-(tender||0)):0,change=cash?Math.max(0,(tender||0)-(value||0)):0;
+    const ready=state.split?balance===0:validPayment(state);
+    return `<div class="qm-content"><div class="qm-pay-total"><span class="qm-secondary">Total a pagar</span><strong class="qm-num">${money(total(state))}</strong><button type="button" class="qm-see-items cursor-interaction" data-action="receipt" aria-expanded="${state.receipt}">${units(state)} itens · Ver cupom${icon(state.receipt?'chevron-up':'chevron-down')}</button></div>${state.receipt?rows(state,false):''}${state.parts.length?state.parts.map((part,i)=>`<div class="qm-part"><span>${methods.find(m=>m.id===part.method).name}${part.change?`<span class="qm-secondary" style="display:block">Troco ${money(part.change)}</span>`:''}</span><strong class="qm-num">${money(part.cents)}</strong><button type="button" class="qm-icon cursor-interaction" data-action="remove-part" data-index="${i}" aria-label="Remover parcela ${i+1}">${icon('x')}</button></div>`).join(''):''}${state.parts.length&&balance>0?`<div class="qm-total" style="margin:14px 0"><span>Falta receber</span><span class="qm-num">${money(balance)}</span></div>`:''}${balance>0?`<div class="qm-methods" aria-label="Forma de pagamento">${methods.map(m=>`<button type="button" class="cursor-interaction" data-action="method" data-method="${m.id}" aria-pressed="${state.method===m.id}">${icon(m.icon)}${m.name}</button>`).join('')}</div><button type="button" class="qm-split cursor-interaction" data-action="split" aria-pressed="${state.split}" ${state.parts.length?'disabled':''}>${icon('split')}${state.split?'Pagamento dividido':'Dividir pagamento'}</button>${state.split?`<div style="margin:0 0 14px"><label for="${key}-part">Valor desta parcela</label><input id="${key}-part" data-field="part" type="text" inputmode="decimal" value="${esc(state.part)}" /></div>`:''}${cash?`<div class="qm-money-input"><label for="${key}-tender">Valor recebido em dinheiro</label><input id="${key}-tender" data-field="tender" type="text" inputmode="decimal" value="${esc(state.tender)}" /></div><div class="qm-notes">${[20,50,100].map(n=>`<button type="button" class="cursor-interaction qm-num" data-action="cash-note" data-cents="${n*100}">${money(n*100)}</button>`).join('')}</div><div class="qm-change ${missing?'qm-missing':''}" aria-live="polite"><span>${missing?'Falta em dinheiro':'Troco'}</span><strong class="qm-num">${money(missing||change)}</strong></div>`:`<p class="qm-secondary">${methods.find(m=>m.id===state.method).name} · ${money(value||0)}</p>`}${state.split?`<button type="button" class="qm-add-part cursor-interaction" data-action="add-part" ${validPayment(state)?'':'disabled'}>${icon('plus')}Registrar parcela</button>`:''}`:`<div class="qm-change"><span>Saldo restante</span><strong class="qm-num">${money(0)}</strong></div>`}${state.error?`<p role="alert" class="qm-error">${esc(state.error)}</p>`:''}</div><div class="qm-dock"><button type="button" class="qm-primary cursor-interaction" data-action="finish" ${ready?'':'disabled'}><span>Concluir venda</span>${icon('check')}</button></div>`;
+  }
+  function completed(state){
+    const change=state.parts.reduce((sum,p)=>sum+p.change,0);
+    return `<div class="qm-content"><div class="qm-done"><span class="qm-check">${icon('check')}</span><h3>Venda concluída</h3><span class="qm-secondary">Balcão · Venda #DEMO</span><strong class="qm-num">${money(total(state))}</strong></div>${state.parts.map(part=>`<div class="qm-total"><span>${methods.find(m=>m.id===part.method).name}</span><span class="qm-num">${money(part.cents)}</span></div>`).join('')}${change?`<div class="qm-change"><span>Troco</span><strong class="qm-num">${money(change)}</strong></div>`:''}<button type="button" class="qm-see-items cursor-interaction" style="margin-top:14px" data-action="receipt" aria-expanded="${state.receipt}">Ver comprovante${icon(state.receipt?'chevron-up':'chevron-down')}</button>${state.receipt?rows(state,false):''}</div><div class="qm-dock"><button type="button" class="qm-primary cursor-interaction" data-action="new"><span>Nova venda</span>${icon('plus')}</button></div>`;
+  }
+  function renderPhone(phone){
+    const key=phone.dataset.view,state=views[key],active=phone.contains(document.activeElement)?document.activeElement:null;
+    const field=active?.dataset?.field,selection=field&&typeof active.selectionStart==='number'?[active.selectionStart,active.selectionEnd]:null;
+    phone.dataset.density=state.density;
+    phone.innerHTML=`<header class="qm-head">${state.stage==='pay'?`<button type="button" class="qm-icon cursor-interaction" data-action="back" aria-label="Voltar ao lançamento">${icon('arrow-left')}</button>`:`<span aria-hidden="true" style="display:flex;padding:10px 4px">${icon(state.table?'utensils-crossed':'receipt-text')}</span>`}<h2>${state.table?'Mesa 12':state.stage==='pay'?'Receber':'PDV'}</h2>${state.stage==='sale'?`<button type="button" class="qm-icon cursor-interaction" data-action="catalog" aria-label="Buscar no catálogo">${icon('book-open')}</button>`:''}<button type="button" class="qm-icon cursor-interaction" data-action="menu" aria-label="Opções do atendimento" aria-expanded="${state.menu}">${icon('menu')}</button></header>${state.menu?`<div class="qm-menu"><button type="button" class="cursor-interaction" data-action="client">${icon('user-round')}Identificar cliente</button><button type="button" class="cursor-interaction" data-action="history">${icon('history')}Histórico</button></div>`:''}<div class="qm-context"><strong>${state.table?'Comanda #DEMO':'Balcão'}</strong><button type="button" class="qm-client cursor-interaction" data-action="client">${esc(state.client)}${icon('chevron-down')}</button></div>${state.stage==='sale'?launch(state,key):state.stage==='pay'?payment(state,key):completed(state)}${state.editing?editor(state,key):auxiliary(state,key)}`;
+    const overlay=phone.querySelector('.qm-overlay');
+    if(overlay)for(const child of phone.children)if(child!==overlay)child.inert=true;
+    phone.style.minHeight=state.panel==='history'?`${Math.max(810,(phone.querySelector('.qm-sheet')?.scrollHeight||0)+160)}px`:'';
+    if(field){const next=phone.querySelector(`[data-field="${field}"]`);if(next){next.focus({preventScroll:true});if(selection)try{next.setSelectionRange(...selection);}catch{}}}
+  }
+  function render(){root.querySelectorAll('.qm-phone').forEach(renderPhone);if(window.lucide)window.lucide.createIcons();}
+  function changed(state,message,before){
+    state.changed=true;state.feedback=message;state.error='';
+    const after=total(state);audit(state,`${message}${before!==after?` · ${money(before)} → ${money(after)}`:''}`);
+  }
+  function addItem(state,id){
+    const value=qty(state.entryQty),p=product(id);if(!value||!p)return;
+    const before=total(state),old=state.items.find(item=>item.id===id);
+    if(old&&old.qty+value>9999){state.error='A quantidade total deste item deve ser até 9999.';return;}
+    if(old)old.qty+=value;else state.items.push({id,qty:value,note:''});
+    state.query='';state.entryQty='1';changed(state,`Adicionado: ${value}× ${p.name}`,before);
+  }
+  function recordPayment(state){
+    if(!validPayment(state))return;
+    const value=target(state),cash=state.method==='cash';state.parts.push({method:state.method,cents:value,change:cash?amount(state.tender)-value:0});
+    state.part=(remaining(state)/100).toFixed(2).replace('.',',');if(remaining(state)>0)state.tender='';
+  }
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-action]'),phone=button?.closest('.qm-phone');if(!button||!phone||button.disabled)return;
+    const key=phone.dataset.view,state=views[key],action=button.dataset.action;
+    if(action==='menu')state.menu=!state.menu;
+    if(action==='client'||action==='history'){state.panel=action==='client'?'client':'history';state.menu=false;state.editing=null;}
+    if(action==='close'){state.editing=null;state.panel=null;}
+    if(action==='catalog'){state.query='';state.menu=false;}
+    if(action==='add')addItem(state,button.dataset.product);
+    if(action==='edit'){
+      const item=state.items.find(i=>i.id===button.dataset.product);if(item){state.editing=item.id;state.editQty=String(item.qty);state.editNote=item.note;state.panel=null;}
+    }
+    if(action==='plus'||action==='minus')state.editQty=String(Math.min(9999,Math.max(1,(qty(state.editQty)||1)+(action==='plus'?1:-1))));
+    if(action==='save'){
+      const item=state.items.find(i=>i.id===state.editing),value=qty(state.editQty);
+      if(item&&value){const before=total(state),old=item.qty,oldNote=item.note;item.qty=value;item.note=String(state.editNote||'').slice(0,200);state.editing=null;
+        if(old!==value||oldNote!==item.note)changed(state,`${product(item.id).name}: ${old!==value?`${old} → ${value}`:item.note||'Observação removida'}`,before);
+      }
+    }
+    if(action==='remove'){
+      const item=state.items.find(i=>i.id===state.editing);if(item){const before=total(state);state.items=state.items.filter(i=>i.id!==item.id);state.editing=null;changed(state,`Retirado: ${item.qty}× ${product(item.id).name}`,before);}
+    }
+    if(action==='send'&&state.table&&state.items.length){state.sent=true;state.changed=false;state.feedback='Pedido enviado ao preparo e à separação.';audit(state,'Enviou pedido · Mesa 12');}
+    if(action==='checkout'&&!state.table&&state.items.length){state.stage='pay';state.part=(remaining(state)/100).toFixed(2).replace('.',',');state.receipt=false;state.feedback='';}
+    if(action==='back'){
+      if(state.parts.length)state.error='Remova as parcelas para editar os itens.';else{state.stage='sale';state.error='';}
+    }
+    if(action==='method'&&methods.some(m=>m.id===button.dataset.method))state.method=button.dataset.method;
+    if(action==='split'&&!state.parts.length){state.split=!state.split;state.part=(remaining(state)/100).toFixed(2).replace('.',',');}
+    if(action==='cash-note')state.tender=(Number(button.dataset.cents)/100).toFixed(2).replace('.',',');
+    if(action==='add-part')recordPayment(state);
+    if(action==='remove-part'){state.parts.splice(Number(button.dataset.index),1);state.part=(remaining(state)/100).toFixed(2).replace('.',',');}
+    if(action==='receipt')state.receipt=!state.receipt;
+    if(action==='finish'){
+      if(!state.split&&validPayment(state))recordPayment(state);
+      if(remaining(state)===0&&state.parts.length){state.stage='done';state.receipt=false;audit(state,`Concluiu venda · ${money(total(state))}`);}
+    }
+    if(action==='new'&&state.stage==='done')Object.assign(state,{...fresh(key),items:[],editing:null,entryQty:'1',tender:'',history:state.history});
+    render();persist();
+    if(action==='catalog'||action==='code')phone.querySelector('[data-field="query"]')?.focus();
+  });
+  root.addEventListener('input',event=>{
+    const input=event.target,phone=input.closest('.qm-phone'),field=input.dataset.field;
+    if(!phone||!['query','entryQty','editQty','editNote','client','tender','part'].includes(field))return;
+    views[phone.dataset.view][field]=String(input.value).slice(0,field==='editNote'?200:field==='client'?60:80);render();persist();
+  });
+  root.addEventListener('focusin',event=>{
+    if(['entryQty','editQty'].includes(event.target.dataset.field))event.target.select();
+  });
+  root.addEventListener('keydown',event=>{
+    const phone=event.target.closest('.qm-phone');if(!phone)return;const state=views[phone.dataset.view];
+    if(event.key==='Escape'){state.editing=null;state.panel=null;state.menu=false;render();persist();}
+    if(event.key==='Enter'&&event.target.dataset.field==='query'){
+      const value=state.query.trim().toLocaleLowerCase('pt-BR'),p=products.find(p=>p.code===value||p.name.toLocaleLowerCase('pt-BR')===value);
+      if(p){event.preventDefault();addItem(state,p.id);render();persist();}
+    }
+  });
+  window.addEventListener('openai:set_globals',event=>{const saved=event.detail?.globals?.widgetState;if(saved){restore(saved);render();}});
+  render();
+  if(globalThis.Tweak)root.querySelectorAll('.qm-phone').forEach(phone=>{
+    const state=views[phone.dataset.view],tweak=new Tweak({container:phone,onChange:()=>{render();persist();}});
+    tweak.addSelect(state,'density',{label:'Espaçamento das linhas',options:[{label:'Compacto',value:'compact'},{label:'Confortável',value:'comfortable'}]});
+  });
+})();
+</script>

@@ -18,6 +18,7 @@ export type PizzaFlavorChoice = Pick<
   | "sizes"
   | "legacySizes"
   | "fallbackConfiguration"
+  | "catalogPizzaKind"
 > & {
   pizzaKind?: PizzaFlavorKind;
 };

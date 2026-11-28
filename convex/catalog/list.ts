@@ -1,4 +1,5 @@
 import { query } from "../_generated/server";
+import { publicProductPresentation } from "./publicProductPresentation";
 import {
   compareCatalogOrder,
   determineProductSellability,
@@ -41,6 +42,11 @@ export const listProducts = query({
         });
         return {
           ...product,
+          ...(await publicProductPresentation(
+            ctx,
+            product._id,
+            sellability.priceFrom,
+          )),
           options: getSellableOptions(activeOptions),
           hasOptions: activeOptions.length > 0 || Boolean(product.hasSizes),
           legacySizes: product.documentKey ? undefined : product.sizes,
@@ -97,6 +103,11 @@ export const getPublicCatalog = query({
             });
 
             return {
+              ...(await publicProductPresentation(
+                ctx,
+                product._id,
+                sellability.priceFrom,
+              )),
               _id: product._id,
               documentKey: product.documentKey,
               documentalId: product.documentalId,
@@ -106,11 +117,11 @@ export const getPublicCatalog = query({
               description: product.shortDescription ?? product.description,
               shortDescription: product.shortDescription,
               origin: product.origin,
+              saleUnit: product.saleUnit,
               active: product.active,
               featured: product.featured,
               displayOrder: product.displayOrder,
               basePrice: product.basePrice,
-              price: product.price,
               priceStatus: product.priceStatus,
               imageUrl: product.imageUrl,
               options: sellableOptions,

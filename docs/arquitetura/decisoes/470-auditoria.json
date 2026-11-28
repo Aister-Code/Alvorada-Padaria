@@ -1,0 +1,10 @@
+{
+  "task_id": "cartoes-compactos-470",
+  "decision_ids": ["DEC-CATALOGO-470", "DEC-CATALOGO-468", "DEC-CATALOGO-469"],
+  "baseline": {"entries": 2109, "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4", "scope_extension_original_entries_preserved": true},
+  "implementation": {"canonical_heading": "OperationalOrderHeading", "canonical_card": "OrderSummaryCard", "vertical_divider": true, "draft_source": "order.draft", "draft_from_total": false, "new_price_line": false, "backend_changes": false, "real_order_writes": false},
+  "validation": {"tests_passed": 90, "tests_failed": 0, "new_scenarios": 16, "final_targeted": "20 passed after final metadata wrapping adjustment", "typescript": "passed", "eslint_runtime": "passed", "eslint_preview": "passed", "guard_all": "passed"},
+  "preview": {"url": "https://padaria.local:5197/.codex/qa/470-mobile.html", "real_components": true, "real_functions": true, "data": "convex-test per-session memory", "native_appearance_provider": true, "viewports": [320,360], "themes": ["day","night"], "native_large_scale": "1.08", "large_time_font_px": 14.04, "large_number_time_same_y": true, "horizontal_overflow": false, "active_cards_draft_attributes": 0, "history_expansion_preserved": true},
+  "evidence_directory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cartoes-470",
+  "git_mutations": false
+}

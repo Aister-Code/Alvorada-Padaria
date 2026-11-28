@@ -1,0 +1,167 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-507",
+    "DEC-CATALOGO-506",
+    "DEC-CATALOGO-495"
+  ],
+  "evidence": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-pagamento-compacto-508",
+  "tests": {
+    "passed": 212,
+    "reports": [
+      {
+        "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "report": "src_pages_operations_ReceiptPaymentFields_test_tsx.json",
+        "passed": 6,
+        "total": 6
+      },
+      {
+        "file": "src/pages/operations/paymentViewport.test.ts",
+        "report": "src_pages_operations_paymentViewport_test_ts.json",
+        "passed": 1,
+        "total": 1
+      },
+      {
+        "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+        "report": "src_pages_operations_OrderCardFinancialSummary_test_tsx.json",
+        "passed": 1,
+        "total": 1
+      },
+      {
+        "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+        "report": "src_pages_operations_CounterOrderPayment_test_tsx.json",
+        "passed": 23,
+        "total": 23
+      },
+      {
+        "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+        "report": "src_pages_catalog__components_OrderSummaryCard_test_tsx.json",
+        "passed": 90,
+        "total": 90
+      },
+      {
+        "file": "src/pages/operations/finance.test.tsx",
+        "report": "src_pages_operations_finance_test_tsx.json",
+        "passed": 54,
+        "total": 54
+      },
+      {
+        "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+        "report": "src_pages_operations_OrderPaymentDetails_test_tsx.json",
+        "passed": 23,
+        "total": 23
+      },
+      {
+        "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+        "report": "src_pages_operations_OperationalAccountPayment_test_tsx.json",
+        "passed": 5,
+        "total": 5
+      },
+      {
+        "file": "src/pages/operations/DeliveryFinanceAction.test.tsx",
+        "report": "src_pages_operations_DeliveryFinanceAction_test_tsx.json",
+        "passed": 9,
+        "total": 9
+      }
+    ]
+  },
+  "baseline": {
+    "originalEntriesAndHashesPreserved": true,
+    "recapture": false
+  },
+  "screenshots": [
+    {
+      "file": "mesa-ficha-parcial-noite.png",
+      "sha256": "b3b9e8aafaadcff336522ef38feb2013b2cf2138c44bbc4f1adf6e6b66fd13e9"
+    },
+    {
+      "file": "mesa-parcial-noite.png",
+      "sha256": "e4feaef97ac296639305a2200f55086402efb1c89b38c5d4bb0c3749c3e913d2"
+    },
+    {
+      "file": "mobile-fichas-parcial.png",
+      "sha256": "0c3a8fc66120d9c965c2b905800e273eac8ce02c50a60b0fa524f57da4da883c"
+    },
+    {
+      "file": "mobile-pagamento-vazio.png",
+      "sha256": "236243674397633586100f426f63e95dad0197c0df57b6d380baf944d5d9cbe7"
+    },
+    {
+      "file": "mobile-parcial-topo.png",
+      "sha256": "f6d29e490a6237436c7ca5f05d9dae79e3f8d96c6849367d5c865546d6b38927"
+    }
+  ],
+  "guard": {
+    "exitCode": 0,
+    "command": "npm run guard:all",
+    "log": "guard-all.log"
+  },
+  "lan": {
+    "at": "2026-10-30T22:31:59.989Z",
+    "url": "https://padaria.local:5173/?v=508",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=508",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "3e6fdd12fe4a02dda9edd0bcda131a2275ba5d90cc145e9a588bbe071304df75"
+      },
+      {
+        "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "77d177fb7fd6f31641cdd1e945a7b77e98f8b087db37764df12e4a636852143f"
+      },
+      {
+        "path": "/src/pages/operations/PaymentControl.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "363d2f3158f9851bdd09ad9ead8733b8e96caf0821aa595eb16515fd59398ef8"
+      },
+      {
+        "path": "/src/pages/operations/CounterOrderPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "2d21e6aa7bba2de05bfde23a554cc1e0e2c9dd95cf5ef911254a1099a570c4a6"
+      },
+      {
+        "path": "/src/pages/operations/OrderCardFinancialSummary.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "c937f5509fc5cb1b1ccba1fdf4e1a707bebd4cc33e4b9b2f3e84e271297e8a2a"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "f9e15bcf08c19401973686523961c4e86999502cde2ab57b8bc2a1247db5ba49"
+      },
+      {
+        "path": "/src/pages/operations/paymentViewport.ts",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "64c2fc06139ee15dc43edde199ead2e68f82906dca67862b74af572040cd1374"
+      },
+      {
+        "path": "/src/pages/operations/useOrderFinancialSummary.ts",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "d6382c21dcc5e02286e07fbb3041f485b24759e2f5df6b1dccab2ae67f57904a"
+      }
+    ]
+  },
+  "backendChanged": false,
+  "realBusinessCommandsExecuted": 0,
+  "staging": false,
+  "commit": false,
+  "push": false
+}

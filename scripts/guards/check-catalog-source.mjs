@@ -61,9 +61,10 @@ for (const { file, text } of sources) {
 }
 
 const catalogData = readText("convex/catalog/alvoradaCatalogData.ts");
-if (!catalogData.includes("products: 59")) {
+// DEC-CATALOGO-302 acrescenta nove produtos aos 177 anteriores.
+if (!catalogData.includes("products: 186")) {
   errors.push(
-    "alvoradaCatalogData.ts: contagem oficial de 59 produtos ausente",
+    "alvoradaCatalogData.ts: contagem oficial de 186 produtos ausente",
   );
 }
 if (!catalogData.includes("productOptions: 94")) {

@@ -1,0 +1,216 @@
+{
+  "decision": "DEC-CATALOGO-501",
+  "decision_ids": [
+    "DEC-CATALOGO-501",
+    "DEC-CATALOGO-500",
+    "DEC-CATALOGO-499",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-483"
+  ],
+  "at": "2026-10-30T08:55:03.139Z",
+  "baseline": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-menu-501/baseline-corrected.json",
+  "tests": {
+    "total": 287,
+    "passed": 287,
+    "failed": 0,
+    "editor": {
+      "file": "OrderChanges.test.tsx",
+      "passed": 74,
+      "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-menu-501/changes-tests.log"
+    },
+    "files": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderItemRemovalDialog.test.tsx",
+        "total": 7,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/useOrderSearchArrival.test.tsx",
+        "total": 4,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderActionsMenu.test.tsx",
+        "total": 98,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+        "total": 77,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/useOrderActionReveal.test.tsx",
+        "total": 27,
+        "status": "passed"
+      }
+    ],
+    "infrastructure": "Workers ausentes da execução conjunta não contados. Arquivos pesados executados isoladamente.",
+    "fixtureRepair": "Raiz medida também antes da expansão; expectativas de alinhamento preservadas."
+  },
+  "typescriptPassed": true,
+  "eslintPassed": true,
+  "prettierPassed": true,
+  "ui": {
+    "removal": {
+      "before": {
+        "cardTop": 213.5,
+        "rows": [
+          {
+            "key": "000000000000000010630itensPedido",
+            "text": "02 un.Misto QuenteR$ 18,00",
+            "top": 335.5
+          },
+          {
+            "key": "000000000000000010641itensPedido",
+            "text": "01 un.Bolo churrosR$ 1,00",
+            "top": 399.5
+          }
+        ]
+      },
+      "after": {
+        "cardTop": 213.5,
+        "rows": [
+          {
+            "key": "000000000000000010641itensPedido",
+            "text": "01 un.Bolo churrosR$ 1,00",
+            "top": 335.5
+          }
+        ]
+      }
+    },
+    "opening": {
+      "day": {
+        "headingBottom": 321.5,
+        "headingTop": 229.5,
+        "top": 212.5,
+        "viewport": 704
+      },
+      "night": {
+        "cardHeight": 765.078125,
+        "cardTop": 141.703125,
+        "headingBottom": 250.703125,
+        "headingTop": 158.703125,
+        "viewport": 704
+      }
+    },
+    "openBefore": 3,
+    "openAfter": 3,
+    "preparingBefore": 0,
+    "preparingAfter": 0,
+    "totalBeforeCents": 1900,
+    "totalAfterCents": 100,
+    "realBusinessMutations": 0,
+    "manualDemo": "Balcão mobile dia/normal, noite/ampliado e desktop; demais canais pelo compartilhamento e testes"
+  },
+  "scope": [
+    "Balcão",
+    "Mesas/comandas",
+    "Delivery/Atendimento/Cardápio",
+    "Encomendas",
+    "Caixa e outras entradas comerciais já autorizadas"
+  ],
+  "preserved": [
+    "Marcador canônico e seleção única",
+    "Solicitado por Cliente/Estabelecimento",
+    "Revisão antes de salvar e confirmação do último item",
+    "Permissões, roteamento, conflito e idempotência",
+    "Histórico, personalizações, preços e etapas",
+    "Pulsos laranja e ausência de movimento ao recolher"
+  ],
+  "backendChanges": 0,
+  "lan": {
+    "at": "2026-10-30T08:53:27.872Z",
+    "url": "https://padaria.local:5173/?v=501",
+    "address": "192.168.1.165",
+    "certificateValidated": true,
+    "checks": [
+      {
+        "path": "/?v=501",
+        "status": 200,
+        "marker": null,
+        "sha256": "41ab743e11b705f19c87e261c468091560ad87bf677e17a0f67223915eddad3b"
+      },
+      {
+        "path": "/src/pages/operations/OrderActionsMenu.tsx",
+        "status": 200,
+        "marker": "Remover item",
+        "sha256": "6ad08ef4e68688814ccdef654906cb74d1b4ac4eb6d5a1c9ed9080e0c1a371f4"
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "marker": "captureItemRemoval",
+        "sha256": "58e01369f07f4e1f21faccf0c49ce5afd710c59235b4eff02f80b3a0fcfd4751"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "marker": "revealHeading",
+        "sha256": "65911a91eeaa3bad18110b573e4dd4038b0555e3673c61428a83842634e10348"
+      },
+      {
+        "path": "/src/pages/catalog/_components/useOrderActionReveal.ts",
+        "status": 200,
+        "marker": "captureOrderItemRemoval",
+        "sha256": "fb29d02bd9deb92716c5a1ee5afddf13a307ceb8aef26deda1dab2d9c1748566"
+      }
+    ]
+  },
+  "codeHashes": {
+    "src/pages/operations/OrderActionsMenu.tsx": "ea0f1c1fe7ddf216556073ff3c649ed11cb718bb94fccbec0eb5ad2c6d3b60e9",
+    "src/pages/operations/OrderChanges.tsx": "be3b0922403e0c0a6d4ad43486a1241fe41b7a93b5f9f51384005484fbd04cc0",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "80621cd11780ee5b4208c8c96079680f041308ddc82d8cfeef85ca85e087f9a4",
+    "src/pages/catalog/_components/useOrderActionReveal.ts": "1bb1b3bef6415d5c66f08c2ef6cf50a42ada24fc3dd463e5c823565ff38a4ab5",
+    "src/pages/catalog/_components/OperationalSaleReceipt.tsx": "6e3f781d06f3773abef8753aa09d4680fa750f2d669db788654eedeefc1d1cb6",
+    "src/pages/catalog/_components/OrderItemCard.tsx": "2ea988301758128cd638efa34542b07f7f1110e0e527a38662ddb5ff0de046eb",
+    "src/pages/catalog/_components/OperationalItemCard.tsx": "5f51a0840002a9252c19f13b2ca30998cf5fe745422cc9173d5dc184856dc011",
+    "src/pages/catalog/_components/OrderItemsPreview.tsx": "b1cb515cd0296840a1a82ab23b2bb8a1033b1b213db079c31f27970f57684177"
+  },
+  "screenshots": [
+    "mobile-menu.jpg",
+    "mobile-selecao.jpg",
+    "mobile-revisao.jpg",
+    "mobile-apos-remover.jpg",
+    "mobile-noite-abertura.jpg",
+    "mobile-noite-ultimo-item.jpg",
+    "desktop-menu.jpg"
+  ],
+  "preview": {
+    "port": 5216,
+    "path": "/.codex/qa/501-preview.html",
+    "inMemory": true,
+    "hmr": false
+  },
+  "requiredGuard": {
+    "command": "npm run guard:all",
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-menu-501/guard-all.log"
+  },
+  "originalBaseline": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-remocao-menu-501/baseline.json",
+  "contractRepair": {
+    "at": "2026-10-30T08:59:18.181Z",
+    "reason": "Rename reference_sources to references required by the guard",
+    "originalBaseline": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-remocao-menu-501\\baseline.json",
+    "correctedBaseline": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-remocao-menu-501\\baseline-corrected.json",
+    "preFunctionalDifferences": 0,
+    "finalHashesRestored": true,
+    "files": {
+      "docs/arquitetura/decisoes/501-validacao.md": "c006c70f929d0ee5d41158c9bac9413ddab1f7e62a64871a66955c43b8969f25",
+      "docs/arquitetura/decisoes/501-auditoria.json": "407068974e27b1e048fa4faf5299478f012bc94f6189f8bf85ba438159746c52",
+      "src/pages/operations/OrderActionsMenu.tsx": "ea0f1c1fe7ddf216556073ff3c649ed11cb718bb94fccbec0eb5ad2c6d3b60e9",
+      "src/pages/operations/OrderActionsMenu.test.tsx": "2cbb3ba7f9458c6c7f4f082c4a4d7ccbc06671c606defafea116123ef00a7873",
+      "src/pages/operations/OrderChanges.tsx": "be3b0922403e0c0a6d4ad43486a1241fe41b7a93b5f9f51384005484fbd04cc0",
+      "src/pages/operations/OrderChanges.test.tsx": "93c71d7a6313cbfb0f1af3f8d6660b692fd02792cc28c6bcaef3eab3f8445bcb",
+      "src/pages/catalog/_components/OrderSummaryCard.tsx": "80621cd11780ee5b4208c8c96079680f041308ddc82d8cfeef85ca85e087f9a4",
+      "src/pages/catalog/_components/OrderSummaryCard.test.tsx": "1905edc120f8f94498d708e26e37144cb600265e9225864fd94de4002f5e3828",
+      "src/pages/catalog/_components/useOrderActionReveal.ts": "1bb1b3bef6415d5c66f08c2ef6cf50a42ada24fc3dd463e5c823565ff38a4ab5",
+      "src/pages/catalog/_components/useOrderActionReveal.test.tsx": "90ceade90fb8eb0e3cc2906d6453069affcc3b33cd89e67760d04c63a9163099",
+      "src/pages/catalog/_components/OperationalSaleReceipt.tsx": "6e3f781d06f3773abef8753aa09d4680fa750f2d669db788654eedeefc1d1cb6",
+      "src/pages/catalog/_components/OrderItemCard.tsx": "2ea988301758128cd638efa34542b07f7f1110e0e527a38662ddb5ff0de046eb",
+      "src/pages/catalog/_components/OperationalItemCard.tsx": "5f51a0840002a9252c19f13b2ca30998cf5fe745422cc9173d5dc184856dc011",
+      "src/pages/catalog/_components/OrderItemsPreview.tsx": "b1cb515cd0296840a1a82ab23b2bb8a1033b1b213db079c31f27970f57684177",
+      ".codex/qa/501-preview.html": "5143bc176327a14f7278ddaf6f5b23a950ad70e04177e54f593d4669ac88c787",
+      ".codex/qa/501-preview.tsx": "ec2f1aa6698d830adc2043f2ea557ceb6a220fba1039ab8dabad92eada8bcd8f"
+    }
+  }
+}

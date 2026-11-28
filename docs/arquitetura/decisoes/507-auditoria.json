@@ -1,0 +1,207 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-507",
+    "DEC-CATALOGO-506",
+    "DEC-CATALOGO-505",
+    "DEC-CATALOGO-495"
+  ],
+  "evidence": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-pagamento-autorizado-507",
+  "tests": {
+    "passed": 245,
+    "reports": [
+      {
+        "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "report": "src_pages_operations_ReceiptPaymentFields_test_tsx.json",
+        "passed": 5,
+        "total": 5
+      },
+      {
+        "file": "src/pages/operations/finance.test.tsx",
+        "report": "src_pages_operations_finance_test_tsx.json",
+        "passed": 54,
+        "total": 54
+      },
+      {
+        "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+        "report": "src_pages_operations_CounterOrderPayment_test_tsx.json",
+        "passed": 22,
+        "total": 22
+      },
+      {
+        "file": "src/pages/presencial/TablesPanel.test.tsx",
+        "report": "src_pages_presencial_TablesPanel_test_tsx.json",
+        "passed": 34,
+        "total": 34
+      },
+      {
+        "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+        "report": "src_pages_operations_OperationalAccountPayment_test_tsx.json",
+        "passed": 5,
+        "total": 5
+      },
+      {
+        "file": "src/pages/operations/DeliveryFinanceAction.test.tsx",
+        "report": "src_pages_operations_DeliveryFinanceAction_test_tsx.json",
+        "passed": 9,
+        "total": 9
+      },
+      {
+        "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+        "report": "src_pages_operations_OrderPaymentDetails_test_tsx.json",
+        "passed": 23,
+        "total": 23
+      },
+      {
+        "file": "convex/operations/orderPayment.test.ts",
+        "report": "convex_operations_orderPayment_test_ts.json",
+        "passed": 14,
+        "total": 14
+      },
+      {
+        "file": "convex/operations/comandas.test.ts",
+        "report": "convex_operations_comandas_test_ts.json",
+        "passed": 16,
+        "total": 16
+      },
+      {
+        "file": "convex/operations/finance.test.ts",
+        "report": "convex_operations_finance_test_ts.json",
+        "passed": 22,
+        "total": 22
+      },
+      {
+        "file": "convex/venda/mesas.test.ts",
+        "report": "convex_venda_mesas_test_ts.json",
+        "passed": 41,
+        "total": 41
+      }
+    ]
+  },
+  "baseline": {
+    "initialEntriesAndHashesUnchanged": true,
+    "branchAndHeadUnchanged": true,
+    "recapture": false,
+    "scopeAmendment": {
+      "files": [
+        "convex/venda/mesas.ts",
+        "src/pages/presencial/TablesPanel.tsx",
+        "src/pages/presencial/TablesPanel.test.tsx"
+      ],
+      "oldHash": "384dda2c0d374f4c643dd79aaf1377fff8fa64151628f59d337633aaa2be64b2",
+      "newHash": "88c0b388c50ddfc6664bcdac7b69c0a93238331152dfc66ce00b21a06e1225e6",
+      "originalEntriesUnchanged": true,
+      "beforeFilesUnchanged": true,
+      "recapture": false,
+      "authorization": "se o operador tiver liberacao para pagar, pode em qq etapa, o q determina eh o nivel de acesso autorizando"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "mobile-aberto-formulario.png",
+      "sha256": "99175aca10096d552adeb57704294c1df19a2091aefe906cf40af97b6598394a"
+    },
+    {
+      "file": "mobile-aberto-parcial.png",
+      "sha256": "3e0bba0ca7bb258197f566f04721bbae90e0ffd65e4df014602d159161a3685a"
+    },
+    {
+      "file": "mobile-ficha-parcial.png",
+      "sha256": "a3bd11f461837862a9f4ec531c0e4ea6dbb2640ba34d7ed0595f1f682536e453"
+    },
+    {
+      "file": "mobile-aberto-pago.png",
+      "sha256": "26e054915a24f1206f68f0b21cb6e0d3846fd1315e41bae759e5467158ffb37b"
+    },
+    {
+      "file": "mesa-noite-formulario.png",
+      "sha256": "e4feaef97ac296639305a2200f55086402efb1c89b38c5d4bb0c3749c3e913d2"
+    },
+    {
+      "file": "mesa-noite-parcial.png",
+      "sha256": "c0414abd9607857db9547c8163497bf8e5224825f99418daa5cee6d73c8ba15c"
+    },
+    {
+      "file": "mesa-noite-pago.png",
+      "sha256": "ea18a4e98bd72ae65ab9d4258dc2099ce82ce9c7f69fd8a9c4a5d50dda5bc061"
+    },
+    {
+      "file": "desktop-formulario.png",
+      "sha256": "f3a502696d44c1e67a4862370cd25178c64f0d6bb066925a04451570c714acdb"
+    }
+  ],
+  "validations": {
+    "typescript": "types-verified.log: exit 0",
+    "eslint": "lint.log: exit 0",
+    "prettier": "format.log: exit 0",
+    "guard": "guard-all.log: exit 0"
+  },
+  "localBackend": {
+    "target": "http://127.0.0.1:3210",
+    "local": true,
+    "exitCode": 0,
+    "protectedPreserved": [
+      ".env.local",
+      "convex/schema.ts",
+      "convex/_generated/api.d.ts",
+      "convex/_generated/dataModel.d.ts",
+      "convex/_generated/server.d.ts",
+      "convex/_generated/server.js"
+    ],
+    "codegen": false,
+    "businessCommandsExecuted": 0,
+    "backups": ["local-backup-before-final", "local-backup-after-final"]
+  },
+  "lan": {
+    "at": "2026-10-30T20:20:23.007Z",
+    "url": "https://padaria.local:5173/?v=507",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=507",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "98bee447d286d7c665c3d3edb58145c32c340bef9ae25964259974ddc1687437"
+      },
+      {
+        "path": "/src/pages/catalog/_components/CatalogPanelHeader.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "7e9357196adbf0a83a101e154e7827d7c9b078bd3833d60cb52c126359084a25"
+      },
+      {
+        "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "12d94a3a19dae0c33c88d7ea203c9dac74ed845110dcbcfc833f61e1b8fd2be1"
+      },
+      {
+        "path": "/src/pages/operations/CounterOrderPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "979c78733b35ca05e3aa80bd1552e5c85d5abc8d18db206e57c0c2712a19b1f8"
+      },
+      {
+        "path": "/src/pages/operations/OperationalAccountPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "800d6aa2e8912a9c257ea4131accfb6f481310838218262455d10d65c84d1c8e"
+      },
+      {
+        "path": "/src/pages/operations/DeliveryFinanceAction.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "4744cca8bf6a07cc98523e075f89593447ef93bcce62dad0854b8cbf6fad2007"
+      }
+    ]
+  },
+  "businessCommandsExecutedOutsideMemory": 0,
+  "commit": false,
+  "push": false,
+  "staging": false
+}

@@ -1,0 +1,16 @@
+{
+  "decision_ids": ["DEC-CATALOGO-486", "DEC-CATALOGO-485", "DEC-CATALOGO-483", "DEC-CATALOGO-348"],
+  "status": "validated",
+  "scope": ["Presencial/Balcão/PDV", "Mesas", "Delivery", "Encomendas", "Financeiro", "Cardápio", "consumidores dos cards compartilhados"],
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-itens-vigentes-486",
+  "tests": {"uniquePassed": 312, "failed": 0, "suites": 12, "report": "verified-tests.json", "timeoutsIncreased": false},
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "guard": 0},
+  "visual": {"mobile": [360, 700], "themes": ["day", "night"], "readingScales": ["normal", "large"], "successiveEdits": 2, "activeMistoLines": 1, "historicalMistoLines": 2, "totalCents": 12900, "openCount": 4, "preparationCount": 0, "personalizationsPreserved": true},
+  "mobileShortcut": {"url": "https://padaria.local:5173/?v=486", "lanAddress": "192.168.1.160", "httpsValidated": true, "latestSourceServed": true, "nameServiceAlreadyActive": true, "physicalPhoneTested": false},
+  "outsideAllowedFilesChanged": 0,
+  "realOrderWrites": false,
+  "backendChanged": false,
+  "environmentChanged": false,
+  "layoutChanged": false,
+  "stagingCommitPush": false
+}

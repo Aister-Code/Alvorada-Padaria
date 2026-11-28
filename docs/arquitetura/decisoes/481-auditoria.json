@@ -1,0 +1,193 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-481",
+    "DEC-CATALOGO-480",
+    "DEC-CATALOGO-476"
+  ],
+  "change": "Hierarquia comum da fila e omissão apenas da situação operacional equivalente",
+  "scope": [
+    "Seletores e selos canônicos de fila e seleção",
+    "Balcão e filas de Mesas",
+    "Detalhe da Entrega na fila específica"
+  ],
+  "preserved": [
+    "Pago e saldo pendente",
+    "Rascunho e cancelamento",
+    "Diferença de etapa na ficha retida",
+    "Listas mistas e Histórico",
+    "Conferência e recebimento",
+    "Modalidade, mesa e responsável",
+    "Consultas e mutações",
+    "Backend e permissões",
+    "Itens, valores e contadores"
+  ],
+  "tests": {
+    "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-fila-contextual-481/verified-tests.json",
+    "passed": 295,
+    "files": 6,
+    "total": 295,
+    "failed": 0,
+    "focused": 21
+  },
+  "staticChecks": [
+    {
+      "name": "prettier",
+      "code": 0,
+      "seconds": 4.756
+    },
+    {
+      "name": "tsc",
+      "code": 0,
+      "seconds": 86.672
+    },
+    {
+      "name": "eslint",
+      "code": 0,
+      "seconds": 39.139
+    }
+  ],
+  "desktop": {
+    "cards": [
+      {
+        "id": "Pedido #000024",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002410:5001 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000023",
+        "repeatsOpen": false,
+        "text": "Aister#00002310:4901 itemPagoR$ 9,00Adicionar itensTotalR$ 9,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000022",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002210:4802 itensSaldo pendente · R$ 80,00R$ 120,00Adicionar itensTotalR$ 120,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000021",
+        "repeatsOpen": false,
+        "text": "Maria Aparecida de Oliveira e Silva#00002118:3901 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      }
+    ],
+    "height": 900,
+    "overflow": false,
+    "pageTitle": {
+      "size": "22px",
+      "weight": "800"
+    },
+    "queue": {
+      "countFont": {
+        "size": "15px",
+        "weight": "400"
+      },
+      "font": {
+        "size": "15px",
+        "weight": "600"
+      },
+      "text": "Abertos · 4"
+    },
+    "width": 1280
+  },
+  "mobile": {
+    "cards": [
+      {
+        "id": "Pedido #000024",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002410:5001 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000023",
+        "repeatsOpen": false,
+        "text": "Aister#00002310:4901 itemPagoR$ 9,00Adicionar itensTotalR$ 9,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000022",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002210:4802 itensSaldo pendente · R$ 80,00R$ 120,00Adicionar itensTotalR$ 120,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000021",
+        "repeatsOpen": false,
+        "text": "Maria Aparecida de Oliveira e Silva#00002118:3901 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      }
+    ],
+    "height": 800,
+    "overflow": false,
+    "queueFont": "15px",
+    "width": 360
+  },
+  "nightLarge": {
+    "cards": [
+      {
+        "id": "Pedido #000024",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002410:5001 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000023",
+        "repeatsOpen": false,
+        "text": "Aister#00002310:4901 itemPagoR$ 9,00Adicionar itensTotalR$ 9,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000022",
+        "repeatsOpen": false,
+        "text": "Consumidor final#00002210:4802 itensSaldo pendente · R$ 80,00R$ 120,00Adicionar itensTotalR$ 120,00Confirmar pedido"
+      },
+      {
+        "id": "Pedido #000021",
+        "repeatsOpen": false,
+        "text": "Maria Aparecida de Oliveira e Silva#00002118:3901 itemR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedido"
+      }
+    ],
+    "height": 800,
+    "overflow": false,
+    "queueFont": "16.2px",
+    "queueWeight": "600",
+    "width": 320
+  },
+  "retainedStage": {
+    "openAfter": 3,
+    "preparingAfter": 1,
+    "preparingBefore": 0,
+    "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-fila-contextual-481/retained-stage.txt",
+    "items": 2,
+    "total": 6900,
+    "status": "Em produção",
+    "openBefore": 4,
+    "queue": "Abertos",
+    "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-fila-contextual-481/retained-stage.png",
+    "order": "000024"
+  },
+  "shortcut": [
+    {
+      "path": "/",
+      "status": 200,
+      "currentRule": false
+    },
+    {
+      "path": "/src/pages/presencial/page.tsx",
+      "status": 200,
+      "currentRule": true
+    },
+    {
+      "path": "/src/pages/dashboard/_components/operationalQueuePresentation.ts",
+      "status": 200,
+      "currentRule": true
+    },
+    {
+      "path": "/src/pages/dashboard/_components/OperationalQueuePicker.tsx",
+      "status": 200,
+      "currentRule": true
+    }
+  ],
+  "realOrderWrites": 0,
+  "guard": {
+    "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-fila-contextual-481/guard-all.log",
+    "command": "npm run guard:all"
+  },
+  "git": {
+    "commit": false,
+    "staging": false,
+    "push": false
+  }
+}

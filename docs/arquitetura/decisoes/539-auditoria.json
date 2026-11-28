@@ -1,0 +1,122 @@
+{
+  "decision": "DEC-CATALOGO-539",
+  "checkedAt": "2026-11-03T01:20:59.238Z",
+  "tests": {
+    "total": 176,
+    "passed": 176,
+    "files": [
+      "src/pages/operations/OrderConferenceChecklist.test.tsx",
+      "src/pages/operations/PaperPreparationChecklist.test.tsx",
+      "src/pages/catalog/_components/OperationalOrderContact.test.tsx",
+      "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+      "src/pages/catalog/_components/OrderItemDetailText.test.tsx",
+      "src/pages/catalog/_components/OrderSummaryCard.test.tsx"
+    ]
+  },
+  "lint": "passed",
+  "guardExit": 0,
+  "preservation": {
+    "baseline539": true,
+    "previousContract538": true,
+    "previousBaseline538": true,
+    "approvedProposal": true
+  },
+  "protectedProof": [
+    {
+      "file": "src/pages/catalog/page.tsx",
+      "unchanged": true
+    },
+    {
+      "file": "src/pages/catalog/_components/PizzaBuilder.tsx",
+      "unchanged": true
+    },
+    {
+      "file": "src/pages/catalog/_components/ProductSheet.tsx",
+      "unchanged": true
+    },
+    {
+      "file": "convex/schema.ts",
+      "unchanged": true
+    },
+    {
+      "file": "convex/production/contracts.ts",
+      "unchanged": true
+    }
+  ],
+  "headUnchanged": true,
+  "staging": [],
+  "changedFiles": [
+    ".codex/current-task.yaml",
+    ".codex/qa/539-preview.html",
+    ".codex/qa/539-preview.tsx",
+    "docs/arquitetura/decisoes/539-auditoria.json",
+    "docs/arquitetura/decisoes/539-elegiveis.md",
+    "docs/arquitetura/decisoes/539-proposta-aprovada.html",
+    "docs/arquitetura/decisoes/539-validacao.md",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-539-fonte.md",
+    "docs/arquitetura/decisoes/pizza.yaml",
+    "src/pages/catalog/_components/CatalogChoicePrimitives.tsx",
+    "src/pages/catalog/_components/OperationalOrderContact.test.tsx",
+    "src/pages/catalog/_components/OperationalOrderContact.tsx",
+    "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+    "src/pages/catalog/_components/OperationalOrderFacts.tsx",
+    "src/pages/catalog/_components/OrderItemDetailText.tsx",
+    "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx",
+    "src/pages/catalog/_components/orderCardIconControl.ts",
+    "src/pages/operations/OrderConferenceChecklist.test.tsx",
+    "src/pages/operations/OrderConferenceChecklist.tsx",
+    "src/pages/operations/PaperPreparationChecklist.test.tsx",
+    "src/pages/operations/PaperPreparationChecklist.tsx"
+  ],
+  "visual": {
+    "day360": {
+      "menuCenter": 286,
+      "clockCenter": 286,
+      "chevronCenter": 286,
+      "targets": "44x44",
+      "phoneHeight": 44,
+      "phoneDecoration": "none",
+      "overflow": false
+    },
+    "night320Large": {
+      "menuCenter": 261,
+      "clockCenter": 261,
+      "chevronCenter": 261,
+      "overflow": false
+    },
+    "images": [
+      "mobile-telefone-dia.png",
+      "mobile-preparo-noite-320.png",
+      "mobile-conferido-noite-320.png",
+      "mobile-preparo-dia.png",
+      "desk-dia.png"
+    ]
+  },
+  "shortcut": {
+    "checkedAt": "2026-11-03T01:12:59.855Z",
+    "tlsVerified": true,
+    "results": [
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "updated": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OperationalOrderFacts.tsx",
+        "status": 200,
+        "updated": true
+      },
+      {
+        "path": "/src/pages/operations/PaperPreparationChecklist.tsx",
+        "status": 200,
+        "updated": true
+      },
+      {
+        "path": "/src/pages/operations/OrderConferenceChecklist.tsx",
+        "status": 200,
+        "updated": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# DEC-CATALOGO-360 — Cards compactos das filas
+
+Decisões usadas: DEC-CATALOGO-360, DEC-CATALOGO-359, DEC-CATALOGO-358, DEC-CATALOGO-357, DEC-CATALOGO-356, DEC-CATALOGO-354, DEC-CATALOGO-343 e DEC-CATALOGO-338. Aprovação e limites em DEC-CATALOGO-360-fonte.md. Contrato e linha de base registrados antes das alterações funcionais.
+
+1. O cabeçalho dos cards internos usa o ícone de cancelamento no lugar dos três pontos. Abre o editor/diálogo já existente; nunca cancela pelo simples toque. A configuração existente distingue Cancelar pedido de Solicitar cancelamento. Backend, autorizações, aprovação posterior e confirmação continuam iguais.
+
+2. Retornar ao setor anterior fica na área expandida, conservando disponibilidade e permissões existentes. O histórico factual de retornos entra no expansor de histórico já presente por meio de um host compartilhado. A consulta de retornos só monta ao abrir esse histórico. O atalho duplicado Ver histórico foi retirado apenas do menu integrado ao card; acessos independentes conservam seu fluxo.
+
+3. Resumo mobile em duas áreas: nome, número, quantidade, data/hora e valor à esquerda; impressão, conversa e cancelamento à direita, com ação principal e chevron abaixo. Mantidos os tokens de leitura operacional da DEC334, data factual de Rondônia e números de cestinhas quando existentes. Desktop mantém a apresentação completa.
+
+4. Chevron principal abre telefone, pagamento, itens, endereço e histórico. Expansores específicos permanecem independentes; a área aberta reutiliza o destaque suave laranja no dia e marrom escuro quente à noite. Abrir o resumo não consulta os itens, endereço ou histórico privado nem marca conversa como atendida. Revisar pedido abre automaticamente o resumo e a seção necessária. Recolher o card encerra a seleção operacional correspondente.
+
+5. Aceitar tem dimensões visuais compactas, com área de toque mínima de 44 px. Preservados revisão da versão, confirmação do servidor, validações e bloqueio de envio duplicado. Botões não estão aninhados dentro de botões.
+
+6. Espaçamentos reduzidos nos cards e listas elegíveis para buscar quatro resumos na área útil mobile de referência. Não há altura fixa nem corte de nome/valor. Fonte G, nomes extensos, ano na data, avisos e viewport menor podem aumentar a altura e exigir rolagem; quatro cards não são uma garantia universal.
+
+7. Conversa não atendida/nova mensagem e autorização pendente permanecem visíveis no resumo. Alertas críticos de divergência financeira, entrega, cestinhas e atraso ficam fora da área recolhível, sem duplicação. Disponibilidade, alterações pendentes e opções de cancelamento existentes são leituras autorizadas no cabeçalho; o cliente Convex compartilha assinaturas de argumentos iguais. Consultas privadas de seções e reconhecimento de atendimento mantêm seus gatilhos anteriores.
+
+8. Opt-in compartilhado: Delivery e consulta Todos por setores; balcão presencial; lista de comandas de mesas; filas financeiras; fila de entregas; fila de cestinhas; fila de pedidos do caixa legado. Telas de execução de produção, conferência e controles efetivos de entrega preservam os dados de trabalho. A fila financeira específica de devoluções também conserva sua apresentação completa para exibir valor devido, pagamento confirmado e estado financeiro imediatamente. Temas usam a mesma estrutura e controles canônicos.
+
+Testes legados foram ajustados para abrir primeiro o novo resumo mobile e depois as seções específicas, conservando asserções de permissões, paginação, autoria, histórico, versões e escritas. Fixtures passaram a reconhecer a leitura existente de opções de cancelamento no cabeçalho. O teste de consulta do caixa legado usa viewport desktop explícito; o componente do caixa possui teste mobile próprio. Asserções antigas que proibiam qualquer chevron de pagamento foram alinhadas à DEC356, que já aprovou esse controle. A integração de aceite fecha todas as seções abertas antes de esperar a retirada do pedido da fila; histórico e formulário selecionados continuam preservados enquanto em uso.
+
+Evidências: C:/Users/aiste/.codex/visualizations/2026/10/03/01a10295-f249-7651-98a5-df29658498b8/qa360. Transporte isolado e convex-test, sem pedidos reais, impressão física, mensagens externas ou navegação no preview. Conferência HTTP somente leitura confirmou 200 no índice e nos seis módulos atualizados; não equivale a inspeção visual no celular. Nenhum backend, schema, configuração de ambiente, PIN ou regra de autorização foi modificado. Sem staging, commit, push ou publicação HTTPS.
+
+Validação final: 508 testes distintos aprovados — controles compartilhados/aceite 63; Delivery, balcão, mesas e caixa legado 106; filas operacionais, execução e conversas 159; regras isoladas do servidor 132; checkout público, impressão e fatos operacionais 48. A consulta Todos também passou isoladamente nos 12 testes antes da última rodada completa. Regressões de recolher/reabrir confirmam a liberação da seleção e dos controles de caixa, entrega, cestinhas, balcão e mesas, sem escrita no pedido.
+
+Tipagem (tsc -b), lint, formatação, build e npm run guard:all aprovados. O build preserva somente o aviso existente de tamanho de chunk. Preview com sete respostas HTTP 200, incluindo índice e seis módulos alterados. Auditoria sem arquivos externos ao contrato, sem protegidos alterados, staging vazio e HEAD/branch inalterados. Trabalhos prévios preservados por comparação com a linha de base original.

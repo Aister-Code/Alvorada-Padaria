@@ -1,6 +1,18 @@
+import {
+  access,
+  writeAccess,
+  scopeArgs,
+  scoped,
+  conversation,
+  catalogSession,
+  readableSession,
+  filterReadable,
+  sessionSummary,
+  deny,
+} from "./access";
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
-import type { MutationCtx, QueryCtx } from "../_generated/server";
+import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel.d.ts";
 import {
   catalogCartContractValidator,
@@ -51,7 +63,10 @@ function validarJsonString(valor: string | undefined, campo: string) {
   try {
     JSON.parse(valor);
   } catch {
-    throw new ConvexError({ message: `${campo} deve ser uma string JSON válida`, code: "BAD_REQUEST" });
+    throw new ConvexError({
+      message: `${campo} deve ser uma string JSON válida`,
+      code: "BAD_REQUEST",
+    });
   }
 }
 
@@ -61,25 +76,30 @@ function normalizarTelefone(telefone: string | undefined): string | undefined {
   return normalizado || undefined;
 }
 
-async function getOperadorAtivo(ctx: QueryCtx | MutationCtx, operadorId: Id<"operators">) {
-  const operador = await ctx.db.get(operadorId);
-  if (!operador) throw new ConvexError({ message: "Operador não encontrado", code: "NOT_FOUND" });
-  if (!operador.active) throw new ConvexError({ message: "Operador inativo", code: "FORBIDDEN" });
-  return operador;
-}
-
-async function assertSessaoAberta(ctx: MutationCtx, sessaoId: Id<"sessoesCatalogo">) {
-  const sessao = await ctx.db.get(sessaoId);
-  if (!sessao) throw new ConvexError({ message: "Sessão de catálogo não encontrada", code: "NOT_FOUND" });
+async function assertSessaoAberta(
+  ctx: MutationCtx,
+  args: Parameters<typeof catalogSession>[1],
+) {
+  const actor = await writeAccess(ctx, args);
+  const sessao = await catalogSession(ctx, args, actor, true);
+  if (!sessao)
+    throw new ConvexError({
+      message: "Sessão de catálogo não encontrada",
+      code: "NOT_FOUND",
+    });
   if (sessao.status === "convertida" || sessao.status === "encerrada") {
-    throw new ConvexError({ message: "Sessão de catálogo já finalizada", code: "BAD_REQUEST" });
+    throw new ConvexError({
+      message: "Sessão de catálogo já finalizada",
+      code: "BAD_REQUEST",
+    });
   }
   return sessao;
 }
 
 export const criarSessaoCatalogo = mutation({
   args: {
-    unit: v.string(),
+    ...scopeArgs,
+
     clienteId: v.optional(v.id("clientes")),
     clienteNomeSnapshot: v.optional(v.string()),
     clienteTelefoneSnapshot: v.optional(v.string()),
@@ -94,22 +114,37 @@ export const criarSessaoCatalogo = mutation({
     observacoes: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<Id<"sessoesCatalogo">> => {
+    await writeAccess(ctx, args);
     validarJsonString(args.itensSnapshot, "itensSnapshot");
     validarJsonString(args.enderecoEntregaSnapshot, "enderecoEntregaSnapshot");
 
     if (args.clienteId) {
       const cliente = await ctx.db.get(args.clienteId);
-      if (!cliente) throw new ConvexError({ message: "Cliente não encontrado", code: "NOT_FOUND" });
+      if (!cliente)
+        throw new ConvexError({
+          message: "Cliente não encontrado",
+          code: "NOT_FOUND",
+        });
       if (cliente.unit !== args.unit) {
-        throw new ConvexError({ message: "Cliente pertence a outra unidade", code: "BAD_REQUEST" });
+        throw new ConvexError({
+          message: "Cliente pertence a outra unidade",
+          code: "BAD_REQUEST",
+        });
       }
     }
 
     if (args.conversaWhatsAppId) {
       const conversa = await ctx.db.get(args.conversaWhatsAppId);
-      if (!conversa) throw new ConvexError({ message: "Conversa não encontrada", code: "NOT_FOUND" });
+      if (!conversa)
+        throw new ConvexError({
+          message: "Conversa não encontrada",
+          code: "NOT_FOUND",
+        });
       if (conversa.unit !== args.unit) {
-        throw new ConvexError({ message: "Conversa pertence a outra unidade", code: "BAD_REQUEST" });
+        throw new ConvexError({
+          message: "Conversa pertence a outra unidade",
+          code: "BAD_REQUEST",
+        });
       }
     }
 
@@ -131,7 +166,9 @@ export const criarSessaoCatalogo = mutation({
       status: temCarrinho ? "carrinho" : "navegando",
       prioridade: "info",
       itensSnapshot: args.itensSnapshot,
-      cartContractVersion: args.cartSnapshot ? CATALOG_CART_CONTRACT_VERSION : undefined,
+      cartContractVersion: args.cartSnapshot
+        ? CATALOG_CART_CONTRACT_VERSION
+        : undefined,
       cartSnapshot: args.cartSnapshot,
       quantidadeItens: args.quantidadeItens,
       valorEstimado: args.valorEstimado,
@@ -147,13 +184,14 @@ export const criarSessaoCatalogo = mutation({
 
 export const registrarInteracaoCatalogo = mutation({
   args: {
+    ...scopeArgs,
     sessaoId: v.id("sessoesCatalogo"),
     status: v.optional(statusSessaoValidator),
     prioridade: v.optional(prioridadeValidator),
     observacoes: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<void> => {
-    await assertSessaoAberta(ctx, args.sessaoId);
+    await assertSessaoAberta(ctx, args);
     const agora = new Date().toISOString();
     const patch: {
       status?: SessaoStatus;
@@ -174,6 +212,7 @@ export const registrarInteracaoCatalogo = mutation({
 
 export const atualizarCarrinhoSessao = mutation({
   args: {
+    ...scopeArgs,
     sessaoId: v.id("sessoesCatalogo"),
     itensSnapshot: v.string(),
     cartSnapshot: v.optional(catalogCartContractValidator),
@@ -181,13 +220,15 @@ export const atualizarCarrinhoSessao = mutation({
     valorEstimado: v.number(),
   },
   handler: async (ctx, args): Promise<void> => {
-    await assertSessaoAberta(ctx, args.sessaoId);
+    await assertSessaoAberta(ctx, args);
     validarJsonString(args.itensSnapshot, "itensSnapshot");
     const agora = new Date().toISOString();
     await ctx.db.patch(args.sessaoId, {
       status: args.quantidadeItens > 0 ? "carrinho" : "navegando",
       itensSnapshot: args.itensSnapshot,
-      cartContractVersion: args.cartSnapshot ? CATALOG_CART_CONTRACT_VERSION : undefined,
+      cartContractVersion: args.cartSnapshot
+        ? CATALOG_CART_CONTRACT_VERSION
+        : undefined,
       cartSnapshot: args.cartSnapshot,
       quantidadeItens: args.quantidadeItens,
       valorEstimado: args.valorEstimado,
@@ -198,9 +239,13 @@ export const atualizarCarrinhoSessao = mutation({
 });
 
 export const solicitarAjuda = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo"), prioridade: v.optional(prioridadeValidator) },
+  args: {
+    ...scopeArgs,
+    sessaoId: v.id("sessoesCatalogo"),
+    prioridade: v.optional(prioridadeValidator),
+  },
   handler: async (ctx, args): Promise<void> => {
-    await assertSessaoAberta(ctx, args.sessaoId);
+    await assertSessaoAberta(ctx, args);
     const agora = new Date().toISOString();
     await ctx.db.patch(args.sessaoId, {
       status: "aguardando",
@@ -214,14 +259,18 @@ export const solicitarAjuda = mutation({
 });
 
 export const assumirSessao = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo"), operadorId: v.id("operators") },
+  args: {
+    ...scopeArgs,
+    sessaoId: v.id("sessoesCatalogo"),
+    operadorId: v.optional(v.id("operators")),
+  },
   handler: async (ctx, args): Promise<void> => {
-    await assertSessaoAberta(ctx, args.sessaoId);
-    const operador = await getOperadorAtivo(ctx, args.operadorId);
+    await assertSessaoAberta(ctx, args);
+    const operador = await writeAccess(ctx, args, args.operadorId);
     const agora = new Date().toISOString();
     await ctx.db.patch(args.sessaoId, {
       status: "assumida",
-      responsavelAtualId: args.operadorId,
+      responsavelAtualId: operador._id,
       responsavelAtualNomeSnapshot: operador.name,
       assumidaEm: agora,
       atualizadaEm: agora,
@@ -230,13 +279,25 @@ export const assumirSessao = mutation({
 });
 
 export const vincularConversa = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo"), conversaWhatsAppId: v.id("conversasWhatsApp") },
+  args: {
+    ...scopeArgs,
+    sessaoId: v.id("sessoesCatalogo"),
+    conversaWhatsAppId: v.id("conversasWhatsApp"),
+  },
   handler: async (ctx, args): Promise<void> => {
-    const sessao = await assertSessaoAberta(ctx, args.sessaoId);
-    const conversa = await ctx.db.get(args.conversaWhatsAppId);
-    if (!conversa) throw new ConvexError({ message: "Conversa não encontrada", code: "NOT_FOUND" });
+    const sessao = await assertSessaoAberta(ctx, args);
+    const actor = await writeAccess(ctx, args);
+    const conversa = await conversation(
+      ctx,
+      { ...args, conversaId: args.conversaWhatsAppId },
+      actor,
+      true,
+    );
     if (conversa.unit !== sessao.unit) {
-      throw new ConvexError({ message: "Conversa pertence a outra unidade", code: "BAD_REQUEST" });
+      throw new ConvexError({
+        message: "Conversa pertence a outra unidade",
+        code: "BAD_REQUEST",
+      });
     }
 
     await ctx.db.patch(args.sessaoId, {
@@ -247,13 +308,20 @@ export const vincularConversa = mutation({
 });
 
 export const converterSessaoEmPedido = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo"), pedidoId: v.id("pedidos") },
+  args: {
+    ...scopeArgs,
+    sessaoId: v.id("sessoesCatalogo"),
+    pedidoId: v.id("pedidos"),
+  },
   handler: async (ctx, args): Promise<void> => {
-    const sessao = await assertSessaoAberta(ctx, args.sessaoId);
-    const pedido = await ctx.db.get(args.pedidoId);
-    if (!pedido) throw new ConvexError({ message: "Pedido não encontrado", code: "NOT_FOUND" });
+    const sessao = await assertSessaoAberta(ctx, args);
+    const pedido = await scoped(ctx, args.unit, args.pedidoId);
+    if (sessao.pedidoId && sessao.pedidoId !== pedido._id) deny();
     if (pedido.unit !== sessao.unit) {
-      throw new ConvexError({ message: "Pedido pertence a outra unidade", code: "BAD_REQUEST" });
+      throw new ConvexError({
+        message: "Pedido pertence a outra unidade",
+        code: "BAD_REQUEST",
+      });
     }
 
     const agora = new Date().toISOString();
@@ -267,10 +335,10 @@ export const converterSessaoEmPedido = mutation({
 });
 
 export const encerrarSessao = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo") },
+  args: { ...scopeArgs, sessaoId: v.id("sessoesCatalogo") },
   handler: async (ctx, args): Promise<void> => {
-    const sessao = await ctx.db.get(args.sessaoId);
-    if (!sessao) throw new ConvexError({ message: "Sessão de catálogo não encontrada", code: "NOT_FOUND" });
+    const actor = await writeAccess(ctx, args);
+    await catalogSession(ctx, args, actor, true);
     const agora = new Date().toISOString();
     await ctx.db.patch(args.sessaoId, {
       status: "encerrada",
@@ -281,9 +349,9 @@ export const encerrarSessao = mutation({
 });
 
 export const marcarAbandonada = mutation({
-  args: { sessaoId: v.id("sessoesCatalogo") },
+  args: { ...scopeArgs, sessaoId: v.id("sessoesCatalogo") },
   handler: async (ctx, args): Promise<void> => {
-    await assertSessaoAberta(ctx, args.sessaoId);
+    await assertSessaoAberta(ctx, args);
     const agora = new Date().toISOString();
     await ctx.db.patch(args.sessaoId, {
       status: "abandonada",
@@ -295,81 +363,129 @@ export const marcarAbandonada = mutation({
 });
 
 export const listarSessoesAbertas = query({
-  args: { unit: v.string() },
+  args: { ...scopeArgs },
   handler: async (ctx, args) => {
-    const statusAbertos: SessaoStatus[] = ["navegando", "carrinho", "aguardando", "abandonada", "assumida"];
+    const actor = await access(ctx, args);
+    const statusAbertos: SessaoStatus[] = [
+      "navegando",
+      "carrinho",
+      "aguardando",
+      "abandonada",
+      "assumida",
+    ];
     const resultados = await Promise.all(
       statusAbertos.map((status) =>
         ctx.db
           .query("sessoesCatalogo")
-          .withIndex("by_unit_status", (q) => q.eq("unit", args.unit).eq("status", status))
+          .withIndex("by_unit_status", (q) =>
+            q.eq("unit", args.unit).eq("status", status),
+          )
           .take(100),
       ),
     );
-    return resultados.flat().sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm));
+    return (
+      await filterReadable(resultados.flat(), (row) =>
+        readableSession(ctx, actor, row),
+      )
+    )
+      .map(sessionSummary)
+      .sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm));
   },
 });
 
 export const listarSessoesComAjuda = query({
-  args: { unit: v.string() },
+  args: { ...scopeArgs },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const actor = await access(ctx, args);
+    const rows = await ctx.db
       .query("sessoesCatalogo")
-      .withIndex("by_ajuda", (q) => q.eq("unit", args.unit).eq("ajudaSolicitada", true))
+      .withIndex("by_ajuda", (q) =>
+        q.eq("unit", args.unit).eq("ajudaSolicitada", true),
+      )
       .filter((q) => q.neq(q.field("status"), "encerrada"))
       .filter((q) => q.neq(q.field("status"), "convertida"))
       .collect();
+    return (
+      await filterReadable(rows, (row) => readableSession(ctx, actor, row))
+    ).map(sessionSummary);
   },
 });
 
 export const getSessaoCatalogo = query({
-  args: { sessaoId: v.id("sessoesCatalogo") },
+  args: { ...scopeArgs, sessaoId: v.id("sessoesCatalogo") },
   handler: async (ctx, args) => {
-    return await ctx.db.get(args.sessaoId);
+    const actor = await access(ctx, args);
+    return sessionSummary(await catalogSession(ctx, args, actor));
   },
 });
 
 export const listarPorConversa = query({
-  args: { conversaWhatsAppId: v.id("conversasWhatsApp") },
+  args: { ...scopeArgs, conversaWhatsAppId: v.id("conversasWhatsApp") },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const actor = await access(ctx, args);
+    await conversation(
+      ctx,
+      { ...args, conversaId: args.conversaWhatsAppId },
+      actor,
+    );
+    const rows = await ctx.db
       .query("sessoesCatalogo")
-      .withIndex("by_conversa_whatsapp", (q) => q.eq("conversaWhatsAppId", args.conversaWhatsAppId))
+      .withIndex("by_conversa_whatsapp", (q) =>
+        q.eq("conversaWhatsAppId", args.conversaWhatsAppId),
+      )
       .order("desc")
       .collect();
+    if (rows.some((row) => row.unit !== args.unit)) deny();
+    return (
+      await filterReadable(rows, (row) => readableSession(ctx, actor, row))
+    ).map(sessionSummary);
   },
 });
 
 export const getSessaoPorPedido = query({
-  args: { pedidoId: v.id("pedidos") },
+  args: { ...scopeArgs, pedidoId: v.id("pedidos") },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const actor = await access(ctx, args);
+    await scoped(ctx, args.unit, args.pedidoId);
+    const row = await ctx.db
       .query("sessoesCatalogo")
       .withIndex("by_pedido", (q) => q.eq("pedidoId", args.pedidoId))
       .first();
+    if (!row) return null;
+    if (row.unit !== args.unit || !(await readableSession(ctx, actor, row)))
+      deny();
+    return sessionSummary(row);
   },
 });
 
 export const buscarSessoesPorTelefone = query({
-  args: { unit: v.string(), telefone: v.string() },
+  args: { ...scopeArgs, telefone: v.string() },
   handler: async (ctx, args) => {
+    const actor = await access(ctx, args);
     const telefoneNormalizado = normalizarTelefone(args.telefone);
     if (!telefoneNormalizado) return [];
-    return await ctx.db
+    const rows = await ctx.db
       .query("sessoesCatalogo")
-      .withIndex("by_telefone", (q) => q.eq("unit", args.unit).eq("telefoneNormalizado", telefoneNormalizado))
+      .withIndex("by_telefone", (q) =>
+        q.eq("unit", args.unit).eq("telefoneNormalizado", telefoneNormalizado),
+      )
       .order("desc")
       .take(50);
+    return (
+      await filterReadable(rows, (row) => readableSession(ctx, actor, row))
+    ).map(sessionSummary);
   },
 });
 
 export const listarMinhasSessoes = query({
-  args: { operadorId: v.id("operators") },
+  args: { ...scopeArgs, operadorId: v.optional(v.id("operators")) },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const actor = await access(ctx, args, args.operadorId);
+    const rows = await ctx.db
       .query("sessoesCatalogo")
-      .withIndex("by_responsavel", (q) => q.eq("responsavelAtualId", args.operadorId))
+      .withIndex("by_responsavel", (q) => q.eq("responsavelAtualId", actor._id))
       .order("desc")
       .take(100);
+    return rows.filter((row) => row.unit === args.unit).map(sessionSummary);
   },
 });

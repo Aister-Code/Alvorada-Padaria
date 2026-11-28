@@ -1,0 +1,216 @@
+{
+  "task": "revisao-itens-478",
+  "date": "2026-10-28",
+  "decisions": [
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-477",
+    "DEC-CATALOGO-476",
+    "DEC-CATALOGO-475"
+  ],
+  "baseline": "pre-task.json + baseline.json, captured before functional edits",
+  "implementation": "Shared canonical receipt, read-only authorized preview, per-item staging, one final persistence operation; direct single-item path retained",
+  "core": [
+    {
+      "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/changes.test.ts",
+      "passed": 78,
+      "failed": 0
+    },
+    {
+      "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderConfiguredItemEditor.test.tsx",
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderActionsMenu.test.tsx",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChangeReview.test.tsx",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChanges.test.tsx",
+      "passed": 51,
+      "failed": 0
+    }
+  ],
+  "entries": {
+    "passed": 217,
+    "failed": 9,
+    "files": 13,
+    "failures": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes Adicionar produto consulta somente no clique e não expande Pedido"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes Editar pedido consulta somente no clique e não expande Pedido"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes producao conserva atalhos somente para gerente/proprietário e resolve pedido factual"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes separacao conserva atalhos somente para gerente/proprietário e resolve pedido factual"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes conferência sem ações comerciais e unidade distinta não ganham controles nem leituras"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes pedido cancelado e referência comercial ausente bloqueiam editor sem fabricar ordem"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSectionActions.test.tsx",
+        "test": "DEC-344: ferramentas da linha Pedido usam editor e autorização existentes atalhos desabilitados não consultam nem abrem editor"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/ReceptionFlow420.test.tsx",
+        "test": "DEC420 — avisos compactos e ciência admitida agrupa o vínculo comprovado sem ciência na correção, noite=false"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/ReceptionFlow420.test.tsx",
+        "test": "DEC420 — avisos compactos e ciência admitida agrupa o vínculo comprovado sem ciência na correção, noite=true"
+      }
+    ],
+    "unchangedSources": [
+      {
+        "path": "src/pages/operations/OrderSectionActions.test.tsx",
+        "unchanged": true
+      },
+      {
+        "path": "src/pages/operations/OrderSectionActions.tsx",
+        "unchanged": true
+      },
+      {
+        "path": "src/pages/operations/OrderActionsMenu.tsx",
+        "unchanged": true
+      },
+      {
+        "path": "src/pages/catalog/_components/ReceptionFlow420.test.tsx",
+        "unchanged": true
+      },
+      {
+        "path": "src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx",
+        "unchanged": true
+      }
+    ]
+  },
+  "checks": {
+    "typecheck": "passed",
+    "eslint": "passed",
+    "guardAll": "passed phase2; final in guard-all.log"
+  },
+  "mobile": {
+    "width": 319,
+    "day": "review-day.png",
+    "nightLarge": "review-night-large.png",
+    "scenario": "Existing two-flavor pizza + new Misto Quente, removal preserved, quantity changed in draft, existing pizza reopened, final save in isolated memory"
+  },
+  "shortcut": {
+    "mainStatus": 200,
+    "moduleStatus": 200,
+    "reviewQuery": true,
+    "canonicalList": true,
+    "ssl": "certificado validado pela conexao"
+  },
+  "runtime": {
+    "queryAvailable": true,
+    "backend": "existing loopback-only local deployment, synchronized with codegen disabled",
+    "realOrderWrites": false,
+    "environmentDeploymentRestored": true
+  },
+  "knownExistingLimitation": "The expanded queue card may retain its prior openedSummary total when saving moves the order out of that queue; shared review total and items are validated correctly. No queue/production rule changed.",
+  "files": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "16e4e45213d52ec9a95b19232560dd4f7d46b4d16f4b08dcb3240fdae2e41a5e",
+      "previousSha256": "200717125c4d1f95207195e4d2ca21c9b9ee1f9a50969ae31e8861c3220a2c45"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "sha256": "5ca8ecf341fdd31b0bcdaf9f58a42f0ef1ae860b3f44afe5de8700e8137d1fe5",
+      "previousSha256": "1b7b5c46b27cced3d14b32255c77a73766de184c1cf7d0f238cdeebbd390cb26"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "sha256": "b5e5365fbb7bd3fa41b442a84efa78c3b11760792709d68e36a6fe8e0593260d",
+      "previousSha256": "916e4c0e6073c4325055f7116ee816664531ca6ef6f9fbff3843a45a32f619ac"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-478-fonte.md",
+      "sha256": "0e4c96272e4861bb6fb46228c677b8cf4b33055176e70a0fb5d90704bd3a7214",
+      "previousSha256": null
+    },
+    {
+      "path": "docs/arquitetura/decisoes/478-validacao.md",
+      "sha256": "6f978b67ca58cc432ffba3c24be370f627284214ad7069131cc80fa6a8688ebc",
+      "previousSha256": null
+    },
+    {
+      "path": "convex/operations/changes.ts",
+      "sha256": "a48cbbf6cd41b61ef4c1cddc6ab6e6cc7a533b0d77516b877f9d305edbf70c93",
+      "previousSha256": "b5db87173c4904cc7a8ea6f9659c380e64ebbee5dacb0771ee4e09a0befecafb"
+    },
+    {
+      "path": "convex/operations/changes.test.ts",
+      "sha256": "aa786dff065349d950b305944fe5863eabe60451790dca8db8ad01a3756e18cb",
+      "previousSha256": "18ce8f72884fe808bf8b4a2dee8040fb9215cc3617d8e11e7e6ac4eeab8701af"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.tsx",
+      "sha256": "1dc979a361e68ac272025034ed16bd73fba4cd38589959445fca76601b4c4414",
+      "previousSha256": "a659692c5a1c5e0761502ce2f0b5a3dea379a4067d35ca4367d47f0f46cf6d01"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.test.tsx",
+      "sha256": "5b2cd5ab4d44bf21c2f24bdf0672075445747e54a8b4aaa42615f18d8d66038f",
+      "previousSha256": "13c5645b0d8675c0845be9a221c75c6d41b77b07e844811855e2facd86a9223d"
+    },
+    {
+      "path": "src/pages/operations/OrderChangeReview.test.tsx",
+      "sha256": "9658ae46223650fb2c2c18b39e7769748112df8df64b46cc2dd86cd2b31b13d1",
+      "previousSha256": null
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderConfiguredItemEditor.tsx",
+      "sha256": "f0ade5c49e9c7bd2556e29087e115d1197437ced9015991c6d54589e6313a987",
+      "previousSha256": "ff2abacefc5eae0b6c8318d3cf3b6a4f72e581df1514e20943248de1f258fab9"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderConfiguredItemEditor.test.tsx",
+      "sha256": "69bbe789bee02890bea9e45403a3efbdc6b69a5f44f44825440c171bb864798a",
+      "previousSha256": "d904448729c9a3657121da1c517976ac3d75c41b2a230e097e4202728c7d428a"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "sha256": "3ccc80e8d655781d2fa6c089b9663945739d9852d758df42e8c30662f19edefa",
+      "previousSha256": "48a5dd133f52aa6ae5abb4ee450aa3471f725965a2091daf867f361c0aad9b1a"
+    },
+    {
+      "path": ".codex/qa/478-mobile.html",
+      "sha256": "4ee9c4a5a7f75fce6b1b3d736be5b2b94e6251f44ee349e2b2a5e0949ac1f7ae",
+      "previousSha256": null
+    },
+    {
+      "path": ".codex/qa/478-mobile.tsx",
+      "sha256": "3d4f2dfdb241a05c540f23eea6f52a292a3e27dbd1745a42495a2838e2734068",
+      "previousSha256": null
+    },
+    {
+      "path": ".codex/qa/478-session.ts",
+      "sha256": "42ee7785cc6276e0b215b8d64dff3c0e41c02dd7dd86c7f259f96b7e45bec8c2",
+      "previousSha256": null
+    }
+  ],
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

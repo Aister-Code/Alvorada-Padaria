@@ -1,8 +1,11 @@
 ﻿import type { RefObject } from "react";
 
-type OperatorLookup = {
-  name: string;
-} | null | undefined;
+type OperatorLookup =
+  | {
+      name: string;
+    }
+  | null
+  | undefined;
 
 type OperatorIdFieldProps = {
   value: string;
@@ -27,7 +30,8 @@ export default function OperatorIdField({
   onNext,
   onClear,
 }: OperatorIdFieldProps) {
-  const operatorName = finalized && value.length === 3 && operator ? operator.name : "";
+  const operatorName =
+    finalized && value.length === 3 && operator ? operator.name : "";
 
   const finalize = () => {
     if (value.length === 3) {
@@ -55,6 +59,7 @@ export default function OperatorIdField({
         placeholder="001"
         value={value}
         autoComplete="off"
+        aria-label="Usuário"
         onFocus={() => onFinalizedChange(false)}
         onBlur={() => {
           finalize();
@@ -76,8 +81,8 @@ export default function OperatorIdField({
         }}
         className={
           operatorName
-            ? "h-full w-14 bg-transparent text-left text-xl font-serif tracking-[0.18em] text-[#1f1f1a] placeholder:text-muted-foreground/30 focus:outline-none dark:text-[#f7f2ec]"
-            : "h-full w-full bg-transparent text-center text-xl font-serif tracking-[0.18em] indent-[0.18em] text-[#1f1f1a] placeholder:text-muted-foreground/30 placeholder:tracking-normal placeholder:indent-0 focus:outline-none dark:text-[#f7f2ec]"
+            ? "login-credential-input h-full w-14 bg-transparent text-left text-base font-sans font-normal tabular-nums tracking-[0.08em] text-[#1f1f1a] placeholder:text-muted-foreground/30 focus:outline-none dark:text-[#f7f2ec]"
+            : "login-credential-input h-full w-full bg-transparent text-center text-base font-sans font-normal tabular-nums tracking-[0.08em] indent-[0.08em] text-[#1f1f1a] placeholder:text-muted-foreground/30 placeholder:tracking-normal placeholder:indent-0 focus:outline-none dark:text-[#f7f2ec]"
         }
       />
       {operatorName && (
@@ -91,11 +96,3 @@ export default function OperatorIdField({
     </div>
   );
 }
-
-
-
-
-
-
-
-

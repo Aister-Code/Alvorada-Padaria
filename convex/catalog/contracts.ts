@@ -6,6 +6,8 @@ export const CATALOG_CART_CONTRACT_VERSION = "catalog-cart-v1";
 export const CATALOG_CONVERSION_SNAPSHOT_VERSION =
   "catalog-conversion-snapshot-v1";
 
+export const saleUnitValidator = v.union(v.literal("unidade"), v.literal("kg"));
+
 export const productOriginValidator = v.union(
   v.literal("produzido"),
   v.literal("revendido"),
@@ -185,6 +187,7 @@ export const cartItemContractValidator = v.object({
   productionSectorSnapshot: v.optional(v.string()),
   documentVersion: v.optional(v.string()),
   quantity: v.number(),
+  saleUnit: v.optional(saleUnitValidator),
   selectedOption: v.optional(selectedOptionSnapshotValidator),
   pizzaConfiguration: v.optional(pizzaConfigurationSnapshotValidator),
   complements: v.optional(v.array(complementSnapshotValidator)),

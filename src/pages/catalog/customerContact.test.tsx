@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,6 +10,21 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import CatalogPage from "./page";
+vi.mock("../chat/NativeChatProvider", () => ({
+  useNativeChat: () => nativeChat,
+}));
+const nativeChat = vi.hoisted(() => ({
+  activeScope: null as { audience: "customer"; credential: string } | null,
+  openChat: vi.fn(),
+}));
+vi.mock("../chat/NativeChatAlerts", () => ({ NativeChatAlerts: () => null }));
+const nativeEntry = vi.hoisted(() => ({ render: vi.fn() }));
+vi.mock("../chat/CustomerChatEntry", () => ({
+  CustomerChatEntry: (props: { openRequested: boolean }) => {
+    nativeEntry.render(props);
+    return null;
+  },
+}));
 
 vi.mock("convex/react", () => ({ useQuery: () => undefined }));
 vi.mock("next-themes", () => ({
@@ -25,6 +41,7 @@ const changed = { name: "Cliente Editado", phone: "69999991111" };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  nativeChat.activeScope = null;
   window.localStorage.clear();
   window.history.replaceState(null, "", "/cardapio");
   vi.stubGlobal(
@@ -52,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -74,6 +92,110 @@ function fill(contact: typeof original) {
 }
 
 describe("contact save and edit journey", () => {
+  it("devolve o foco à Ajuda oficial após fechar o chat e recriar seu acionador", async () => {
+    const view = render(<CatalogPage />);
+    fireEvent.scroll(screen.getByRole("banner").parentElement!, {
+      target: { scrollTop: 20 },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ajuda" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Falar com atendente" }),
+    );
+    nativeChat.activeScope = { audience: "customer", credential: "ficticio" };
+    view.rerender(<CatalogPage />);
+    act(() => nativeEntry.render.mock.calls.at(-1)?.[0].onRequestHandled());
+    expect(screen.queryByRole("button", { name: "Abrir ajuda" })).toBeNull();
+    nativeChat.activeScope = null;
+    view.rerender(<CatalogPage />);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Abrir ajuda" }),
+      ),
+    );
+  });
+  it("DEC338: Ajuda solicita chat do ERP sem abrir WhatsApp externo", async () => {
+    const external = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(<CatalogPage />);
+    fireEvent.scroll(screen.getByRole("banner").parentElement!, {
+      target: { scrollTop: 20 },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Abrir ajuda" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Falar com atendente" }),
+    );
+    expect(nativeEntry.render.mock.calls.at(-1)?.[0].openRequested).toBe(true);
+    expect(external).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.queryByRole("heading", { name: "Ajuda" })).toBeNull(),
+    );
+  });
+  it("dismisses installation success after about three seconds without a confirmation button", async () => {
+    vi.useFakeTimers();
+    render(<CatalogPage />);
+    fireEvent(window, new Event("appinstalled"));
+    expect(
+      screen
+        .getByText("Alvorada adicionada ao aparelho")
+        .closest('[role="status"]'),
+    ).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2999);
+    });
+    expect(screen.getByText("Alvorada adicionada ao aparelho")).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(screen.queryByText("Alvorada adicionada ao aparelho")).toBeNull();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does not stack or prolong duplicate installation notifications", async () => {
+    vi.useFakeTimers();
+    render(<CatalogPage />);
+    fireEvent(window, new Event("appinstalled"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    fireEvent(window, new Event("appinstalled"));
+    expect(screen.getAllByText("Alvorada adicionada ao aparelho")).toHaveLength(
+      1,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1100);
+    });
+    expect(screen.queryByText("Alvorada adicionada ao aparelho")).toBeNull();
+  });
+
+  it("replaces a saved-data notification with the next confirmed result", async () => {
+    vi.useFakeTimers();
+    render(<CatalogPage />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Identificar cliente" }),
+    );
+    fill(original);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(screen.getByText("Dados salvos!")).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    fireEvent(window, new Event("appinstalled"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(screen.queryByText("Dados salvos!")).toBeNull();
+    expect(screen.getAllByText("Alvorada adicionada ao aparelho")).toHaveLength(
+      1,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(screen.getByText("Alvorada adicionada ao aparelho")).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.queryByText("Alvorada adicionada ao aparelho")).toBeNull();
+  });
+
   it("offers Editar beside the greeting and preserves the full name for accessibility", async () => {
     const name = "Alexandremuitolongo Sobrenome";
     window.localStorage.setItem(key, JSON.stringify({ ...original, name }));
@@ -88,7 +210,8 @@ describe("contact save and edit journey", () => {
     });
     const edit = screen.getByRole("button", { name: "Editar dados" });
     const close = screen.getByRole("button", { name: "Fechar painel" });
-    expect(edit.textContent?.trim()).toBe("Editar");
+    expect(edit.textContent?.trim()).toBe("");
+    expect(edit.getAttribute("aria-label")).toBe("Editar dados");
     expect(heading.getAttribute("title")).toBe("Olá, Alexandremuitolongo!");
     expect(heading.parentElement?.parentElement?.contains(edit)).toBe(true);
     expect(heading.parentElement?.parentElement?.contains(close)).toBe(true);
@@ -103,7 +226,10 @@ describe("contact save and edit journey", () => {
     fill(original);
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(JSON.parse(window.localStorage.getItem(key)!)).toEqual(original);
-    expect(toast.success).toHaveBeenCalledWith("Dados salvos!");
+    expect(
+      screen.getByText("Dados salvos!").closest('[role="status"]'),
+    ).toBeTruthy();
+    expect(toast.success).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     fireEvent.click(
       screen.getByRole("button", { name: "Abrir Área de Membros de Cliente" }),
@@ -149,7 +275,8 @@ describe("contact save and edit journey", () => {
     fill(changed);
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(JSON.parse(window.localStorage.getItem(key)!)).toEqual(changed);
-    expect(toast.success).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText("Dados salvos!")).toHaveLength(1);
+    expect(toast.success).not.toHaveBeenCalled();
     page.unmount();
     render(<CatalogPage />);
     await openEditor();
@@ -175,6 +302,7 @@ describe("contact save and edit journey", () => {
       "Não foi possível salvar neste navegador. Tente novamente.",
     );
     expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.queryByText("Dados salvos!")).toBeNull();
     expect(
       (screen.getByRole("textbox", { name: "Nome" }) as HTMLInputElement).value,
     ).toBe(changed.name);

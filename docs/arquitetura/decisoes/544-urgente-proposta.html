@@ -1,0 +1,296 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<div id="urgente-cliente-cobranca">
+  <div class="uc-example">Proposta · dados demonstrativos</div>
+  <div class="viz-carousel viz-dotted-background" aria-label="Urgente, cadastro e cobrança" data-previous-label="Anterior" data-next-label="Próxima">
+    <section class="uc-stage" data-variant="Urgente objetivo" aria-label="Autorização com ação explícita">
+      <div class="uc-app">
+        <div class="uc-notice"><span>Urgente · 1</span><i data-lucide="chevron-right" aria-hidden="true"></i><button class="uc-icon cursor-interaction" aria-label="Ocultar aviso"><i data-lucide="x" aria-hidden="true"></i></button></div>
+        <div class="uc-top"><i data-lucide="house" aria-hidden="true"></i><strong>Pedidos</strong><i data-lucide="menu" aria-hidden="true"></i></div>
+        <div class="uc-dialog" aria-label="Autorizar inclusão">
+          <div class="uc-dialog-head"><h2>Autorizar inclusão</h2><button class="uc-icon cursor-interaction" data-close-urgent aria-label="Voltar ao pedido"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="uc-dialog-content">
+            <h3>Ana Martins</h3><p class="uc-secondary">Pedido 000009 · Balcão</p>
+            <div class="uc-task" data-urgent-task>
+              <span class="uc-kicker">O que muda</span>
+              <h3>Adicionar 1 Bolo churros</h3>
+              <p class="uc-secondary">Solicitado por 001 | Ruth · 07:48</p>
+              <div class="uc-total-change"><div><small>Total atual</small><strong>R$ 0,00</strong></div><i data-lucide="arrow-right" aria-hidden="true"></i><div><small>Total após autorizar</small><strong>R$ 1,00</strong></div></div>
+              <span class="uc-pending"><i data-lucide="clock-3" aria-hidden="true"></i>Ainda não aplicado</span>
+            </div>
+            <details class="uc-details"><summary>Ver solicitação original<i data-lucide="chevron-down" aria-hidden="true"></i></summary><p>Cliente pediu mais 1 Bolo churros. Solicitação registrada às 07:48; aguardando autorização.</p></details>
+            <div class="uc-urgent-result" role="status" hidden></div>
+            <div class="uc-decision-actions"><button class="uc-primary cursor-interaction" data-approve>Autorizar inclusão</button><button class="uc-secondary-button cursor-interaction" data-refuse>Recusar inclusão</button></div>
+            <form data-refuse-form hidden><label class="uc-label">Motivo da recusa<input name="reason" minlength="3" required></label><button class="uc-secondary-button uc-full cursor-interaction" type="submit">Confirmar recusa</button></form>
+            <button class="uc-secondary-button uc-full cursor-interaction" data-urgent-return hidden>Voltar ao pedido</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="uc-stage" data-variant="Correção e comunicação" aria-label="Correção com tarefa e comunicação separadas" hidden>
+      <div class="uc-app">
+        <div class="uc-notice"><span>A corrigir · 1</span><i data-lucide="chevron-right" aria-hidden="true"></i><i data-lucide="x" aria-hidden="true"></i></div>
+        <div class="uc-top"><i data-lucide="house" aria-hidden="true"></i><strong>Delivery</strong><i data-lucide="menu" aria-hidden="true"></i></div>
+        <div class="uc-dialog">
+          <div class="uc-dialog-head"><h2>Trocar bebida</h2><button class="uc-icon cursor-interaction" data-correction-back aria-label="Voltar ao pedido"><i data-lucide="arrow-left" aria-hidden="true"></i></button></div>
+          <div class="uc-dialog-content">
+            <h3>Ana Martins</h3><p class="uc-secondary">Pedido 000024 · Em preparo</p>
+            <div class="uc-task"><span class="uc-kicker">O que fazer</span><h3>Separar 1 Coca-Cola 350 ml</h3><p>Recolher 1 Fanta 350 ml já separada.</p><p class="uc-secondary">Alterado por 001 | Ruth · 14:40</p></div>
+            <div class="uc-progress-row"><i data-lucide="check" aria-hidden="true"></i><span>Pedido já atualizado</span></div>
+            <div class="uc-comm-state"><i data-lucide="message-square-warning" aria-hidden="true"></i><span>Falta comunicar a Separação</span></div>
+            <button class="uc-primary uc-full cursor-interaction" data-open-checklist>Abrir itens da correção</button>
+            <div class="uc-correction-checklist" hidden>
+              <span class="uc-kicker">Somente o item alterado</span>
+              <label class="uc-check"><input type="checkbox" data-check-correction><span><strong>01 un. Coca-Cola 350 ml</strong><small>Fanta recolhida; Coca-Cola separada.</small></span></label>
+              <label class="uc-check"><input type="checkbox" data-check-communication><span>Comuniquei a Separação</span></label>
+              <button class="uc-primary uc-full cursor-interaction" data-finish-correction disabled>Concluir correção</button>
+            </div>
+            <div class="uc-correction-result" role="status" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="uc-stage" data-variant="Ficha com sinais" aria-label="Cadastro completo e débito na ficha" hidden>
+      <div class="uc-app" data-customer-card-root aria-label="Ficha do cliente">
+        <div class="uc-notice"><span>Urgente · 1</span><i data-lucide="chevron-right" aria-hidden="true"></i><i data-lucide="x" aria-hidden="true"></i></div>
+        <div class="uc-top"><i data-lucide="house" aria-hidden="true"></i><strong>Delivery</strong><span class="uc-spacer"></span><i data-lucide="message-circle" aria-hidden="true"></i><i data-lucide="book-open" aria-hidden="true"></i><i data-lucide="menu" aria-hidden="true"></i></div>
+        <div class="uc-queue">Recebidos · 1<i data-lucide="chevron-down" aria-hidden="true"></i></div>
+        <article class="uc-order" data-customer-card>
+          <div class="uc-identity">
+            <div class="uc-name-row"><h3 data-client-name data-tooltip="Ana Martins">Ana Martins</h3><span class="uc-customer-seal" aria-label="Cadastro completo" data-tooltip="Cadastro completo" data-complete-seal><i data-lucide="user-round-check" aria-hidden="true"></i></span><button class="uc-icon uc-whatsapp cursor-interaction" aria-label="WhatsApp do cliente"><i data-lucide="message-circle" aria-hidden="true"></i></button><button class="uc-icon uc-orange cursor-interaction" data-card-menu aria-label="Abrir ações do pedido"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button></div>
+            <p class="uc-address">Rua Exemplo, 25 · Centro</p>
+            <div class="uc-meta"><span><i data-lucide="printer" aria-hidden="true"></i><strong>000024</strong></span><span class="uc-attendant">001 <b>Ruth</b></span><time>14:40</time><button class="uc-icon uc-clock cursor-interaction" aria-label="Ver prazo do pedido"><i data-lucide="clock-3" aria-hidden="true"></i></button></div>
+          </div>
+          <div class="uc-collapsed-content">
+            <div class="uc-count-row"><strong>02 itens</strong><strong>R$ 123,00</strong></div>
+            <div class="uc-client-warning"><button class="uc-debt-tag cursor-interaction" data-card-debt><i data-lucide="wallet" aria-hidden="true"></i>Débito vencido</button></div>
+            <div class="uc-finance"><span class="uc-partial"><i data-lucide="check" aria-hidden="true"></i>Parcial R$ 50,00</span><div class="uc-balance-row"><div><small>A pagar neste pedido</small><strong>R$ 73,00</strong></div><button class="uc-toggle cursor-interaction" data-expand-card><span>Ver mais</span><i data-lucide="chevron-down" aria-hidden="true"></i></button></div></div>
+          </div>
+          <div class="uc-expanded-content" hidden>
+            <div class="uc-expanded-customer"><span data-full-status>Cadastro completo</span><button class="uc-debt-tag cursor-interaction" data-card-debt><i data-lucide="wallet" aria-hidden="true"></i>Débito vencido · R$ 85,00</button></div>
+            <button class="uc-toggle uc-toggle-up cursor-interaction" data-collapse-card>Ver menos<i data-lucide="chevron-up" aria-hidden="true"></i></button>
+            <div class="uc-items"><i data-lucide="clipboard-list" aria-hidden="true"></i><div class="uc-item"><strong>01 un.</strong><div><strong>Pizza G</strong><span>Tradicional</span><span><b>Retiradas:</b> Sem cebola</span></div><strong>R$ 60,00</strong></div><div class="uc-item"><strong>01 un.</strong><div><strong>Lanche artesanal</strong></div><strong>R$ 60,00</strong></div></div>
+            <div class="uc-finance uc-expanded-finance"><div><span>Subtotal</span><strong>R$ 120,00</strong></div><div><span>Entrega</span><strong>R$ 3,00</strong></div><div><span>Total</span><strong>R$ 123,00</strong></div><span class="uc-partial"><i data-lucide="check" aria-hidden="true"></i>Parcial R$ 50,00</span><div class="uc-balance-row"><span>Saldo a pagar</span><strong>R$ 73,00</strong></div></div>
+            <div class="uc-cta-row"><button class="uc-secondary-button cursor-interaction"><i data-lucide="plus" aria-hidden="true"></i>Adicionar itens</button><button class="uc-primary cursor-interaction">Enviar para preparo</button></div>
+          </div>
+          <div class="uc-inline-card-message" role="status" hidden></div>
+        </article>
+      </div>
+    </section>
+    <section class="uc-stage" data-variant="Menu organizado" aria-label="Menu com grupos de ações" hidden>
+      <div class="uc-app">
+        <div class="uc-top"><i data-lucide="house" aria-hidden="true"></i><strong>Delivery</strong><i data-lucide="menu" aria-hidden="true"></i></div>
+        <div class="uc-dialog uc-menu-dialog">
+          <div class="uc-dialog-head"><div><h2>Ações do atendimento</h2><p class="uc-secondary">Ana Martins · 000024</p></div><button class="uc-icon cursor-interaction" data-menu-close aria-label="Fechar ações"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="uc-menu-content">
+            <details class="uc-menu-group" open><summary><span><i data-lucide="clipboard-list" aria-hidden="true"></i>Pedido</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="uc-menu-options"><button class="cursor-interaction" data-menu-local="Pagamento do pedido"><i data-lucide="wallet" aria-hidden="true"></i>Pagamento do pedido</button><button class="cursor-interaction" data-menu-local="Editar pedido"><i data-lucide="pencil" aria-hidden="true"></i>Editar pedido</button><button class="cursor-interaction" data-menu-local="Remover itens"><i data-lucide="trash-2" aria-hidden="true"></i>Remover itens</button><button class="cursor-interaction" data-menu-local="Transferir atendimento"><i data-lucide="arrow-right-left" aria-hidden="true"></i>Transferir atendimento</button><button class="cursor-interaction" data-menu-local="Imprimir"><i data-lucide="printer" aria-hidden="true"></i>Imprimir</button></div></details>
+            <details class="uc-menu-group" data-client-group><summary><span><i data-lucide="user-round" aria-hidden="true"></i>Cliente<span class="uc-mini-dot" data-menu-has-debt></span></span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="uc-menu-options"><button class="cursor-interaction" data-edit-client><i data-lucide="user-round-pen" aria-hidden="true"></i><span>Ver / editar cadastro</span></button><button class="uc-debt-option cursor-interaction" data-menu-debt><i data-lucide="wallet" aria-hidden="true"></i>Débitos e cobranças <strong>R$ 85,00</strong></button></div></details>
+            <details class="uc-menu-group"><summary><span><i data-lucide="ellipsis" aria-hidden="true"></i>Outras ações</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="uc-menu-options"><button class="cursor-interaction" data-menu-local="Retornar preparo"><i data-lucide="undo-2" aria-hidden="true"></i>Retornar preparo</button><button class="cursor-interaction" data-menu-local="Devolver taxa de entrega"><i data-lucide="bike" aria-hidden="true"></i>Devolver taxa de entrega</button><button class="uc-danger cursor-interaction" data-menu-local="Solicitar cancelamento"><i data-lucide="circle-x" aria-hidden="true"></i>Solicitar cancelamento</button></div></details>
+            <div class="uc-menu-feedback" role="status" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="uc-stage" data-variant="Débitos e cobrança" aria-label="Receber ou agendar cobrança" hidden>
+      <div class="uc-app">
+        <div class="uc-payment-header"><button class="uc-icon cursor-interaction" data-debt-back aria-label="Voltar ao menu do cliente"><i data-lucide="arrow-left" aria-hidden="true"></i></button><div><h2 data-debt-title>Débitos do cliente</h2><span>Ana Martins</span></div></div>
+        <div class="uc-debt-screen">
+          <div class="uc-debt-overview" data-debt-overview><div class="uc-debt-total"><span>Saldo vencido</span><strong>R$ 85,00</strong></div><p class="uc-secondary">Contas anteriores · separado do pedido atual</p><div class="uc-debt-record"><div><strong>Conta 0017</strong><small>Vencida em 20/10</small></div><strong>R$ 50,00</strong></div><div class="uc-debt-record"><div><strong>Conta 0022</strong><small>Vencida em 25/10</small></div><strong>R$ 35,00</strong></div><button class="uc-primary uc-full cursor-interaction" data-receive-debt><i data-lucide="wallet" aria-hidden="true"></i>Receber pagamento</button><button class="uc-secondary-button uc-full cursor-interaction" data-schedule-debt><i data-lucide="calendar-clock" aria-hidden="true"></i>Agendar cobrança</button></div>
+          <div data-receive-form hidden><span class="uc-kicker">Contas anteriores · R$ 85,00</span><label class="uc-label">Forma de pagamento<select><option>Dinheiro</option><option>Pix</option><option>Crédito</option><option>Débito</option></select></label><div class="uc-label-row"><label for="uc-debt-value">Valor a receber (R$)</label><label class="uc-check uc-check-inline"><input type="checkbox" data-debt-full>Saldo total</label></div><input id="uc-debt-value" class="uc-input" inputmode="decimal" placeholder="" aria-label="Valor do débito a receber"><p class="uc-secondary">Recebimento destinado às contas 0017 e 0022.</p><button class="uc-primary uc-full cursor-interaction" data-register-demo>Registrar pagamento</button><div role="status" data-receive-result hidden></div></div>
+          <form data-schedule-form hidden><div class="uc-debt-total"><span>Valor da cobrança</span><strong>R$ 85,00</strong></div><label class="uc-label">Data<input type="date" required name="date"></label><label class="uc-label">Horário combinado<input type="time" required name="time"></label><label class="uc-label">Responsável<select name="courier"><option value="006">006 | Entregador 01</option><option value="007">007 | Entregador 02</option></select></label><div class="uc-location"><i data-lucide="map-pin" aria-hidden="true"></i><span>Rua Exemplo, 25 · Centro<button type="button" class="uc-text-action cursor-interaction" data-change-address>Alterar endereço</button></span></div><label class="uc-label" data-address-edit hidden>Endereço da cobrança<input class="uc-input" value="Rua Exemplo, 25 · Centro" name="address"></label><button class="uc-primary uc-full cursor-interaction" type="submit">Agendar cobrança</button><div role="status" data-schedule-result hidden></div></form>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<style>
+#urgente-cliente-cobranca{width:100%}
+#urgente-cliente-cobranca .uc-example{text-align:center;color:light-dark(#666b5f,#c4c8b9);font:12px Poppins,"Segoe UI",sans-serif;margin:0 0 10px}
+#urgente-cliente-cobranca .uc-stage{min-height:890px;padding:12px 0 0}
+#urgente-cliente-cobranca .uc-app{--uc-bg:light-dark(#f6f7f0,#191d18);--uc-paper:light-dark(#fffef9,#292d26);--uc-identity:light-dark(#f2f4eb,#30392c);--uc-ink:light-dark(#25271f,#f5f3ea);--uc-muted:light-dark(#596052,#c8cdbf);--uc-line:light-dark(#bbbbae,#747c6b);--uc-orange:light-dark(#ac4d2a,#ffb18f);--uc-frame:light-dark(#d47a42,#efa063);--uc-action:light-dark(#f44a26,#f78f65);--uc-action-ink:light-dark(#fff,#2b2119);--uc-olive:light-dark(#505736,#303b26);--uc-nav-ink:light-dark(#f5c5a5,#f6d0b5);--uc-secondary:light-dark(#e8eddc,#3e4a34);--uc-blue:light-dark(#256380,#a6d3ee);--uc-blue-bg:light-dark(#edf7fa,#253e48);--uc-red:light-dark(#a42b22,#ffb0a5);--uc-red-bg:light-dark(#fff0e9,#4b2d27);--uc-green:light-dark(#147454,#a1e4bf);--uc-green-bg:light-dark(#e9f9ef,#254a37);--uc-amber:light-dark(#94520c,#ffd283);--uc-amber-bg:light-dark(#fff1e5,#473524);--uc-purple:light-dark(#7a35b8,#d9b6fa);background:var(--uc-bg);color:var(--uc-ink);font:14px/1.5 Poppins,"Segoe UI",sans-serif;max-width:390px;width:100%;min-height:800px;margin:auto;isolation:isolate;position:relative;padding-bottom:18px;box-sizing:border-box}
+#urgente-cliente-cobranca .uc-app *{box-sizing:border-box}
+#urgente-cliente-cobranca .uc-app :where(h2,h3,p){margin:0}
+#urgente-cliente-cobranca .uc-app h2{font-size:20px;line-height:1.35;font-weight:750}
+#urgente-cliente-cobranca .uc-app h3{font-size:18px;line-height:1.4;font-weight:750}
+#urgente-cliente-cobranca .uc-app :where(button,input,select){font:inherit;color:inherit}
+#urgente-cliente-cobranca .uc-app button{border:0;background:transparent}
+#urgente-cliente-cobranca .uc-app :where(button,a,input,select):focus-visible{outline:2px solid var(--uc-orange);outline-offset:3px}
+#urgente-cliente-cobranca .uc-app :where(svg){width:20px;height:20px;flex-shrink:0;stroke-width:2}
+#urgente-cliente-cobranca .uc-app .uc-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;border-radius:50%;padding:0;background:transparent}
+#urgente-cliente-cobranca .uc-notice{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 4px 18px;color:var(--uc-red);background:var(--uc-red-bg);font-weight:700;min-height:50px}
+#urgente-cliente-cobranca .uc-top{display:flex;align-items:center;gap:10px;min-height:69px;padding:12px 16px;background:var(--uc-olive);color:var(--uc-nav-ink)}
+#urgente-cliente-cobranca .uc-top>strong{font-size:23px;font-weight:800;flex:1}
+#urgente-cliente-cobranca .uc-top>svg:last-child{margin-left:auto}
+#urgente-cliente-cobranca .uc-top .uc-spacer{flex:1}
+#urgente-cliente-cobranca .uc-queue{display:flex;gap:8px;align-items:center;padding:0 16px 16px;background:var(--uc-olive);color:var(--uc-nav-ink);font-size:17px;font-weight:650}
+#urgente-cliente-cobranca .uc-dialog{position:relative;margin:14px 9px 0;background:var(--uc-paper);border-radius:18px;border:1px solid var(--uc-line);overflow:clip}
+#urgente-cliente-cobranca .uc-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px;border-bottom:1px solid var(--uc-line)}
+#urgente-cliente-cobranca .uc-dialog-head .uc-icon{background:var(--uc-secondary)}
+#urgente-cliente-cobranca .uc-dialog-content{padding:16px;display:flex;flex-direction:column;gap:14px}
+#urgente-cliente-cobranca .uc-secondary{color:var(--uc-muted)}
+#urgente-cliente-cobranca .uc-task{padding:14px;border-radius:13px;background:var(--uc-amber-bg);display:flex;flex-direction:column;gap:8px}
+#urgente-cliente-cobranca .uc-kicker{font-weight:700;color:var(--uc-amber);font-size:13px}
+#urgente-cliente-cobranca .uc-total-change{display:flex;align-items:center;justify-content:space-between;gap:9px;border-top:1px solid var(--uc-line);padding-top:12px;margin-top:3px}
+#urgente-cliente-cobranca .uc-total-change>div{display:flex;flex-direction:column;gap:4px}
+#urgente-cliente-cobranca .uc-total-change small{font-size:12px}
+#urgente-cliente-cobranca .uc-total-change strong{font-size:18px;font-weight:750}
+#urgente-cliente-cobranca .uc-pending{display:flex;gap:6px;align-items:center;color:var(--uc-amber);font-size:12px;font-weight:600}
+#urgente-cliente-cobranca .uc-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:600;cursor:inherit;list-style:none}
+#urgente-cliente-cobranca .uc-details p{padding-top:8px;color:var(--uc-muted)}
+#urgente-cliente-cobranca .uc-details[open] summary>svg{transform:rotate(180deg)}
+#urgente-cliente-cobranca .uc-app :where(.uc-primary,.uc-secondary-button){display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:12px 14px;min-height:48px;text-align:center;font-weight:700;line-height:1.35}
+#urgente-cliente-cobranca .uc-app .uc-primary{background:var(--uc-action);color:var(--uc-action-ink)}
+#urgente-cliente-cobranca .uc-app .uc-primary:disabled{opacity:.48}
+#urgente-cliente-cobranca .uc-app .uc-secondary-button{background:var(--uc-secondary);color:var(--uc-ink)}
+#urgente-cliente-cobranca .uc-decision-actions{display:flex;flex-direction:column;gap:10px}
+#urgente-cliente-cobranca .uc-full{width:100%}
+#urgente-cliente-cobranca .uc-urgent-result,#urgente-cliente-cobranca .uc-correction-result{padding:14px;background:var(--uc-green-bg);color:var(--uc-green);border-radius:11px}
+#urgente-cliente-cobranca .uc-progress-row,#urgente-cliente-cobranca .uc-comm-state{display:flex;gap:8px;align-items:center;font-weight:650}
+#urgente-cliente-cobranca .uc-progress-row{color:var(--uc-green)}
+#urgente-cliente-cobranca .uc-comm-state{color:var(--uc-amber)}
+#urgente-cliente-cobranca .uc-correction-checklist{display:flex;flex-direction:column;gap:14px}
+#urgente-cliente-cobranca .uc-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 0}
+#urgente-cliente-cobranca .uc-check input{appearance:auto;width:20px;height:20px;min-width:20px;accent-color:var(--uc-action);margin:0}
+#urgente-cliente-cobranca .uc-check span{display:flex;flex-direction:column}
+#urgente-cliente-cobranca .uc-check small{font-size:12px;color:var(--uc-muted)}
+#urgente-cliente-cobranca .uc-order{margin:12px 10px 0;border:3px solid var(--uc-frame);border-radius:18px;padding:12px;background:var(--uc-paper)}
+#urgente-cliente-cobranca .uc-identity{background:var(--uc-identity)}
+#urgente-cliente-cobranca .uc-name-row{display:flex;align-items:center;gap:2px;min-width:0}
+#urgente-cliente-cobranca .uc-name-row h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+#urgente-cliente-cobranca .uc-name-row .uc-icon{width:44px;min-width:44px;height:44px}
+#urgente-cliente-cobranca .uc-customer-seal{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:44px;color:var(--uc-blue)}
+#urgente-cliente-cobranca .uc-app .uc-whatsapp{color:var(--uc-green)}
+#urgente-cliente-cobranca .uc-app .uc-orange{color:var(--uc-orange)}
+#urgente-cliente-cobranca .uc-address{color:var(--uc-muted);font-size:13px;padding:2px 0 7px;overflow-wrap:anywhere}
+#urgente-cliente-cobranca .uc-meta{display:flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;font-size:12px}
+#urgente-cliente-cobranca .uc-meta>span{display:flex;align-items:center;gap:4px}
+#urgente-cliente-cobranca .uc-meta>span:first-child strong{font-size:15px;font-weight:800}
+#urgente-cliente-cobranca .uc-meta>time{margin-left:auto;font-weight:650}
+#urgente-cliente-cobranca .uc-meta>span>svg{width:17px;height:17px}
+#urgente-cliente-cobranca .uc-attendant{border-left:1px solid var(--uc-line);padding-left:6px}
+#urgente-cliente-cobranca .uc-attendant b{color:var(--uc-purple)}
+#urgente-cliente-cobranca .uc-meta>.uc-clock{width:38px;min-width:38px}
+#urgente-cliente-cobranca .uc-clock{color:var(--uc-amber)}
+#urgente-cliente-cobranca .uc-count-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0 8px;font-size:14px}
+#urgente-cliente-cobranca .uc-client-warning{display:flex;align-items:center;justify-content:flex-start;padding:0 0 10px}
+#urgente-cliente-cobranca .uc-app .uc-debt-tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid currentColor;border-radius:9px;color:var(--uc-red);background:var(--uc-red-bg);padding:3px 8px;font-size:12px;font-weight:650;text-align:left}
+#urgente-cliente-cobranca .uc-app .uc-debt-tag>svg{width:16px;height:16px}
+#urgente-cliente-cobranca .uc-finance{border-top:1px solid var(--uc-line);padding:11px 0 0;background:var(--uc-blue-bg)}
+#urgente-cliente-cobranca .uc-partial{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--uc-blue);border:1px solid color-mix(in srgb,var(--uc-blue) 35%,transparent);border-radius:6px;padding:1px 5px}
+#urgente-cliente-cobranca .uc-partial>svg{width:14px;height:14px}
+#urgente-cliente-cobranca .uc-balance-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px}
+#urgente-cliente-cobranca .uc-balance-row>div{display:flex;flex-direction:column}
+#urgente-cliente-cobranca .uc-balance-row small{font-size:12px}
+#urgente-cliente-cobranca .uc-balance-row strong{font-size:25px;line-height:1.25;font-weight:800}
+#urgente-cliente-cobranca .uc-app .uc-toggle{display:flex;align-items:center;gap:7px;min-height:44px;font-size:13px;font-weight:700;color:var(--uc-orange);padding:0 3px}
+#urgente-cliente-cobranca .uc-expanded-customer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:8px 0;color:var(--uc-blue);font-size:12px}
+#urgente-cliente-cobranca .uc-app .uc-toggle-up{justify-content:flex-end;width:100%;border-bottom:1px solid var(--uc-line);color:var(--uc-muted)}
+#urgente-cliente-cobranca .uc-items{padding-top:14px}
+#urgente-cliente-cobranca .uc-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px;padding:16px 0;border-bottom:1px solid var(--uc-line);font-size:13px}
+#urgente-cliente-cobranca .uc-item>div{display:flex;flex-direction:column;gap:3px}
+#urgente-cliente-cobranca .uc-item>div span:last-child b{color:var(--uc-olive)}
+#urgente-cliente-cobranca .uc-expanded-finance{display:flex;align-items:flex-start;flex-direction:column;gap:8px;padding:14px 0}
+#urgente-cliente-cobranca .uc-expanded-finance>div{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:13px}
+#urgente-cliente-cobranca .uc-expanded-finance .uc-balance-row{align-items:center;font-size:14px}
+#urgente-cliente-cobranca .uc-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#urgente-cliente-cobranca .uc-cta-row>button{height:100%}
+#urgente-cliente-cobranca .uc-inline-card-message{padding:10px;color:var(--uc-blue)}
+#urgente-cliente-cobranca .uc-menu-content{padding:0 14px 14px}
+#urgente-cliente-cobranca .uc-menu-group{border-bottom:1px solid var(--uc-line)}
+#urgente-cliente-cobranca .uc-menu-group:last-of-type{border:0}
+#urgente-cliente-cobranca .uc-menu-group>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;font-weight:750;list-style:none;color:var(--uc-orange)}
+#urgente-cliente-cobranca .uc-menu-group>summary>span{display:flex;gap:9px;align-items:center}
+#urgente-cliente-cobranca .uc-menu-group[open]>summary>svg{transform:rotate(180deg)}
+#urgente-cliente-cobranca .uc-menu-options{padding:0 0 7px 28px}
+#urgente-cliente-cobranca .uc-menu-options>button{display:flex;align-items:center;gap:9px;text-align:left;min-height:48px;width:100%;padding:7px 0}
+#urgente-cliente-cobranca .uc-menu-options>button>svg{width:19px;height:19px}
+#urgente-cliente-cobranca .uc-menu-options>button>strong{margin-left:auto;font-size:13px;white-space:nowrap}
+#urgente-cliente-cobranca .uc-menu-options>.uc-danger,#urgente-cliente-cobranca .uc-menu-options>.uc-debt-option{color:var(--uc-red)}
+#urgente-cliente-cobranca .uc-mini-dot{width:7px;height:7px;border-radius:50%;background:var(--uc-red)}
+#urgente-cliente-cobranca .uc-menu-feedback{padding-top:12px;color:var(--uc-blue)}
+#urgente-cliente-cobranca .uc-payment-header{display:flex;gap:12px;align-items:center;background:var(--uc-identity);padding:16px 12px;border-bottom:1px solid var(--uc-line)}
+#urgente-cliente-cobranca .uc-payment-header .uc-icon{background:var(--uc-secondary)}
+#urgente-cliente-cobranca .uc-payment-header span{color:var(--uc-muted);font-size:14px}
+#urgente-cliente-cobranca .uc-debt-screen{padding:18px 16px}
+#urgente-cliente-cobranca .uc-debt-overview{display:flex;flex-direction:column;gap:16px}
+#urgente-cliente-cobranca .uc-debt-total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--uc-red-bg);color:var(--uc-red);border-radius:13px;padding:16px;font-weight:650}
+#urgente-cliente-cobranca .uc-debt-total>strong{font-size:24px;font-weight:800;white-space:nowrap}
+#urgente-cliente-cobranca .uc-debt-record{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 15px;border-bottom:1px solid var(--uc-line)}
+#urgente-cliente-cobranca .uc-debt-record>div{display:flex;flex-direction:column;gap:2px}
+#urgente-cliente-cobranca .uc-debt-record small{font-size:12px;color:var(--uc-muted)}
+#urgente-cliente-cobranca .uc-label{display:flex;flex-direction:column;gap:8px;padding:13px 0}
+#urgente-cliente-cobranca .uc-label>input,#urgente-cliente-cobranca .uc-label>select,#urgente-cliente-cobranca .uc-input{background:var(--uc-paper);border:1px solid var(--uc-line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%;min-width:0;font-size:16px}
+#urgente-cliente-cobranca .uc-label-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px}
+#urgente-cliente-cobranca .uc-check-inline{font-size:12px;white-space:nowrap;gap:7px}
+#urgente-cliente-cobranca [data-receive-form]>.uc-primary{margin-top:18px}
+#urgente-cliente-cobranca [data-receive-form]>.uc-secondary{padding-top:12px}
+#urgente-cliente-cobranca .uc-location{display:flex;gap:8px;padding:14px 0}
+#urgente-cliente-cobranca .uc-text-action{display:block;min-height:44px;padding:0!important;color:var(--uc-blue)!important}
+#urgente-cliente-cobranca [data-receive-result],#urgente-cliente-cobranca [data-schedule-result]{margin-top:16px;padding:14px;background:var(--uc-green-bg);color:var(--uc-green);border-radius:10px}
+#urgente-cliente-cobranca .uc-app [hidden]{display:none!important}
+@media(max-width:360px){#urgente-cliente-cobranca .uc-stage{min-height:950px}#urgente-cliente-cobranca .uc-order{padding:10px;margin-left:7px;margin-right:7px}#urgente-cliente-cobranca .uc-meta{gap:4px}#urgente-cliente-cobranca .uc-attendant{gap:3px!important;padding-left:4px}#urgente-cliente-cobranca .uc-menu-options{padding-left:14px}#urgente-cliente-cobranca .uc-debt-option{flex-wrap:wrap}#urgente-cliente-cobranca .uc-label-row{flex-wrap:wrap}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('urgente-cliente-cobranca');
+  const app = root.querySelector('[data-customer-card-root]');
+  const state = { cadastro: 'completo', debito: true, expanded: false };
+  const saved = window.openai?.widgetState;
+  function restore(value) {
+    const data = value?.modelContent;
+    if (['completo','incompleto','sem-cadastro'].includes(data?.cadastro)) state.cadastro = data.cadastro;
+    if (typeof data?.debito === 'boolean') state.debito = data.debito;
+    if (typeof value?.privateContent?.expanded === 'boolean') state.expanded = value.privateContent.expanded;
+  }
+  function persist() { window.openai?.setWidgetState?.({modelContent:{proposta:'urgente-cliente-cobranca',cadastro:state.cadastro,debito:state.debito},privateContent:{expanded:state.expanded}})?.catch(()=>{}); }
+  function icons() { if (typeof lucide !== 'undefined') lucide.createIcons({attrs:{width:20,height:20}}); }
+  function renderCard() {
+    app.querySelector('[data-client-name]').textContent = state.cadastro === 'sem-cadastro' ? 'Consumidor final' : 'Ana Martins';
+    app.querySelector('[data-client-name]').setAttribute('data-tooltip', app.querySelector('[data-client-name]').textContent);
+    app.querySelector('[data-complete-seal]').hidden = state.cadastro !== 'completo';
+    app.querySelector('.uc-collapsed-content').hidden = state.expanded;
+    app.querySelector('.uc-expanded-content').hidden = !state.expanded;
+    app.querySelector('[data-full-status]').textContent = state.cadastro === 'completo' ? 'Cadastro completo' : state.cadastro === 'incompleto' ? 'Cadastro incompleto' : 'Cliente sem cadastro';
+    app.querySelector('.uc-client-warning').hidden = !state.debito || state.cadastro === 'sem-cadastro';
+    app.querySelector('.uc-expanded-customer [data-card-debt]').hidden = !state.debito || state.cadastro === 'sem-cadastro';
+    const label = state.cadastro === 'completo' ? 'Ver / editar cadastro' : state.cadastro === 'incompleto' ? 'Complementar cadastro' : 'Cadastrar cliente';
+    root.querySelector('[data-edit-client] span').textContent = label;
+    root.querySelector('[data-menu-debt]').hidden = !state.debito || state.cadastro === 'sem-cadastro';
+    root.querySelector('[data-menu-has-debt]').hidden = !state.debito || state.cadastro === 'sem-cadastro';
+  }
+  restore(saved); renderCard();
+  window.addEventListener('openai:set_globals', e => { if (e.detail?.globals?.widgetState) { restore(e.detail.globals.widgetState); renderCard(); } });
+  root.querySelector('[data-expand-card]').addEventListener('click',()=>{state.expanded=true;renderCard();persist();});
+  root.querySelector('[data-collapse-card]').addEventListener('click',()=>{state.expanded=false;renderCard();persist();});
+  const cardMessage = app.querySelector('.uc-inline-card-message');
+  app.querySelector('[data-card-menu]').addEventListener('click',()=>{cardMessage.hidden=false;cardMessage.textContent='Ações organizadas em Pedido, Cliente e Outras ações — veja a próxima tela.';});
+  app.querySelectorAll('[data-card-debt]').forEach(b=>b.addEventListener('click',()=>{cardMessage.hidden=false;cardMessage.textContent='R$ 85,00 em contas anteriores. O pedido atual continua com saldo de R$ 73,00. Veja Débitos e cobrança.';}));
+  root.querySelector('[data-approve]').addEventListener('click',()=>{const result=root.querySelector('.uc-urgent-result');result.hidden=false;result.textContent='Inclusão autorizada. Pedido atualizado para R$ 1,00. Comunicação à Separação pendente.';root.querySelector('.uc-decision-actions').hidden=true;root.querySelector('[data-urgent-return]').hidden=false;root.querySelector('.uc-pending').textContent='Autorizado · demonstração';});
+  root.querySelector('[data-refuse]').addEventListener('click',()=>{root.querySelector('[data-refuse-form]').hidden=false;});
+  root.querySelector('[data-refuse-form]').addEventListener('submit',e=>{e.preventDefault();const result=root.querySelector('.uc-urgent-result');result.hidden=false;result.textContent='Inclusão recusada. Pedido mantido sem o item. Solicitação devolvida à Ruth com o motivo registrado.';e.currentTarget.hidden=true;root.querySelector('.uc-decision-actions').hidden=true;root.querySelector('[data-urgent-return]').hidden=false;});
+  function urgentBack(){const result=root.querySelector('.uc-urgent-result');result.hidden=false;result.textContent='Retorno à ficha de origem · Balcão, pedido 000009.';}
+  root.querySelector('[data-urgent-return]').addEventListener('click',urgentBack);
+  root.querySelector('[data-close-urgent]').addEventListener('click',urgentBack);
+  root.querySelector('[data-open-checklist]').addEventListener('click',e=>{e.currentTarget.hidden=true;root.querySelector('.uc-correction-checklist').hidden=false;});
+  const checkItem=root.querySelector('[data-check-correction]'), checkCommunication=root.querySelector('[data-check-communication]');
+  function correctionState(){root.querySelector('[data-finish-correction]').disabled=!(checkItem.checked&&checkCommunication.checked);root.querySelector('.uc-comm-state span').textContent=checkCommunication.checked?'Separação comunicada pelo operador':'Falta comunicar a Separação';}
+  checkItem.addEventListener('change',correctionState);checkCommunication.addEventListener('change',correctionState);
+  root.querySelector('[data-finish-correction]').addEventListener('click',()=>{const r=root.querySelector('.uc-correction-result');r.hidden=false;r.textContent='Troca conferida e comunicação registrada. Retorno ao Delivery · pedido 000024, na etapa de origem.';});
+  root.querySelector('[data-correction-back]').addEventListener('click',()=>{const r=root.querySelector('.uc-correction-result');r.hidden=false;r.textContent='Retorno à ficha 000024 sem concluir a correção.';});
+  root.querySelectorAll('[data-menu-local]').forEach(b=>b.addEventListener('click',()=>{const r=root.querySelector('.uc-menu-feedback');r.hidden=false;r.textContent=b.dataset.menuLocal+' · mantém a tela própria e as permissões existentes.';}));
+  root.querySelector('[data-edit-client]').addEventListener('click',e=>{const r=root.querySelector('.uc-menu-feedback');r.hidden=false;r.textContent=e.currentTarget.textContent.trim()+' · retorna ao mesmo atendimento ao salvar.';});
+  root.querySelector('[data-menu-debt]').addEventListener('click',()=>{const r=root.querySelector('.uc-menu-feedback');r.hidden=false;r.textContent='Débitos do cliente: receber ou agendar. Confira a próxima tela.';});
+  root.querySelector('[data-menu-close]').addEventListener('click',()=>{const r=root.querySelector('.uc-menu-feedback');r.hidden=false;r.textContent='Retorno à ficha, preservando a fila e a rolagem de origem.';});
+  let debtScreen='overview';
+  function showDebt(screen){debtScreen=screen;root.querySelector('[data-debt-overview]').hidden=screen!=='overview';root.querySelector('[data-receive-form]').hidden=screen!=='receive';root.querySelector('[data-schedule-form]').hidden=screen!=='schedule';root.querySelector('[data-debt-title]').textContent=screen==='receive'?'Receber débito':screen==='schedule'?'Agendar cobrança':'Débitos do cliente';}
+  root.querySelector('[data-receive-debt]').addEventListener('click',()=>showDebt('receive'));
+  root.querySelector('[data-schedule-debt]').addEventListener('click',()=>showDebt('schedule'));
+  root.querySelector('[data-debt-back]').addEventListener('click',()=>{if(debtScreen!=='overview')showDebt('overview');else{const r=root.querySelector('[data-debt-overview] .uc-secondary');r.textContent='Retorno ao menu Cliente do atendimento de origem.';}});
+  const value=root.querySelector('#uc-debt-value'), full=root.querySelector('[data-debt-full]');
+  full.addEventListener('change',()=>{value.value=full.checked?'85,00':'';});value.addEventListener('input',()=>{full.checked=value.value.replace('.',',')==='85,00';});
+  root.querySelector('[data-register-demo]').addEventListener('click',()=>{const amount=Number(value.value.replace(',','.'));const r=root.querySelector('[data-receive-result]');r.hidden=false;r.textContent=amount>0&&amount<=85?'Simulação: recebimento de '+amount.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' destinado às contas anteriores. O pedido atual não muda.':'Informe um valor entre R$ 0,01 e R$ 85,00.';});
+  root.querySelector('[data-change-address]').addEventListener('click',()=>{root.querySelector('[data-address-edit]').hidden=false;});
+  root.querySelector('[data-schedule-form]').addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;const r=root.querySelector('[data-schedule-result]');r.hidden=false;r.textContent='Cobrança agendada (demonstração) · '+form.elements.date.value.split('-').reverse().join('/')+' às '+form.elements.time.value+' · '+form.elements.courier.selectedOptions[0].textContent+'. A dívida permanece aberta até o recebimento.';});
+  if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:()=>{renderCard();persist();}});tweak.addSelect(state,'cadastro',{label:'Cadastro do cliente',options:[{label:'Completo',value:'completo'},{label:'Incompleto',value:'incompleto'},{label:'Sem cadastro',value:'sem-cadastro'}]});tweak.addToggle(state,'debito',{label:'Débito vencido'});}
+  icons();
+})();
+</script>

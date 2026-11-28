@@ -1,0 +1,9 @@
+# Validação DEC-CATALOGO-504
+
+O separador reto do Histórico agora tem afastamento de 16px das ações anteriores. O botão usa padding vertical de 16px, igual ao py-4 dos itens. Seu recuo lateral, ícone, rótulo, cor e funcionamento foram preservados. A correção está no bloco compartilhado data-order-history-divider de OrderActionsMenu, atendendo às instâncias já elegíveis sem criar novos separadores em outras telas.
+
+Conferência real no navegador, com pedidos isolados em memória: dia/fonte normal em mobile de 319px e noite/fonte ampliada em 360px. Em ambos, a distância entre ações e divisória foi 16px, padding superior/inferior 16px e borda com raio zero; lados esquerdo e direito coincidiram com a linha de ações. O padding dos itens medido na mesma ficha também foi 16px. Alturas de toque do Histórico ficaram acima de 44px. Capturas finais sem foco de teclado evitam confundir o anel de foco com a divisória.
+
+Validações: 102 testes existentes de OrderActionsMenu aprovados, incluindo abertura do Histórico e regras das ações. ESLint e Prettier no componente alterado. A mudança é somente de espaçamento; não foram criados testes que espelhem classes CSS. Validação obrigatória de fechamento: npm run guard:all, resultado em guard-all.log. Verificação HTTPS da rede local preserva o atalho em https://padaria.local:5173/?v=504 e valida certificado e código servido.
+
+Evidências: C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-espacamento-historico-504. Os previews existentes 503 foram reutilizados com verify=504; nenhum arquivo de fixture ou preview protegido foi alterado. Decisões usadas: DEC-CATALOGO-504 e DEC-CATALOGO-503. Baseline capturada antes da edição funcional; somente o componente e os metadados permitidos foram alterados. Sem staging, commit ou push.

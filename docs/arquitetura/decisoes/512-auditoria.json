@@ -1,0 +1,120 @@
+{
+  "task": "parcial-caixa-512",
+  "at": "2026-10-31T13:41:00.550Z",
+  "decision_ids": [
+    "DEC-CATALOGO-512",
+    "DEC-CATALOGO-511",
+    "DEC-CATALOGO-509",
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-506"
+  ],
+  "baseline": "90d2c998451d0a3c6f6e4d8f833874e87c3f5486d0598c31a2e5e8d56b3802c9",
+  "contractSha": "f33f8e7450ee5626294a77e8432a1e541f9ce5549bb1549f863e16d1ea50bf5b",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "36445c1d1a1689f99f93752f184bbf70fa15c94b8120163bb59b5b0d21f047f7",
+      "after": "f33f8e7450ee5626294a77e8432a1e541f9ce5549bb1549f863e16d1ea50bf5b"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "9f44b85c1ef9d15e1e084520544140cb095c09d2fe2fa19180c73239d1bad5a4",
+      "after": "59f52b1b11cde38779fa68b66e3df12eab9ddfb0350f673e7dcbabd3c4c4e618"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-512-fonte.md",
+      "before": null,
+      "after": "48e6b8016409f5372fd4f5411bcb8f56379d084f8e1ef5eebda3fccfde4f9069"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/512-elegiveis.md",
+      "before": null,
+      "after": "ac0c82de09318d4aace144a6c4208eeb7629bf676c256edb2040029b8f95b1a6"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/512-validacao.md",
+      "before": null,
+      "after": "afffd3ec3af8ea8fa4b0ce4bf8b93e50ec8aae26e2b9d8a9ca58b32e589d0710"
+    },
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.tsx",
+      "before": "beb58cc07bdf2983cea4718cd26313d35bc79331396ecbecf10080d5056eae37",
+      "after": "151c790357e7d0b32c6b859359b0d5f7c5ffb8a54c4c0d7b567705deca705a3f"
+    },
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+      "before": "0ee354e0d79913f8148abab108fcc5385109a7b69dfc93145532cdd7b774f457",
+      "after": "1f3ee6456f96cdd67c25857c5853621118acbe81f1ac8c568edee8ada04ab4d7"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "445c844087b1a3fd7092a2cc9b69cda758db0b76483ae5a96d664ae125053ed3",
+      "after": "9586dfc93f7754d0b146a61d8a5390d01b51605fb77349816d24aab314bc18d7"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "821cb619dd75746a056a4f46ffb750bc0bdb558d7c03d5315c7fbde6e85fa0bc",
+      "after": "de4451d45b33c8dcbb378cd57232cf9277ac5c3dae568b2755a8ef19b94987aa"
+    }
+  ],
+  "tests": [
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+      "pass": true,
+      "tests": 1,
+      "failures": []
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "pass": true,
+      "tests": 90,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "pass": true,
+      "tests": 24,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+      "pass": true,
+      "tests": 6,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+      "pass": true,
+      "tests": 23,
+      "failures": []
+    }
+  ],
+  "validation": {
+    "tests": 144,
+    "lint": 0,
+    "format": 0,
+    "ui": [
+      "mobile-day-compact.png",
+      "mobile-day-expanded.png",
+      "mobile-night-320-large-compact.png",
+      "mesa-night-320-compact.png",
+      "mesa-night-320-expanded.png",
+      "desk-encomenda-compact.png",
+      "desk-encomenda-expanded.png"
+    ],
+    "lan": {
+      "url": "https://padaria.local:5173/?v=512",
+      "checks": 6,
+      "certificateValidated": true
+    },
+    "backendChanges": 0,
+    "commercialTestMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-parcial-caixa-512/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

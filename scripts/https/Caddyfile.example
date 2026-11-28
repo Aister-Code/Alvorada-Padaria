@@ -1,0 +1,20 @@
+# Preparação DEC390. Não executar/publicar até concluir a implantação autorizada.
+# ERP_HOST: hostname definitivo; ERP_DIST: diretório absoluto do build dist.
+{$ERP_HOST} {
+    @convex path /__convex /__convex/*
+    handle @convex {
+        uri strip_prefix /__convex
+        reverse_proxy 127.0.0.1:3210
+    }
+    handle /__chat_media {
+        rewrite * /chat/media
+        reverse_proxy 127.0.0.1:3211
+    }
+    handle {
+        root * {$ERP_DIST}
+        @worker path /operational-sw.js /alvorada-sw.js /operational.webmanifest /manifest.webmanifest
+        header @worker Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}

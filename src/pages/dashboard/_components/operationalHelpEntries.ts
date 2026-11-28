@@ -1,0 +1,73 @@
+import type { CashHelpSection } from "@/auth/operationalNavigation";
+import type { ReceivingSection } from "./ReceivingSettings";
+
+type Target =
+  | { cash: CashHelpSection }
+  | { settings: ReceivingSection }
+  | { central: true }
+  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" };
+export type HelpEntry = {
+  name: string;
+  path: string;
+  terms: string;
+  roles: readonly string[];
+  target: Target;
+  matriz?: boolean;
+};
+const cashRoles = ["caixa", "gerente"];
+const manager = ["gerente"];
+export const operationalHelpEntries: HelpEntry[] = [
+  { name: "Acompanhar o pagamento do pedido", path: "Delivery › ficha › Pagamento", terms: "pix caiu pendente cliente receber cobrança saldo",
+    roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
+  { name: "Solicitar alteração em preparo", path: "Delivery › Em preparo › Alterações", terms: "trocar pizza sabor corrigir item gerente editar",
+    roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
+  { name: "Autorizações pontuais", path: "Histórico e central › Solicitações", terms: "liberar revogar tirar autorização permissão validade ligar desligar",
+    roles: manager, target: { central: true } },
+  { name: "Conferir recebimento Pix", path: "Caixa › Conferência", terms: "pix caiu banco pendente confirmar recebimento",
+    roles: cashRoles, target: { cash: "check" }, matriz: true },
+  { name: "Vincular maquineta ao entregador", path: "Caixa › Expedição › Antes da saída", terms: "maquininha máquina não aparece aparelho terminal troco",
+    roles: cashRoles, target: { cash: "expedition" }, matriz: true },
+  { name: "Conferir devoluções e estornos", path: "Caixa › Devoluções", terms: "reembolsar cancelar estorno devolver valor",
+    roles: cashRoles, target: { cash: "refunds" }, matriz: true },
+  { name: "Receber uma conta a prazo", path: "Caixa › Contas dos clientes", terms: "fiado crediário dívida parcela pagar saldo",
+    roles: cashRoles, target: { cash: "client-receivables" }, matriz: true },
+  { name: "Conferir repasses e pagamentos", path: "Conciliação e repasses", terms: "banco pix depósito cartão taxa relatório financeiro",
+    roles: ["financeiro", "gerente", "caixa"], target: { page: "financeiro" } },
+  { name: "Ver itens e personalizações", path: "Produção › posto › Item", terms: "cozinha preparo sem cebola receita sabor adicional",
+    roles: ["producao"], target: { page: "producao" }, matriz: true },
+  { name: "Conferir e liberar pedido", path: "Separação › pedidos", terms: "lacre embalagem conferência item faltando pronto retirada",
+    roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
+  { name: "Checklist antes de sair", path: "Minhas entregas › Antes de sair", terms: "rota endereço troco equipamento maquininha maquineta",
+    roles: ["delivery", "gerente"], target: { page: "entregas" }, matriz: true },
+  { name: "Consultar estoque e disponibilidade", path: "Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
+    roles: ["estoque", "atendente", "caixa", "gerente"], target: { page: "estoque" } },
+  { name: "Abrir comanda ou consultar mesa", path: "Mesas", terms: "salão mesa comanda rodada dividir",
+    roles: ["atendente", "gerente"], target: { page: "mesas" }, matriz: true },
+  { name: "Consultar pedido de retirada", path: "Balcão", terms: "presencial retirada balcão pedido pronto pdv",
+    roles: ["atendente", "caixa", "gerente"], target: { page: "presencial" }, matriz: true },
+  { name: "Consultar encomenda", path: "Encomendas", terms: "agenda entrega horário sinal saldo padaria",
+    roles: ["atendente", "gerente"], target: { page: "encomendas" }, matriz: true },
+  { name: "Configurar conta recebedora", path: "Gestão › Empresa e recebimentos › Contas bancárias", terms: "pix cnpj banco agência titular destino",
+    roles: manager, target: { settings: "banco" } },
+  { name: "Configurar formas por canal", path: "Gestão › Empresa e recebimentos › Formas de pagamento", terms: "crédito débito pix dinheiro dividido habilitar pagamento",
+    roles: manager, target: { settings: "formas" } },
+  { name: "Configurar dados da empresa", path: "Gestão › Empresa e recebimentos › Dados da empresa", terms: "cnpj endereço razão social inscrição comprovante",
+    roles: manager, target: { settings: "empresa" } },
+  { name: "Implantação e acessos", path: "Gestão › Empresa e recebimentos › Implantação e acessos", terms: "teste ativar pausar pix maquineta whatsapp api fiscal instalação",
+    roles: manager, target: { settings: "implantacao" } },
+];
+
+const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const stop = new Set(["como", "onde", "para", "que", "com", "meu", "minha", "dos", "das", "uma", "vejo"]);
+const words = (text: string) => normalize(text).split(/[^a-z0-9]+/).filter((word) => word.length > 1 && !stop.has(word));
+
+export function searchOperationalHelp(query: string, entries: HelpEntry[]) {
+  const terms = [...new Set(words(query))];
+  if (!terms.length) return [];
+  return entries.map((entry) => {
+    const title = new Set(words(entry.name));
+    const synonyms = new Set(words(entry.terms));
+    const score = terms.reduce((sum, term) => sum + (title.has(term) ? 3 : synonyms.has(term) ? 1 : 0), 0);
+    return { entry, score };
+  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 8).map(({ entry }) => entry);
+}

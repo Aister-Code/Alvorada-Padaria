@@ -1,0 +1,11 @@
+# DEC-CATALOGO-520 — cabeçalho visível na inclusão operacional
+
+Fonte humana verificável nesta conversa, em 31/10/2026: screenshot C:/Users/aiste/AppData/Local/Temp/codex-clipboard-ca4c20e7-bb87-46f8-8f4c-feadf5898319.jpg e pergunta “quando clica em adicionar itens na tela expandida dos abertos a tela abre assim, esta correto esse cabecalho?”. Após diagnóstico de que a tarja cobre o título “Adicionar produto” e a seta de retorno e deixa a navegação de filas da origem aparecendo embaixo, o usuário aprovou literalmente: “altere todos os elegiveis”.
+
+- Restaurar a sequência existente: tarja no topo, cabeçalho canônico com retorno e título abaixo, busca/categorias/produtos em seguida. Preservar os títulos, cópia, controles, cores, fontes e proporções existentes.
+- Corrigir a camada canônica compartilhada e seu deslocamento real pela altura medida da tarja e visualViewport, sem adicionar cabeçalhos locais ou deslocar duas vezes os editores que já usam as variáveis de posição.
+- A inclusão deve ocupar a altura disponível até o fim da viewport, sem expor a navegação de filas da tela de origem. Preservar a origem montada, retorno, foco, rolagem própria, valores e escolhas. Não usar transform, zoom ou recorte no ancestral que altere o comportamento dos descendentes fixos/portais.
+- Aplicação à inclusão via OrderChanges em Balcão/PDV, Delivery/Atendimento/Cardápio, Mesas e Encomendas e à inclusão de EncomendaForm, pelo componente comum. Verificar os demais consumidores da camada: produto/pizza, pagamento, confirmação e retomada de rascunho, inclusive camadas aninhadas.
+- Preservar a inclusão direta/retorno da DEC503, notificações autorizadas/zeros ocultos da DEC519 e isolamento de foco/portais da DEC341/350. Nenhuma alteração de regra comercial, autorização, backend, estado de pedido ou dados reais.
+- Evidência local anterior à mudança: diagnostico-cabecalho-inclusao.png na pasta de visualizações desta conversa; medição DOM do preview isolado mostrou cabeçalho top=0/bottom=69 e tarja top=0/bottom=52, com variável --operational-editor-top=52px ainda não aplicada ao contêiner.
+- Validar com e sem tarja, mudança de altura, visualViewport/teclado, retorno e foco, mobile/desktop, dia/noite/fonte ampliada, camadas internas sem deslocamento duplo, testes pertinentes e npm run guard:all. Sem staging, commit ou push.

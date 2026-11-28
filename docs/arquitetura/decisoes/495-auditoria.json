@@ -1,0 +1,194 @@
+{
+  "task_id": "acoes-contato-laranja-495",
+  "decision_ids": ["DEC-CATALOGO-495", "DEC-CATALOGO-494", "DEC-CATALOGO-483"],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/pre-task.json",
+    "snapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/baseline.json",
+    "protectedCount": 2880
+  },
+  "implementation": {
+    "cta": {
+      "scope": [
+        "Balcão/PDV",
+        "Mesas",
+        "Encomendas",
+        "Atendimento/Delivery",
+        "Recepção do cardápio",
+        "Produção e detalhes de cozinha",
+        "Conferência/reconferência",
+        "Recebimento/retorno do entregador",
+        "Recebimento de correção"
+      ],
+      "changes": [
+        ["Preparo concluído", "Concluir preparo"],
+        ["Meus itens prontos", "Concluir meus itens"],
+        ["Pedido conferido", "Conferir pedido"],
+        ["Pedido reconferido", "Conferir novamente"],
+        ["Sim, conferido", "Confirmar conferência"],
+        ["Pronto para retirada", "Liberar para retirada"],
+        ["Pronto para servir", "Liberar para servir"],
+        ["Pedido servido", "Confirmar que foi servido"],
+        ["Pedido retirado", "Confirmar retirada"],
+        ["Conferido", "Confirmar conferência"],
+        ["Recebido", "Confirmar recebimento"],
+        ["Cheguei à loja", "Confirmar retorno à loja"]
+      ],
+      "commandsAndPermissionsUnchanged": true,
+      "partialScopePreserved": true,
+      "historicalCopyPreserved": true,
+      "destinationFeedbackPreserved": true
+    },
+    "phone": {
+      "canonical": "OrderSummaryCard + OperationalOrderHeading + OperationalOrderContact",
+      "expanded": "One phone line under the name and before protocol/date; no tel link below CTA",
+      "available": "Existing native conversation query authorizes opening the exact order reference",
+      "unavailable": "Plain factual phone with no link; no bridge created from phone",
+      "collapsed": "Original icon/alert behavior",
+      "publicSummaryUnchanged": true
+    },
+    "arrival": {
+      "durationMs": 1800,
+      "pulses": 2,
+      "day": "242, 71, 36",
+      "night": "255, 117, 79",
+      "reducedMotion": "temporary static orange outline",
+      "originalPizzaHalfAnimationPreserved": true
+    }
+  },
+  "validation": {
+    "tests": {
+      "passed": 214,
+      "failed": 0,
+      "files": 12,
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/verified-tests.json",
+      "baselineHalfFailure": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/baseline-half-test.json",
+      "maintenance": "Old exact flat-text half query replaced by accessible heading query preserving the same numeral/name and nonbreaking layout.",
+      "timing": "Real production integration exceeded the default 5-second limit during complete-file runs. It passed isolated in 4.638 seconds of test body using a CLI-only 20-second diagnostic budget; source timeout/assertions unchanged.",
+      "reports": [
+        "focused-tests.json",
+        "contact-recheck.json",
+        "catalog-final-tests.json",
+        "catalog-integration-tests.json",
+        "delivery-actions-tests.json"
+      ]
+    },
+    "typescript": "passed: tsc -p tsconfig.app.json --noEmit",
+    "lint": "passed: changed production files and changed test files",
+    "visual": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/after-complete.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/arrival-orange.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/mobile-balcao-dia.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/mobile-conversa-aberta.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/mobile-encomenda-noite.jpg"
+    ],
+    "arrivalProof": {
+      "cards": [
+        {
+          "animation": "orderSearchArrivalGuidance",
+          "bottom": 654,
+          "first": "242, 71, 36",
+          "label": "Pedido #000024",
+          "second": "242, 71, 36",
+          "top": 112
+        }
+      ],
+      "viewport": [319, 704]
+    },
+    "lan": {
+      "at": "2026-10-29T21:10:44.454Z",
+      "url": "https://padaria.local:5173/?v=495",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "backend": {
+        "target": "http://127.0.0.1:3210",
+        "newOtherArgumentAccepted": true,
+        "invalidSessionRejected": true,
+        "businessMutations": 0
+      },
+      "checks": [
+        {
+          "path": "/?v=495",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "2cb4fad7f7cd05f13b44d789447a160a4b42f7fa488b95c2341827eb4c0d5892"
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "bytes": 35710,
+          "sha256": "f0677305e0b8bbc73c5a8c76ce1f00eac1e90b1a255821b00665cc50d458b1f1"
+        },
+        {
+          "path": "/src/pages/catalog/_components/NameSearchResults.tsx",
+          "status": 200,
+          "bytes": 6981,
+          "sha256": "105d9bee4c19c0308204b3ca536f665f3ba92062cd5ce281386b2dd7e093e30f"
+        },
+        {
+          "path": "/src/pages/catalog/_components/useOrderSearchArrival.ts",
+          "status": 200,
+          "bytes": 5226,
+          "sha256": "dabe4bb79a87e92aa4db5c8f5f338675f91a7de8d6fa7dc624d4f871f7378282"
+        },
+        {
+          "path": "/src/pages/catalog/_components/halfGuidance.ts",
+          "status": 200,
+          "bytes": 6730,
+          "sha256": "a0b311bd80b92b0154e745b8c2a6417cff2073c745833bbb92830879a03c0305"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalOrderContact.tsx",
+          "status": 200,
+          "bytes": 18866,
+          "sha256": "0de060bbf3d3add81818575f1cddde8e2b7f2c00e921e2754204b67b097d7cb8"
+        },
+        {
+          "path": "/src/pages/operations/OrderPreparationControl.tsx",
+          "status": 200,
+          "bytes": 13503,
+          "sha256": "c6d657d7e5b88e92716e3cd3543f70a48309d8899f937a146542b17132ce468d"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "bytes": 231438,
+          "sha256": "8586f887da7ab3fa37171ffd7d7e525f5e6ea6e0ff0160bc80fb2d9e37a00652"
+        },
+        {
+          "path": "/src/pages/clientes/useClientNameSearch.ts",
+          "status": 200,
+          "bytes": 7272,
+          "sha256": "2bf6e6e6f37a2c650245addb1680034d6ed5f37b542c71a1cd201569ba2befd4"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1035147,
+          "sha256": "56092311ce05f5152c56d0311cfed3d0ae4d1d2a14acbdd93b58ca146fba232e"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1024005,
+          "sha256": "38b0f5609efd4b3dd2ba67f93d3ba2f19ddab6ed7cf38b8b16e31dee3fb03a2b"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284307,
+          "sha256": "07a9a418bc68f1bf43e064cd105a4488bf1b9194345dc33f971b90b790862a45"
+        }
+      ]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-acoes-contato-495/guard-all.log",
+    "backendCodeChanges": false,
+    "realBusinessMutations": 0,
+    "messagesSent": 0
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

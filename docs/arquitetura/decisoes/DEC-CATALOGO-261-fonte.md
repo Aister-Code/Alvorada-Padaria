@@ -1,0 +1,34 @@
+# DEC-CATALOGO-261 — carrinho, edição e confirmação do PDV
+
+Status: approved_later. Fonte: conversa local de 06/10/2026, após DEC-CATALOGO-260.
+
+## Aprovação verificável
+
+Ao encerrar DEC-259, foi comunicado: **Próximo: 4.3 — carrinho, edição e confirmação.** Após a correção do retorno no banner (DEC-260), o usuário respondeu:
+
+> proximo passo
+
+O checklist aprovado em DEC-253, linha 4.3, define: **Carrinho, edição e confirmação — Tipografia/cards/dock do Cardápio; revisão antes de envio, feedback e alterações com autoria.** DEC-259 já conservou a montagem completa no servidor e reservou a apresentação/edição no carrinho para este checkpoint.
+
+## Aplicação conforme fontes existentes
+
+1. Carrinho do PDV usa leitura/cards/tokens do Cardápio (OrderItemCard/OperationalItemCard), opções/tamanho/volume, composição, retiradas/adicionais por metade, borda, observação, quantidades e total registrados. Reutilizar controles canônicos antes de criar markup local equivalente; extrair quantidade/remover existentes de VisualBagSheet sem alterar sua apresentação/comportamento público. Layout desktop lateral e acesso mobile com diálogo canônico, rolagem e rodapé livre. Fontes: página do Cardápio, OrderItemCard e OperationalDialog.
+2. Editar montagem nova reabre ProductSheet ou PizzaBuilder em modo de edição, preenchidos com as escolhas do snapshot autoritativo. Falha mantém edição; salvar calcula preço no servidor e registra antes/depois com colaborador/horário. Quantidade e remoção preservam as demais escolhas; remoção usa confirmação canônica existente. Itens legados sem montagem completa mantêm os dados registrados, sem inventar ingredientes nem retiradas. Fontes: DEC-259, checkoutBag, ProductSheet/PizzaBuilder e pedidos atuais.
+3. Antes de enviar, revisão explícita de cliente, origem/modalidade, endereço quando Delivery, itens/observações e totais. Confirmar pedido mantém a transição já aprovada: balcão/mesas encaminham direto ao setor, sem aceite intermediário; Delivery legado preserva seu fluxo existente. Nenhum recebimento, forma de pagamento fictícia, venda ou integração de maquineta nesta etapa. Fontes: checkpoint 4.3, DEC-254, confirmarPedido e enqueuePresencialItems.
+4. Novas operações do carrinho autenticam sessão/perfil/unidade, verificam o estado revisado e são idempotentes após perda de resposta. Mudança concorrente ou condição comercial diferente exige nova revisão, sem sobrescrever automaticamente. Reutilizar authorize/operation/event e resolução canônica de DEC-259; não modificar a política comercial. Consultas não gravam. APIs antigas permanecem compatíveis; extração de seus handlers para reuso deve preservar o corpo e comportamento existentes. Endurecimento global continua 10.2.
+5. Copy funcional reutiliza Sacola/Editar/Salvar/Confirmar pedido/Cancelar pedido/Processando e mensagens existentes do Cardápio: bagReviewMessage/bagUnavailableMessage e falha de salvar; comunicação de setor pendente já aprovada. Fonte: componentes e contratos citados, sem criar mensagens promocionais ou novos estados de pedido.
+6. Montagens iguais/diferentes, preços pendentes, Matriz/Filial, dados/históricos, promoção, retorno no banner e demais entregas preservados. Mesas/rodadas, financeiro, equipamentos, ajuda sincronizada e publicação continuam com seu escopo e checkpoints. Esta entrega avança somente 4.3 do PDV, sem implementar novas regras de agrupamento de mesas ou compartilhamento da sacola.
+
+## Preservação
+
+Antes da tarefa, baseline e conteúdos permitidos em %TEMP%/alvorada-261-before.json e alvorada-261-originals.json; configurações locais em alvorada-261-config-before.json. Nenhum staging/commit/push, reset, criação de pedido/login comercial de teste ou alteração de configuração comercial. Ativação apenas do backend local após testes e comparação dos dados.
+
+## Execução e validações — 06/10/2026
+
+1. Controles públicos extraídos para CatalogItemActions; sacola do PDV usa cards canônicos. Histórico V1 exibe somente os dados existentes, inclusive opções, grupos, pizza, observação e upgrade; a edição completa é oferecida para snapshots V2. Aumento/diminuição preservam as escolhas; quantidade mínima 1 e remoção explícita confirmada, conforme Sacola pública.
+2. OperationalItemEditor reabre ProductSheet/PizzaBuilder com opção, quantidade, observação, adicionais/retiradas por metade e borda. O formulário e revisão ficam fixados ao abrir; a consulta do rascunho é suspensa após captura para não substituir escolhas locais. Tipo salgada/doce convertido para savory/sweet conforme o contrato do builder. Preço é novamente resolvido no servidor; falha conserva os campos.
+3. Revisão explícita congelada com cliente, origem/modalidade, endereço quando Delivery e totais. Mudança de condição comercial/item exige revisão; salvar endereço abre revisão e não despacha automaticamente. Presencial mantém envio direto; Delivery legado conserva enviado_producao. Cada ação grava evento e operação idempotente autenticados com unidade e colaborador. Resposta perdida conserva payload/requestId/revisão originais, mesmo depois da atualização reativa; a recuperação fica dentro do diálogo ativo, sem perder acesso por teclado.
+4. Novos testes funcionais backend/UI e regressões: 145 testes em 13 arquivos, mais repetições das verificações afetadas pelas correções. Log geral %TEMP%/alvorada-261-regressions.log registrou 144 aprovados e um contrato ainda procurando Trash2Icon no arquivo anterior; o contrato foi movido para conferir o componente canônico e seu uso no Cardápio. Repetição final: 74/74 aprovados nos dois arquivos afetados, incluindo os cinco fluxos do PDV. Montagem/edição de pizza também cobriu adicionais globais duplicados por metade e escopo explícito, além de retiradas diferentes e replay após envio/edição/quantidade.
+5. npm run build, lint e guard:all aprovados. TypeScript explícito com cart.ts/pedidos.ts como entradas: zero diagnóstico. Corpos dos handlers removerItem/confirmarPedido/cancelarPedido/atualizarQuantidadeItem comparados por AST com os conteúdos anteriores: todos preservados. Aviso já existente de tamanho do pacote permanece no checkpoint 10.6.
+6. Funções ativadas somente em http://127.0.0.1:3210, com codegen desativado e sem excluir índices. Exportação local antes/depois: 54 tabelas, 571 registros, zero tabela alterada; .env.local e configuração local iguais. Evidências em %TEMP%/alvorada-261-preservation.json, alvorada-261-handlers.json, alvorada-261-deploy.log e logs build/lint/guards. Validação funcional da interface em banco isolado; não houve pedido/login comercial de teste na base local.
+7. Checkpoint 4.3 fechado; 5.2 é o próximo. Mesas/rodadas, financeiro, equipamentos, ajuda sincronizada, publicação e endurecimento das APIs antigas permanecem nos checkpoints próprios. Nenhum staging/commit/push.

@@ -1,0 +1,262 @@
+{
+  "task_id": "busca-ampliada-493",
+  "decision_ids": [
+    "DEC-CATALOGO-493",
+    "DEC-CATALOGO-492",
+    "DEC-CATALOGO-491",
+    "DEC-CATALOGO-490"
+  ],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/pre-task.json",
+    "snapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/baseline.json",
+    "protectedCount": 2869
+  },
+  "implementation": {
+    "core": "convex/textSearch.ts",
+    "similar": {
+      "minimumQueryLength": 4,
+      "maximumEdits": 2,
+      "minimumSimilarity": 0.6
+    },
+    "other": {
+      "minimumQueryLength": 5,
+      "maximumEdits": 3,
+      "minimumSimilarity": 0.5
+    },
+    "order": [
+      "direct",
+      "fewer edits",
+      "greater proportional similarity",
+      "existing tie breaks"
+    ],
+    "pagination": "Native independent cursors for direct/similar/other; no weaker phase before preceding pages are exhausted",
+    "sharedPresentation": "NameSearchResults; existing row components",
+    "numeralsPreserved": true,
+    "halfPrimitiveUnchanged": true,
+    "typedQueryPreserved": true,
+    "literalDescriptionsAndNumericIdentifiersPreserved": true,
+    "coverage": [
+      "Balcão/PDV orders",
+      "Mesas/comandas",
+      "Atendimento/Delivery/WhatsApp",
+      "Entregas",
+      "Encomendas",
+      "Históricos",
+      "Cadastro/seleção de clientes",
+      "Produção/preparo",
+      "Conferência/cestas",
+      "Caixa/Financeiro",
+      "Produtos PDV/Mesas",
+      "Cardápio/montador de pizza"
+    ],
+    "specializedQueuePrioritiesPreserved": true
+  },
+  "validation": {
+    "tests": {
+      "passed": 104,
+      "preexistingFailures": 4,
+      "newFailures": 0,
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/verified-tests.json",
+      "baselineProof": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/baseline-client-tests.json"
+    },
+    "timeouts": "Two files exceeded 5 seconds during concurrent compilation/deployment; both complete files passed serially, without changing assertions or timeouts.",
+    "typescript": "passed; tsc -p tsconfig.app.json --noEmit --incremental false",
+    "eslint": "passed; changed TS/TSX files",
+    "prettier": "passed; format-check.log",
+    "visual": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/desktop-ater.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/mobile-ater-dia.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/mobile-water-dia.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/mobile-water-noite.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/mobile-abertura-prontos.jpg"
+    ],
+    "navigationProof": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/abertura-prontos.txt",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/retorno-origem.txt"
+    ],
+    "lan": {
+      "at": "2026-10-29T19:19:58.549Z",
+      "url": "https://padaria.local:5173/?v=493",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "backend": {
+        "target": "http://127.0.0.1:3210",
+        "newOtherArgumentAccepted": true,
+        "invalidSessionRejected": true,
+        "businessMutations": 0
+      },
+      "checks": [
+        {
+          "path": "/?v=493",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "3a00c12d23557fc5a27219fcfb4998b1ecdd840356033fffc99df55585f129f2"
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "bytes": 35694,
+          "sha256": "7caeb1e9f298ae1fa6b711c011dd805cc5b71e80953b8575272172e4b70e5d11"
+        },
+        {
+          "path": "/src/pages/catalog/_components/NameSearchResults.tsx",
+          "status": 200,
+          "bytes": 6965,
+          "sha256": "41094ab30c3a5fdb9f822f40fb2c804f861ad95107d5eece35227c574f1ccb72"
+        },
+        {
+          "path": "/src/pages/clientes/useClientNameSearch.ts",
+          "status": 200,
+          "bytes": 7272,
+          "sha256": "3249d001bb9c25079c0dd050c0d4ce81a7f75ab9a6ef511596044ebd3b549b01"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1035131,
+          "sha256": "a503866b54c8b128ee88c496520f16ab77dcb2cd1f69a12aeb2fae1b60b2e1ff"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1024937,
+          "sha256": "812b445657ecf7d60f70e47357a9d47c61b017b9ed421a4078947105f93b52a1"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284106,
+          "sha256": "3113abd4d548387020e5f2240238cbc1e1cde274876f2d610b59199cf3c0be71"
+        }
+      ]
+    },
+    "localSync": {
+      "target": "http://127.0.0.1:3210",
+      "local": true,
+      "exitCode": 0,
+      "protectedPreserved": [
+        ".env.local",
+        "convex/schema.ts",
+        "convex/_generated/api.d.ts",
+        "convex/_generated/dataModel.d.ts",
+        "convex/_generated/server.d.ts",
+        "convex/_generated/server.js"
+      ],
+      "codegen": false,
+      "businessCommandsExecuted": 0,
+      "backups": ["local-backup-before-final", "local-backup-after-final"]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-ampliada-493/guard-all.log"
+  },
+  "changedSources": [
+    "convex/textSearch.ts",
+    "convex/textSearch.test.ts",
+    "convex/operations/orderSearch.ts",
+    "convex/operations/orderSearch.test.ts",
+    "convex/clients/manage.ts",
+    "convex/clients/search.test.ts",
+    "src/pages/operations/orderSearchReferences.ts",
+    "src/pages/operations/OrderSearchResults.tsx",
+    "src/pages/operations/OrderSearchResults.test.tsx",
+    "src/pages/catalog/_components/NameSearchResults.tsx",
+    "src/pages/catalog/_components/NameSearchResults.test.tsx",
+    "src/pages/clientes/useClientNameSearch.ts",
+    "src/pages/clientes/useClientNameSearch.test.tsx",
+    "src/pages/clientes/CustomerPicker.tsx",
+    "src/pages/clientes/CustomerPicker.test.tsx",
+    "src/pages/clientes/page.tsx",
+    "src/pages/catalog/_components/OperationalSaleEntry.tsx",
+    "src/pages/catalog/_components/OperationalSaleEntry.test.tsx",
+    "src/pages/catalog/page.tsx",
+    "src/pages/catalog/_components/PizzaBuilder.tsx",
+    "src/pages/catalog/_components/PizzaBuilder.test.tsx"
+  ],
+  "sourceHashes": {
+    "convex/textSearch.ts": {
+      "before": "5116bb31f46c5eac30d906b2f3385289ae7e256bb4329facdf1def25a037d076",
+      "after": "cf9ecfe52624e2e00f8bdb29ce643f8840c4d572d363e59481ee111487104d18"
+    },
+    "convex/textSearch.test.ts": {
+      "before": "f62e860fcca4b0fc7f54388a56e73cb49f47040557b6a1c1b60a2480c9a72d91",
+      "after": "58289c93adb435378b1209075f24a0634288bb85e582767fa06e5d094bffbcbc"
+    },
+    "convex/operations/orderSearch.ts": {
+      "before": "958b9b26adf3d81aebc01159b09afb156d89f582e1db35d7ac2b47e4c19af5cb",
+      "after": "c178dc8df4478d84e863773c2d6b91860eef916c49d2f539ae0ffb3caf64b5ac"
+    },
+    "convex/operations/orderSearch.test.ts": {
+      "before": "f416ebd358bbc9e25c9848e86d698ec01fa6041a6e67e73f3959428c984b2574",
+      "after": "fa9ac33f48f75796242e4f71cd7b7ea75469e75ff7a0b7247e9072394e9769f5"
+    },
+    "convex/clients/manage.ts": {
+      "before": "d4b38b1d0aa4e013bbd39af5a6c4e0ade1bf9d1944d29e8faf363ddf86cfb460",
+      "after": "49b2b0af71902f0a6cb2698cd77c61ec46d3cbc7763a700615bbe0b83bf7ba10"
+    },
+    "convex/clients/search.test.ts": {
+      "before": "ff86e71ad8e220189b81edcf3c84a5e3db3b0704f34c59663489f1949bc62162",
+      "after": "b7a4ecf0a611f983b0adc52cfc4c6a6322dc2bc3d78185c32a6f9a62726bdd05"
+    },
+    "src/pages/operations/orderSearchReferences.ts": {
+      "before": "b0381c197b06ad38ebaf42477f924cac53a4f4f4b111c121b689c4f43e5a3bc8",
+      "after": "e51c817b9c446ba87763a4a060d3b1fbe1cb0bee54bd8adda28ab157523fc759"
+    },
+    "src/pages/operations/OrderSearchResults.tsx": {
+      "before": "c61f9815eeaabcfdd81054c1e2ae1703de876304cb3bcc5da5593bd804bcab91",
+      "after": "161330cd89c2ccea895a6f6cb6c8eef32c6b16b993a5566f3d8b29ba709d9b23"
+    },
+    "src/pages/operations/OrderSearchResults.test.tsx": {
+      "before": "41bcee05187378411a51f20aeaefac950338242df941bc03724de7bc001bae58",
+      "after": "0eb66be6ac43f58ca9b70356e594ade0526be4af8d42c01307f084cb2691ff73"
+    },
+    "src/pages/catalog/_components/NameSearchResults.tsx": {
+      "before": null,
+      "after": "351010d26eab354e182d9d100eef42d8265d28bbf3e1a69d46c08fa1e3db7ed2"
+    },
+    "src/pages/catalog/_components/NameSearchResults.test.tsx": {
+      "before": null,
+      "after": "993353a7735c224f867910eb554e9457c606776a179f93b021a4f0e85865594d"
+    },
+    "src/pages/clientes/useClientNameSearch.ts": {
+      "before": null,
+      "after": "7cce65c0cc717d9a83979eaf75a790b97214f784ef4c196d03ec5f91e7e75ac6"
+    },
+    "src/pages/clientes/useClientNameSearch.test.tsx": {
+      "before": null,
+      "after": "157cb9a5d70b454809502498a48b914b0b2abc99ed4d13afbf3506d1c1974719"
+    },
+    "src/pages/clientes/CustomerPicker.tsx": {
+      "before": "78ac6bf48003ea39875178181bd9f16ba17e30b1970cc74b9a31e0a791469458",
+      "after": "c94cf16d1df304402081c75b51ff642e8a79a6d08fbeed33b02aae1f30e58b5b"
+    },
+    "src/pages/clientes/CustomerPicker.test.tsx": {
+      "before": "167de8bc24070368e34e6b18504fa350dbab766400997dcc2d62b97ad99eea0c",
+      "after": "9f96c88f03de0d5f27ec00b6b057f66892947c37abca8c957d82b37e27caa57c"
+    },
+    "src/pages/clientes/page.tsx": {
+      "before": "1986ed7d46155c144778b3561e57f05e61f6839759f103f0e46d100124a192ce",
+      "after": "baf5d24ae889e037631810316e804aaed8bbdfd2cc9075c5d1be5b21ff0b2866"
+    },
+    "src/pages/catalog/_components/OperationalSaleEntry.tsx": {
+      "before": "f8a8ae142d6e69ce6b8cbe0d6e9e07c247ac5d55af5e860d695f4e6e9939a6ed",
+      "after": "9c17f7a1bc744702d8a59db7b1622f6aac3698fc04492072987cbac01190fb0f"
+    },
+    "src/pages/catalog/_components/OperationalSaleEntry.test.tsx": {
+      "before": "36d6de87399904f246155de9f4837560de2b3c847ec627f9c431a6275f3f5665",
+      "after": "18358c8ec228dff043230c41239d321bdfaf959fe3298377af08b1465dd8b7ed"
+    },
+    "src/pages/catalog/page.tsx": {
+      "before": "09f5d50cae137d7371915145a192468e4b620d71b957d00d46999e0ddf3f4e4d",
+      "after": "df587f02465e746ce76fd77fb38d0a899ca9b0d41ffd7b846f078f61c45c9e74"
+    },
+    "src/pages/catalog/_components/PizzaBuilder.tsx": {
+      "before": "a64502596aa0c8370113b934cb815448c567a69a95f98cf7bb49d9c12b666edc",
+      "after": "56e432ec9b2e3f548e019bc1709a96f8fd8f680c6a82fa897a6c7d26776d0e10"
+    },
+    "src/pages/catalog/_components/PizzaBuilder.test.tsx": {
+      "before": "b8cb65ffe81b72c6e680856430908160bb11a776fb32ff2b433a34263beface4",
+      "after": "0eddbea749b242320cf5207cbdda641e10d86c26ca8e9e26e62e7d06f0000e2a"
+    }
+  },
+  "noStagingCommitPush": true
+}

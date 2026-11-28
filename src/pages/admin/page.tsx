@@ -5,8 +5,12 @@ import { SignInButton } from "@/components/ui/signin.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import AdminDashboard from "./_components/AdminDashboard.tsx";
 import AlvoradaLogo from "@/components/branding/AlvoradaLogo.tsx";
+import LocalAdmin from "./_components/LocalAdmin";
 
 export default function AdminPage() {
+  if (window.location.protocol === "https:" && window.location.hostname === "padaria.local")
+    return <LocalAdmin />;
+
   return (
     <>
       <AuthLoading>

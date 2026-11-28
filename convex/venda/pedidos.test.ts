@@ -1,3 +1,4 @@
+import { sessionDigest } from "../auth/sessionUtils";
 import { describe, expect, it } from "vitest";
 import { convexTest } from "convex-test";
 import { api } from "../_generated/api";
@@ -5,6 +6,7 @@ import schema from "../schema";
 import type { Id } from "../_generated/dataModel";
 import { isLegacyProductPrice } from "./pedidos";
 
+const credential = "a".repeat(64);
 const modules = {
   "./_generated/api.js": () => import("../_generated/api.js"),
   "./_generated/server.js": () => import("../_generated/server.js"),
@@ -54,6 +56,15 @@ async function seedCatalogPedido(
       pinHash: "hash",
       units: ["matriz"],
       active: true,
+    });
+    await ctx.db.insert("operatorSessions", {
+      credentialHash: await sessionDigest(credential),
+      operatorRef: operadorId,
+      baseRole: "gerente",
+      units: ["matriz"],
+      authVersion: 0,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 43200000,
     });
     const categoryId = await ctx.db.insert("categories", {
       name: "Lanches",
@@ -281,6 +292,7 @@ async function criarPedidoTeste(
   operadorId: Id<"operators">,
 ) {
   return await t.mutation(api.venda.pedidos.criarPedido, {
+    credential: credential,
     unit: "matriz",
     canalOrigem: "catalogo",
     modalidadeAtendimento: "balcao",
@@ -295,6 +307,8 @@ describe("pedido com catalogo estruturado", () => {
     const pedido = await criarPedidoTeste(t, seed.operadorId);
 
     const itemId = await t.mutation(api.venda.pedidos.adicionarItem, {
+      credential: credential,
+      unit: "matriz",
       pedidoId: pedido.pedidoId,
       operadorId: seed.operadorId,
       produtoId: seed.burgerId,
@@ -323,6 +337,8 @@ describe("pedido com catalogo estruturado", () => {
     });
 
     const detalhe = await t.query(api.venda.pedidos.getPedidoDetalhe, {
+      credential: credential,
+      unit: "matriz",
       pedidoId: pedido.pedidoId,
     });
     const item = detalhe?.itens.find((candidate) => candidate._id === itemId);
@@ -346,6 +362,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -362,6 +380,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -384,6 +404,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -405,6 +427,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -426,6 +450,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -451,6 +477,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.burgerId,
@@ -473,6 +501,8 @@ describe("pedido com catalogo estruturado", () => {
 
     await expect(
       t.mutation(api.venda.pedidos.adicionarItem, {
+        credential: credential,
+        unit: "matriz",
         pedidoId: pedido.pedidoId,
         operadorId: seed.operadorId,
         produtoId: seed.pizzaCalabresaId,
@@ -493,6 +523,8 @@ describe("pedido com catalogo estruturado", () => {
     const pedido = await criarPedidoTeste(t, seed.operadorId);
 
     const itemId = await t.mutation(api.venda.pedidos.adicionarItem, {
+      credential: credential,
+      unit: "matriz",
       pedidoId: pedido.pedidoId,
       operadorId: seed.operadorId,
       produtoId: seed.pizzaCalabresaId,
@@ -508,6 +540,8 @@ describe("pedido com catalogo estruturado", () => {
     });
 
     const detalhe = await t.query(api.venda.pedidos.getPedidoDetalhe, {
+      credential: credential,
+      unit: "matriz",
       pedidoId: pedido.pedidoId,
     });
     const item = detalhe?.itens.find((candidate) => candidate._id === itemId);

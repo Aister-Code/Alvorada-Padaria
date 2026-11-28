@@ -1,5 +1,20 @@
+import { formatItemQuantity } from "@/pages/catalog/_components/catalogQuantityPresentation";
+import { CatalogPanelHeader } from "./CatalogPanelHeader";
+import {
+  CatalogActionBar,
+  CatalogActionLabel,
+  catalogItemDockClassName,
+  catalogPrimaryActionClassName,
+  catalogPricedActionContentClassName,
+} from "./CatalogActionBar";
+import { CatalogItemQuantity } from "./CatalogItemActions";
+import {
+  isValidSaleQuantity,
+  saleTotalCents,
+  type SaleUnit,
+} from "@/convex/catalog/saleQuantity";
+import { approvedProductOptionImage } from "./catalogProductImages";
 import { AnimatePresence, motion } from "motion/react";
-import { MinusIcon, PlusIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button.tsx";
@@ -10,16 +25,15 @@ import {
   CatalogChoiceLabel,
   CatalogChoiceMarker,
   CatalogChoicePrice,
-  catalogDockDividerClassName,
   catalogChoiceRowClassName,
   catalogProductDescriptionToneClassName,
   catalogReadingTextClassName,
   catalogSectionHintClassName,
   catalogSectionTitleClassName,
   catalogSheetTitleClassName,
+  catalogActionMoneyClassName,
 } from "./CatalogChoicePrimitives.tsx";
 import { CatalogHeroCloseButton } from "./CatalogHeroCloseButton.tsx";
-import { HeaderSurfaceBackButton } from "./HeaderSurfaceBackButton.tsx";
 
 type PriceStatus = "confirmado" | "pendente" | "aguardando_confirmacao";
 type PizzaSize = "P" | "M" | "G";
@@ -77,6 +91,7 @@ type UpgradeItem = {
 };
 
 type PizzaConfiguration = {
+  pizzaKind?: "salgada" | "doce";
   allowedSizes: PizzaSize[];
   maxFlavorsBySize: Record<PizzaSize, number>;
   secondFlavorAllowed: boolean;
@@ -141,6 +156,9 @@ export type ProductCartSelection = {
 };
 
 export type Product = {
+  hasCustomizations?: boolean;
+  catalogPizzaKind?: "salgada" | "doce";
+  saleUnit?: SaleUnit;
   _id: Id<"products">;
   documentKey?: string;
   productType?: string;
@@ -160,6 +178,8 @@ export type Product = {
   options?: ProductOption[];
   fallbackConfiguration?: ProductCustomization;
   cartKey?: string;
+  campaignClickId?: Id<"catalogCampaignClicks">;
+  campaignCombo?: boolean;
   cartObservation?: string;
   cartImageComposition?: {
     illustrationImageUrl: string;
@@ -186,6 +206,13 @@ type Props = {
   isEditing?: boolean;
   initialSelection?: ProductCartSelection | null;
   helpControl?: ReactNode;
+  footerHelpControl?: ReactNode;
+  editBackLabel?: string;
+  editActionLabel?: string;
+  editHeaderActions?: ReactNode;
+  editActions?: ReactNode;
+  closeAfterSave?: boolean;
+  persistedUnitCents?: number;
   onAdd?: (product: Product, quantity?: number) => void;
   onSave?: (product: Product, quantity: number) => void;
   onClose: () => void;
@@ -254,8 +281,9 @@ const getComplementPriceAdjustment = (
     : 0;
 };
 const getSheetPriceUnit = (
-  product: Pick<Product, "name" | "description" | "documentKey">,
+  product: Pick<Product, "name" | "description" | "documentKey" | "saleUnit">,
 ) => {
+  if (product.saleUnit === "kg") return "/kg";
   const text = normalizeSheetUnitSource(
     [product.name, product.description, product.documentKey]
       .filter(Boolean)
@@ -271,11 +299,19 @@ export default function ProductSheet({
   isEditing = false,
   initialSelection,
   helpControl,
+  footerHelpControl,
+  editBackLabel = "Voltar para a sacola",
+  editActionLabel = "Salvar alterações",
+  editHeaderActions,
+  editActions,
+  closeAfterSave = true,
+  persistedUnitCents,
   onAdd,
   onSave,
   onClose,
 }: Props) {
   const [qty, setQty] = useState(1);
+  const [weightValid, setWeightValid] = useState(true);
   const [sizeIdx, setSizeIdx] = useState(0);
   const [selectedOptionKey, setSelectedOptionKey] = useState<string | null>(
     null,
@@ -294,6 +330,7 @@ export default function ProductSheet({
   useEffect(() => {
     if (!product) return;
     setQty(initialSelection?.quantity ?? 1);
+    setWeightValid(true);
     setSizeIdx(initialSelection?.sizeIdx ?? 0);
     setSelectedOptionKey(initialSelection?.selectedOptionKey ?? null);
     setSelectedComplements(initialSelection?.selectedComplements ?? {});
@@ -385,11 +422,40 @@ export default function ProductSheet({
     Boolean(pizzaConfiguration) &&
     secondFlavorSelected &&
     pizzaConfiguration?.pricingPolicy === "pendente_validacao";
-  const unitPrice =
+  const catalogUnitPrice =
     basePrice !== undefined && !pizzaMultiFlavorBlocked
       ? basePrice + complementTotal + upgradePrice
       : undefined;
-  const total = unitPrice !== undefined ? unitPrice * qty : undefined;
+  const selectionMap = (values: Record<string, number>) =>
+    JSON.stringify(
+      Object.entries(values)
+        .filter(([, value]) => value > 0)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    );
+  const unchangedCommercialSelection =
+    Boolean(initialSelection) &&
+    sizeIdx === initialSelection?.sizeIdx &&
+    selectedOptionKey === initialSelection?.selectedOptionKey &&
+    selectedUpgradeKey === initialSelection?.selectedUpgradeKey &&
+    selectedSecondFlavorKey === initialSelection?.selectedSecondFlavorKey &&
+    selectionMap(selectedComplements) ===
+      selectionMap(initialSelection?.selectedComplements ?? {});
+  const persistedPrice =
+    unchangedCommercialSelection &&
+    persistedUnitCents !== undefined &&
+    Number.isSafeInteger(persistedUnitCents) &&
+    persistedUnitCents >= 0
+      ? persistedUnitCents / 100
+      : undefined;
+  const unitPrice = persistedPrice ?? catalogUnitPrice;
+  const total =
+    unitPrice !== undefined && isValidSaleQuantity(qty, product?.saleUnit)
+      ? saleTotalCents(Math.round(unitPrice * 100), qty, product?.saleUnit) /
+        100
+      : undefined;
+  const productImage = product
+    ? approvedProductOptionImage(product, currentStructuredOption)
+    : undefined;
   const hasVariableSheetPrice = Boolean(
     product &&
     !pizzaConfiguration &&
@@ -404,8 +470,8 @@ export default function ProductSheet({
     selectedOptionKey === null &&
     sizeIdx === 0;
   const basePriceText =
-    basePrice !== undefined
-      ? formatSheetPrice(basePrice)
+    (persistedPrice ?? basePrice) !== undefined
+      ? formatSheetPrice((persistedPrice ?? basePrice)!)
       : "Preço indisponível";
   const basePriceUnit =
     product && basePrice !== undefined && !hasVariableSheetPrice
@@ -430,7 +496,7 @@ export default function ProductSheet({
     currentPizzaSize,
     secondFlavorSelected,
   });
-  const canAdd = total !== undefined && !validationMessage;
+  const canAdd = total !== undefined && !validationMessage && weightValid;
   const cartPrimaryValue =
     currentStructuredOption?.label ?? currentLegacySize?.label;
   const cartPrimaryLabel = currentStructuredOption
@@ -460,7 +526,9 @@ export default function ProductSheet({
         const label = isRemovalGroup(group)
           ? formatRemovalLabel(item.name)
           : item.name;
-        return [quantity > 1 ? `${quantity}x ${label}` : label];
+        return [
+          quantity > 1 ? `${formatItemQuantity(quantity)} ${label}` : label,
+        ];
       });
       return selectedItems.length > 0
         ? [
@@ -541,28 +609,40 @@ export default function ProductSheet({
 
           <motion.div
             key="sheet"
+            data-catalog-help-surface="product"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
+            style={{
+              top: "var(--operational-editor-top,0px)",
+              height: "var(--operational-editor-height,100dvh)",
+              bottom: "auto",
+            }}
             className="fixed inset-0 z-50 mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-[#f6f1e9] text-[#171b12] shadow-lg dark:bg-[#16140f] dark:text-[#f7eadf]"
           >
             {isEditing && (
-              <div className="grid h-14 shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 border-b border-[#e7dfd5] bg-[#fffdfa] px-3 dark:border-white/10 dark:bg-[#171711]">
-                <HeaderSurfaceBackButton
-                  onBack={onClose}
-                  ariaLabel="Voltar para a sacola"
-                />
-                <h1 className="truncate text-[length:var(--catalog-text-base)] font-extrabold text-foreground">
-                  {getProductEditTitle(product, Boolean(pizzaConfiguration))}
-                </h1>
-                <span className="h-11 w-11" aria-hidden="true" />
-              </div>
+              <CatalogPanelHeader
+                title={getProductEditTitle(
+                  product,
+                  Boolean(pizzaConfiguration),
+                )}
+                onBack={onClose}
+                backLabel={editBackLabel}
+                actions={editHeaderActions ?? helpControl}
+              />
             )}
-            <div className="relative h-[42dvh] min-h-[184px] max-h-[255px] shrink-0 bg-muted">
-              {product.imageUrl ? (
+            <div
+              className="relative h-[42dvh] min-h-[184px] max-h-[255px] shrink-0 bg-muted"
+              style={{
+                height: "var(--operational-editor-hero-height,42dvh)",
+                minHeight: "var(--operational-editor-hero-height,184px)",
+                maxHeight: "var(--operational-editor-hero-height,255px)",
+              }}
+            >
+              {productImage ? (
                 <img
-                  src={product.imageUrl}
+                  src={productImage}
                   alt={product.name}
                   className="h-full w-full object-cover"
                 />
@@ -575,6 +655,7 @@ export default function ProductSheet({
                 <CatalogHeroCloseButton
                   onClose={onClose}
                   ariaLabel="Fechar ficha do produto"
+                  helpControl={helpControl}
                 />
               )}
             </div>
@@ -595,6 +676,8 @@ export default function ProductSheet({
                   )}
                 </div>
 
+                {isEditing && editActions}
+
                 <div className="border-b border-[#ebe3d9] pb-2 dark:border-white/10">
                   {(hasTwoFlavorAverage ||
                     pizzaConfiguration ||
@@ -607,7 +690,7 @@ export default function ProductSheet({
                           : "A partir de"}
                     </p>
                   )}
-                  <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:var(--catalog-text-title)] font-extrabold leading-tight text-foreground">
+                  <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[length:var(--catalog-product-price)] font-extrabold leading-tight text-foreground">
                     <span className="whitespace-nowrap">{basePriceText}</span>
                     {basePriceUnit && (
                       <span className="whitespace-nowrap text-[length:var(--catalog-text-xs)] font-bold text-muted-foreground">
@@ -641,8 +724,8 @@ export default function ProductSheet({
                           disabled={disabled}
                           className={`flex items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
                             active
-                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
-                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[var(--surface-expanded)]"
+                              : "border-[#d9d1c4] bg-white dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
                           }`}
                         >
                           <CatalogChoiceMarker
@@ -678,8 +761,8 @@ export default function ProductSheet({
                           }}
                           className={`flex items-center gap-2 rounded-xl border px-3 transition-colors ${catalogChoiceRowClassName} ${
                             sizeIdx === index
-                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
-                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[var(--surface-expanded)]"
+                              : "border-[#d9d1c4] bg-white dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
                           }`}
                         >
                           <CatalogChoiceMarker active={sizeIdx === index} />
@@ -708,7 +791,7 @@ export default function ProductSheet({
                         : "M e G permitem até 2 sabores."
                     }
                   >
-                    <div className="flex min-h-11 w-full items-center rounded-xl border border-[#d9d1c4] bg-white px-3 dark:border-[#4a4036] dark:bg-[#181814]">
+                    <div className="flex min-h-11 w-full items-center rounded-xl border border-[#d9d1c4] bg-white px-3 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]">
                       <CatalogChoiceLabel>{product.name}</CatalogChoiceLabel>
                     </div>
                     {maxPizzaFlavors > 1 && (
@@ -717,7 +800,7 @@ export default function ProductSheet({
                         onChange={(event) =>
                           setSelectedSecondFlavorKey(event.target.value || null)
                         }
-                        className="min-h-11 min-w-0 rounded-xl border border-[#d9d1c4] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#191815] outline-none focus:ring-2 focus:ring-primary/25 dark:border-[#4a4036] dark:bg-[#181814] dark:text-[#f7f2ec]"
+                        className="min-h-11 min-w-0 rounded-xl border border-[#d9d1c4] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#191815] outline-none focus:ring-2 focus:ring-primary/25 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:text-[#f7f2ec]"
                         aria-label="Segundo sabor"
                       >
                         <option value="">Sem segundo sabor</option>
@@ -757,7 +840,9 @@ export default function ProductSheet({
                         <p className="text-[length:var(--catalog-text-sm)] font-bold uppercase tracking-wide text-muted-foreground">
                           Total do item
                         </p>
-                        <p className="mt-0.5 text-[length:var(--catalog-reading-text)] font-extrabold text-[#f04a2a]">
+                        <p
+                          className={`mt-0.5 text-[#f04a2a] ${catalogActionMoneyClassName}`}
+                        >
                           {total !== undefined
                             ? formatSheetPrice(total)
                             : "Indisponível"}
@@ -810,8 +895,8 @@ export default function ProductSheet({
                           disabled={disabled}
                           className={`flex w-full items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
                             active
-                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
-                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[var(--surface-expanded)]"
+                              : "border-[#d9d1c4] bg-white dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
                           }`}
                         >
                           <CatalogChoiceMarker
@@ -860,8 +945,8 @@ export default function ProductSheet({
                           disabled={disabled}
                           className={`flex w-full items-center gap-2 rounded-xl border px-3 transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${catalogChoiceRowClassName} ${
                             active
-                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[#321a12]"
-                              : "border-[#d9d1c4] bg-white dark:border-[#4a4036] dark:bg-[#181814]"
+                              ? "border-[#f04a2a] bg-[#fff4ee] dark:border-[#e98a6d] dark:bg-[var(--surface-expanded)]"
+                              : "border-[#d9d1c4] bg-white dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
                           }`}
                         >
                           <CatalogChoiceMarker
@@ -885,7 +970,7 @@ export default function ProductSheet({
                 <div className="space-y-2">
                   <p className={catalogSectionTitleClassName}>OBSERVAÇÃO</p>
                   <textarea
-                    className="min-h-10 w-full resize-none rounded-xl border border-[#d9d5cc] bg-white px-3 py-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] text-foreground shadow-[inset_0_1px_2px_rgba(17,24,39,0.045)] outline-none placeholder:text-muted-foreground/80 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 dark:border-border/55 dark:bg-background/70"
+                    className="min-h-10 w-full resize-none rounded-xl border border-[#d9d5cc] bg-white px-3 py-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] text-foreground shadow-[inset_0_1px_2px_rgba(17,24,39,0.045)] outline-none placeholder:text-muted-foreground/80 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
                     placeholder="Algum detalhe para este item?"
                     rows={2}
                     value={observation}
@@ -896,43 +981,38 @@ export default function ProductSheet({
 
               <div
                 data-catalog-bottom-dock="product"
-                className="shrink-0 border-t border-[#ebe3d9] bg-[#fffdfa] px-3.5 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] pt-2.5 dark:border-white/10 dark:bg-[#171711]"
+                className={catalogItemDockClassName}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="grid h-10 w-[104px] shrink-0 grid-cols-[32px_1fr_32px] overflow-hidden rounded-full bg-[#f2eee8] text-[#1f2717] dark:bg-white/10 dark:text-[#f7eadf]">
-                    <button
-                      type="button"
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="flex items-center justify-center transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:hover:bg-white/10"
-                      aria-label="Diminuir quantidade"
-                    >
-                      <MinusIcon className="h-4 w-4" />
-                    </button>
-                    <span className="flex items-center justify-center border-x border-[#e2dbd1] text-[length:var(--catalog-text-title)] font-bold dark:border-white/10">
-                      {qty}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQty((q) => q + 1)}
-                      className="flex items-center justify-center transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:hover:bg-white/10"
-                      aria-label="Aumentar quantidade"
-                    >
-                      <PlusIcon className="h-4 w-4" />
-                    </button>
-                  </div>
-
+                <CatalogActionBar
+                  helpControl={footerHelpControl}
+                  quantity={
+                    <CatalogItemQuantity
+                      name={product.name}
+                      quantity={qty}
+                      saleUnit={product.saleUnit}
+                      onChange={setQty}
+                      onValidityChange={setWeightValid}
+                    />
+                  }
+                >
                   <div
                     data-catalog-dock-action-group
-                    className="flex min-w-0 flex-1 overflow-hidden rounded-full bg-[#f04a2a] shadow-[0_5px_14px_rgba(240,74,42,0.18)]"
+                    className="flex min-w-min flex-1"
                   >
                     <Button
-                      className="h-10 min-h-10 min-w-0 flex-1 rounded-none bg-[#f04a2a] px-3 text-[length:var(--catalog-text-sm)] font-bold leading-none text-white shadow-none hover:bg-[#df4124] disabled:bg-[#f2a699] disabled:text-white disabled:opacity-100 dark:bg-[#e85a3a] dark:hover:bg-[#d94d31] dark:disabled:bg-[#6b4a44]"
+                      className={catalogPrimaryActionClassName}
                       disabled={!canAdd}
+                      aria-label={
+                        canAdd && total !== undefined
+                          ? `${isEditing ? editActionLabel : "Incluir"} · ${formatSheetPrice(total)}`
+                          : undefined
+                      }
                       onClick={() => {
                         if (unitPrice === undefined) return;
                         const configuredProduct: Product = {
                           ...product,
-                          price: unitPrice,
+                          price: catalogUnitPrice ?? unitPrice,
+                          imageUrl: productImage,
                           cartObservation: observation.trim() || undefined,
                           cartReview,
                           cartProductSelection: {
@@ -967,27 +1047,32 @@ export default function ProductSheet({
                         } else {
                           onAdd?.(configuredProduct, qty);
                         }
-                        onClose();
+                        if (!isEditing || closeAfterSave) onClose();
                       }}
                     >
-                      <span className="min-w-0 truncate text-center">
+                      <span className={catalogPricedActionContentClassName}>
                         {validationMessage ??
-                          (total === undefined
-                            ? "Indisponível"
-                            : isEditing
-                              ? "Salvar alterações"
-                              : `Incluir · ${formatSheetPrice(total)}`)}
+                          (total === undefined ? (
+                            "Indisponível"
+                          ) : isEditing ? (
+                            <>
+                              <CatalogActionLabel label={editActionLabel} />
+                              <span className={catalogActionMoneyClassName}>
+                                {formatSheetPrice(total)}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <CatalogActionLabel label="Incluir ·" />
+                              <span className={catalogActionMoneyClassName}>
+                                {formatSheetPrice(total)}
+                              </span>
+                            </>
+                          ))}
                       </span>
                     </Button>
-                    {helpControl && (
-                      <div
-                        className={`shrink-0 ${catalogDockDividerClassName}`}
-                      >
-                        {helpControl}
-                      </div>
-                    )}
                   </div>
-                </div>
+                </CatalogActionBar>
               </div>
             </div>
           </motion.div>

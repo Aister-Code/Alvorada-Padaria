@@ -190,6 +190,40 @@ Botao principal:
 - Sem efeito spray.
 - Inativo com aproximadamente 75% de opacidade.
 
+## Legibilidade e recuperacao — DEC-CATALOGO-305
+
+- ID e PIN usam `font-sans`, com Poppins e os fallbacks internos definidos em `src/index.css`, e numerais tabulares.
+- O login geral conserva sua marca, dimensoes, espacamentos, centralizacao dos campos, temas e regras de acesso.
+- `Esqueci a senha` abre `Redefinir PIN` em `OperationalDialog`, com superficie e tipografia canonicas do catalogo, `OperatorIdField`, `Input` e `Button` existentes.
+- O painel acompanha o tema claro/noite e o viewport; fechamento, foco e rolagem seguem o dialogo operacional canonico.
+- ID de tres digitos, PIN de quatro digitos, mostrar/ocultar, confirmacao igual e aprovacao do gerente permanecem obrigatorios.
+
+## Proporcao e preenchimento automatico — DEC-CATALOGO-306
+
+- ID e PIN, incluindo o painel de recuperacao, usam a escala interna de 16 px, peso normal, numerais tabulares e espacamento discreto de `0.08em`. Esta correcao substitui o tamanho e o espacamento anteriores mantidos na DEC-305.
+- A classe compartilhada `login-credential-input` preserva o fundo neutro dos campos quando o navegador preenche automaticamente: `--rvl-plan-1` para a superficie e `--rvl-text` para texto/cursor, acompanhando dia/noite.
+- A correcao de preenchimento aplica-se apenas aos campos de credenciais; a selecao de texto e as regras de acesso permanecem iguais.
+- Altura de 44 px, layout ID/nome, marca e painel canonico de recuperacao sao preservados.
+
+## Alternancia de modo — DEC-CATALOGO-399
+
+- Somente no login geral, o canto superior direito oferece alternancia direta claro/noite, sem abrir menu de aparencia ou zoom.
+- Usar Button canonico com area de toque de 44 px, simbolo de lua no modo claro e de sol no modo noite, e identificacao acessivel Alternar tema.
+- Reutilizar o provedor de tema atual. As outras telas conservam Aparencia e zoom; autenticacao, recuperacao, permissoes e preferencias de escala permanecem iguais.
+
+## Centro visual — DEC-CATALOGO-400
+
+- Elevar em 32 px somente o conjunto marca, campos e acoes do formulario, nos modos dia e noite, conforme a opcao Centro visual aprovada.
+- Conservar os tamanhos e espacamentos internos existentes. Nao deslocar cada elemento individualmente.
+- Botao de modo, rodape, animacao de entrada, autenticacao, recuperacao, preferencias e permissoes permanecem com suas configuracoes atuais.
+
+## Marca e teclado — DEC-CATALOGO-401
+
+- Com teclado aberto nas credenciais do login geral, o conjunto acompanha a area visivel, com margem de 12 px e rolagem interna quando necessaria. A marca oficial e a senha ficam juntas quando o espaco comportar ambos, sem reduzir dimensoes ou intervalos.
+- Em areas menores, priorizar o campo em foco e permitir rolagem manual para a marca e as demais acoes. Nao mover o foco nem rolar a pagina inteira. A assinatura inferior fica oculta apenas enquanto o teclado ocupa a tela, evitando sobreposicao.
+- Fechado o teclado, restaurar a geometria da DEC-CATALOGO-400, incluindo elevacao de 32 px, modo e rodape. Barra do navegador e zoom por gesto nao devem ativar a adaptacao como se fossem teclado.
+- O modal Redefinir PIN conserva o tratamento proprio do OperationalDialog; suspender a adaptacao do formulario principal enquanto ele estiver aberto. Autenticacao, PIN, permissoes e comunicacao externa em espera permanecem iguais nos modos dia/noite.
+
 ## Arquivos Relacionados
 
 Tela:
@@ -200,5 +234,10 @@ Componente reutilizavel:
 
 Branding:
 `src/components/branding/AlvoradaLogo.tsx`
-`src/assets/branding/alvorada-logo-v1.png`
-`src/assets/branding/alvorada-icon-v1.png`
+`src/assets/branding/alvorada-logo-oficial.svg`
+`src/assets/branding/alvorada-icon-oficial.svg`
+
+
+## Marca original oficial — DEC-CATALOGO-310
+
+A marca completa e a solo seguem a identidade original fornecida pelo usuário. AlvoradaLogo.tsx importa os envelopes oficiais SVG que preservam as imagens originais, sem recomposição de fontes. O login mantém w-56 (224 px), quadro 1228×867 e todas as configurações atuais. Dia usa oliva #5d5822 e noite pêssego #fdc9ab. Consulte docs/padroes/MarcaAlvorada.md para os próximos usos; PNG v1 anteriores são somente históricos.

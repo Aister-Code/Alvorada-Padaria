@@ -1,0 +1,325 @@
+{
+  "task": "ficha-compacta-476",
+  "decisions": [
+    "DEC-CATALOGO-476",
+    "DEC-CATALOGO-475",
+    "DEC-CATALOGO-474",
+    "DEC-CATALOGO-473",
+    "DEC-CATALOGO-470",
+    "DEC-CATALOGO-471"
+  ],
+  "tests": 217,
+  "suites": [
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "tests": 42,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "tests": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderReadyAction.test.tsx",
+      "tests": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "tests": 86,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalSingleLineName.test.tsx",
+      "tests": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "tests": 59,
+      "status": "passed"
+    }
+  ],
+  "typeScript": "passed",
+  "eslint": "passed",
+  "visual": {
+    "isolatedMemoryOnly": true,
+    "day": {
+      "cards": [
+        {
+          "available": 74,
+          "card": {
+            "bottom": 315.5,
+            "height": 176,
+            "right": 155.5,
+            "width": 143.5,
+            "x": 12,
+            "y": 139.5
+          },
+          "font": "14.0805px",
+          "header": {
+            "bottom": 211.5,
+            "height": 63,
+            "right": 146.5,
+            "width": 125.5,
+            "x": 21,
+            "y": 148.5
+          },
+          "menu": {
+            "bottom": 192.5,
+            "height": 44,
+            "right": 146.5,
+            "width": 44,
+            "x": 102.5,
+            "y": 148.5
+          },
+          "meta": {
+            "bottom": 211.5,
+            "height": 15,
+            "right": 146.5,
+            "width": 125.5,
+            "x": 21,
+            "y": 196.5
+          },
+          "money": "R$ 60,00",
+          "moneyWidth": 62.421875,
+          "status": "Aberto\n·\n01 item",
+          "time": "10:50",
+          "toggle": {
+            "bottom": 306.5,
+            "height": 44,
+            "right": 146.5,
+            "width": 44,
+            "x": 102.5,
+            "y": 262.5
+          }
+        },
+        {
+          "available": 74,
+          "card": {
+            "bottom": 315.5,
+            "height": 176,
+            "right": 307,
+            "width": 143.5,
+            "x": 163.5,
+            "y": 139.5
+          },
+          "font": "14.0805px",
+          "header": {
+            "bottom": 211.5,
+            "height": 63,
+            "right": 298,
+            "width": 125.5,
+            "x": 172.5,
+            "y": 148.5
+          },
+          "menu": {
+            "bottom": 192.5,
+            "height": 44,
+            "right": 298,
+            "width": 44,
+            "x": 254,
+            "y": 148.5
+          },
+          "meta": {
+            "bottom": 211.5,
+            "height": 15,
+            "right": 298,
+            "width": 125.5,
+            "x": 172.5,
+            "y": 196.5
+          },
+          "money": "R$ 9,00",
+          "moneyWidth": 52.765625,
+          "status": "Aberto\n·\n01 item",
+          "time": "10:49",
+          "toggle": {
+            "bottom": 306.5,
+            "height": 44,
+            "right": 298,
+            "width": 44,
+            "x": 254,
+            "y": 262.5
+          }
+        },
+        {
+          "available": 74,
+          "card": {
+            "bottom": 499.5,
+            "height": 176,
+            "right": 155.5,
+            "width": 143.5,
+            "x": 12,
+            "y": 323.5
+          },
+          "font": "14.0805px",
+          "header": {
+            "bottom": 395.5,
+            "height": 63,
+            "right": 146.5,
+            "width": 125.5,
+            "x": 21,
+            "y": 332.5
+          },
+          "menu": {
+            "bottom": 376.5,
+            "height": 44,
+            "right": 146.5,
+            "width": 44,
+            "x": 102.5,
+            "y": 332.5
+          },
+          "meta": {
+            "bottom": 395.5,
+            "height": 15,
+            "right": 146.5,
+            "width": 125.5,
+            "x": 21,
+            "y": 380.5
+          },
+          "money": "R$ 120,00",
+          "moneyWidth": 66.9375,
+          "status": "Aberto\n·\n02 itens",
+          "time": "10:48",
+          "toggle": {
+            "bottom": 490.5,
+            "height": 44,
+            "right": 146.5,
+            "width": 44,
+            "x": 102.5,
+            "y": 446.5
+          }
+        },
+        {
+          "available": 74,
+          "card": {
+            "bottom": 499.5,
+            "height": 176,
+            "right": 307,
+            "width": 143.5,
+            "x": 163.5,
+            "y": 323.5
+          },
+          "font": "14.0805px",
+          "header": {
+            "bottom": 395.5,
+            "height": 63,
+            "right": 298,
+            "width": 125.5,
+            "x": 172.5,
+            "y": 332.5
+          },
+          "menu": {
+            "bottom": 376.5,
+            "height": 44,
+            "right": 298,
+            "width": 44,
+            "x": 254,
+            "y": 332.5
+          },
+          "meta": {
+            "bottom": 395.5,
+            "height": 15,
+            "right": 298,
+            "width": 125.5,
+            "x": 172.5,
+            "y": 380.5
+          },
+          "money": "R$ 60,00",
+          "moneyWidth": 62.421875,
+          "status": "Aberto\n·\n01 item",
+          "time": "18:39",
+          "toggle": {
+            "bottom": 490.5,
+            "height": 44,
+            "right": 298,
+            "width": 44,
+            "x": 254,
+            "y": 446.5
+          }
+        }
+      ],
+      "documentWidth": 319,
+      "width": 319
+    },
+    "nightLarge": {
+      "cards": [
+        {
+          "available": 74,
+          "font": "14.0805px",
+          "height": 176,
+          "menuWidth": 44,
+          "money": "R$ 60,00",
+          "moneyWidth": 62.421875,
+          "statusHeight": 22.6875,
+          "time": "10:50",
+          "toggleBackground": "rgba(0, 0, 0, 0)",
+          "toggleBorder": "rgb(173, 183, 175)"
+        },
+        {
+          "available": 74,
+          "font": "14.0805px",
+          "height": 176,
+          "menuWidth": 44,
+          "money": "R$ 9,00",
+          "moneyWidth": 52.765625,
+          "statusHeight": 22.6875,
+          "time": "10:49",
+          "toggleBackground": "rgba(0, 0, 0, 0)",
+          "toggleBorder": "rgb(173, 183, 175)"
+        },
+        {
+          "available": 74,
+          "font": "14.0805px",
+          "height": 176,
+          "menuWidth": 44,
+          "money": "R$ 120,00",
+          "moneyWidth": 66.9375,
+          "statusHeight": 22.6875,
+          "time": "10:48",
+          "toggleBackground": "rgba(0, 0, 0, 0)",
+          "toggleBorder": "rgb(173, 183, 175)"
+        },
+        {
+          "available": 74,
+          "font": "14.0805px",
+          "height": 176,
+          "menuWidth": 44,
+          "money": "R$ 60,00",
+          "moneyWidth": 62.421875,
+          "statusHeight": 22.6875,
+          "time": "18:39",
+          "toggleBackground": "rgba(0, 0, 0, 0)",
+          "toggleBorder": "rgb(173, 183, 175)"
+        }
+      ],
+      "documentWidth": 319,
+      "width": 319
+    },
+    "paidList": {
+      "documentWidth": 319,
+      "paidCount": 1,
+      "status": "Pronto\n·\n01 item\nPago",
+      "time": "10:50",
+      "width": 319
+    },
+    "dateRestoredOnExpand": true,
+    "fullCustomerTouchVerified": true,
+    "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-compacta-476"
+  },
+  "shortcut": {
+    "url": "https://padaria.local:5173/",
+    "rootStatus": 200,
+    "componentStatus": 200,
+    "currentCompactCode": true,
+    "cacheControl": [
+      "no-cache"
+    ]
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

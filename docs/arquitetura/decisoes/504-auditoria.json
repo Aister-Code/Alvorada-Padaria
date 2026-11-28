@@ -1,0 +1,91 @@
+{
+  "decision_ids": ["DEC-CATALOGO-504", "DEC-CATALOGO-503"],
+  "timestamp": "2026-10-30T15:47:35.827Z",
+  "file": "src/pages/operations/OrderActionsMenu.tsx",
+  "before": "6b59a41dfb7e194148558d138f3294754e8bd7ed4709072b4488d46d05226a0c",
+  "after": "22a2d11c4995fa4e71823305a13b51f602100ffc05a2044ca1903890124937f1",
+  "tests": {
+    "passed": 102,
+    "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderActionsMenu.test.tsx"
+  },
+  "visual": {
+    "day": {
+      "borderColor": "rgb(185, 182, 167)",
+      "borderRadius": "0px",
+      "buttonHeight": 53,
+      "gapAfterActions": 16,
+      "leftAligned": true,
+      "marginTop": "16px",
+      "paddingBottom": "16px",
+      "paddingTop": "16px",
+      "rightAligned": true,
+      "standardItemPadding": "16px",
+      "theme": "day"
+    },
+    "night": {
+      "borderColor": "rgb(57, 68, 61)",
+      "borderRadius": "0px",
+      "buttonHeight": 54.6875,
+      "gapAfterActions": 16,
+      "leftAligned": true,
+      "marginTop": "16px",
+      "paddingBottom": "16px",
+      "paddingTop": "16px",
+      "rightAligned": true,
+      "standardItemPadding": "16px",
+      "theme": "night"
+    }
+  },
+  "lan": {
+    "at": "2026-10-30T15:47:35.613Z",
+    "url": "https://padaria.local:5173/?v=504",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=504",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "f5df2e63aca60c5eba7d2213745e95d0842bba0c4b0989fb07c587761ec7597a"
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "5ed169239f7514195460773bac91135222324710c5e7ceb007c799d4a8647d01"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderActionRow.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "9ae28dba559c8e7c5268ed7088c60d99c3967f63fc13034cc4f864545fd94aa3"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "949e5a797fe75360d07e1086b8044ba7de0a9d6ab966a2d80cc5a2279ddca15b"
+      },
+      {
+        "path": "/src/pages/operations/OrderActionsMenu.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "ecb4dc9986b7c32ba12f04abac75b395077bd2e533163e67ce35404756b2795a"
+      },
+      {
+        "path": "/src/pages/presencial/TablesPanel.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "d2274267cbf2afec595040c9a3741d6f98942034cb55102a9947c1e5bfdf70c6"
+      }
+    ]
+  },
+  "baseline": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-espacamento-historico-504\\baseline.json",
+  "guard_log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-espacamento-historico-504\\guard-all.log",
+  "no_staging_or_commit": true
+}

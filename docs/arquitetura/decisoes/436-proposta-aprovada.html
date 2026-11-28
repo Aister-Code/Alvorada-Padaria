@@ -1,0 +1,245 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<div id="alv-troca-fluxo" aria-label="Fluxo de correção e troca de itens">
+  <div class="viz-carousel viz-dotted-background" aria-label="Fluxos de correção" data-previous-label="Anterior" data-next-label="Próximo">
+    <section data-variant="Troca pelo garçom" aria-label="Troca resolvida na mesa">
+      <div class="at-stage"><article class="at-phone" data-flow="exchange" aria-label="Troca pelo próprio garçom"></article></div>
+    </section>
+    <section data-variant="Correção no preparo" aria-label="Correção enviada diretamente ao preparo" hidden>
+      <div class="at-stage"><article class="at-phone" data-flow="preparation" aria-label="Correção no preparo e retorno"></article></div>
+    </section>
+  </div>
+</div>
+<style>
+  #alv-troca-fluxo {width:100%}
+  #alv-troca-fluxo .at-stage {padding:24px 10px 18px;min-height:890px;display:flex;justify-content:center;align-items:flex-start;box-sizing:border-box}
+  #alv-troca-fluxo .at-phone {
+    --at-page:light-dark(#f8faf4,#171c19);--at-sheet:light-dark(#fff,#242b27);--at-ink:light-dark(#22271e,#f1f4ed);
+    --at-muted:light-dark(#626b5e,#b9c1b9);--at-line:light-dark(#c8cebf,#4a544e);--at-soft:light-dark(#e9edde,#353e39);
+    --at-soft-ink:light-dark(#505c3a,#e0e5de);--at-olive:#535c36;--at-peach:#f7cbaa;
+    --at-action:light-dark(#bb3b23,#f65a38);--at-action-ink:light-dark(#fff,#171c19);
+    --at-green:light-dark(#46613c,#c7dca8);--at-alert:light-dark(#a63c28,#ffac91);--at-shadow:light-dark(#25301d12,#00000028);
+    --at-well:light-dark(#f2f5ec,#1b221e);
+    width:100%;max-width:390px;min-height:812px;position:relative;isolation:isolate;overflow:hidden;
+    background:var(--at-page);color:var(--at-ink);font:400 15px/1.5 Poppins,system-ui,sans-serif;border-radius:24px;box-shadow:0 7px 24px var(--at-shadow);
+  }
+  #alv-troca-fluxo .at-phone *,#alv-troca-fluxo .at-phone *::before,#alv-troca-fluxo .at-phone *::after {box-sizing:border-box}
+  #alv-troca-fluxo .at-phone button,#alv-troca-fluxo .at-phone input,#alv-troca-fluxo .at-phone select,#alv-troca-fluxo .at-phone textarea {font:inherit}
+  #alv-troca-fluxo .at-phone button {border:0;-webkit-tap-highlight-color:transparent}
+  #alv-troca-fluxo .at-phone button:disabled {opacity:.5;cursor:default}
+  #alv-troca-fluxo .at-phone svg {width:20px;height:20px;flex-shrink:0;stroke-width:1.8}
+  #alv-troca-fluxo .at-header {min-height:86px;display:flex;align-items:center;gap:12px;background:var(--at-olive);color:var(--at-peach);padding:17px 16px}
+  #alv-troca-fluxo .at-header h1 {font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.4px;margin:0;flex:1}
+  #alv-troca-fluxo .at-icon {width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;padding:0;flex-shrink:0;background:var(--at-soft);color:var(--at-soft-ink)}
+  #alv-troca-fluxo .at-header .at-icon {border-radius:50%}
+  #alv-troca-fluxo .at-header .at-header-more {background:transparent;color:inherit}
+  #alv-troca-fluxo .at-main {padding:19px 14px 24px}
+  #alv-troca-fluxo .at-actor {display:flex;align-items:center;gap:7px;color:var(--at-muted);font-size:12px;margin:0 5px 13px;flex-wrap:wrap}
+  #alv-troca-fluxo .at-actor svg {height:15px;width:15px}
+  #alv-troca-fluxo .at-sheet {background:var(--at-sheet);border:1px solid var(--at-line);border-radius:19px;padding:19px}
+  #alv-troca-fluxo .at-identity {display:flex;align-items:center;gap:8px;margin-bottom:23px}
+  #alv-troca-fluxo .at-person {display:flex;flex:1;min-width:0;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+  #alv-troca-fluxo .at-person strong {font-size:24px;font-weight:700;letter-spacing:-.6px;line-height:1.35}
+  #alv-troca-fluxo .at-number {font-size:15px;font-weight:600;white-space:nowrap}
+  #alv-troca-fluxo .at-eyebrow {font-size:12px;color:var(--at-muted);display:block;margin-bottom:5px}
+  #alv-troca-fluxo .at-itemline {display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}
+  #alv-troca-fluxo .at-itemline strong {font-size:17px;font-weight:600;line-height:1.4;display:block}
+  #alv-troca-fluxo .at-itemline small {color:var(--at-muted);font-size:13px;display:block;margin-top:4px}
+  #alv-troca-fluxo .at-amount {font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #alv-troca-fluxo .at-field {display:block;margin:17px 0 0}
+  #alv-troca-fluxo .at-field>span {display:block;font-size:13px;font-weight:500;color:var(--at-muted);margin-bottom:7px}
+  #alv-troca-fluxo .at-field select,#alv-troca-fluxo .at-field input {width:100%;border:1px solid var(--at-line);border-radius:12px;min-height:47px;padding:10px 12px;background:var(--at-sheet);color:var(--at-ink);font-size:15px}
+  #alv-troca-fluxo .at-field select {padding-right:8px}
+  #alv-troca-fluxo .at-rule {height:1px;border:0;background:var(--at-line);margin:22px 0}
+  #alv-troca-fluxo .at-totalrow {display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:9px 0}
+  #alv-troca-fluxo .at-totalrow small {font-size:13px;color:var(--at-muted)}
+  #alv-troca-fluxo .at-total {font-weight:700;font-size:23px;line-height:1.3;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #alv-troca-fluxo .at-totalrow .at-difference {font-size:13px;color:var(--at-muted);font-variant-numeric:tabular-nums}
+  #alv-troca-fluxo .at-auto {color:var(--at-muted);font-size:12px;margin:9px 0 20px;display:flex;align-items:center;gap:6px}
+  #alv-troca-fluxo .at-auto svg {width:14px;height:14px}
+  #alv-troca-fluxo .at-primary,#alv-troca-fluxo .at-secondary {min-height:50px;padding:12px 14px;width:100%;border-radius:13px;display:flex;justify-content:center;align-items:center;gap:8px;line-height:1.4;text-align:center;font-weight:600}
+  #alv-troca-fluxo .at-primary {background:var(--at-action);color:var(--at-action-ink)}
+  #alv-troca-fluxo .at-secondary {background:var(--at-soft);color:var(--at-soft-ink)}
+  #alv-troca-fluxo .at-textbutton {background:transparent;color:var(--at-muted);width:100%;padding:13px 5px;min-height:44px;font-size:13px;margin-top:3px}
+  #alv-troca-fluxo .at-destination {margin:18px 0;color:var(--at-muted);font-size:13px;display:flex;gap:7px;align-items:center}
+  #alv-troca-fluxo .at-destination svg {height:17px;width:17px}
+  #alv-troca-fluxo .at-reason {font-size:16px;margin:0 0 18px;overflow-wrap:anywhere}
+  #alv-troca-fluxo .at-reason strong {color:var(--at-alert);font-weight:600}
+  #alv-troca-fluxo .at-status {color:var(--at-muted);font-size:14px;line-height:1.6;margin:15px 0 23px}
+  #alv-troca-fluxo .at-heading {font-size:20px;line-height:1.4;margin:0 0 13px;font-weight:600;letter-spacing:-.3px}
+  #alv-troca-fluxo .at-check {width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--at-soft);color:var(--at-green);border-radius:50%;margin:3px 0 20px}
+  #alv-troca-fluxo .at-check svg {width:26px;height:26px}
+  #alv-troca-fluxo .at-footer {font-size:12px;text-align:center;color:var(--at-muted);margin:17px 0 0}
+  #alv-troca-fluxo .at-menu {position:absolute;top:198px;right:21px;z-index:4;min-width:205px;background:var(--at-sheet);border:1px solid var(--at-line);border-radius:15px;padding:7px;box-shadow:0 6px 22px var(--at-shadow)}
+  #alv-troca-fluxo .at-menu button {background:transparent;color:var(--at-ink);width:100%;min-height:46px;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;border-radius:10px}
+  #alv-troca-fluxo .at-menu button:hover {background:var(--at-soft)}
+  #alv-troca-fluxo .at-overlay {position:absolute;inset:0;min-height:100%;z-index:6;background:var(--at-page);padding:19px 18px}
+  #alv-troca-fluxo .at-overlay-head {display:flex;align-items:center;gap:10px;margin-bottom:25px}
+  #alv-troca-fluxo .at-overlay-head h2 {font-size:21px;line-height:1.4;font-weight:600;margin:0;flex:1}
+  #alv-troca-fluxo .at-overlay-body {padding:0 3px 20px}
+  #alv-troca-fluxo .at-details {margin:0}
+  #alv-troca-fluxo .at-details div {padding:13px 0}
+  #alv-troca-fluxo .at-details dt {color:var(--at-muted);font-size:12px;margin-bottom:4px}
+  #alv-troca-fluxo .at-details dd {font-size:15px;margin:0;overflow-wrap:anywhere}
+  #alv-troca-fluxo .at-events {list-style:none;padding:0;margin:22px 0 0}
+  #alv-troca-fluxo .at-events li {padding:0 0 22px 18px;border-left:1px solid var(--at-line);position:relative}
+  #alv-troca-fluxo .at-events li::before {content:"";position:absolute;left:-4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--at-muted)}
+  #alv-troca-fluxo .at-events strong {font-size:15px;font-weight:600;display:block}
+  #alv-troca-fluxo .at-events time {display:block;color:var(--at-muted);font-size:12px;margin:4px 0 9px}
+  #alv-troca-fluxo .at-events p {font-size:14px;margin:4px 0;color:var(--at-muted)}
+  #alv-troca-fluxo .at-events .at-event-detail {color:var(--at-ink)}
+  #alv-troca-fluxo .at-filtergrid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #alv-troca-fluxo .at-filtergrid .at-field {min-width:0;margin:0}
+  #alv-troca-fluxo .at-filtergrid input,#alv-troca-fluxo .at-filtergrid select {font-size:14px;padding:10px 8px}
+  #alv-troca-fluxo .at-filterfoot {margin:18px 0 0}
+  #alv-troca-fluxo .at-composer {border:1.5px solid var(--at-line);border-radius:15px;background:var(--at-sheet);padding:12px 8px 6px;margin-top:15px}
+  #alv-troca-fluxo .at-composer textarea {font-size:16px;width:100%;min-height:82px;resize:vertical;color:var(--at-ink);background:transparent;border:0;padding:2px 5px}
+  #alv-troca-fluxo .at-composer textarea::placeholder {color:var(--at-muted)}
+  #alv-troca-fluxo .at-media {display:flex;gap:3px;align-items:center}
+  #alv-troca-fluxo .at-media .at-icon {background:transparent;color:var(--at-muted)}
+  #alv-troca-fluxo .at-attachment {display:flex;align-items:center;gap:8px;background:var(--at-well);padding:10px;border-radius:10px;font-size:12px;overflow-wrap:anywhere;margin:8px 3px}
+  #alv-troca-fluxo .at-attachment span {flex:1}
+  #alv-troca-fluxo .at-attachment .at-icon {width:36px;height:36px}
+  #alv-troca-fluxo .at-error {color:var(--at-alert);font-size:13px;margin:14px 0}
+  #alv-troca-fluxo [hidden] {display:none!important}
+  @media(max-width:360px){
+    #alv-troca-fluxo .at-stage {padding:50px 0 16px;min-height:940px}
+    #alv-troca-fluxo .at-header {padding:17px 12px;gap:8px}
+    #alv-troca-fluxo .at-main {padding:17px 10px 22px}
+    #alv-troca-fluxo .at-sheet {padding:16px}
+    #alv-troca-fluxo .at-person strong {font-size:22px}
+    #alv-troca-fluxo .at-number {font-size:14px}
+    #alv-troca-fluxo .at-field select {font-size:14px}
+    #alv-troca-fluxo .at-filtergrid {grid-template-columns:1fr}
+  }
+</style>
+<script>
+(() => {
+  const root=document.getElementById('alv-troca-fluxo');
+  const phones=[...root.querySelectorAll('.at-phone')];
+  const defaults=i=>({flow:i?'preparation':'exchange',screen:'request',replacement:'fanta350',recipient:i?'bruno':'self',destination:'sender',reason:i?'Ponto do preparo':'Troca solicitada pelo cliente',draft:'',media:[],menu:false,overlay:null,error:'',events:[],filters:{actor:'all',item:'',order:'000001',date:'2026-10-22',type:'all',status:'all',table:'12'},filterOpen:false,delivered:false});
+  const state=phones.map((_,i)=>defaults(i));
+  const design={appearance:'light'};
+  let lastWritten='';
+  const products={fanta350:{label:'Fanta · lata 350 ml',short:'Fanta laranja',price:600},fanta600:{label:'Fanta · 600 ml',short:'Fanta laranja 600 ml',price:900}};
+  const cents=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100);
+  const escape=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const ico=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const btn=(action,label,style='at-primary',symbol='')=>`<button type="button" class="${style} cursor-interaction" data-action="${action}">${symbol?ico(symbol):''}${label}</button>`;
+  const opt=(value,label,current)=>`<option value="${value}"${value===current?' selected':''}>${label}</option>`;
+  function restore(snapshot){
+    const saved=snapshot?.privateContent;
+    if(saved?.version!==2)return;
+    if(['light','dark','system'].includes(saved.appearance))design.appearance=saved.appearance;
+    if(Array.isArray(saved.scenes))saved.scenes.forEach((s,i)=>{if(state[i]&&s.flow===state[i].flow)state[i]={...defaults(i),...s,filters:{...defaults(i).filters,...s.filters}};});
+  }
+  restore(window.openai?.widgetState);
+  function save(){
+    if(!window.openai?.setWidgetState)return;
+    const privateContent={version:2,appearance:design.appearance,scenes:state};
+    lastWritten=JSON.stringify(privateContent);
+    window.openai.setWidgetState({modelContent:{proposal:'Correção direta por pessoa, troca pelo garçom e conclusão com entrega; valores e histórico ilustrativos.',appearance:design.appearance,scenes:state.map(s=>({flow:s.flow,screen:s.screen,recipient:s.recipient,total:s.flow==='exchange'?2300+products[s.replacement].price:3000,delivered:s.delivered}))},privateContent}).catch(()=>{});
+  }
+  function actor(s){if(s.screen==='work'||(s.screen==='done'&&s.destination==='table'&&s.recipient!=='self'))return s.recipient==='bruno'?'Bruno · Chapa':'João · Atendimento';return'Ana · Garçom';}
+  function person(s){return s.recipient==='self'?'Ana':s.recipient==='bruno'?'Bruno':'João';}
+  function identity(){return `<div class="at-identity"><div class="at-person"><strong>Aister</strong><span class="at-number">#000001</span></div><button type="button" class="at-icon cursor-interaction" data-action="options" aria-label="Opções do pedido" aria-haspopup="menu">${ico('ellipsis-vertical')}</button></div>`;}
+  function reason(s){
+    const reasons=s.flow==='exchange'?['Troca solicitada pelo cliente','Item servido incorretamente','Outro']:['Ponto do preparo','Item diferente do solicitado','Faltou complemento','Outro'];
+    const media=s.media.map((kind,i)=>`<div class="at-attachment">${ico(kind==='audio'?'audio-lines':kind==='image'?'image':'video')}<span>Aister · #000001 · ${kind==='audio'?'áudio':kind==='image'?'foto':'vídeo'}</span><button type="button" class="at-icon cursor-interaction" data-action="remove-media" data-index="${i}" aria-label="Remover mídia">${ico('x')}</button></div>`).join('');
+    return `<label class="at-field"><span>Motivo</span><select data-field="reason" aria-label="Motivo">${reasons.map(x=>opt(x,x,s.reason)).join('')}</select></label>${s.reason==='Outro'?`<div class="at-composer"><textarea data-field="draft" aria-label="Descreva o motivo" placeholder="Escreva a mensagem…">${escape(s.draft)}</textarea>${media}<div class="at-media">${btn('media-image','','at-icon','camera')}${btn('media-video','','at-icon','video')}${btn('media-file','','at-icon','paperclip')}${btn('media-audio','','at-icon','mic')}</div></div>`:''}`;
+  }
+  function pricing(s,final=false){
+    const total=2300+products[s.replacement].price,diff=total-3000;
+    return `<div data-pricing><div class="at-totalrow"><small>Total ${final?'do pedido':'anterior'}</small><span class="${final?'at-total':'at-amount'}">${cents(final?total:3000)}</span></div>${final?'':`<div class="at-totalrow"><span>Total atualizado</span><strong class="at-total">${cents(total)}</strong></div><div class="at-totalrow"><small>Diferença</small><span class="at-difference">${diff>0?'+':diff<0?'−':''}${cents(Math.abs(diff))}</span></div><p class="at-auto">${ico('refresh-cw')}Recalculado automaticamente</p>`}</div>`;
+  }
+  function recipient(s){
+    const options=s.flow==='exchange'?[['self','Eu · Ana · Garçom'],['joao','João · Atendimento']]:[['bruno','Bruno · Chapa'],['joao','João · Atendimento']];
+    return `<label class="at-field"><span>Para</span><select data-field="recipient" aria-label="Quem vai corrigir">${options.map(([v,l])=>opt(v,l,s.recipient)).join('')}</select></label>`;
+  }
+  function request(s){
+    const exchange=s.flow==='exchange';
+    return `${exchange?`<span class="at-eyebrow">Trocar</span><div class="at-itemline"><div><strong>Coca-Cola</strong><small>1 lata · 350 ml</small></div><span class="at-amount">${cents(700)}</span></div><label class="at-field"><span>Por</span><select data-field="replacement" aria-label="Novo item">${Object.entries(products).map(([key,p])=>opt(key,`${p.label} · ${cents(p.price)}`,s.replacement)).join('')}</select></label>`:`<div class="at-itemline"><div><strong>Alvorada Burguer</strong><small>1 unidade</small></div></div>`}${recipient(s)}${reason(s)}${!exchange?`<label class="at-field"><span>Após corrigir</span><select data-field="destination" aria-label="Destino após corrigir">${opt('sender','Devolver para Ana',s.destination)}${opt('table','Entregar na mesa 12',s.destination)}</select></label>`:''}<hr class="at-rule">${exchange?pricing(s):`<p class="at-destination">${ico('corner-up-left')}${s.destination==='sender'?'Retorna a quem solicitou':'Entrega direta · colaborador autorizado'}</p>`}${s.error?`<p class="at-error" role="alert">${s.error}</p>`:''}${btn('submit',exchange&&s.recipient==='self'?'Concluir e entregar':'Enviar correção', 'at-primary',exchange&&s.recipient==='self'?'check':'send')}${exchange&&s.recipient==='self'?btn('pending-delivery','Salvar para entregar depois','at-textbutton'):''}`;
+  }
+  function content(s){
+    if(s.screen==='request')return request(s);
+    if(s.screen==='work')return `<h2 class="at-heading">${s.flow==='exchange'?'Trocar a bebida':'Alvorada Burguer'}</h2><p class="at-reason"><strong>A corrigir:</strong> ${escape(s.reason==='Outro'?s.draft||'Relato em áudio':s.reason)}</p>${s.flow==='exchange'?`<div class="at-itemline"><div><strong>Coca-Cola → ${products[s.replacement].short}</strong><small>1 unidade</small></div></div>`:''}<p class="at-destination">${ico(s.destination==='table'?'utensils':'corner-up-left')}${s.destination==='table'?'Entregar na mesa 12':'Devolver para Ana'}</p><hr class="at-rule">${btn('corrected',s.destination==='table'?'Concluir e entregar':'Corrigido','at-primary','check')}`;
+    if(s.screen==='return')return `<h2 class="at-heading">${s.flow==='exchange'?products[s.replacement].short:'Alvorada Burguer'}</h2><p class="at-status">${person(s)} concluiu a correção.</p><p class="at-reason">Confira o item recebido.</p>${btn('received','Conferido e recebido','at-primary','check-check')}${btn('again','Devolver para correção','at-textbutton')}`;
+    if(s.screen==='delivery')return `<h2 class="at-heading">${s.flow==='exchange'?products[s.replacement].short:'Alvorada Burguer'}</h2><p class="at-status">${s.recipient==='self'?'Alteração salva.':'Correção recebida.'} Falta entregar na mesa 12.</p>${s.flow==='exchange'?pricing(s,true):''}<hr class="at-rule">${btn('deliver','Entregue na mesa','at-primary','check')}`;
+    return `<div class="at-check">${ico('check-check')}</div><h2 class="at-heading">${s.flow==='exchange'?'Troca concluída':'Correção concluída'}</h2><p class="at-status">${s.flow==='exchange'?`Coca-Cola substituída por ${products[s.replacement].short}.`:'Alvorada Burguer corrigido.'}<br>Entregue na mesa 12.</p>${s.flow==='exchange'?pricing(s,true):''}<p class="at-destination">${ico('user-round')}${s.destination==='table'&&s.recipient!=='self'?person(s):'Ana'} concluiu e entregou</p><hr class="at-rule">${btn('history','Ver histórico','at-secondary','history')}`;
+  }
+  function addEvent(s,title,who,details,type='correction',status='open'){
+    const minute=40+s.events.length;
+    s.events.unshift({title,who,details,type,status,item:s.flow==='exchange'?'Coca-Cola / '+products[s.replacement].short:'Alvorada Burguer',time:`13:${String(minute).padStart(2,'0')}`,date:'2026-10-22'});
+  }
+  function filters(s){
+    return `<div class="at-filtergrid"><label class="at-field"><span>Colaborador</span><select data-filter="actor" aria-label="Filtrar por colaborador">${opt('all','Todos',s.filters.actor)}${opt('Ana','Ana',s.filters.actor)}${opt('Bruno','Bruno',s.filters.actor)}${opt('João','João',s.filters.actor)}</select></label><label class="at-field"><span>Pedido</span><input data-filter="order" aria-label="Filtrar por pedido" value="${escape(s.filters.order)}"></label><label class="at-field"><span>Item</span><input data-filter="item" aria-label="Filtrar por item" placeholder="Coca, Fanta…" value="${escape(s.filters.item)}"></label><label class="at-field"><span>Data</span><input type="date" data-filter="date" aria-label="Filtrar por data" value="${escape(s.filters.date)}"></label><label class="at-field"><span>Mesa</span><input data-filter="table" aria-label="Filtrar por mesa" value="${escape(s.filters.table)}"></label><label class="at-field"><span>Tipo</span><select data-filter="type" aria-label="Filtrar por tipo">${opt('all','Todos',s.filters.type)}${opt('exchange','Troca',s.filters.type)}${opt('correction','Correção',s.filters.type)}${opt('delivery','Entrega',s.filters.type)}</select></label><label class="at-field"><span>Situação</span><select data-filter="status" aria-label="Filtrar por situação">${opt('all','Todas',s.filters.status)}${opt('open','Em andamento',s.filters.status)}${opt('done','Concluída',s.filters.status)}</select></label></div><div class="at-filterfoot">${btn('apply-filters','Consultar','at-primary','search')}</div>`;
+  }
+  function history(s){
+    const base={title:'Pedido registrado',who:'Ana',details:'Alvorada Burguer · R$ 23,00 / Coca-Cola · R$ 7,00 / Total · R$ 30,00',type:'order',status:'open',item:'Coca-Cola / Alvorada Burguer',date:'2026-10-22',time:'13:35'};
+    const currentStatus=s.screen==='done'?'done':'open';
+    const rows=[...s.events,base].filter(e=> (s.filters.actor==='all'||e.who===s.filters.actor)&&(!s.filters.item||e.item.toLocaleLowerCase('pt-BR').includes(s.filters.item.toLocaleLowerCase('pt-BR')))&&(!s.filters.date||e.date===s.filters.date)&&(!s.filters.order||'000001'.includes(s.filters.order.replace('#','')))&&(!s.filters.table||s.filters.table==='12')&&(s.filters.type==='all'||e.type===s.filters.type)&&(s.filters.status==='all'||currentStatus===s.filters.status));
+    return `<div class="at-person"><strong>Aister</strong><span class="at-number">#000001</span></div><p class="at-destination">Mesa 12 · 22/10/2026</p>${s.filterOpen?filters(s):`<ol class="at-events">${rows.map(e=>`<li><strong>${escape(e.title)}</strong><time>${e.time} · ${escape(e.who)}</time><p class="at-event-detail">${escape(e.details)}</p></li>`).join('')}</ol>${!rows.length?'<p class="at-status" role="status">Nenhum registro para estes filtros.</p>':''}`}`;
+  }
+  function overlay(s){
+    if(!s.overlay)return'';
+    const title=s.overlay==='history'?(s.filterOpen?'Pesquisar histórico':'Histórico'):s.overlay==='tracking'?'Acompanhamento':'Opções';
+    const body=s.overlay==='history'?history(s):s.overlay==='tracking'?`<div class="at-person"><strong>Aister</strong><span class="at-number">#000001</span></div><dl class="at-details"><div><dt>Solicitante</dt><dd>Ana · Garçom</dd></div><div><dt>Quem corrige</dt><dd>${person(s)} · ${s.recipient==='bruno'?'Chapa':s.recipient==='self'?'Garçom':'Atendimento'}</dd></div><div><dt>Destino</dt><dd>${s.flow==='exchange'||s.destination==='table'?'Mesa 12':'Ana · devolução para conferência'}</dd></div><div><dt>Situação</dt><dd>${s.screen==='done'?'Concluída e entregue':s.screen==='return'?'A conferir':s.screen==='delivery'?'A entregar':'A corrigir'}</dd></div></dl>`:`${btn('close','Voltar ao pedido','at-secondary','arrow-left')}<hr class="at-rule">${btn('history','Histórico','at-secondary','history')}`;
+    return `<section class="at-overlay" role="dialog" aria-modal="true" aria-label="${title}"><div class="at-overlay-head"><h2>${title}</h2>${s.overlay==='history'?`<button type="button" class="at-icon cursor-interaction" data-action="filters" aria-label="Pesquisar histórico">${ico('list-filter')}</button>`:''}<button type="button" class="at-icon cursor-interaction" data-action="close" aria-label="Fechar">${ico('x')}</button></div><div class="at-overlay-body">${body}</div></section>`;
+  }
+  function render(phone,i){
+    const s=state[i];
+    phone.style.minHeight='812px';
+    const heading=s.screen==='work'?(s.recipient==='bruno'?'Preparo':'Atendimento'):s.screen==='request'?(s.flow==='exchange'?'Trocar item':'Pedir correção'):'Mesa 12';
+    phone.style.colorScheme=design.appearance==='system'?'light dark':design.appearance;
+    phone.innerHTML=`<header class="at-header"><button type="button" class="at-icon cursor-interaction" data-action="back" aria-label="Voltar">${ico('chevron-left')}</button><h1>${heading}</h1><button type="button" class="at-icon at-header-more cursor-interaction" data-action="navigation" aria-label="Abrir menu">${ico('menu')}</button></header><main class="at-main"><p class="at-actor">${ico('user-round')}${actor(s)} <span>· Mesa 12</span></p><section class="at-sheet" aria-label="Pedido de Aister">${identity()}<div aria-live="polite">${content(s)}</div></section><p class="at-footer">Simulação · valores ilustrativos · pedido não pago</p></main>${s.menu?`<div class="at-menu" role="menu" aria-label="Opções do pedido">${btn('tracking','Acompanhamento','','users')}${btn('history','Histórico','','history')}</div>`:''}${overlay(s)}`;
+    phone.querySelector('.at-header').inert=!!s.overlay;
+    phone.querySelector('.at-main').inert=!!s.overlay;
+    phone.querySelectorAll('[data-action^="media-"]').forEach(b=>{b.setAttribute('aria-label',{'media-image':'Adicionar foto de exemplo','media-video':'Adicionar vídeo de exemplo','media-file':'Anexar mídia de exemplo','media-audio':'Adicionar áudio de exemplo'}[b.dataset.action]);});
+    if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});
+    const panel=phone.querySelector('.at-overlay');
+    phone.style.minHeight=panel?`${Math.max(812,panel.scrollHeight+24)}px`:'812px';
+  }
+  function renderAll(){phones.forEach(render);}
+  phones.forEach((phone,i)=>{
+    phone.addEventListener('input',e=>{const s=state[i];if(e.target.dataset.field==='draft')s.draft=e.target.value.slice(0,1000);if(e.target.dataset.filter)s.filters[e.target.dataset.filter]=e.target.value;});
+    phone.addEventListener('change',e=>{
+      const s=state[i],key=e.target.dataset.field;
+      if(key&&key!=='draft'){s[key]=e.target.value;s.error='';render(phone,i);save();}
+      else if(e.target.dataset.filter){s.filters[e.target.dataset.filter]=e.target.value;save();}
+      else if(key==='draft')save();
+    });
+    phone.addEventListener('click',e=>{
+      const el=e.target.closest('[data-action]');if(!el)return;
+      const s=state[i],a=el.dataset.action;
+      if(a==='options')s.menu=!s.menu;
+      else if(a==='navigation'){s.overlay='navigation';s.menu=false;}
+      else if(a==='back'){if(s.overlay)s.overlay=null;else{s.overlay='navigation';s.menu=false;}}
+      else if(['history','tracking'].includes(a)){s.overlay=a;s.menu=false;s.filterOpen=false;}
+      else if(a==='close'){s.overlay=null;s.filterOpen=false;}
+      else if(a==='filters')s.filterOpen=!s.filterOpen;
+      else if(a==='apply-filters')s.filterOpen=false;
+      else if(a.startsWith('media-')){const kind=a==='media-audio'?'audio':a==='media-video'?'video':'image';if(!s.media.includes(kind))s.media.push(kind);s.error='';}
+      else if(a==='remove-media')s.media.splice(Number(el.dataset.index),1);
+      else if(a==='submit'||a==='pending-delivery'){
+        if(s.reason==='Outro'&&!s.draft.trim()&&!s.media.includes('audio'))s.error='Escreva o motivo ou adicione um áudio para continuar.';
+        else if(s.flow==='exchange'&&s.recipient==='self'){
+          const p=products[s.replacement],total=2300+p.price,diff=total-3000;
+          addEvent(s,'Troca registrada','Ana',`1 × Coca-Cola ${cents(700)} → 1 × ${p.short} ${cents(p.price)}. Total ${cents(3000)} → ${cents(total)}. Diferença: ${diff>0?'+':diff<0?'−':''}${cents(Math.abs(diff))}. Motivo: ${s.reason==='Outro'?s.draft||'áudio':s.reason}.`,'exchange',a==='submit'?'done':'open');
+          if(a==='submit'){addEvent(s,'Entrega concluída','Ana','Solicitou, executou a troca e entregou na mesa 12.','delivery','done');s.screen='done';s.delivered=true;}
+          else s.screen='delivery';
+        }else{addEvent(s,'Correção solicitada','Ana',`${s.reason==='Outro'?s.draft||'Relato em áudio':s.reason}. Para ${person(s)}. Destino: ${s.destination==='table'?'mesa 12':'devolver para Ana'}.`);s.screen='work';}
+      }
+      else if(a==='corrected'){
+        addEvent(s,'Correção executada',person(s),s.flow==='exchange'?`Coca-Cola substituída por ${products[s.replacement].short}; total atualizado para ${cents(2300+products[s.replacement].price)}.`:'Item refeito. Preparo e correção concluídos na mesma ação.');
+        if(s.destination==='table'){addEvent(s,'Entrega concluída',person(s),'Item corrigido e entregue na mesa 12.','delivery','done');s.screen='done';s.delivered=true;}else s.screen='return';
+      }
+      else if(a==='received'){addEvent(s,'Correção conferida e recebida','Ana','Item recebido e conferido; falta entrega na mesa 12.');s.screen='delivery';}
+      else if(a==='deliver'){addEvent(s,'Entrega concluída','Ana','Item entregue na mesa 12. Ocorrência encerrada.','delivery','done');s.screen='done';s.delivered=true;}
+      else if(a==='again'){s.reason='Outro';s.draft='';s.media=[];s.error='';s.screen='request';}
+      render(phone,i);save();
+    });
+  });
+  renderAll();
+  window.addEventListener('openai:set_globals',e=>{const snapshot=e.detail?.globals?.widgetState;if(snapshot&&JSON.stringify(snapshot.privateContent)!==lastWritten){restore(snapshot);renderAll();}});
+  if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>{renderAll();save();}});tweak.addSelect(design,'appearance',{label:'Dia e noite',options:[{label:'Dia',value:'light'},{label:'Noite · grafite e oliva',value:'dark'},{label:'Automático',value:'system'}]});}
+})();
+</script>

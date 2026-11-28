@@ -1,7 +1,20 @@
-﻿import { Activity, CalendarDays, Database, MessageCircle, Printer, ReceiptText, RefreshCw, ShoppingCart, Wifi, type LucideIcon } from "lucide-react";
+import { hasOperationalRole } from "@/convex/auth/rolePermissions";
+import {
+  Activity,
+  CalendarDays,
+  Database,
+  MessageCircle,
+  Printer,
+  ReceiptText,
+  RefreshCw,
+  ShoppingCart,
+  Wifi,
+  type LucideIcon,
+} from "lucide-react";
 
 export type HealthStatus = "online" | "warning" | "offline" | "pending";
-export type HealthSourceKind = "channel" | "hardware" | "api" | "module" | "queue";
+export type HealthSourceKind =
+  "channel" | "hardware" | "api" | "module" | "queue";
 
 export type HealthItem = {
   id: string;
@@ -37,7 +50,14 @@ export function buildOperationalHealthInventory({
   connectedChannels = ["whatsapp", "catalogo"],
   connectedHardware = ["printer", "localHardware"],
   connectedApis = ["database", "sync"],
-  enabledModules = ["atendimento", "caixa", "producao", "delivery", "agenda", "estoque"],
+  enabledModules = [
+    "atendimento",
+    "caixa",
+    "producao",
+    "delivery",
+    "agenda",
+    "estoque",
+  ],
   activeQueues = ["conversas", "pedidos", "carrinhos", "agenda"],
 }: OperationalHealthInventoryInput): HealthItem[] {
   const isConnected = (source: string, list: string[]) => list.includes(source);
@@ -48,7 +68,10 @@ export function buildOperationalHealthInventory({
       label: "Internet",
       kind: "api",
       icon: Wifi,
-      status: typeof navigator !== "undefined" && navigator.onLine ? "online" : "offline",
+      status:
+        typeof navigator !== "undefined" && navigator.onLine
+          ? "online"
+          : "offline",
       weight: 4,
       visibleFor: ["*"],
       connected: true,
@@ -72,7 +95,14 @@ export function buildOperationalHealthInventory({
       icon: RefreshCw,
       status: "online",
       weight: 3,
-      visibleFor: ["gerente", "superadmin", "producao", "atendente", "delivery", "estoque"],
+      visibleFor: [
+        "gerente",
+        "superadmin",
+        "producao",
+        "atendente",
+        "delivery",
+        "estoque",
+      ],
       connected: isConnected("sync", connectedApis),
       impact: "Afeta atualização entre módulos e dispositivos.",
     },
@@ -138,9 +168,17 @@ export function buildOperationalHealthInventory({
       icon: ReceiptText,
       status: "online",
       weight: 2,
-      visibleFor: ["gerente", "superadmin", "caixa", "producao", "delivery", "atendente"],
+      visibleFor: [
+        "gerente",
+        "superadmin",
+        "caixa",
+        "producao",
+        "delivery",
+        "atendente",
+      ],
       connected: isConnected("pedidos", activeQueues),
-      impact: "Afeta acompanhamento entre atendimento, produção, caixa e entrega.",
+      impact:
+        "Afeta acompanhamento entre atendimento, produção, caixa e entrega.",
     },
   ];
 
@@ -152,7 +190,11 @@ export function buildOperationalHealthInventory({
 }
 
 export function getVisibleHealthItems(items: HealthItem[], role: string) {
-  return items.filter((item) => item.visibleFor.includes(role) || item.visibleFor.includes("*"));
+  return items.filter(
+    (item) =>
+      hasOperationalRole(role, item.visibleFor) ||
+      item.visibleFor.includes("*"),
+  );
 }
 
 export function calculateOperationalHealthScore(items: HealthItem[]) {

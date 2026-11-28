@@ -1,46 +1,91 @@
-import { useEffect, useState } from "react";
+import {
+  useOperatorAppearance,
+  writeOperatorPreferences,
+} from "@/components/providers/operatorAppearance";
+import {
+  operationalStableViewportClassName,
+  operationalViewportClassName,
+} from "@/pages/dashboard/_components/OperationalViewport";
+import {
+  isManagerRole,
+  hasOperationalRole,
+} from "@/convex/auth/rolePermissions";
+import { useState, type ComponentProps } from "react";
+import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { motion } from "motion/react";
 import {
-  AlertCircle,
-  ArrowLeft,
-  Banknote,
-  BarChart3,
-  Bike,
-  ChefHat,
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
-  MessageCircle,
-  Package,
-  ReceiptText,
+  Wallet,
+  Bell,
   Settings,
-  Truck,
+  Package,
+  Receipt,
   Users,
-  type LucideIcon,
+  NotebookPen,
+  CalendarDays,
+  ClipboardList,
+  House,
+  Undo2,
 } from "lucide-react";
-import { toast } from "sonner";
-import DashboardHeader, {
-  type AttentionPriority,
-} from "./_components/DashboardHeader.tsx";
-import SummaryCard from "./_components/SummaryCard.tsx";
-import ModuleCard from "./_components/ModuleCard.tsx";
+import DashboardHeader from "./_components/DashboardHeader.tsx";
+import { CashierHomeModules, CashierHomeShortcut } from "./_components/CashierHomeModules";
+import { cashierName, isMarcosCashier, pendingCashHandoff, useCashShiftWorkspace } from "../caixa/_lib/cashierPresentation";
+import { ManagerDashboard } from "./_components/ManagerDashboard";
+import ManagerSummary from "./_components/ManagerSummary";
+import { ManagerSalesPanel } from "./_components/ManagerSalesPanel";
+import { EncomendaSummary } from "../encomendas/EncomendaSummary";
+import type { EncomendaStage } from "@/convex/encomendas/contracts";
+import {
+  ManagerPendingPanel,
+  ManagerPendingCard,
+} from "./_components/ManagerPendingPanel";
+import AttentionCenterPanel from "./_components/AttentionCenterPanel";
+import { OperationalPageHeader } from "./_components/OperationalPageHeader";
+import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
+import { agendaRange, readAgendaView } from "./_lib/agenda";
+import OperationalDock, {
+  OperationalActionBadge,
+  type OperationalAction,
+} from "./_components/OperationalDock";
 import TodayAgendaCard, {
   type TodayAgendaItem,
 } from "./_components/TodayAgendaCard.tsx";
 import CatalogAttendanceSettings from "./_components/CatalogAttendanceSettings";
+import CatalogDeliverySettings from "./_components/CatalogDeliverySettings";
 import CatalogMerchandisingSettings from "./_components/CatalogMerchandisingSettings";
 import CatalogHighlightsSettings from "./_components/CatalogHighlightsSettings";
+import CatalogCampaignSettings from "./_components/CatalogCampaignSettings";
 import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
 import WidgetConfigPanel from "./_components/WidgetConfigPanel.tsx";
 import type { InterfaceScale } from "./_components/InterfaceScalePopover.tsx";
-import { getModulesForRole } from "./_lib/modules.ts";
+import { getModulesForRole, type ModuleId } from "./_lib/modules.ts";
+import { canReceiveCatalog } from "../catalog-reception/access";
+import { Button } from "@/components/ui/button";
+import { catalogReadingTextClassName } from "../catalog/_components/CatalogChoicePrimitives";
 import {
   buildOperationalHealthInventory,
   getVisibleHealthItems,
 } from "./_lib/operationalHealth.ts";
 import { cn } from "@/lib/utils.ts";
+import type { OrderDestination } from "./_lib/orderNavigation";
+import { AdministrativeReadBoundary } from "./_components/AdministrativeReadBoundary";
+import { CancellationAccessCard } from "./_components/CancellationAccessCard";
+import { refundSnapshotRef } from "../operations/refundReferences";
+import { cancellationMineSnapshotRef } from "../operations/cancellationReferences";
+import { ClientReceivableLookup } from "../operations/ClientReceivableLookup";
+import { clientReceivableScope } from "../operations/clientFinanceReferences";
+import {
+  DashboardNavigationDock,
+  MainOperationalOverview,
+} from "./_components/MainOperationalOverview";
+import {
+  DashboardModuleMenu,
+  type DashboardMenuGroup,
+} from "./_components/DashboardModuleMenu";
+import { OperationalDialog } from "./_components/OperationalDialog";
+import { CommissionManagement } from "./_components/CommissionManagement";
+import CustomerEditor from "../clientes/CustomerEditor";
 
 type OperatorSession = {
   operatorId: string;
@@ -50,34 +95,38 @@ type OperatorSession = {
 };
 
 type Props = {
+  onOpenReceivingSettings?: (unit: string) => void;
+  onOpenAdministrative?: () => void;
+  onOpenCancellations?: () => void;
+  onOpenMyCancellations?: () => void;
+  onOpenRefunds?: () => void;
+  onReceiveCashHandoff?: (unit: string) => void;
+  initialAgendaOpen?: boolean;
+  onCloseInitialAgenda?: () => void;
   operator: OperatorSession;
   onLogout: () => void;
+  onOpenOrders?: (destination: OrderDestination) => void;
+  onOpenEncomendas?: (stage?: EncomendaStage) => void;
   onNavigate: (
     page:
       | "dashboard"
       | "usuarios"
+      | "clientes"
       | "venda"
       | "acompanhamento"
       | "caixa"
       | "delivery"
-      | "whatsapp",
+      | "producao"
+      | "separacao"
+      | "catalogo"
+      | "precos"
+      | "estoque"
+      | "presencial"
+      | "mesas"
+      | "whatsapp"
+      | "financeiro",
   ) => void;
 };
-
-type ManagerActionBadge = {
-  count: number;
-  priority: AttentionPriority;
-};
-
-type ManagerAction = {
-  label: string;
-  icon: LucideIcon;
-  onClick?: () => void;
-  badge?: ManagerActionBadge;
-  active?: boolean;
-};
-
-type DockVariant = "home" | "compact";
 
 type OperatorPreferences = {
   theme?: string;
@@ -99,13 +148,6 @@ const interfaceScaleClasses: Record<InterfaceScale, string> = {
   large: "[--rvl-card-scale:1] [--rvl-font-scale:1.08] [--rvl-space-scale:0.9]",
 };
 
-const badgeClasses: Record<AttentionPriority, string> = {
-  info: "bg-emerald-500 text-white",
-  attention: "bg-amber-400 text-[#685c20]",
-  important: "bg-[#f04a2a] text-white",
-  critical: "bg-red-700 text-white",
-};
-
 function preferencesKey(operatorId: string): string {
   return `alvorada_operator_preferences_${operatorId}`;
 }
@@ -122,9 +164,9 @@ function loadOperatorPreferences(operatorId: string): OperatorPreferences {
 
 function saveOperatorPreferences(
   operatorId: string,
-  preferences: OperatorPreferences,
+  preferences: Partial<OperatorPreferences>,
 ) {
-  localStorage.setItem(preferencesKey(operatorId), JSON.stringify(preferences));
+  writeOperatorPreferences(operatorId, preferences);
 }
 
 function greeting(): string {
@@ -142,882 +184,832 @@ function todayLabel(): string {
   }).format(new Date());
 }
 
-function getDeliveryPriority(
-  deliveryReady: number,
-): AttentionPriority | undefined {
-  if (deliveryReady <= 0) return undefined;
-  if (deliveryReady === 1) return "info";
-  if (deliveryReady === 2) return "attention";
-  return "critical";
-}
-
-function getHomeDockOpticalShift(slot?: number) {
-  if (slot === 1) return "translate-x-[-14.8px]";
-  if (slot === 2) return "translate-x-[-6.5px]";
-  if (slot === 3) return "translate-x-[8px]";
-  if (slot === 4) return "translate-x-[11px]";
-  if (slot === 5) return "translate-x-[11px]";
-  return "";
-}
-
-function DockActionButton({
-  label,
-  icon: Icon,
-  onClick,
-  badge,
-  active,
-  variant = "compact",
-  slot,
-}: ManagerAction & { variant?: DockVariant; slot?: number }) {
-  const homeOpticalShift =
-    variant === "home" ? getHomeDockOpticalShift(slot) : "";
-
-  return (
-    <button
-      onClick={onClick ?? (() => toast.info(`${label} - em breve`))}
-      className={cn(
-        "relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 text-[#1f1f1a] transition-colors active:scale-[0.98] dark:text-[#f7f2ec]",
-        variant === "home"
-          ? "h-full w-full px-0 py-0.5"
-          : "items-center rounded-xl px-2 py-1",
-        variant !== "home" &&
-          "bg-transparent hover:bg-[#1f1f1a]/7 dark:hover:bg-[#f7f2ec]/8",
-      )}
-    >
-      <span
-        className={cn(
-          "flex min-w-fit flex-col items-center gap-1",
-          homeOpticalShift,
-          variant === "home" &&
-            cn(
-              "min-w-[2.8rem] rounded-2xl px-2 py-1.5 text-center transition-colors",
-              active
-                ? "bg-[#685c20]/10 shadow-none dark:bg-[#24241f]"
-                : "hover:bg-[#1f1f1a]/4 dark:hover:bg-[#f7f2ec]/5",
-            ),
-          variant !== "home" &&
-            cn(
-              "rounded-2xl text-center transition-colors",
-              active &&
-                "min-w-[2.8rem] px-2 py-1.5 bg-[#685c20]/10 shadow-none dark:bg-[#24241f]",
-            ),
-        )}
-      >
-        <span className="relative">
-          <Icon
-            className={cn(
-              "stroke-[1.45]",
-              "h-[calc(1.15rem*var(--rvl-font-scale,1))] w-[calc(1.15rem*var(--rvl-font-scale,1))]",
-            )}
-          />
-          {badge && badge.count > 0 && (
-            <span
-              className={cn(
-                "absolute -right-1 top-2 flex h-3 min-w-3 items-center justify-center rounded-full px-0.5 text-[7px] font-bold leading-none",
-                badgeClasses[badge.priority],
-              )}
-            >
-              {badge.count > 9 ? "9+" : badge.count}
-            </span>
-          )}
-        </span>
-        <span
-          className={cn(
-            "block w-full max-w-full truncate text-[calc(9.5px*var(--rvl-font-scale,1))] font-light leading-none tracking-[0.005em]",
-            "text-center",
-          )}
-        >
-          {label}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function OperationalDock({
-  primaryActions,
-  secondaryActions,
-  open,
-  onOpenChange,
-  hiddenSignalCount,
-  hiddenSignalTone,
-  variant = "compact",
-}: {
-  primaryActions: ManagerAction[];
-  secondaryActions: ManagerAction[];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  hiddenSignalCount: number;
-  hiddenSignalTone: AttentionPriority;
-  variant?: DockVariant;
-}) {
-  const hasHiddenSignal = hiddenSignalCount > 0;
-  const visibleActions = variant === "home" ? [] : primaryActions;
-  const homePrimaryActions =
-    variant === "home"
-      ? [...primaryActions, secondaryActions[0]].filter(Boolean)
-      : [];
-  const homeSecondaryActions =
-    variant === "home" ? secondaryActions.slice(1, 5) : [];
-
-  return (
-    <section className="relative shrink-0">
-      {variant !== "home" && open && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.15, ease: "easeOut" as const }}
-          className={cn(
-            "absolute inset-x-0 z-20 rounded-t-3xl bg-[#f1f0ea]/96 p-1.5 text-[#1f1f1a] backdrop-blur-sm dark:bg-[#181816] dark:text-[#f7f2ec]",
-            "bottom-[calc(3.42rem*var(--rvl-card-scale,1))]",
-          )}
-        >
-          <div className="grid grid-cols-5 gap-1.5">
-            {secondaryActions.map((action) => (
-              <DockActionButton
-                key={action.label}
-                {...action}
-                variant="compact"
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
-
-      <div
-        className={cn(
-          "relative border-t border-[#1f1f1a]/8 bg-[#f1f0ea]/96 text-[#1f1f1a] backdrop-blur-sm dark:border-[#f7f2ec]/10 dark:bg-[#181816] dark:text-[#f7f2ec]",
-          variant === "home"
-            ? "px-1 pb-[calc(0.45rem+env(safe-area-inset-bottom))] pt-1"
-            : "px-2 pb-[calc(0.45rem+env(safe-area-inset-bottom))] pt-0.5",
-        )}
-      >
-        {variant !== "home" && (
-          <button
-            type="button"
-            onClick={() => onOpenChange(!open)}
-            className={cn(
-              "absolute left-1/2 top-1 z-10 flex h-5 w-12 -translate-x-1/2 cursor-pointer items-center justify-center bg-transparent text-[#685c20]/82 transition-colors hover:text-[#685c20] dark:text-[#f7f2ec]/88 dark:hover:text-white",
-              hasHiddenSignal &&
-                !open &&
-                (hiddenSignalTone === "critical"
-                  ? "text-red-700 dark:text-red-200"
-                  : hiddenSignalTone === "important"
-                    ? "text-amber-800 dark:text-amber-200"
-                    : "text-emerald-800 dark:text-emerald-200"),
-            )}
-            aria-label={open ? "Recolher atalhos" : "Mostrar atalhos"}
-          >
-            {open ? (
-              <ChevronDown className="h-4 w-4 stroke-[1.6]" />
-            ) : (
-              <ChevronUp className="h-4 w-4 stroke-[1.6]" />
-            )}
-          </button>
-        )}
-        {variant === "home" ? (
-          <div className="grid w-full gap-y-1.5">
-            <div className="grid w-full grid-cols-5 gap-x-0">
-              {homeSecondaryActions.map((action, index) => (
-                <DockActionButton
-                  key={action.label}
-                  {...action}
-                  variant="home"
-                  slot={index + 1}
-                />
-              ))}
-              <span className="min-w-0 flex-1" aria-hidden="true" />
-            </div>
-            <div className="grid w-full grid-cols-5 gap-x-0">
-              {homePrimaryActions.map((action, index) => (
-                <DockActionButton
-                  key={action.label}
-                  {...action}
-                  variant="home"
-                  slot={index + 1}
-                />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="grid h-[calc(2.85rem*var(--rvl-card-scale,1))] gap-1.5 sm:h-[calc(3.05rem*var(--rvl-card-scale,1))]">
-            {visibleActions.map((action) => (
-              <DockActionButton
-                key={action.label}
-                {...action}
-                variant={variant}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export default function DashboardPage({
   operator,
   onLogout,
   onNavigate,
+  onOpenReceivingSettings,
+  onOpenOrders,
+  onOpenEncomendas,
+  onOpenAdministrative,
+  onOpenCancellations,
+  onOpenMyCancellations,
+  onOpenRefunds,
+  onReceiveCashHandoff,
+  initialAgendaOpen = false,
+  onCloseInitialAgenda,
 }: Props) {
   const [attendanceSettingsOpen, setAttendanceSettingsOpen] = useState(false);
+  const [newClientOpen, setNewClientOpen] = useState(false);
+  const [receivablesOpen, setReceivablesOpen] = useState(false);
+  const [managerPendingOpen, setManagerPendingOpen] = useState(false);
+  const [commissionsOpen, setCommissionsOpen] = useState(false);
   const [configPanel, setConfigPanel] = useState<"journey" | null>(null);
-  const [activeWidgetView, setActiveWidgetView] = useState<"journey" | null>(
-    null,
-  );
-  const [dockOpen, setDockOpen] = useState(false);
-  const [dockTouched, setDockTouched] = useState(false);
-  const [dockSuggestionShown, setDockSuggestionShown] = useState(false);
+  const [activeWidgetView, setActiveWidgetView] = useState<
+    "journey" | "sales" | null
+  >(initialAgendaOpen ? "journey" : null);
   const [preferences, setPreferences] = useState<OperatorPreferences>(() =>
     loadOperatorPreferences(operator.operatorId),
   );
 
+  const sharedAppearance = useOperatorAppearance();
+  const interfaceScale = sharedAppearance?.scale ?? preferences.interfaceScale;
+
   const updatePreferences = (patch: Partial<OperatorPreferences>) => {
     const next = { ...preferences, ...patch };
+    saveOperatorPreferences(operator.operatorId, patch);
     setPreferences(next);
-    saveOperatorPreferences(operator.operatorId, next);
   };
 
-  const pendingResets = useQuery(api.auth.pinReset.listPending, {});
-  const pendingCount = pendingResets?.length ?? 0;
-
-  const unit = operator.units?.[0] ?? "alvorada-01";
-  const resumo = useQuery(api.venda.delivery.resumoDashboard, { unit });
-  const conversasWhatsApp = useQuery(api.ojc.whatsapp.listarConversasAbertas, {
+  const { credential, operator: liveOperator } = useOperatorAccess();
+  const catalogAvailable = canReceiveCatalog(operator);
+  const unit = operator.units?.find((value) => value !== "*") ?? "matriz";
+  const marcosCashier = isMarcosCashier(operator, unit);
+  const cashierHome = marcosCashier ||
+    (operator.operatorId === "008" && operator.role === "caixa" && unit === "matriz");
+  const cashierLabel = marcosCashier ? cashierName(operator.name) : "Caixa 01";
+  const cashierPossessive = marcosCashier ? "de " + cashierLabel : "do Caixa 01";
+  const handoff = pendingCashHandoff(useCashShiftWorkspace(
+    marcosCashier && credential ? { credential, unit } : "skip",
+  ));
+  const canOpenRefunds = unit === "matriz" &&
+    hasOperationalRole(liveOperator ?? operator, ["caixa", "gerente"], unit);
+  const receivableScope = clientReceivableScope(credential, operator, unit);
+  const pendingResets = useQuery(
+    api.auth.pinReset.listPending,
+    isManagerRole(operator.role) && credential ? { credential, unit } : "skip",
+  );
+  const productionAccess = useQuery(
+    api.production.stations.access,
+    credential ? { credential, unit } : "skip",
+  );
+  const modules = getModulesForRole(operator, {
     unit,
-  });
-  const agendaTasks = useQuery(api.agenda.tarefas.listarTarefasAgenda, {
-    unit,
-    operadorId: operator.operatorId,
-    modoOperacional: operator.role,
-    limite: 20,
-  });
-  const criarTarefaAgenda = useMutation(api.agenda.tarefas.criarTarefaAgenda);
+    separation: productionAccess?.stations.includes("separacao"),
+    production: Boolean(
+      productionAccess?.stations.some((s) => s !== "separacao"),
+    ),
+  }).filter(
+    (module) =>
+      module.id !== "delivery" ||
+      operator.role !== "atendente" ||
+      catalogAvailable,
+  );
 
-  const modules = getModulesForRole(operator.role);
-
-  const isTablet = window.innerWidth >= 768;
-  const isManager = operator.role === "gerente";
-  const prontoDelivery = resumo?.prontoDelivery ?? 0;
-  const whatsappUnread =
-    conversasWhatsApp?.reduce((sum, conversa) => sum + conversa.naoLidas, 0) ??
-    0;
+  const isManager = isManagerRole(operator.role);
+  const showSales =
+    activeWidgetView === "sales" && isManager && Boolean(credential);
+  const canDelegateAgenda = hasOperationalRole(operator, [
+    "gerente",
+    "admin",
+    "superadmin",
+  ]);
+  const [attentionOpen, setAttentionOpen] = useState(false);
+  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [managementOpen, setManagementOpen] = useState(false);
+  const [attentionInitialKey, setAttentionInitialKey] = useState<string>();
+  const view = readAgendaView(
+    preferences.widgetConfig.journey,
+    canDelegateAgenda,
+  );
+  const range = agendaRange(view);
+  const [agendaPagination, setAgendaPagination] = useState<{
+    owner: string;
+    cursors: (string | null)[];
+  }>({ owner: "", cursors: [null] });
+  const agendaOwner = JSON.stringify({ credential, unit, view, range });
+  const cursors =
+    agendaPagination.owner === agendaOwner ? agendaPagination.cursors : [null];
+  const resumo = useQuery(
+    api.dashboard.summary.orders,
+    credential && isManager ? { credential, unit } : "skip",
+  );
+  const collaborators = useQuery(
+    api.agenda.operational.collaborators,
+    credential ? { credential, unit } : "skip",
+  );
+  const currentOperatorId = collaborators?.find(
+    (person) => person.operatorId === operator.operatorId,
+  )?._id;
+  const agendaTasks = useQuery(
+    api.agenda.operational.list,
+    credential
+      ? {
+          credential,
+          unit,
+          ...range,
+          scope: view.scope,
+          paginationOpts: { cursor: cursors.at(-1) ?? null, numItems: 50 },
+        }
+      : "skip",
+  );
+  const todayItems: TodayAgendaItem[] = agendaTasks?.page ?? [];
+  const createAgenda = useMutation(api.agenda.operational.create);
+  const updateAgenda = useMutation(api.agenda.operational.update);
+  const completeAgenda = useMutation(api.agenda.operational.complete);
   const showHeaderUnit = (operator.units?.length ?? 0) > 1;
 
-  const fallbackTodayItems: TodayAgendaItem[] = [
-    {
-      time: "09:00",
-      label: "Fornecedor",
-      icon: Package,
-      priority: "info",
-      completed: true,
-    },
-    {
-      time: "10:30",
-      label: "Conferir pedidos",
-      icon: ReceiptText,
-      priority: "attention",
-      alertEnabled: true,
-    },
-    {
-      time: "14:00",
-      label: "Revisar estoque",
-      icon: BarChart3,
-      priority: "info",
-    },
-    {
-      time: "15:30",
-      label: "Organizar produção",
-      icon: ChefHat,
-      priority: "attention",
-    },
-    {
-      time: "17:00",
-      label: "Checar entregas",
-      icon: Bike,
-      priority: "exception",
-    },
-    {
-      time: "18:30",
-      label: "Fechamento parcial",
-      icon: Banknote,
-      priority: "critical",
-      alertEnabled: true,
-    },
-  ];
-
-  const todayItems: TodayAgendaItem[] =
-    agendaTasks && agendaTasks.length > 0
-      ? agendaTasks.map((task) => ({
-          time: task.horario ?? "--:--",
-          label: task.titulo,
-          icon: ReceiptText,
-          priority:
-            task.prioridade === "critical"
-              ? "critical"
-              : task.prioridade === "attention" ||
-                  task.prioridade === "important"
-                ? "attention"
-                : "info",
-          alertEnabled: task.alertaAtivo,
-          completed: task.status === "concluida",
-          overdue: task.status === "atrasada",
-        }))
-      : fallbackTodayItems;
-
   const healthItems = buildOperationalHealthInventory({ role: operator.role });
-  const visibleHealthItems = getVisibleHealthItems(healthItems, operator.role);
-
-  const primaryDockActions: ManagerAction[] = [
-    { label: "Venda", icon: ReceiptText, onClick: () => onNavigate("venda") },
-    {
-      label: "Atendimento",
-      icon: MessageCircle,
-      onClick: () => onNavigate("whatsapp"),
-      badge:
-        whatsappUnread > 0
-          ? {
-              count: whatsappUnread,
-              priority: whatsappUnread > 4 ? "important" : "attention",
-            }
-          : undefined,
-    },
-    {
-      label: "Produção",
-      icon: ChefHat,
-      onClick: () => onNavigate("acompanhamento"),
-    },
-    { label: "Gestão", icon: BarChart3, active: true },
-  ];
-
-  const secondaryDockActions: ManagerAction[] = [
-    {
-      label: "Delivery",
-      icon: Bike,
-      onClick: () => onNavigate("delivery"),
-      badge:
-        prontoDelivery > 0
-          ? {
-              count: prontoDelivery,
-              priority: getDeliveryPriority(prontoDelivery) ?? "info",
-            }
-          : undefined,
-    },
-    { label: "Caixa", icon: Banknote, onClick: () => onNavigate("caixa") },
-    { label: "Estoque", icon: Package },
-    {
-      label: "Usuários",
-      icon: Users,
-      onClick: () => onNavigate("usuarios"),
-      badge:
-        pendingCount > 0
-          ? { count: pendingCount, priority: "attention" }
-          : undefined,
-    },
-    {
-      label: "Ajustes",
-      icon: Settings,
-      onClick: () => setAttendanceSettingsOpen((open) => !open),
-    },
-  ];
-
-  const primaryAlertCount = primaryDockActions.reduce(
-    (sum, action) => sum + (action.badge?.count ?? 0),
-    0,
-  );
-  const hiddenAlertCount = secondaryDockActions.reduce(
-    (sum, action) => sum + (action.badge?.count ?? 0),
-    0,
-  );
-  const canCreateAgendaForOthers = ["gerente", "admin", "superadmin"].includes(
+  const visibleHealthItems = getVisibleHealthItems(
+    healthItems,
     operator.role,
+  ).map((item) =>
+    item.id === "catalogo" ? { ...item, label: "Cardápio" } : item,
   );
-  const hiddenSignalTone = secondaryDockActions.some(
-    (action) => action.badge?.priority === "critical",
-  )
-    ? "critical"
-    : secondaryDockActions.some(
-          (action) =>
-            action.badge?.priority === "important" ||
-            action.badge?.priority === "attention",
-        )
-      ? "attention"
-      : "info";
 
-  useEffect(() => {
-    if (!isManager || dockTouched || hiddenAlertCount <= 0) return;
-    setDockOpen(true);
-  }, [dockTouched, hiddenAlertCount, isManager]);
-
-  useEffect(() => {
-    if (
-      !isManager ||
-      dockSuggestionShown ||
-      hiddenAlertCount <= primaryAlertCount ||
-      hiddenAlertCount <= 0
-    )
-      return;
-    toast.info(
-      "Há mais pendências nos atalhos recolhidos. Você pode fixar esses módulos futuramente.",
-    );
-    setDockSuggestionShown(true);
-  }, [dockSuggestionShown, hiddenAlertCount, isManager, primaryAlertCount]);
-
-  const handleDockOpenChange = (open: boolean) => {
-    setDockTouched(true);
-    setDockOpen(open);
+  const moduleRoutes: Partial<
+    Record<ModuleId, Parameters<Props["onNavigate"]>[0]>
+  > = {
+    clientes: "clientes",
+    usuarios: "usuarios",
+    mesas: "mesas",
+    pdv: "venda",
+    acompanhamento: "presencial",
+    producao: "producao",
+    separacao: "separacao",
+    caixa: "caixa",
+    delivery: "delivery",
+    estoque: "estoque",
+    cardapio: "precos",
   };
+  const hasModule = (id: ModuleId) =>
+    modules.some((module) => module.id === id);
+  const openAdministrative =
+    onOpenAdministrative ??
+    (() => {
+      setAttentionInitialKey(undefined);
+      setAttentionOpen(true);
+    });
+  const openOrders = onOpenOrders ?? ((destination: OrderDestination) =>
+    onNavigate(destination.origin === "catalog"
+      ? "delivery"
+      : destination.section === "mesa" ? "mesas" : "presencial"));
+  const openMyCancellations = onOpenMyCancellations ?? (() => {
+    setAttentionInitialKey("cancellation-mine");
+    setAttentionOpen(true);
+  });
+  const openRefunds = onOpenRefunds ?? (() => {
+    setAttentionInitialKey("refunds");
+    setAttentionOpen(true);
+  });
+  const primaryDockActions: OperationalAction[] = [
+    {
+      label: cashierHome ? "Início" : "Pedidos",
+      icon: cashierHome ? House : NotebookPen,
+      active: !isManager,
+      onClick: () => {
+        setActiveWidgetView(null);
+        if (isManager) setOrdersOpen(true);
+      },
+    },
+    ...(!isManager && hasModule("pdv")
+      ? [
+          {
+            label: "PDV",
+            icon: Receipt,
+            onClick: () => onNavigate("venda"),
+          },
+        ]
+      : []),
+    ...(!isManager && hasModule("caixa")
+      ? [{ label: "Caixa", icon: Wallet, onClick: () => onNavigate("caixa") }]
+      : []),
+    {
+      label: "Agenda",
+      icon: CalendarDays,
+      onClick: () => {
+        setActiveWidgetView("journey");
+      },
+    },
+    ...(isManager ? [
+      { label: "Centro de Atenção", icon: Bell, onClick: openAdministrative },
+      ...(hasModule("clientes") ? [{ label: "Clientes", icon: Users, onClick: () => onNavigate("clientes") }] : []),
+      ...(hasModule("usuarios") ? [{ label: "Usuários e acessos", icon: Users, onClick: () => onNavigate("usuarios") }] : []),
+      { label: "Gestão", icon: Settings, onClick: () => setManagementOpen(true) },
+    ] : []),
+    ...(!isManager && hasModule("estoque")
+      ? [
+          {
+            label: "Estoque",
+            icon: Package,
+            onClick: () => onNavigate("estoque"),
+          },
+        ]
+      : []),
+    ...(!isManager && hasModule("clientes")
+      ? [
+          {
+            label: "Clientes",
+            icon: Users,
+            onClick: () => onNavigate("clientes"),
+          },
+        ]
+      : []),
+  ];
+  const bodyOrderActions: (OperationalAction & { id: ModuleId })[] = isManager
+    ? []
+    : modules
+        .filter((module) =>
+          ["delivery", "acompanhamento", "producao"].includes(module.id) ||
+          (!cashierHome && module.id === "separacao"),
+        )
+        .map((module) => ({
+          id: module.id,
+          label: module.label,
+          icon: module.icon,
+          onClick: () => {
+            const route = moduleRoutes[module.id];
+            if (route) onNavigate(route);
+          },
+        }));
+  const managerMenuGroups: DashboardMenuGroup[] = [
+    ...(isManager
+      ? [
+          {
+            label: "Gestão" as const,
+            actions: [
+              ...(onOpenReceivingSettings
+                ? [
+                    {
+                      label: "Empresa e recebimentos",
+                      onClick: () => onOpenReceivingSettings(unit),
+                    },
+                  ]
+                : []),
+              {
+                label: "Usuários e acessos",
+                onClick: () => onNavigate("usuarios"),
+              },
+              ...(credential
+                ? [
+                    {
+                      label: "Comissões",
+                      onClick: () => setCommissionsOpen(true),
+                    },
+                  ]
+                : []),
+              ...(unit === "matriz"
+                ? [
+                    {
+                      label: "Configuração do cardápio",
+                      onClick: () => setAttendanceSettingsOpen(true),
+                    },
+                  ]
+                : []),
+              {
+                label: "Pendências administrativas",
+                onClick: () => setManagerPendingOpen(true),
+              },
+              { label: "Histórico e central", onClick: openAdministrative },
+            ],
+          },
+        ]
+      : []),
+    ...(operator.role === "financeiro"
+      ? [
+          {
+            label: "Gestão" as const,
+            actions: [
+              {
+                label: "Conciliação e repasses",
+                onClick: () => onNavigate("financeiro"),
+              },
+            ],
+          },
+        ]
+      : []),
+    ...(hasModule("clientes")
+      ? [
+          {
+            label: "Clientes" as const,
+            actions: [
+              {
+                label: "Clientes cadastrados",
+                onClick: () => onNavigate("clientes"),
+              },
+              { label: "Novo cliente", onClick: () => setNewClientOpen(true) },
+              ...(receivableScope
+                ? [
+                    {
+                      label: "Contas a receber",
+                      onClick: () => setReceivablesOpen(true),
+                    },
+                  ]
+                : []),
+            ],
+          },
+        ]
+      : []),
+    ...(hasModule("estoque")
+      ? [
+          {
+            label: "Estoque" as const,
+            actions: [
+              { label: "Lista de preços", onClick: () => onNavigate("precos") },
+            ],
+          },
+        ]
+      : []),
+  ];
 
-  if (isManager) {
-    if (attendanceSettingsOpen) {
-      return (
-        <div
-          className={cn(
-            "flex min-h-svh flex-col bg-background",
-            interfaceScaleClasses[preferences.interfaceScale],
-          )}
-        >
-          <header className="flex items-center gap-3 border-b px-4 py-3">
-            <HeaderSurfaceBackButton
-              onBack={() => setAttendanceSettingsOpen(false)}
-              ariaLabel="Voltar ao Centro de Operações"
-            />
-            <h1 className="text-lg font-semibold">Ajustes</h1>
-          </header>
-          <main className="mx-auto w-full max-w-2xl space-y-4 p-4">
-            <CatalogAttendanceSettings operatorId={operator.operatorId} />
-            <CatalogMerchandisingSettings operatorId={operator.operatorId} />
-            <CatalogHighlightsSettings operatorId={operator.operatorId} />
-          </main>
-        </div>
-      );
-    }
-    if (activeWidgetView === "journey") {
-      return (
-        <div
-          className={cn(
-            "flex h-svh flex-col overflow-hidden bg-[#f7f7f4] text-[#1f1f1a] dark:bg-[#0b0b0a] dark:text-[#f7f2ec]",
-            interfaceScaleClasses[preferences.interfaceScale],
-          )}
-        >
-          <header className="flex shrink-0 items-center gap-3 bg-[#ffffff]/88 px-3 py-[calc(0.75rem*var(--rvl-space-scale,1))] dark:bg-[#181816] md:px-3">
-            <button
-              type="button"
-              onClick={() => setActiveWidgetView(null)}
-              className="cursor-pointer rounded-full p-2 text-current/70 transition-colors hover:text-current focus:outline-none"
-              aria-label="Voltar ao Centro de Operações"
-            >
-              <ArrowLeft className="h-[calc(1.25rem*var(--rvl-font-scale,1))] w-[calc(1.25rem*var(--rvl-font-scale,1))] stroke-[1.8]" />
-            </button>
-            <div>
-              <h1 className="text-[calc(0.875rem*var(--rvl-font-scale,1))] font-medium uppercase tracking-[0.12em]">
-                Agenda
-              </h1>
-              <p className="text-[calc(11px*var(--rvl-font-scale,1))] font-light text-current/64">
-                Centro de Operações
-              </p>
-            </div>
-          </header>
+  if (attentionOpen) {
+    return (
+      <AttentionCenterPanel
+        key={String(credential) + unit}
+        open
+        initialKey={attentionInitialKey}
+        initialUnit={unit}
+        onClose={() => setAttentionOpen(false)}
+        pendingResets={pendingResets ?? []}
+        scale={interfaceScale}
+        onOpenAgenda={() => {
+          setAttentionOpen(false);
+          setActiveWidgetView("journey");
+        }}
+      />
+    );
+  }
 
-          <main className="min-h-0 flex-1 px-3 pb-[calc(1rem*var(--rvl-space-scale,1))] pt-1 md:px-3">
-            <section className="flex h-full flex-col rounded-2xl bg-[#ffffff]/92 p-[calc(1rem*var(--rvl-space-scale,1))] dark:bg-[#181816]">
-              <div className="grid flex-1 content-center gap-[calc(0.5rem*var(--rvl-space-scale,1))]">
-                {todayItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={`${item.time}-${item.label}`}
-                      className="grid grid-cols-[calc(1.25rem*var(--rvl-font-scale,1))_1fr_calc(3.25rem*var(--rvl-font-scale,1))] items-center gap-2 rounded-xl bg-[#1f1f1a]/5 px-3 py-[calc(0.625rem*var(--rvl-space-scale,1))] dark:bg-[#24241f]"
-                    >
-                      <Icon className="h-[calc(1rem*var(--rvl-font-scale,1))] w-[calc(1rem*var(--rvl-font-scale,1))] text-current/78" />
-                      <span className="text-[calc(0.875rem*var(--rvl-font-scale,1))] font-light text-current/92">
-                        {item.label}
-                      </span>
-                      <span className="text-right text-[calc(0.75rem*var(--rvl-font-scale,1))] tabular-nums text-current/58">
-                        {item.time}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </main>
-        </div>
-      );
-    }
-
+  if (isManager && attendanceSettingsOpen) {
     return (
       <div
         className={cn(
-          "flex h-svh flex-col overflow-hidden bg-[#f7f7f4] text-[#1f1f1a] dark:bg-[#0b0b0a] dark:text-[#f7f2ec]",
-          interfaceScaleClasses[preferences.interfaceScale],
+          "flex flex-col overflow-hidden bg-background",
+          operationalViewportClassName,
+          interfaceScaleClasses[interfaceScale],
         )}
       >
-        <DashboardHeader
-          operatorName={operator.name}
-          role={operator.role}
-          unit={unit}
-          showUnit={showHeaderUnit}
-          healthItems={visibleHealthItems}
-          interfaceScale={preferences.interfaceScale}
-          onInterfaceScaleChange={(interfaceScale) =>
-            updatePreferences({ interfaceScale })
-          }
-          onLogout={onLogout}
-          compactMargins={isManager}
-        />
-
-        <main className="relative flex min-h-0 flex-1 overflow-hidden">
-          <div className="mx-auto flex h-full w-full max-w-none flex-col gap-[calc(0.55rem*var(--rvl-space-scale,1))] px-0 pb-0 pt-2 md:pb-0 md:pt-4">
-            <div className="flex min-h-0 flex-1 flex-col gap-[calc(0.55rem*var(--rvl-space-scale,1))]">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.25,
-                  delay: 0.04,
-                  ease: "easeOut" as const,
-                }}
-                role="button"
-                tabIndex={0}
-                onClick={() => setActiveWidgetView("journey")}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setActiveWidgetView("journey");
-                  }
-                }}
-                className="shrink-0 cursor-pointer transition-transform active:scale-[0.995]"
-              >
-                <TodayAgendaCard
-                  items={todayItems}
-                  onConfigure={() => setConfigPanel("journey")}
-                  onViewFullAgenda={() => setActiveWidgetView("journey")}
-                  className="h-auto min-h-0"
-                  config={{
-                    mode: "system",
-                    summary: "Padrão do sistema",
-                    period: "Hoje",
-                    scope: "Gerente · Matriz",
-                    alerts: "Opcionais",
-                    alarm: "Desligado",
-                  }}
-                  canCreateForOthers={canCreateAgendaForOthers}
-                  currentOperatorName={operator.name}
-                  onCreateAgenda={async (payload) => {
-                    await criarTarefaAgenda({
-                      unit,
-                      titulo: payload.titulo,
-                      dataReferencia: payload.dataReferencia,
-                      horario: payload.horario,
-                      modoOperacional: operator.role,
-                      criadoPorOperatorId: operator.operatorId,
-                      prioridade: payload.prioridade,
-                      alertaAtivo: payload.alertaAtivo,
-                      alertaQuando: payload.alertaQuando,
-                      despertadorAtivo: payload.despertadorAtivo,
-                    });
-                  }}
-                />
-              </motion.div>
-              <div className="min-h-0 flex-1" aria-hidden="true" />
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.25,
-                delay: 0.08,
-                ease: "easeOut" as const,
-              }}
-            >
-              <OperationalDock
-                primaryActions={primaryDockActions}
-                secondaryActions={secondaryDockActions}
-                open={dockOpen}
-                onOpenChange={handleDockOpenChange}
-                hiddenSignalCount={hiddenAlertCount}
-                hiddenSignalTone={hiddenSignalTone}
-                variant="home"
-              />
-            </motion.div>
+        <header className="flex shrink-0 items-center gap-2 border-b bg-[#515735] px-3 py-2 text-[#f7c6a8] dark:bg-[#3d4634]">
+          <HeaderSurfaceBackButton
+            home
+            onBack={() => setAttendanceSettingsOpen(false)}
+            ariaLabel="Voltar ao Centro de Operações"
+          />
+          <h1 className="min-w-0 flex-1 text-lg font-semibold">Cardápio</h1>
+          <Button
+            asChild
+            variant="ghost"
+            size="lg"
+            className="min-h-11 whitespace-nowrap px-2 font-bold text-inherit hover:text-inherit"
+          >
+            <a href="/cardapio" target="_blank" rel="noopener noreferrer">
+              Ver cardápio
+            </a>
+          </Button>
+        </header>
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-3 [overflow-anchor:none]">
+          <div className="mx-auto w-full max-w-2xl space-y-2 p-3">
+            <CatalogAttendanceSettings operatorId={operator.operatorId} collapsible />
+            <CatalogMerchandisingSettings operatorId={operator.operatorId} collapsible />
+            <CatalogHighlightsSettings operatorId={operator.operatorId} collapsible />
+            <CatalogDeliverySettings collapsible />
+            {credential && <CatalogCampaignSettings credential={credential} />}
           </div>
         </main>
-
-        <WidgetConfigPanel
-          open={configPanel === "journey"}
-          title="Configurar Agenda"
-          fields={[
-            {
-              label: "Período",
-              description: "Janela operacional exibida no widget.",
-              control: "single",
-              options: [
-                "Hoje",
-                "Turno",
-                "Semana",
-                "Próximas 24h",
-                "Personalizado",
-              ],
-            },
-            {
-              label: "Colaborador",
-              description: "Filtro futuro por pessoa ou função.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Todos",
-                "Equipe",
-                "Individual",
-                "Gerente",
-                "Caixa",
-                "Atendimento",
-                "Produção",
-              ],
-            },
-            {
-              label: "Tarefa",
-              description: "Tipo de compromisso ou lembrete.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Operação",
-                "Estoque",
-                "Fornecedor",
-                "Limpeza",
-                "Manutenção",
-                "Treinamento",
-                "Financeiro",
-              ],
-            },
-            {
-              label: "Buscar em",
-              description: "Conteúdos pesquisáveis no histórico da agenda.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Todos",
-                "Texto",
-                "Áudio",
-                "Imagem",
-                "Vídeo",
-                "Responsável",
-              ],
-            },
-            {
-              label: "Origem",
-              description: "Fonte do compromisso operacional.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Sistema",
-                "Manual",
-                "Integração",
-                "Recorrente",
-                "Importado",
-              ],
-            },
-            {
-              label: "Prioridade",
-              description: "Classificação contextual da jornada.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Info",
-                "Atenção",
-                "Importante",
-                "Crítica",
-              ],
-            },
-            {
-              label: "Unidade",
-              description: "Unidade operacional relacionada.",
-              control: "single",
-              options: [
-                "Sem filtro",
-                "Atual",
-                "Todas",
-                "Matriz",
-                "Filial",
-                "Delivery",
-              ],
-            },
-          ]}
-          onClose={() => setConfigPanel(null)}
-        />
       </div>
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "flex min-h-screen flex-col bg-background",
-        interfaceScaleClasses[preferences.interfaceScale],
-      )}
-    >
-      <DashboardHeader
-        operatorName={operator.name}
-        role={operator.role}
-        unit={unit}
-        showUnit={showHeaderUnit}
-        healthItems={visibleHealthItems}
-        interfaceScale={preferences.interfaceScale}
-        onInterfaceScaleChange={(interfaceScale) =>
-          updatePreferences({ interfaceScale })
+  const renderAdministrativePending: ComponentProps<
+    typeof ManagerSummary
+  >["pending"] = credential
+    ? ({ expanded, onToggle, view }) => {
+        const props = {
+          unit,
+          expanded,
+          onToggle,
+          view,
+          onOpenCancellations: () => {
+            if (onOpenCancellations) onOpenCancellations();
+            else {
+              setAttentionInitialKey("cancellations");
+              setAttentionOpen(true);
+            }
+          },
+          onOpenRefunds: () => {
+            if (onOpenRefunds) onOpenRefunds();
+            else {
+              setAttentionInitialKey("refunds");
+              setAttentionOpen(true);
+            }
+          },
+          onOpenOther: () => {
+            setAttentionInitialKey("pending-other");
+            setAttentionOpen(true);
+          },
+          ownRequests:
+            unit === "matriz" ? (
+              <MyCancellationSummaryCard
+                credential={credential}
+                onOpen={() => {
+                  if (onOpenMyCancellations) onOpenMyCancellations();
+                  else {
+                    setAttentionInitialKey("cancellation-mine");
+                    setAttentionOpen(true);
+                  }
+                }}
+              />
+            ) : undefined,
+        };
+        return (
+          <AdministrativeReadBoundary
+            scopeKey={JSON.stringify([credential, unit, "manager-pending"])}
+            fallback={<ManagerPendingCard {...props} />}
+          >
+            <ManagerPendingPanel credential={credential} {...props} />
+          </AdministrativeReadBoundary>
+        );
+      }
+    : undefined;
+
+  const agenda = (
+    <TodayAgendaCard
+      key={String(credential) + unit}
+      items={todayItems}
+      unit={unit}
+      view={view}
+      loading={agendaTasks === undefined}
+      collaborators={collaborators}
+      currentOperatorId={currentOperatorId}
+      currentOperatorName={operator.name}
+      canCreateForOthers={canDelegateAgenda}
+      scale={interfaceScale}
+      full={activeWidgetView === "journey"}
+      onConfigure={() => setConfigPanel("journey")}
+      onViewFullAgenda={() => setActiveWidgetView("journey")}
+      onCreateAgenda={async (input) => {
+        if (!credential) throw Error("Não autenticado");
+        await createAgenda({ ...input, credential, unit });
+      }}
+      onUpdateAgenda={async (input) => {
+        if (!credential) throw Error("Não autenticado");
+        await updateAgenda({ ...input, credential, unit });
+      }}
+      onCompleteAgenda={async (input) => {
+        if (!credential) throw Error("Não autenticado");
+        await completeAgenda({ ...input, credential, unit });
+      }}
+      hasPrevious={cursors.length > 1}
+      hasNext={agendaTasks !== undefined && !agendaTasks.isDone}
+      onPrevious={() =>
+        setAgendaPagination({
+          owner: agendaOwner,
+          cursors: cursors.slice(0, -1),
+        })
+      }
+      onNext={() => {
+        if (agendaTasks && !agendaTasks.isDone)
+          setAgendaPagination({
+            owner: agendaOwner,
+            cursors: [...cursors, agendaTasks.continueCursor],
+          });
+      }}
+    />
+  );
+  const configuration =
+    configPanel === "journey" ? (
+      <WidgetConfigPanel
+        key={agendaOwner}
+        open
+        value={view}
+        manager={canDelegateAgenda}
+        scale={interfaceScale}
+        onClose={() => setConfigPanel(null)}
+        onSave={(next) =>
+          updatePreferences({
+            widgetConfig: { ...preferences.widgetConfig, journey: next },
+          })
         }
-        onLogout={onLogout}
       />
-
-      <main className="flex-1 overflow-auto">
-        <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 md:px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut" as const }}
-          >
-            <p className="font-serif text-2xl font-semibold text-foreground">
-              {greeting()}, {operator.name.split(" ")[0]}.
-            </p>
-            <p className="mt-0.5 text-sm capitalize text-muted-foreground">
-              {todayLabel()}
-            </p>
-          </motion.div>
-
-          {operator.role === "gerente" && (
-            <motion.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.3,
-                delay: 0.05,
-                ease: "easeOut" as const,
-              }}
-            >
-              <h2 className="mb-3 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                Resumo do dia
-              </h2>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                <SummaryCard
-                  label="Em andamento"
-                  value={
-                    resumo === undefined ? "-" : String(resumo.emAndamento)
-                  }
-                  sub="pedidos ativos agora"
-                  icon={ReceiptText}
-                  color="bg-orange-500"
-                />
-                <SummaryCard
-                  label="Entregues hoje"
-                  value={
-                    resumo === undefined ? "-" : String(resumo.entreguesHoje)
-                  }
-                  sub="concluídos hoje"
-                  icon={CheckCircle2}
-                  color="bg-emerald-700"
-                />
-                <SummaryCard
-                  label="Em rota"
-                  value={
-                    resumo === undefined ? "-" : String(resumo.saiuParaEntrega)
-                  }
-                  sub="motoboys em campo"
-                  icon={Truck}
-                  color="bg-sky-600"
-                />
-                {(resumo?.prontoDelivery ?? 0) > 0 && (
-                  <SummaryCard
-                    label="Aguard. motoboy"
-                    value={String(resumo!.prontoDelivery)}
-                    sub="delivery pronto p/ sair"
-                    icon={Bike}
-                    color="bg-amber-500"
-                    alert
-                  />
-                )}
-                {pendingCount > 0 && (
-                  <SummaryCard
-                    label="Pendências"
-                    value={String(pendingCount)}
-                    sub={
-                      pendingCount === 1
-                        ? "aprovação necessária"
-                        : "aprovações necessárias"
-                    }
-                    icon={AlertCircle}
-                    color="bg-destructive"
-                    alert
-                  />
-                )}
-              </div>
-            </motion.section>
-          )}
-
-          <motion.section
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" as const }}
-          >
-            <h2 className="mb-3 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-              Módulos
-            </h2>
-            {modules.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
-                  <AlertCircle className="h-6 w-6 text-muted-foreground" />
-                </div>
-                <p className="mb-1 text-sm font-medium text-foreground">
-                  Nenhum módulo disponível
-                </p>
-                <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-                  Seu perfil ainda não possui módulos liberados. Fale com o
-                  gerente da unidade.
-                </p>
-              </div>
-            ) : (
-              <div
-                className={cn(
-                  "grid gap-3",
-                  "grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5",
-                )}
-              >
-                {modules.map((mod, i) => (
-                  <motion.div
-                    key={mod.id}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{
-                      duration: 0.2,
-                      delay: 0.1 + i * 0.03,
-                      ease: "easeOut" as const,
-                    }}
-                  >
-                    <ModuleCard
-                      module={mod}
-                      large={isTablet}
-                      onNavigate={
-                        mod.id === "usuarios"
-                          ? () => onNavigate("usuarios")
-                          : mod.id === "pdv"
-                            ? () => onNavigate("venda")
-                            : mod.id === "acompanhamento"
-                              ? () => onNavigate("acompanhamento")
-                              : mod.id === "caixa"
-                                ? () => onNavigate("caixa")
-                                : mod.id === "delivery"
-                                  ? () => onNavigate("delivery")
-                                  : undefined
-                      }
-                    />
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </motion.section>
+    ) : null;
+  if (activeWidgetView === "journey")
+    return (
+      <OperationalReadingSurface scale={interfaceScale}>
+        <div
+          className={`flex ${operationalStableViewportClassName} flex-col overflow-hidden bg-[#fbfaf7] text-[#27251f] dark:bg-[#0b0b0a] dark:text-[#f4eee4]`}
+        >
+          <OperationalPageHeader
+            requestTabs
+            home
+            title="Agenda"
+            unit={unit}
+            onBack={onCloseInitialAgenda ?? (() => setActiveWidgetView(null))}
+            backLabel={onCloseInitialAgenda ? "Voltar às entregas" : "Voltar ao Centro de Operações"}
+          />
+          <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+            <div className="mx-auto max-w-3xl">{agenda}</div>
+          </main>
+          {configuration}
         </div>
-      </main>
-    </div>
+      </OperationalReadingSurface>
+    );
+  const navigationFallback = (
+    <OperationalDock primaryActions={primaryDockActions} scale={interfaceScale} inline={isManager} />
+  );
+  const navigationDock = credential ? (
+    <AdministrativeReadBoundary
+      scopeKey={JSON.stringify([credential, unit, "navigation-counters"])}
+      fallback={navigationFallback}
+    >
+      <DashboardNavigationDock
+        actions={primaryDockActions}
+        credential={credential}
+        operatorId={operator.operatorId}
+        unit={unit}
+        view={view}
+        scale={interfaceScale}
+        inline={isManager}
+      />
+    </AdministrativeReadBoundary>
+  ) : navigationFallback;
+
+  return (
+    <OperationalReadingSurface scale={interfaceScale}>
+      <div
+        className={cn(
+          `flex ${operationalStableViewportClassName} flex-col overflow-hidden text-[#24261f] dark:text-[#f1f3ec]`,
+          isManager ? "bg-[#f7f5ee] dark:bg-[#1e2119]" : "bg-[#f9faf6] dark:bg-[#161a18]",
+          interfaceScaleClasses[interfaceScale],
+        )}
+      >
+        <DashboardHeader
+          operatorName={marcosCashier ? cashierLabel : operator.name}
+          role={operator.role}
+          unit={unit}
+          showUnit={showHeaderUnit}
+          healthItems={visibleHealthItems}
+          interfaceScale={interfaceScale}
+          onInterfaceScaleChange={(interfaceScale) =>
+            updatePreferences({ interfaceScale })
+          }
+          onLogout={onLogout}
+          onOpenAgenda={() => setActiveWidgetView("journey")}
+          onOpenAttention={openAdministrative}
+          compactMargins={isManager}
+          hideRequestTabs={cashierHome}
+          menuContent={
+            isManager || operator.role === "financeiro"
+              ? (close) => (
+                  <DashboardModuleMenu
+                    groups={managerMenuGroups}
+                    onClose={close}
+                  />
+                )
+              : undefined
+          }
+        />
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {showSales && credential ? (
+            <div className="mx-auto max-w-3xl space-y-3 p-3 md:p-4">
+              <HeaderSurfaceBackButton
+                onBack={() => setActiveWidgetView(null)}
+                ariaLabel="Voltar ao painel do gerente"
+              />
+              <AdministrativeReadBoundary
+                scopeKey={JSON.stringify([credential, unit, "manager-sales"])}
+                fallback={
+                  <p role="status">Vendas e margem indisponíveis agora.</p>
+                }
+              >
+                <ManagerSalesPanel
+                  key={JSON.stringify([credential, unit])}
+                  credential={credential}
+                  unit={unit}
+                />
+              </AdministrativeReadBoundary>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-5xl space-y-4 p-3 md:p-4">
+              {!isManager && (
+                <div>
+                  {!cashierHome && (
+                    <p className="text-lg font-bold">
+                      {greeting()}, {operator.name.split(" ")[0]}.
+                    </p>
+                  )}
+                  <p className="capitalize text-[#4f534a] dark:text-[#d8d1c5]">
+                    {todayLabel()}
+                  </p>
+                </div>
+              )}
+              {cashierHome && (
+                <CashierHomeModules
+                  unit={unit}
+                  sectionLabel={"Módulos " + cashierPossessive}
+                  orderActions={bodyOrderActions}
+                  onOpenCash={hasModule("caixa") ? () => onNavigate("caixa") : undefined}
+                  cashHandoff={handoff && onReceiveCashHandoff ? {
+                    source: cashierName(handoff.shift.owner.name),
+                    amountCents: handoff.transfer.amountCents,
+                    onReceive: () => onReceiveCashHandoff(unit),
+                  } : undefined}
+                />
+              )}
+              {cashierHome && credential && (
+                <section
+                  aria-label={"Acompanhamento " + cashierPossessive}
+                  className="divide-y divide-[#dfe1d6] rounded-xl border border-[#dfe1d6] bg-[#fffdf8] px-2 dark:divide-[#4b5346] dark:border-[#4b5346] dark:bg-[#282e25]"
+                >
+                  <CashierHomeShortcut label="Meus cancelamentos" icon={ClipboardList} onClick={openMyCancellations} />
+                  {canOpenRefunds && (
+                    <CashierHomeShortcut label="Devoluções" icon={Undo2} onClick={openRefunds} />
+                  )}
+                  <MainOperationalOverview credential={credential} unit={unit} presentation="shortcut" />
+                </section>
+              )}
+              {isManager && (
+                <>
+                  <ManagerDashboard
+                    unit={unit}
+                    scope={credential ? { credential, unit } : undefined}
+                    summary={resumo}
+                    hasModule={hasModule}
+                    onNavigate={onNavigate}
+                    onOpenOrders={openOrders}
+                    onOpenSales={() => setActiveWidgetView("sales")}
+                  />
+                  {navigationDock}
+                </>
+              )}
+              {!isManager && !cashierHome && credential && unit === "matriz" && (
+                <AdministrativeReadBoundary
+                  scopeKey={JSON.stringify([
+                    credential,
+                    unit,
+                    "cancellation-mine",
+                  ])}
+                  fallback={
+                    <CancellationAccessCard
+                      mine
+                      onOpen={openMyCancellations}
+                    />
+                  }
+                >
+                  <MyCancellationSummaryCard
+                    credential={credential}
+                    onOpen={openMyCancellations}
+                  />
+                </AdministrativeReadBoundary>
+              )}
+              {!isManager &&
+                !cashierHome &&
+                credential &&
+                canOpenRefunds && (
+                  <AdministrativeReadBoundary
+                    scopeKey={JSON.stringify([credential, unit, "refunds"])}
+                    fallback={
+                      <CancellationAccessCard
+                        label="Devoluções"
+                        ariaLabel="Abrir devoluções"
+                        onOpen={openRefunds}
+                      />
+                    }
+                  >
+                    <RefundSummaryCard
+                      credential={credential}
+                      onOpen={openRefunds}
+                    />
+                  </AdministrativeReadBoundary>
+                )}
+              {!isManager && !cashierHome && credential && (
+                <MainOperationalOverview credential={credential} unit={unit} />
+              )}
+              {!cashierHome && bodyOrderActions.length > 0 && (
+                <section
+                  aria-label="Pedidos"
+                  className="grid grid-cols-2 gap-3"
+                >
+                  {bodyOrderActions.map(
+                    ({ label, icon: Icon, onClick, badge }) => (
+                      <Button
+                        key={label}
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        aria-label={label}
+                        className={`min-h-16 gap-2 font-semibold ${catalogReadingTextClassName}`}
+                        onClick={onClick}
+                      >
+                        <Icon aria-hidden="true" className="size-5 shrink-0" />
+                        {label}
+                        {badge && <OperationalActionBadge badge={badge} />}
+                      </Button>
+                    ),
+                  )}
+                </section>
+              )}
+              {!isManager && modules.length === 0 && (
+                <p>Nenhum módulo disponível. Fale com o gerente da unidade.</p>
+              )}
+            </div>
+          )}
+        </main>
+        {!isManager && <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="shrink-0"
+        >
+          {navigationDock}
+        </motion.div>}
+        {isManager && ordersOpen && (
+          <OperationalDialog open title="Pedidos" onClose={() => setOrdersOpen(false)}>
+            <ManagerSummary
+              result={resumo}
+              overview={credential ? <MainOperationalOverview credential={credential} unit={unit} presentation="contents" /> : undefined}
+              encomendas={credential && onOpenEncomendas ? (props) => (
+                <AdministrativeReadBoundary scopeKey={JSON.stringify([credential, unit, "encomendas-summary"])}>
+                  <EncomendaSummary {...props} credential={credential} unit={unit} onOpen={onOpenEncomendas} />
+                </AdministrativeReadBoundary>
+              ) : undefined}
+              conversationScope={credential ? { credential, unit } : undefined}
+              onOpenTables={() => onNavigate("mesas")}
+              onOpenOrders={openOrders}
+            />
+          </OperationalDialog>
+        )}
+        {isManager && managementOpen && (
+          <OperationalDialog open title="Gestão" onClose={() => setManagementOpen(false)}>
+            <DashboardModuleMenu
+              groups={managerMenuGroups.filter((group) => group.label === "Gestão")}
+              initialGroup="Gestão"
+              onClose={() => setManagementOpen(false)}
+            />
+          </OperationalDialog>
+        )}
+        {configuration}
+        {isManager && credential && commissionsOpen && (
+          <CommissionManagement
+            scope={{ credential, unit }}
+            units={operator.units ?? [unit]}
+            onClose={() => setCommissionsOpen(false)}
+          />
+        )}
+        {isManager && managerPendingOpen && (
+          <OperationalDialog
+            open
+            title="Pendências administrativas"
+            onClose={() => setManagerPendingOpen(false)}
+          >
+            {renderAdministrativePending?.({
+              expanded: true,
+              onToggle: () => setManagerPendingOpen(false),
+              view: "list",
+            })}
+          </OperationalDialog>
+        )}
+        {isManager && newClientOpen && (
+          <CustomerEditor
+            unit={unit}
+            onClose={() => setNewClientOpen(false)}
+            onSaved={() => undefined}
+          />
+        )}
+        {receivablesOpen && receivableScope && (
+          <ClientReceivableLookup
+            scope={receivableScope}
+            onClose={() => setReceivablesOpen(false)}
+          />
+        )}
+      </div>
+    </OperationalReadingSurface>
+  );
+}
+
+function MyCancellationSummaryCard({
+  credential,
+  onOpen,
+}: {
+  credential: string;
+  onOpen: () => void;
+}) {
+  const data = useQuery(cancellationMineSnapshotRef, {
+    credential,
+    unit: "matriz",
+  });
+  return (
+    <CancellationAccessCard
+      mine
+      pendingCount={data ? data.pending + data.unread : undefined}
+      onOpen={onOpen}
+    />
+  );
+}
+
+function RefundSummaryCard({
+  credential,
+  onOpen,
+}: {
+  credential: string;
+  onOpen: () => void;
+}) {
+  const snapshot = useQuery(refundSnapshotRef, { credential, unit: "matriz" });
+  return (
+    <CancellationAccessCard
+      label="Devoluções"
+      ariaLabel="Abrir devoluções"
+      pendingCount={snapshot?.count}
+      onOpen={onOpen}
+    />
   );
 }

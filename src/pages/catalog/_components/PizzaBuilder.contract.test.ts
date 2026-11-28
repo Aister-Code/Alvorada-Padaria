@@ -27,30 +27,32 @@ const choicePrimitivesSource = readFileSync(
 );
 
 describe("PizzaBuilder decision contract", () => {
-  it("reserves compact Help space in every eligible pizza dock", () => {
-    expect(decisionSource).toContain("id: DEC-CATALOGO-187");
+  it("DEC-341: edição usa o cabeçalho canônico e a camada operacional não altera tamanho/quantidade", () => {
+    expect(builderSource).toContain("<CatalogPanelHeader");
+    expect(builderSource).toContain('title="Editar pizza"');
+    expect(builderSource).toContain("backLabel={editBackLabel}");
+    expect(builderSource).toContain("var(--operational-editor-height,100dvh)");
+    expect(builderSource).not.toContain("inline={!isEditing}");
+    expect(builderSource).toContain("                                inline\n");
+    expect(builderSource).toContain("<CatalogItemQuantity");
+  });
+  it("keeps Help available in all eligible pizza headers", () => {
+    expect(decisionSource).toContain("id: DEC-CATALOGO-319");
     expect(builderSource).toContain("helpControl?: ReactNode");
     expect(builderSource).toContain("helpControl={helpControl}");
-    expect(builderSource).toContain("{helpControl && (");
     expect(builderSource).toContain('data-catalog-bottom-dock="pizza"');
+    expect(heroCloseSource).toContain("{helpControl}");
   });
 
-  it("keeps pizza Help after the primary action at the far right", () => {
-    expect(decisionSource).toContain("id: DEC-CATALOGO-188");
-    expect(decisionSource).toContain("id: DEC-CATALOGO-189");
-    expect(builderSource).toContain("data-catalog-dock-action-group");
-
-    const directActionGroup = builderSource.slice(
-      builderSource.indexOf("data-catalog-dock-action-group"),
-      builderSource.indexOf("data-catalog-dock-action-group") + 3800,
+  it("preserves original integrated Help without adding a header copy", () => {
+    expect(builderSource).toContain("<CatalogActionBar");
+    expect(builderSource).toContain("catalogPrimaryActionClassName");
+    const footer = builderSource.slice(
+      builderSource.indexOf('data-catalog-bottom-dock="pizza"'),
+      builderSource.indexOf("exitConfirmationOpen &&"),
     );
-    expect(directActionGroup.indexOf("<Button")).toBeLessThan(
-      directActionGroup.indexOf("{helpControl &&"),
-    );
-    expect(directActionGroup).toContain("catalogDockDividerClassName");
-    expect(directActionGroup).not.toContain("bg-[#5f8f3a]");
-    expect(builderSource).toContain('className="ml-auto"');
-    expect(builderSource).toContain("{helpControl}");
+    expect(footer).toContain("helpControl={footerHelpControl}");
+    expect(footer).not.toContain("ShoppingBagIcon");
   });
 
   it("keeps optional borders implicit and hidden when unavailable", () => {
@@ -189,24 +191,18 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain("src={illustrationImageUrl}");
   });
 
-  it("shows each confirmed half personalized price and its own paid additions", () => {
-    expect(decisionSource).toContain("id: DEC-CATALOGO-121");
-    expect(decisionSource).toContain(
-      "Valor personalizado e adicionais no resumo de cada metade",
-    );
-    expect(builderSource).toContain(
-      "const flavor1AddonTotal = getPizzaAddonSelectionTotal(",
-    );
-    expect(builderSource).toContain(
-      "const flavor2AddonTotal = getPizzaAddonSelectionTotal(",
-    );
-    expect(builderSource).toContain("addonTotal={flavor1AddonTotal}");
-    expect(builderSource).toContain("addonTotal={flavor2AddonTotal}");
-    expect(builderSource).toContain("selectedFlavorPrice + addonTotal");
-    expect(builderSource).toContain(
-      "Inclui + R$ {formatPizzaPrice(addonTotal)} em adicionais",
-    );
-    expect(builderSource).not.toContain("Subtotal da metade");
+  it("DEC463 keeps confirmed halves readable and preserves prices during selection", () => {
+    expect(decisionSource).toContain("id: DEC-CATALOGO-463");
+    const half = builderSource.slice(builderSource.indexOf("function PizzaDoubleFlavorSection("));
+    const confirmedStart = half.indexOf("if (selectedFlavor && !active)");
+    const confirmedEnd = half.indexOf("  return (", half.indexOf("\n  }\n", confirmedStart));
+    expect(confirmedStart).toBeGreaterThanOrEqual(0);
+    expect(confirmedEnd).toBeGreaterThan(confirmedStart);
+    const confirmed = half.slice(confirmedStart, confirmedEnd);
+    expect(confirmed).toContain("{selectedFlavor.name}");
+    expect(confirmed).toContain("selectedAddons.map(formatAddonSelectionName)");
+    expect(confirmed).not.toContain("R$");
+    expect(half).toContain("getPizzaFlavorPrice(flavor, selectedSize)");
   });
 
   it("makes the global border cost and suggested-price composition explicit", () => {
@@ -381,7 +377,9 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain("function PizzaSingleRemovalSection");
     expect(builderSource).toContain("function PizzaSingleObservationSection");
     expect(builderSource).toContain("function PizzaSingleDivider");
-    expect(builderSource).toContain("grid grid-cols-3 gap-2");
+    expect(builderSource).toContain(
+      "grid grid-cols-1 min-[350px]:grid-cols-3 gap-2",
+    );
     expect(builderSource).toContain("border-t border-[#ddd4c6] pt-4");
     expect(builderSource).toContain(
       'placeholder="Ex.: Alguma observação sobre seu pedido?"',
@@ -392,11 +390,9 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain("<PizzaSingleAddonsSection");
     expect(builderSource).toContain("optionalChoicesUnlocked && (");
     expect(builderSource).toContain(
-      'const observationField = observationNode.querySelector("textarea");',
+      "const observationNode = observationRef.current;",
     );
-    expect(builderSource).toContain(
-      "const footerTop = footerNode.getBoundingClientRect().top;",
-    );
+    expect(builderSource).toMatch(/revealPizzaTarget\(\s*scrollContainer,\s*field,\s*footerNode,/);
     expect(builderSource).toContain("addonGroups.length > 0 && (");
     expect(builderSource).toContain("removableIngredients.length > 0 && (");
     expect(builderSource).toContain(
@@ -444,9 +440,9 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain(": doubleSuggestedTotal");
     expect(builderSource).toContain("function PizzaDoubleSuggestedPriceDock");
     expect(builderSource).toContain("Pizza em montagem");
-    expect(builderSource).toContain("suggestedTotal !== undefined");
+    expect(builderSource).toContain("if (total === undefined) return null;");
     expect(builderSource).toContain(
-      '"pb-[calc(env(safe-area-inset-bottom)+76px)]"',
+      '"pb-[calc(var(--pizza-overlay-inset,0px)+24px)]"',
     );
     expect(builderSource).toContain(
       "pointer-events-none fixed bottom-0 left-1/2",
@@ -482,10 +478,8 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain("Confirmar 2ª metade");
     expect(builderSource).toContain("const confirmHalf2 = () =>");
     expect(builderSource).toContain('setActiveStep("observation");');
-    expect(builderSource).toContain("observationRef.current?.scrollIntoView({");
-    expect(builderSource).toContain('block: "center"');
-    expect(builderSource).toContain(
-      'behavior: prefersReducedMotion ? "auto" : "smooth"',
+    expect(builderSource).toMatch(
+      /revealPizzaTarget\(\s*container,\s*target,\s*dock,\s*prefersReducedMotion \? "auto" : "smooth",\s*"center",/,
     );
     expect(builderSource).toContain(
       "half1AddonGroups={visualHalf1ComplementGroups}",
@@ -507,12 +501,10 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain('activeStep !== "type"');
     expect(builderSource).toContain("<PizzaDoubleGlobalSummary");
     expect(builderSource).toContain(
-      "const contentBottomPadding = optionalChoicesUnlocked",
+      'const contentBottomPadding = "pb-[calc(var(--pizza-overlay-inset,0px)+24px)]";',
     );
-    expect(builderSource).toContain(
-      '? "pb-[calc(env(safe-area-inset-bottom)+104px)]"',
-    );
-    expect(builderSource).toContain(': "pb-3";');
+    expect(builderSource).toContain("px-4 pt-3 ${contentBottomPadding}");
+    expect(builderSource).toContain('container.style.removeProperty("--pizza-overlay-inset")');
     expect(builderSource).toContain("const keepSearchVisible =");
     expect(builderSource).toContain("onFocus={keepSearchVisible}");
     expect(builderSource).toContain('activeStep !== "size"');
@@ -614,13 +606,14 @@ describe("PizzaBuilder decision contract", () => {
       "CTA da segunda metade livre e barra de montagem enxuta",
     );
     expect(builderSource).toContain(
-      '"pb-[calc(env(safe-area-inset-bottom)+76px)]"',
+      '"pb-[calc(var(--pizza-overlay-inset,0px)+24px)]"',
     );
     expect(dockStart).toBeGreaterThan(-1);
     expect(typeSectionStart).toBeGreaterThan(dockStart);
     expect(dockSource).not.toContain("Preço sugerido");
     expect(dockSource).toContain("Pizza em montagem");
-    expect(dockSource).toContain("R$ {formatPizzaPrice(total)}");
+    expect(dockSource).toContain("<PizzaPriceFeedbackValue");
+    expect(dockSource).toContain("total={total}");
     expect(dockSource).toContain("min-h-10");
   });
 
@@ -680,9 +673,9 @@ describe("PizzaBuilder decision contract", () => {
     expect(footerSource).toContain("total={reviewTotal}");
     expect(footerSource).toContain("feedbackValue={reviewComplementTotal}");
     expect(footerSource).toContain("feedbackMultiplier={quantity}");
-    expect(footerSource).toContain("isEditing ? (");
-    expect(footerSource).toContain('className="min-[350px]:hidden"');
-    expect(footerSource).toContain("Salvar alterações ·");
+    expect(footerSource).toContain("<CatalogActionLabel");
+    expect(footerSource).toContain('isEditing ? editActionLabel : "Incluir ·"');
+    expect(builderSource).toContain('editActionLabel = "Salvar alterações"');
     expect(footerSource).toContain('"Incluir ·"');
     expect(footerSource).toContain("inline");
     expect(builderSource).toContain(
@@ -707,18 +700,18 @@ describe("PizzaBuilder decision contract", () => {
       "Orientacao suave para a Observacao opcional",
     );
     expect(builderSource).toContain(
-      "const OBSERVATION_GUIDANCE_DURATION_MS = 900;",
+      "}, OBSERVATION_GUIDANCE_DURATION_MS);",
     );
-    expect(builderSource).toContain("triggerObservationGuidance();");
-    expect(builderSource).toContain('block: "center"');
+    expect(builderSource).toMatch(/afterPizzaScrollSettles\(\s*container,\s*target,\s*dock,\s*triggerObservationGuidance/);
     expect(builderSource).toContain("@keyframes pizzaObservationGuidance");
     expect(builderSource).toContain(
       "observationGuidanceActive={observationGuidanceActive}",
     );
     expect(observationSource).toContain("active={guidanceActive}");
+    expect(observationSource).toContain("data-pizza-observation-guidance");
     expect(observationSource).toContain("<PizzaSingleOptionalLabel />");
     expect(observationSource).toContain(
-      "[animation:pizzaObservationGuidance_700ms_ease-out_1_both]",
+      "[animation:pizzaObservationGuidance_1800ms_ease-in-out_1_both]",
     );
     expect(observationSource).toContain("prefersReducedMotion");
     expect(observationSource).not.toContain("autoFocus");
@@ -797,13 +790,15 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain(
       "onQuantityChange(item, group, nextQuantity)",
     );
-    expect(builderSource).toContain("disabled={quantity <= minQuantity}");
-    expect(builderSource).toContain("disabled={quantity >= maxQuantity}");
+    expect(builderSource).toContain("minQuantity={minQuantity}");
+    expect(builderSource).toContain("maxQuantity={maxQuantity}");
     expect(builderSource).toContain("setSelectedComplements((current) =>");
     expect(builderSource).toContain(
       "setSelectedPreviewComplements((current) =>",
     );
-    expect(builderSource).toContain("border border-[#d9cfc2] bg-white/78");
+    expect(builderSource).toContain(
+      "<CatalogItemQuantity\n      name={itemName}",
+    );
   });
 
   it("keeps Tamanho hidden until Tipo has a selected value and then opens the size editor", () => {
@@ -918,8 +913,8 @@ describe("PizzaBuilder decision contract", () => {
     expect(decisionSource).toContain(
       "Contraste harmonizado no modo noite do PizzaBuilder",
     );
-    expect(builderSource).toContain("dark:bg-[#2b211a]");
-    expect(builderSource).toContain("dark:bg-[#241b16]");
+    expect(builderSource).toContain("dark:bg-[var(--surface-expanded)]");
+    expect(builderSource).toContain("dark:bg-[var(--card)]");
     expect(builderSource).toContain("dark:bg-[#24271e]");
     expect(builderSource).toContain("dark:bg-[#1d2118]");
     expect(builderSource).toContain("dark:bg-[#1a1a17]");
@@ -976,10 +971,10 @@ describe("PizzaBuilder decision contract", () => {
       "overflow-hidden rounded-[12px] border ${shellClassName}",
     );
     expect(builderSource).toContain(
-      "mt-2 overflow-hidden rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7] dark:border-[#3a342c] dark:bg-[#181814]",
+      "mt-2 overflow-hidden rounded-[12px] border border-[#e8dfd2] bg-[#fbfaf7] dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]",
     );
     expect(builderSource).toContain(
-      'className="border-t border-[#e8dfd2] bg-[#fbfaf7] px-3 pb-2 pt-2 dark:border-[#3a342c] dark:bg-[#181814]"',
+      'className="border-t border-[#e8dfd2] bg-[#fbfaf7] px-3 pb-2 pt-2 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"',
     );
     expect(builderSource).not.toContain("border-b mx-");
     expect(builderSource).not.toContain("inset-x-");
@@ -1218,14 +1213,17 @@ describe("PizzaBuilder decision contract", () => {
     expect(builderSource).toContain(
       "const total = unitPrice !== undefined ? unitPrice * quantity : undefined;",
     );
-    expect(builderSource).toContain("disabled={quantity <= 1}");
-    expect(builderSource).toContain(
-      "setQuantity((current) => Math.max(1, current - 1))",
+    expect(builderSource).toMatch(/<CatalogItemQuantity\s+name="pizza"/);
+    const quantitySource = readFileSync(
+      "src/pages/catalog/_components/CatalogItemActions.tsx",
+      "utf8",
     );
-    expect(builderSource).toContain("setQuantity((current) => current + 1)");
-    expect(builderSource).toContain('aria-live="polite"');
-    expect(builderSource).toContain('aria-atomic="true"');
-    expect(builderSource).toContain("{quantity}");
+    expect(quantitySource).toContain("minQuantity = 1");
+    expect(quantitySource).toContain("Math.max(minQuantity, quantity - 1)");
+    expect(quantitySource).toContain(
+      "Math.min(maxQuantity ?? Infinity, quantity + 1)",
+    );
+    expect(quantitySource).toContain('aria-live="polite"');
   });
 
   it("uses one compact review pattern and chevron-right edit action in final review", () => {
@@ -1330,17 +1328,11 @@ describe("PizzaBuilder decision contract", () => {
     );
     expect(builderSource).toContain('mode !== "single"');
     expect(builderSource).toContain("!singleOptionalChoicesUnlocked");
-    expect(builderSource).toContain(
-      'const observationField = observationNode.querySelector("textarea");',
+    expect(builderSource).toMatch(
+      /revealPizzaTarget\(\s*scrollContainer,\s*field,\s*footerNode,\s*prefersReducedMotion \? "auto" : "smooth",\s*"end",\s*footerGap,/,
     );
-    expect(builderSource).toContain("observationField ?? observationNode");
-    expect(builderSource).toContain(
-      "const footerTop = footerNode.getBoundingClientRect().top;",
-    );
-    expect(builderSource).toContain("observationBottom - (footerTop - 12)");
-    expect(builderSource).toContain("scrollContainer.scrollTo({");
-    expect(builderSource).toContain(
-      'behavior: prefersReducedMotion ? "auto" : "smooth"',
+    expect(builderSource).toMatch(
+      /afterPizzaScrollSettles\(\s*scrollContainer,\s*field,\s*footerNode,\s*triggerObservationGuidance,\s*footerGap,/,
     );
     expect(builderSource).toContain("ref={contentScrollRef}");
     expect(builderSource).toContain("ref={directFooterRef}");
@@ -1473,8 +1465,12 @@ describe("PizzaBuilder decision contract", () => {
     expect(headerBackSource).toContain(
       'className="relative h-11 w-11 shrink-0"',
     );
-    expect(headerBackSource).toContain("border-[#cbd3ba] bg-[#eef1e7]");
-    expect(headerBackSource).toContain("text-[#4f642e]");
+    expect(decisionSource).toContain("id: DEC-CATALOGO-407");
+    expect(decisionSource).toContain("id: DEC-CATALOGO-408");
+    expect(headerBackSource).toContain("contextualControlClassName");
+    expect(
+      readFileSync("src/components/ui/buttonVariants.ts", "utf8"),
+    ).toContain("var(--control-contextual)");
   });
 
   it("repositions an expanded edit stage inside the pizza scroll area", () => {
@@ -1536,7 +1532,9 @@ describe("PizzaBuilder decision contract", () => {
     expect(
       builderSource.match(/ariaLabel="Fechar ficha da pizza"/g),
     ).toHaveLength(2);
-    expect(heroCloseSource).toContain("absolute right-3 top-3");
+    expect(heroCloseSource).toContain(
+      "absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)]",
+    );
     expect(heroCloseSource).toContain("flex h-11 w-11");
     expect(heroCloseSource).toContain("bg-[#4f642e]/95");
     expect(heroCloseSource).toContain("text-white");

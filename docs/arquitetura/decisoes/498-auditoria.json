@@ -1,0 +1,98 @@
+{
+  "decision": "DEC-CATALOGO-498",
+  "at": "2026-10-30T00:37:57.328Z",
+  "cause": "OrderChanges enviava preço e exclusão textual para editActions, renderizado pelo PizzaBuilder antes da imagem.",
+  "functionalTests": {
+    "OrderChanges": 63,
+    "OrderConfiguredItemEditor": 11,
+    "PizzaBuilderIsolated": 9,
+    "totalPassed": 83,
+    "totalFailed": 0
+  },
+  "legacyContracts": {
+    "total": 54,
+    "passed": 48,
+    "failed": 6,
+    "identicalBeforeTask": true,
+    "failures": [
+      "PizzaBuilder decision contract aligns the single-pizza observation with the cart footer boundary",
+      "PizzaBuilder decision contract guides the optional observation after the second half without forcing input",
+      "PizzaBuilder decision contract keeps one-flavor pizza organized as a premium sheet with neutral visible size prices",
+      "PizzaBuilder decision contract keeps the second-half CTA clear of the compact assembly-price dock",
+      "PizzaBuilder decision contract shows each confirmed half personalized price and its own paid additions",
+      "PizzaBuilder decision contract shows the single-pizza addon delta beside the updated total"
+    ]
+  },
+  "validations": {
+    "typescript": true,
+    "eslint": true,
+    "prettier": true,
+    "footerUnchanged": true,
+    "footerHash": "53a239e52ed27ba697d96273c49db610bb7897473a0ade8b0194f525621eabdd",
+    "lan": {
+      "at": "2026-10-30T00:34:38.125Z",
+      "url": "https://padaria.local:5173/?v=498",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "checks": [
+        {
+          "path": "/?v=498",
+          "status": 200,
+          "sha256": "0488f89c0a6f2da2f876e6913e7ceda0f241b928d025122bbad3b5a2e2438cd1"
+        },
+        {
+          "path": "/src/pages/operations/OrderChanges.tsx",
+          "status": 200,
+          "sha256": "2ef1c4edbe96e206d5625c9cb3c2264b5691741d33c334bb4cb78556658e8a11"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "sha256": "6636ef842189365ca0bd49b678cb2ccec6aa72718a40d19d351043ba8d38a905"
+        }
+      ]
+    },
+    "desktop": {
+      "footer": {
+        "bottom": 720,
+        "height": 104,
+        "width": 448,
+        "x": 416,
+        "y": 616
+      },
+      "header": {
+        "bottom": 69,
+        "height": 69,
+        "width": 448,
+        "x": 416,
+        "y": 0
+      },
+      "hero": {
+        "bottom": 301,
+        "height": 232,
+        "width": 433,
+        "x": 416,
+        "y": 69
+      },
+      "overflow": false,
+      "priceFields": 0,
+      "trash": {
+        "bottom": 52,
+        "height": 36,
+        "width": 36,
+        "x": 812,
+        "y": 16
+      },
+      "width": 1280
+    }
+  },
+  "screenshots": [
+    "antes-mobile.jpg",
+    "mobile-dia.jpg",
+    "mobile-noite-ampliado.jpg",
+    "desktop-produto.jpg",
+    "desktop-pizza-simples.jpg"
+  ],
+  "backendChanges": 0,
+  "businessMutations": 0
+}

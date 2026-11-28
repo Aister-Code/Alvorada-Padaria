@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { X } from "lucide-react";
+import { OperationalDialog } from "@/pages/dashboard/_components/OperationalDialog";
+import {
+  catalogContactFieldClassName,
+  CatalogContactFieldLabel,
+} from "@/pages/catalog/_components/CatalogContactFields";
+import { catalogReadingTextClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
 import { Button } from "@/components/ui/button";
+import CustomerPicker from "@/pages/clientes/CustomerPicker";
+import type { ClientSummary } from "@/pages/clientes/clientRequests";
 
 export const CANAIS_ORIGEM = [
   { value: "balcao", label: "Balcão" },
@@ -21,100 +27,131 @@ export const MODALIDADES = [
 ] as const;
 
 type Props = {
-  onConfirm: (canal: string, modalidade: string, obs?: string) => void;
+  onConfirm: (
+    canal: string,
+    modalidade: string,
+    obs: string | undefined,
+    client: ClientSummary,
+  ) => void;
   onClose: () => void;
+  unit: string;
+  loading?: boolean;
 };
 
-export default function NovoPedidoModal({ onConfirm, onClose }: Props) {
+export default function NovoPedidoModal({
+  onConfirm,
+  onClose,
+  unit,
+  loading,
+}: Props) {
   const [canal, setCanal] = useState("balcao");
   const [modalidade, setModalidade] = useState("consumo_local");
   const [obs, setObs] = useState("");
+  const [client, setClient] = useState<ClientSummary | null>(null);
 
   return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+    <OperationalDialog
+      open
+      title="Novo pedido"
+      onClose={onClose}
+      busy={loading}
+      footer={
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11"
+            disabled={loading}
+            onClick={onClose}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            className={`min-h-11 flex-1 font-bold ${catalogReadingTextClassName}`}
+            disabled={
+              loading ||
+              !client ||
+              (modalidade === "delivery" && client.kind === "general")
+            }
+            onClick={() =>
+              client &&
+              !loading &&
+              !(modalidade === "delivery" && client.kind === "general") &&
+              onConfirm(canal, modalidade, obs || undefined, client)
+            }
+          >
+            {loading ? "Salvando..." : "Abrir pedido"}
+          </Button>
+        </div>
+      }
+    >
+      <fieldset
+        disabled={loading}
+        className={`space-y-4 ${catalogReadingTextClassName}`}
       >
-        <motion.div
-          className="bg-background w-full max-w-md rounded-t-2xl sm:rounded-2xl p-6 shadow-2xl"
-          initial={{ y: 60, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 60, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 280, damping: 28 }}
-        >
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-semibold text-foreground">Novo Atendimento</h2>
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground cursor-pointer">
-              <X size={20} />
-            </button>
-          </div>
+        {/* Canal de Origem */}
+        <div className="mb-4">
+          <label htmlFor="pdv-origin" className="block mb-2">
+            <CatalogContactFieldLabel>Canal de Origem</CatalogContactFieldLabel>
+          </label>
+          <select
+            id="pdv-origin"
+            value={canal}
+            onChange={(event) => setCanal(event.target.value)}
+            className={`${catalogContactFieldClassName} min-h-11`}
+          >
+            {CANAIS_ORIGEM.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          {/* Canal de Origem */}
-          <div className="mb-4">
-            <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-              Canal de Origem
-            </label>
-            <select
-              value={canal}
-              onChange={(event) => setCanal(event.target.value)}
-              className="h-11 w-full cursor-pointer rounded-xl border border-border bg-muted/30 px-3 text-sm font-medium text-foreground outline-none transition-colors focus:border-[var(--brand-olive)]"
-            >
-              {CANAIS_ORIGEM.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Modalidade de Atendimento */}
+        <div className="mb-4">
+          <label htmlFor="pdv-modality" className="block mb-2">
+            <CatalogContactFieldLabel>Modalidade</CatalogContactFieldLabel>
+          </label>
+          <select
+            id="pdv-modality"
+            value={modalidade}
+            onChange={(event) => setModalidade(event.target.value)}
+            className={`${catalogContactFieldClassName} min-h-11`}
+          >
+            {MODALIDADES.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          {/* Modalidade de Atendimento */}
-          <div className="mb-4">
-            <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-              Modalidade
-            </label>
-            <select
-              value={modalidade}
-              onChange={(event) => setModalidade(event.target.value)}
-              className="h-11 w-full cursor-pointer rounded-xl border border-border bg-muted/30 px-3 text-sm font-medium text-foreground outline-none transition-colors focus:border-[var(--brand-olive)]"
-            >
-              {MODALIDADES.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Observação */}
-          <div className="mb-5">
-            <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-              Observação <span className="normal-case font-normal">(opcional)</span>
-            </label>
-            <textarea
-              value={obs}
-              onChange={(e) => setObs(e.target.value)}
-              rows={2}
-              placeholder="Ex: cliente com pressa..."
-              className="w-full text-sm border border-border rounded-lg px-3 py-2 bg-muted/30 focus:outline-none focus:ring-2 focus:ring-[var(--brand-orange)] resize-none text-foreground placeholder:text-muted-foreground"
-            />
-          </div>
-
-          <div className="flex gap-3">
-            <Button variant="ghost" className="flex-1 cursor-pointer" onClick={onClose}>
-              Cancelar
-            </Button>
-            <Button
-              className="flex-1 bg-[var(--brand-orange)] hover:bg-[var(--brand-orange)]/90 text-white cursor-pointer"
-              onClick={() => onConfirm(canal, modalidade, obs || undefined)}
-            >
-              Iniciar Atendimento
-            </Button>
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        {/* Observação */}
+        <CustomerPicker
+          unit={unit}
+          delivery={modalidade === "delivery"}
+          value={client}
+          onChange={setClient}
+          disabled={loading}
+        />
+        <div className="mb-5">
+          <label htmlFor="pdv-note" className="block mb-2">
+            <CatalogContactFieldLabel>
+              Observação (opcional)
+            </CatalogContactFieldLabel>
+          </label>
+          <textarea
+            id="pdv-note"
+            value={obs}
+            onChange={(e) => setObs(e.target.value)}
+            rows={2}
+            placeholder="Ex: cliente com pressa..."
+            className={`${catalogContactFieldClassName} h-auto min-h-20 resize-none py-2`}
+          />
+        </div>
+      </fieldset>
+    </OperationalDialog>
   );
 }

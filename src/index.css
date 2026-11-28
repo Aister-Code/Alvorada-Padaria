@@ -5,6 +5,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility operational-active-control {
+  @apply border-[#f88662] bg-[#f26a45] text-[#26140e] hover:bg-[#ff805c] dark:bg-[#ff8b66];
+}
+
 @theme inline {
   --font-sans:
     "Poppins", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
@@ -13,7 +17,8 @@
     "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
   --font-serif:
-    "Cormorant Garamond", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    "Cormorant Garamond", ui-serif, Georgia, Cambria, "Times New Roman", Times,
+    serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -96,17 +101,28 @@
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: color-mix(in srgb, var(--rvl-plan-2) 86%, black);
   --sidebar-accent-foreground: var(--rvl-text-inverse);
-  --sidebar-border: color-mix(in srgb, var(--rvl-text-inverse) 18%, transparent);
+  --sidebar-border: color-mix(
+    in srgb,
+    var(--rvl-text-inverse) 18%,
+    transparent
+  );
   --sidebar-ring: var(--rvl-action);
 }
 
 .dark {
-  --rvl-plan-0: #0d0d0b;
-  --rvl-plan-1: #151513;
-  --rvl-plan-1-elevated: #1b1b18;
-  --rvl-plan-2: #f3c4a2;
-  --rvl-text: #f7f2ec;
-  --rvl-text-inverse: #685c20;
+  --catalog-control-border: #46534b;
+  --catalog-control-surface: #1e2320;
+  --catalog-quantity-surface: #272e29;
+  --catalog-divider: #39443d;
+  --surface-expanded: #272e29;
+  --control-contextual: #363b3a;
+  --control-contextual-foreground: #d7dedb;
+  --rvl-plan-0: #151817;
+  --rvl-plan-1: #1e2320;
+  --rvl-plan-1-elevated: #272e29;
+  --rvl-plan-2: #b8c9a4;
+  --rvl-text: #eef2ed;
+  --rvl-text-inverse: #1e2320;
 
   --background: var(--rvl-plan-0);
   --foreground: var(--rvl-text);
@@ -119,7 +135,7 @@
   --secondary: var(--rvl-plan-1);
   --secondary-foreground: var(--rvl-text);
   --muted: var(--rvl-plan-1);
-  --muted-foreground: color-mix(in srgb, var(--rvl-text) 68%, transparent);
+  --muted-foreground: #adb7af;
   --accent: var(--rvl-plan-2);
   --accent-foreground: var(--rvl-text-inverse);
   --destructive: oklch(0.704 0.191 22.216);
@@ -157,7 +173,8 @@
 
   [data-rvl-scroll] {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, currentColor 16%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, currentColor 16%, transparent)
+      transparent;
   }
 
   [data-rvl-scroll]::-webkit-scrollbar {
@@ -183,4 +200,15 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* DEC-CATALOGO-306: preserve the login surface when the browser autofills. */
+.login-credential-input:is(:autofill, :-webkit-autofill) {
+  box-shadow:
+    inset 0 0 0 1000px var(--rvl-plan-1),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+  -webkit-text-fill-color: var(--rvl-text);
+  caret-color: var(--rvl-text);
 }

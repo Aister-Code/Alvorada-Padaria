@@ -1,4 +1,5 @@
-﻿import { ArrowLeft, MessageCircle, PackagePlus, Send, UserCheck } from "lucide-react";
+import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
+import { MessageCircle, PackagePlus, Send, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils.ts";
 import type { WhatsAppConversation, WhatsAppMessage } from "./types.ts";
@@ -63,14 +64,7 @@ export default function ConversationDetail({
     <section className="flex h-full min-h-0 flex-col rounded-2xl bg-white text-[#1f1f1a] dark:bg-[#151513] dark:text-[#f7f2ec]">
       <header className="flex shrink-0 items-center gap-3 px-3 py-3">
         {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="cursor-pointer rounded-full p-2 text-current/70 hover:text-current"
-            aria-label="Voltar"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+          <HeaderSurfaceBackButton onBack={onBack} ariaLabel="Voltar" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-semibold leading-tight">

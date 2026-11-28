@@ -1,0 +1,145 @@
+{
+  "task_id": "pedidos-vazios-rascunho-468",
+  "decision_ids": [
+    "DEC-CATALOGO-468",
+    "DEC-CATALOGO-447",
+    "DEC-CATALOGO-448",
+    "DEC-CATALOGO-362",
+    "DEC-CATALOGO-434",
+    "DEC-CATALOGO-443"
+  ],
+  "baseline": {
+    "captured_at": "2026-10-27T15:02:15.138Z",
+    "entries": 2091,
+    "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+    "branch": "feature/m005-caixa",
+    "scope_expansions_verified": [
+      "convex/operations/returns.ts",
+      "convex/operations/dispatch.test.ts",
+      "convex/operations/queueNotices.test.ts"
+    ]
+  },
+  "rule": {
+    "draft": "Pedido ativo aberto/reaberto sem item ativo positivo da propria unidade",
+    "persisted_status_preserved": true,
+    "history_preserved": true,
+    "legacy_limit_applies_after_drafts": true,
+    "order_mutations_unchanged": true
+  },
+  "tests": {
+    "passed": 302,
+    "failed": 4,
+    "failures": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/catalog/tracking.test.ts",
+        "name": "DEC-CATALOGO-251: visões reais de Delivery aceite e preparo movem o mesmo pedido entre visões, sem duplicar vendas ou antecipar comunicação",
+        "status": "failed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/catalog/tracking.test.ts",
+        "name": "DEC-CATALOGO-251: visões reais de Delivery paginação filtrada continua após página vazia e histórico mantém ordem recente",
+        "status": "failed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/catalog/tracking.test.ts",
+        "name": "DEC-335: pesquisa completa e aceite compacto sem atalhos encontra nome/celular/pedido após a primeira página e preserva cursor, unidade e dados",
+        "status": "failed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/encomendas/orders.test.ts",
+        "name": "DEC-379 Encomendas integradas só conclui delivery depois do preparo, conferência, recebimento físico e financeiro",
+        "status": "failed"
+      }
+    ],
+    "baseline_comparison": {
+      "same_failures": true,
+      "config": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rascunhos-468/baseline-vitest.config.mjs",
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rascunhos-468/baseline-regression.json"
+    },
+    "application_typescript": "passed",
+    "eslint": "passed",
+    "guard_all": "passed",
+    "guard_final_completed_at": "2026-10-27T15:30:44.173Z"
+  },
+  "mobile": {
+    "cases": [
+      {
+        "config": {
+          "view": "balcao",
+          "theme": "day",
+          "width": 360,
+          "scale": "normal"
+        },
+        "overflow": false,
+        "draftVisible": false,
+        "emptyOrderVisible": false,
+        "hasError": false,
+        "text": "Balcão\nUnidade: Matriz\nTodos do balcão · 3\nTodos do balcão, 3 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n10:50\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000023\n10:49\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000022\n10:48\n\n02 itens\n\nR$ 18,00\nPróxima\nEm preparo · 0"
+      },
+      {
+        "config": {
+          "view": "open",
+          "theme": "day",
+          "width": 320,
+          "scale": "normal"
+        },
+        "overflow": false,
+        "draftVisible": false,
+        "emptyOrderVisible": false,
+        "hasError": false,
+        "text": "Balcão\nUnidade: Matriz\nAbertos · 3\nAbertos, 3 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n10:50\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000023\n10:49\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000022\n10:48\n\n02 itens\n\nR$ 18,00\nPróxima\nEm preparo · 0"
+      },
+      {
+        "config": {
+          "view": "history",
+          "theme": "day",
+          "width": 360,
+          "scale": "normal"
+        },
+        "overflow": false,
+        "draftVisible": true,
+        "emptyOrderVisible": true,
+        "hasError": false,
+        "text": "Presencial\nUnidade: Matriz\nHistórico\nHistórico Há atualizações não consultadas\nAister\n#000025\n10:51\n\n0 itens\n\nR$ 0,00\n\nRascunho"
+      },
+      {
+        "config": {
+          "view": "open",
+          "theme": "night",
+          "width": 320,
+          "scale": "large"
+        },
+        "overflow": false,
+        "draftVisible": false,
+        "emptyOrderVisible": false,
+        "hasError": false,
+        "text": "Balcão\nUnidade: Matriz\nAbertos · 3\nAbertos, 3 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n10:50\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000023\n10:49\n\n01 item\n\nR$ 9,00\nConsumidor final\n#000022\n10:48\n\n02 itens\n\nR$ 18,00\nPróxima\nEm preparo · 0"
+      },
+      {
+        "config": {
+          "view": "history",
+          "theme": "night",
+          "width": 320,
+          "scale": "large"
+        },
+        "overflow": false,
+        "draftVisible": true,
+        "emptyOrderVisible": true,
+        "hasError": false,
+        "text": "Presencial\nUnidade: Matriz\nHistórico\nHistórico Há atualizações não consultadas\nAister\n#000025\n10:51\n\n0 itens\n\nR$ 0,00\n\nRascunho"
+      }
+    ],
+    "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rascunhos-468/",
+    "isolated_query_data": ".codex/qa/468-data.json"
+  },
+  "local_activation": {
+    "url": "http://127.0.0.1:3210",
+    "success": true,
+    "codegen": "disabled",
+    "real_order_mutations": 0,
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rascunhos-468/deploy-local.log"
+  },
+  "staging": "empty",
+  "commit": false,
+  "push": false
+}

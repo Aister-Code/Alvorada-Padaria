@@ -1,0 +1,169 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#pdv-cliente-enxuto .pc-stage{display:flex;justify-content:center;padding:12px 4px 28px;min-height:850px}
+#pdv-cliente-enxuto .pc-phone{--pc-bg:#f7f9f2;--pc-paper:#ffffff;--pc-fg:#24281f;--pc-muted:#656c60;--pc-line:#c9cec1;--pc-soft:#e9eddf;--pc-soft-fg:#4e593e;--pc-header:#515735;--pc-header-fg:#f7c6a8;--pc-action:#bd432b;--pc-action-fg:#ffffff;--pc-warning:#f1e6bd;--pc-warning-fg:#74511b;--pc-gap:12px;width:100%;max-width:390px;min-height:790px;border:1px solid var(--pc-line);border-radius:24px;background:var(--pc-bg);color:var(--pc-fg);font:14px/1.5 Poppins,system-ui,sans-serif;color-scheme:light;overflow:clip;position:relative}
+#pdv-cliente-enxuto .pc-phone[data-theme="night"]{--pc-bg:#171b19;--pc-paper:#252b27;--pc-fg:#f0f3ec;--pc-muted:#b7c0b5;--pc-line:#4b554d;--pc-soft:#383f3b;--pc-soft-fg:#e5eade;--pc-header:#3e4736;--pc-header-fg:#f7c6a8;--pc-action:#d34b31;--pc-warning:#3d3625;--pc-warning-fg:#f4cf82;color-scheme:dark}
+#pdv-cliente-enxuto .pc-phone *{box-sizing:border-box}
+#pdv-cliente-enxuto .pc-phone h2,#pdv-cliente-enxuto .pc-phone h3,#pdv-cliente-enxuto .pc-phone p{margin:0}
+#pdv-cliente-enxuto .pc-phone button,#pdv-cliente-enxuto .pc-phone input{font:inherit}
+#pdv-cliente-enxuto .pc-phone button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border:0;border-radius:12px;padding:10px 12px;background:transparent;color:inherit;touch-action:manipulation}
+#pdv-cliente-enxuto .pc-phone svg{width:22px;height:22px;flex-shrink:0}
+#pdv-cliente-enxuto .pc-phone input{min-width:0;width:100%;min-height:48px;border:1px solid var(--pc-line);border-radius:12px;padding:11px 13px;background:var(--pc-paper);color:var(--pc-fg);font-size:16px}
+#pdv-cliente-enxuto .pc-phone input::placeholder{color:var(--pc-muted);opacity:1}
+#pdv-cliente-enxuto .pc-phone input:focus-visible,#pdv-cliente-enxuto .pc-phone button:focus-visible{outline:2px solid var(--pc-soft-fg);outline-offset:3px}
+#pdv-cliente-enxuto .pc-head{display:flex;align-items:center;gap:12px;padding:15px 14px;background:var(--pc-header);color:var(--pc-header-fg)}
+#pdv-cliente-enxuto .pc-head h2{font-size:22px;font-weight:700;flex:1}
+#pdv-cliente-enxuto .pc-phone .pc-back{border-radius:50%;background:var(--pc-soft);color:var(--pc-soft-fg)}
+#pdv-cliente-enxuto .pc-menu-mark{display:flex;align-items:center;justify-content:center;width:44px;height:44px}
+#pdv-cliente-enxuto .pc-phone .pc-notice{width:calc(100% - 28px);margin:12px 14px 0;min-height:42px;padding:8px 12px;background:var(--pc-warning);color:var(--pc-warning-fg);justify-content:space-between;font-size:13px;font-weight:600}
+#pdv-cliente-enxuto .pc-main{padding:18px 16px}
+#pdv-cliente-enxuto .pc-phone .pc-customer{width:100%;padding:8px 0;justify-content:space-between;gap:12px;text-align:left;border-radius:0;font-size:16px;font-weight:600}
+#pdv-cliente-enxuto .pc-customer span{min-width:0;overflow-wrap:anywhere}
+#pdv-cliente-enxuto .pc-customer svg{color:var(--pc-soft-fg);width:19px;height:19px}
+#pdv-cliente-enxuto .pc-divider{height:1px;background:var(--pc-line);border:0;opacity:.7;margin:var(--pc-gap) 0 calc(var(--pc-gap) + 4px)}
+#pdv-cliente-enxuto .pc-search{position:relative}
+#pdv-cliente-enxuto .pc-search>svg{position:absolute;left:13px;top:13px;color:var(--pc-muted);pointer-events:none}
+#pdv-cliente-enxuto .pc-search input{padding-left:43px}
+#pdv-cliente-enxuto .pc-receipt{margin-top:26px;padding-top:18px;border-top:1px solid var(--pc-line)}
+#pdv-cliente-enxuto .pc-receipt h3{font-size:15px;font-weight:600;margin-bottom:10px}
+#pdv-cliente-enxuto .pc-item{display:flex;align-items:center;gap:10px;padding:12px 0}
+#pdv-cliente-enxuto .pc-item span:nth-child(2){flex:1}
+#pdv-cliente-enxuto .pc-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#pdv-cliente-enxuto .pc-phone .pc-primary{width:100%;background:var(--pc-action);color:var(--pc-action-fg);min-height:50px;font-weight:600}
+#pdv-cliente-enxuto .pc-sheet{margin:16px 10px 18px;padding:16px;background:var(--pc-paper);border:1px solid var(--pc-line);border-radius:20px;min-width:0}
+#pdv-cliente-enxuto .pc-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+#pdv-cliente-enxuto .pc-sheet-head h3{font-size:20px;font-weight:700;flex:1;min-width:0}
+#pdv-cliente-enxuto .pc-phone .pc-close{border-radius:50%;background:var(--pc-soft);color:var(--pc-soft-fg);padding:10px}
+#pdv-cliente-enxuto .pc-form{display:grid;gap:16px}
+#pdv-cliente-enxuto .pc-field label{display:block;margin-bottom:6px;font-size:14px}
+#pdv-cliente-enxuto .pc-label-row{display:flex;align-items:center;justify-content:space-between;margin-top:-5px;margin-bottom:3px}
+#pdv-cliente-enxuto .pc-label-row label{margin:0}
+#pdv-cliente-enxuto .pc-phone .pc-info{color:var(--pc-soft-fg);padding:8px}
+#pdv-cliente-enxuto .pc-phone .pc-expand{justify-content:space-between;width:100%;padding:8px 0;text-align:left}
+#pdv-cliente-enxuto .pc-expand span{flex:1;min-width:0}
+#pdv-cliente-enxuto .pc-expand small{font-size:13px;color:var(--pc-muted);font-weight:400;margin-left:8px}
+#pdv-cliente-enxuto .pc-detail{display:grid;gap:12px;padding:6px 0 14px}
+#pdv-cliente-enxuto .pc-check{display:flex;align-items:center;gap:10px;min-height:44px}
+#pdv-cliente-enxuto .pc-check input{appearance:none;width:22px;min-height:22px;height:22px;border-radius:5px;padding:0;flex-shrink:0;background:var(--pc-paper)}
+#pdv-cliente-enxuto .pc-check input:checked{background:var(--pc-soft-fg);border:5px solid var(--pc-soft-fg);box-shadow:inset 0 0 0 2px var(--pc-paper)}
+#pdv-cliente-enxuto .pc-form-footer{padding-top:6px}
+#pdv-cliente-enxuto .pc-note{color:var(--pc-muted);font-size:14px;margin:8px 0 20px!important}
+#pdv-cliente-enxuto .pc-phone .pc-client-option{width:100%;justify-content:space-between;text-align:left;padding:12px 0;border-radius:0;min-height:66px;gap:10px}
+#pdv-cliente-enxuto .pc-client-option span{flex:1;min-width:0}
+#pdv-cliente-enxuto .pc-client-option strong{display:block;font-weight:600}
+#pdv-cliente-enxuto .pc-client-option small{display:block;font-size:12px;color:var(--pc-muted);margin-top:3px}
+#pdv-cliente-enxuto .pc-phone .pc-secondary{background:var(--pc-soft);color:var(--pc-soft-fg);width:100%;margin-top:16px;font-weight:600}
+#pdv-cliente-enxuto .pc-message{font-size:13px;color:var(--pc-soft-fg);margin-top:12px!important}
+#pdv-cliente-enxuto .pc-phone [hidden]{display:none!important}
+@media(max-width:420px){#pdv-cliente-enxuto .pc-stage{padding-left:0;padding-right:0;min-height:890px}#pdv-cliente-enxuto .pc-sheet{padding:14px;margin-left:8px;margin-right:8px}}
+</style>
+<div id="pdv-cliente-enxuto">
+  <div class="viz-carousel viz-dotted-background" aria-label="Cadastro enxuto, avisos sob demanda e separação entre cliente e busca" data-previous-label="Anterior" data-next-label="Próxima">
+    <section data-variant="Cadastro · Dia"><div class="pc-stage"><div class="pc-phone" data-view="create-day" data-theme="day" aria-label="Cadastro do cliente no PDV — dia"></div></div></section>
+    <section data-variant="PDV · Dia" hidden><div class="pc-stage"><div class="pc-phone" data-view="pdv-day" data-theme="day" aria-label="Cliente e busca no PDV — dia"></div></div></section>
+    <section data-variant="Cadastro · Noite" hidden><div class="pc-stage"><div class="pc-phone" data-view="create-night" data-theme="night" aria-label="Cadastro do cliente no PDV — noite"></div></div></section>
+    <section data-variant="PDV · Noite" hidden><div class="pc-stage"><div class="pc-phone" data-view="pdv-night" data-theme="night" aria-label="Cliente e busca no PDV — noite"></div></div></section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('pdv-cliente-enxuto');
+  if (!root) return;
+  const phones = [...root.querySelectorAll('[data-view]')];
+  const keys = phones.map(p => p.dataset.view);
+  const state = Object.fromEntries(keys.map(key => [key, {screen:key.startsWith('create')?'create':'pdv',returnTo:'create',customer:'Consumidor final',draft:{name:'',phone:'',cpf:''},address:false,options:false,authorized:false,message:''}]));
+  const design = {gap:12};
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  function restore(snapshot) {
+    const saved = snapshot?.privateContent;
+    if(saved?.schema !== 1) return;
+    for(const key of keys) {
+      const screen = saved.screens?.[key];
+      if(['create','pdv','select','info','authorization'].includes(screen)) state[key].screen = screen;
+    }
+  }
+  restore(window.openai?.widgetState);
+  function persist() {
+    if(!window.openai?.setWidgetState) return;
+    window.openai.setWidgetState({modelContent:{proposal:'Aviso compacto de autorização; CPF sob demanda; filete entre cliente e busca',spacing:design.gap},privateContent:{schema:1,screens:Object.fromEntries(keys.map(k=>[k,state[k].screen]))}}).catch(()=>{});
+  }
+  function capture(phone,s) {
+    for(const key of ['name','phone','cpf']) {
+      const input = phone.querySelector(`[data-field="${key}"]`);
+      if(input) s.draft[key] = input.value;
+    }
+  }
+  function form(s,key) {
+    return `<section class="pc-sheet" aria-label="Novo cliente"><div class="pc-sheet-head"><h3>Novo cliente</h3><button class="pc-close cursor-interaction" type="button" data-action="pdv" aria-label="Fechar cadastro">${icon('x')}</button></div>
+      <form class="pc-form" data-form="client">
+        <div class="pc-field"><label for="${key}-name">Nome *</label><input id="${key}-name" data-field="name" name="name" autocomplete="name" required value="${safe(s.draft.name)}"></div>
+        <div class="pc-field"><label for="${key}-phone">Telefone *</label><input id="${key}-phone" data-field="phone" name="phone" type="tel" autocomplete="tel" required placeholder="(69) 99999-9999" value="${safe(s.draft.phone)}"></div>
+        <div class="pc-field"><div class="pc-label-row"><label for="${key}-cpf">CPF</label><button class="pc-info cursor-interaction" type="button" data-action="info" aria-label="Informações sobre CPF">${icon('info')}</button></div><input id="${key}-cpf" data-field="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" value="${safe(s.draft.cpf)}"></div>
+        <div><button class="pc-expand cursor-interaction" type="button" data-action="address" aria-expanded="${s.address}"><span><strong>Endereço</strong><small>opcional</small></span>${icon(s.address?'chevron-up':'chevron-down')}</button>
+          <div class="pc-detail" ${s.address?'':'hidden'}><div class="pc-field"><label for="${key}-street">Rua e número</label><input id="${key}-street" autocomplete="street-address" placeholder="Endereço do cliente"></div><div class="pc-field"><label for="${key}-area">Bairro</label><input id="${key}-area" autocomplete="address-level3"></div><label class="pc-check cursor-interaction"><input type="checkbox">Zona rural</label></div>
+        </div>
+        <div><button class="pc-expand cursor-interaction" type="button" data-action="options" aria-expanded="${s.options}"><span>Opções do cadastro</span>${icon(s.options?'chevron-up':'chevron-down')}</button>
+          <div class="pc-detail" ${s.options?'':'hidden'}><label class="pc-check cursor-interaction"><input type="checkbox" data-authorized ${s.authorized?'checked':''}>Autorizar cadastro sem CPF</label><div class="pc-field" ${s.authorized?'':'hidden'}><label for="${key}-reason">Motivo *</label><input id="${key}-reason" data-reason ${s.authorized?'required':''}></div></div>
+        </div>
+        <div class="pc-form-footer"><button type="submit" class="pc-primary cursor-interaction">Cadastrar e selecionar</button></div>
+      </form></section>`;
+  }
+  function pdv(s) {
+    return `<main class="pc-main"><button class="pc-customer cursor-interaction" type="button" data-action="select" aria-label="Selecionar cliente"><span>${safe(s.customer)}</span>${icon('chevron-down')}</button><hr class="pc-divider"><div class="pc-search">${icon('search')}<input type="search" aria-label="Buscar produto" placeholder="Produto ou código"></div><section class="pc-receipt" aria-label="Itens do pedido"><h3>Cupom</h3><div class="pc-item"><span>2×</span><span>Pão francês</span><strong>R$ 2,00</strong></div><div class="pc-item"><span>1×</span><span>Coxinha</span><strong>R$ 3,50</strong></div><div class="pc-total"><span>Total</span><span>R$ 5,50</span></div></section>${s.message?`<p class="pc-message" role="status">${safe(s.message)}</p>`:''}</main>`;
+  }
+  function select(s) {
+    return `<section class="pc-sheet" aria-label="Selecionar cliente"><div class="pc-sheet-head"><h3>Cliente</h3><button class="pc-close cursor-interaction" type="button" data-action="pdv" aria-label="Fechar seleção">${icon('x')}</button></div><div class="pc-search">${icon('search')}<input type="search" data-client-search placeholder="Código, nome ou telefone" aria-label="Buscar cliente"></div><button class="pc-client-option cursor-interaction" type="button" data-customer="Consumidor final"><span><strong>Consumidor final</strong><small>0001</small></span>${icon(s.customer==='Consumidor final'?'check':'chevron-right')}</button><hr class="pc-divider"><div data-results><button class="pc-client-option cursor-interaction" type="button" data-customer="João Silva"><span><strong>João Silva</strong><small>0004 · Celular final 2222</small></span>${icon('chevron-right')}</button></div><button class="pc-secondary cursor-interaction" type="button" data-action="create">${icon('plus')}Novo cliente</button></section>`;
+  }
+  function info() {
+    return `<section class="pc-sheet" role="dialog" aria-label="CPF no cadastro"><div class="pc-sheet-head"><h3>CPF no cadastro</h3><button class="pc-close cursor-interaction" type="button" data-action="return" aria-label="Fechar informação">${icon('x')}</button></div><p>O CPF completa o cadastro do cliente.</p><p class="pc-note">Sem CPF, o cadastro fica incompleto. A autorização para completar sem CPF continua nas opções do cadastro, para o perfil permitido.</p><button class="pc-secondary cursor-interaction" type="button" data-action="return">Entendi</button></section>`;
+  }
+  function authorization() {
+    return `<section class="pc-sheet" role="dialog" aria-label="Autorização pendente"><div class="pc-sheet-head"><h3>Autorização pendente</h3><button class="pc-close cursor-interaction" type="button" data-action="return" aria-label="Fechar autorização">${icon('x')}</button></div><p><strong>Consumidor final · #000009</strong></p><p class="pc-note">Ruth · Autorizar alteração</p><button class="pc-secondary cursor-interaction" type="button" data-action="return">Voltar ao atendimento</button></section>`;
+  }
+  function render(phone) {
+    const key = phone.dataset.view,s = state[key];
+    phone.style.setProperty('--pc-gap',design.gap+'px');
+    phone.innerHTML = `<header class="pc-head"><button class="pc-back cursor-interaction" type="button" data-action="pdv" aria-label="Voltar ao PDV">${icon('chevron-left')}</button><h2>PDV</h2><span class="pc-menu-mark" aria-label="Menu do PDV">${icon('menu')}</span></header><button class="pc-notice cursor-interaction" type="button" data-action="authorization" aria-label="Abrir autorização pendente"><span>Autorizações · 1</span>${icon('chevron-right')}</button>${s.screen==='create'?form(s,key):s.screen==='select'?select(s):s.screen==='info'?info():s.screen==='authorization'?authorization():pdv(s)}`;
+    if(globalThis.lucide) lucide.createIcons({attrs:{width:22,height:22}});
+  }
+  phones.forEach(phone => {
+    render(phone);
+    phone.addEventListener('click',event => {
+      const target = event.target.closest('button');
+      if(!target || !phone.contains(target)) return;
+      const s = state[phone.dataset.view];capture(phone,s);
+      if(target.dataset.customer) {s.customer=target.dataset.customer;s.screen='pdv';s.message='Cliente selecionado';}
+      else {
+        const action = target.dataset.action;
+        if(!action) return;
+        if(action==='info'||action==='authorization'){s.returnTo=s.screen;s.screen=action;}
+        else if(action==='return')s.screen=s.returnTo;
+        else if(action==='address')s.address=!s.address;
+        else if(action==='options')s.options=!s.options;
+        else s.screen=action;
+      }
+      render(phone);persist();
+    });
+    phone.addEventListener('input',event => {
+      const s = state[phone.dataset.view];
+      if(event.target.matches('[data-field]'))capture(phone,s);
+      if(event.target.matches('[data-client-search]')) {
+        const q = event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+        const result=phone.querySelector('[data-results]');
+        if(result)result.hidden=!!q&&!['joao','joaoo','juao','silva','0004','2222'].some(term=>term.includes(q)||q===term);
+      }
+    });
+    phone.addEventListener('change',event => {
+      if(!event.target.matches('[data-authorized]'))return;
+      const s=state[phone.dataset.view];capture(phone,s);s.authorized=event.target.checked;render(phone);persist();
+    });
+    phone.addEventListener('submit',event => {
+      if(!event.target.matches('[data-form="client"]'))return;
+      event.preventDefault();const s=state[phone.dataset.view];capture(phone,s);s.customer=s.draft.name.trim();s.screen='pdv';s.message='Cliente selecionado · total preservado';render(phone);persist();
+    });
+  });
+  window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState);phones.forEach(render);});
+  if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>{phones.forEach(phone=>phone.style.setProperty('--pc-gap',design.gap+'px'));persist();}});tweak.addSlider(design,'gap',{label:'Respiro do filete',min:8,max:16,step:2,unit:'px'});}
+})();
+</script>

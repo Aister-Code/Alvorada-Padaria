@@ -15,7 +15,7 @@ describe("product edit title", () => {
     "identifies $name ($documentalId) by its documentary category",
     (product) => {
       expect(getProductEditTitle(product)).toBe(
-        categoryTitles[product.categoryCode],
+        categoryTitles[product.categoryCode] ?? "Editar produto",
       );
     },
   );

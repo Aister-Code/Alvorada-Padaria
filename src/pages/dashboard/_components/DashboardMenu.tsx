@@ -1,37 +1,72 @@
-﻿import {
+import { AppearanceControls } from "./AppearanceControls";
+import { DeliveryPushSettings } from "@/pages/operations/DeliveryPushSettings";
+import { GuideMenu } from "@/pages/operations/OperationalGuide";
+import { AuthorizationAlertSettings } from "./AuthorizationAlertSettings";
+import {
+  OperationalMenuSection,
+  OperationalMenuChevron,
+  OperationalMenuGroup,
+  OperationalMenuHeader,
+  operationalMenuRowClassName,
+  operationalMenuSurfaceClassName,
+} from "./OperationalMenuSection";
+import {
   Activity,
-  Check,
-  ChevronDown,
-  ChevronUp,
+  Bell,
+  History,
   FileText,
   HelpCircle,
   LogOut,
   Menu,
   Repeat2,
   Settings,
+  SunMoon,
   User,
+  UsersRound,
   Warehouse,
-  ZoomIn,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils.ts";
+import {
+  useEffect,
+  useId,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Popover } from "radix-ui";
+import { Button } from "@/components/ui/button";
+import { HeaderSurfaceCloseButton } from "@/pages/catalog/_components/HeaderSurfaceCloseButton";
+import {
+  CatalogChoiceMarker,
+  catalogReadingTextClassName,
+  catalogProductDescriptionToneClassName,
+} from "@/pages/catalog/_components/CatalogChoicePrimitives";
+import { cn } from "@/lib/utils";
+import { OperationalReadingSurface } from "./OperationalReadingSurface";
 import {
   calculateOperationalHealthScore,
   getOperationalHealthLevel,
   type HealthItem,
   type HealthLevel,
   type HealthStatus,
-} from "../_lib/operationalHealth.ts";
-import type { InterfaceScale } from "./InterfaceScalePopover.tsx";
+} from "../_lib/operationalHealth";
+import type { InterfaceScale } from "./InterfaceScalePopover";
+import {
+  OperationalAttentionMenu,
+  OperationalAttentionSignal,
+  useOperationalAttentionLevel,
+} from "./OperationalAttention";
 
-const scaleOptions: { value: InterfaceScale; label: string; name: string }[] = [
-  { value: "small", label: "aa", name: "Zoom pequeno" },
-  { value: "normal", label: "Aa", name: "Zoom normal" },
-  { value: "large", label: "AA", name: "Zoom grande" },
-];
+export type DeliveryMenuPendencies = {
+  count: number;
+  unseen: boolean;
+  presentation?: "menu" | "shortcut";
+  content: (close: () => void) => ReactNode;
+};
 
 type Props = {
+  onSwitchCollaborator?: () => void;
+  hideSwitchUnit?: boolean;
   contextualItems?: string[];
   healthItems?: HealthItem[];
   availableOperationalModes?: string[];
@@ -43,9 +78,21 @@ type Props = {
   onLogout: () => void;
   onFutureAction: (label: string) => void;
   compact?: boolean;
+  variant?: "full" | "profile" | "system";
+  trigger?: ReactElement;
+  profileContent?: (close: () => void) => ReactNode;
+  onOpenHistory?: () => void;
+  contextualContent?: (close: () => void) => ReactNode;
+  relatedContent?: (close: () => void) => ReactNode;
+  supportContent?: (close: () => void) => ReactNode;
+  menuTitle?: string;
+  menuContext?: string;
+  guideUnit?: string;
+  deliveryPendencies?: DeliveryMenuPendencies;
 };
-
 export default function DashboardMenu({
+  onSwitchCollaborator,
+  hideSwitchUnit = false,
   contextualItems,
   healthItems = [],
   availableOperationalModes,
@@ -56,264 +103,458 @@ export default function DashboardMenu({
   onHelp,
   onLogout,
   onFutureAction,
-  compact = false,
+  variant = "full",
+  trigger,
+  profileContent,
+  onOpenHistory,
+  contextualContent,
+  relatedContent,
+  supportContent,
+  menuTitle,
+  menuContext,
+  guideUnit,
+  deliveryPendencies,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
-  const [zoomOpen, setZoomOpen] = useState(false);
   const [introPulse, setIntroPulse] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
+  const attention = useOperationalAttentionLevel();
+  const isDeliveryMenu = Boolean(deliveryPendencies);
+  const menuPendencies = deliveryPendencies?.presentation === "shortcut" ? undefined : deliveryPendencies;
+  const modeId = useId();
+  const healthId = useId();
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    setHealthOpen(false);
+  };
   useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!menuRef.current || menuRef.current.contains(event.target as Node)) return;
-      setOpen(false);
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (healthItems.length === 0 || typeof window === "undefined") return;
+    if (isDeliveryMenu || healthItems.length === 0 || typeof window === "undefined") return;
     const key = "rvl-health-intro-seen";
     if (window.sessionStorage.getItem(key)) return;
     window.sessionStorage.setItem(key, "true");
     setIntroPulse(true);
     const timer = window.setTimeout(() => setIntroPulse(false), 4800);
     return () => window.clearTimeout(timer);
-  }, [healthItems.length]);
-
-  useEffect(() => {
-    if (!open || healthItems.length === 0) return;
-    setHealthOpen(true);
-    const timer = window.setTimeout(() => setHealthOpen(false), 7200);
-    return () => window.clearTimeout(timer);
-  }, [open, healthItems.length]);
-
+  }, [isDeliveryMenu, healthItems.length]);
   const runAndClose = (action: () => void) => {
     setOpen(false);
     setModeOpen(false);
-    setZoomOpen(false);
     action();
   };
-
-  const hasOperationalModes = Boolean(availableOperationalModes?.length && onOperationalModeChange);
-  const hasInterfaceScale = Boolean(interfaceScale && onInterfaceScaleChange);
-  const hasContextualHelp = contextualItems?.some((item) => item.toLowerCase() === "ajuda");
-  const healthScore = healthItems.length > 0 ? calculateOperationalHealthScore(healthItems) : null;
-  const healthLevel = healthScore === null ? "green" : getOperationalHealthLevel(healthScore);
+  const hasOperationalModes = Boolean(
+    availableOperationalModes?.length && onOperationalModeChange,
+  );
+  const hasContextualHelp = contextualItems?.some(
+    (item) => item.toLowerCase() === "ajuda",
+  );
+  const healthScore =
+    healthItems.length > 0
+      ? calculateOperationalHealthScore(healthItems)
+      : null;
+  const healthLevel =
+    healthScore === null ? "green" : getOperationalHealthLevel(healthScore);
   const hasHealthAlert = healthItems.length > 0 && healthLevel !== "green";
-  const healthAttentionItems = healthItems.filter((item) => item.status !== "online");
+  const healthAttentionItems = healthItems.filter(
+    (item) => item.status !== "online",
+  );
   const shouldSignalMenu = hasHealthAlert || introPulse;
-
-  return (
-    <div ref={menuRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className={cn(
-          "relative inline-flex cursor-pointer items-center justify-center rounded-full text-[#685c20]/62 transition-colors hover:text-[#685c20] focus:outline-none dark:text-[#f3c4a2]/62 dark:hover:text-[#f3c4a2]",
-          compact ? "h-8 w-8 p-0" : "p-2",
-          shouldSignalMenu && "text-[#685c20] dark:text-[#f3c4a2]",
-          introPulse && "animate-pulse",
-        )}
-        aria-label="Menu"
-        aria-expanded={open}
-      >
-        {introPulse ? (
-          <Activity className="h-[1.15rem] w-[1.15rem] stroke-[1.8]" />
-        ) : (
-          <Menu className="h-[1.15rem] w-[1.15rem] stroke-[1.8]" />
-        )}
-        {shouldSignalMenu && (
-          <span
-            className={cn(
-              "absolute right-1 top-1 h-1.5 w-1.5 rounded-full",
-              introPulse && !hasHealthAlert ? "bg-emerald-500" : healthLevelDotClasses[healthLevel],
-            )}
-          />
-        )}
-      </button>
-
-      {open && (
-        <div className="absolute right-0 top-10 z-40 w-60 animate-in fade-in-0 slide-in-from-top-1 rounded-2xl bg-[#685c20] p-2 text-[#fff4e8] duration-150 dark:bg-[#f3c4a2] dark:text-[#685c20]">
-          <MenuItem icon={User} label="Meu perfil" onClick={() => runAndClose(() => onFutureAction("Meu perfil"))} />
-          {healthItems.length > 0 && (
-            <>
-              <div className="px-3 py-2">
-                <button
-                  type="button"
-                  onClick={() => setHealthOpen((value) => !value)}
-                  className="flex w-full cursor-pointer items-center gap-2 text-left focus:outline-none"
-                  aria-expanded={healthOpen}
-                >
-                  <Activity className="h-4 w-4 shrink-0 stroke-[1.8]" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold leading-tight">Saúde do sistema</p>
-                    <p className="text-[10.5px] font-light leading-tight opacity-70">ISO {healthScore}%</p>
-                  </div>
-                  <span className={cn("h-2 w-2 rounded-full", healthLevelDotClasses[healthLevel])} />
-                  <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-current/7 text-current/72 transition-colors hover:bg-current/12 hover:text-current">
-                    {healthOpen ? <ChevronUp className="h-3.5 w-3.5 stroke-[1.6]" /> : <ChevronDown className="h-3.5 w-3.5 stroke-[1.6]" />}
-                    {!healthOpen && shouldSignalMenu && (
-                      <span
-                        className={cn(
-                          "absolute right-0 top-0 h-1.5 w-1.5 rounded-full",
-                          introPulse && !hasHealthAlert ? "bg-emerald-500" : healthLevelDotClasses[healthLevel],
-                        )}
-                      />
-                    )}
-                  </span>
-                </button>
-
-                {healthOpen && (
-                  <div className="mt-2 space-y-1.5 border-t border-current/10 pt-2">
-                    {(healthAttentionItems.length > 0 ? healthAttentionItems : healthItems).slice(0, 4).map((item) => (
-                      <div key={item.id} className="flex items-center justify-between gap-2 text-[10.5px] leading-tight">
-                        <span className="truncate opacity-82">{item.label}</span>
-                        <span className="shrink-0 opacity-68">{healthStatusLabels[item.status]}</span>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => runAndClose(() => onFutureAction("Relatórios de saúde"))}
-                      className="mt-2 flex w-full cursor-pointer items-center gap-2 rounded-lg bg-current/7 px-2 py-1.5 text-[10.5px] font-medium transition-colors hover:bg-current/12 focus:outline-none"
-                    >
-                      <FileText className="h-3.5 w-3.5 stroke-[1.6]" />
-                      Relatórios de saúde
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="my-1 h-px bg-current/10" />
-            </>
+  const contextualMenu = variant === "system" && Boolean(menuTitle);
+  const contextualSection = (contextualContent || Boolean(contextualItems?.length)) && (
+    <OperationalMenuSection title="Nesta tela">
+      {contextualContent?.(() => setOpen(false))}
+      {contextualItems?.map((item) => (
+        <MenuItem
+          key={item}
+          icon={Settings}
+          label={item}
+          onClick={() =>
+            runAndClose(() =>
+              item === "Ajuda" ? onHelp() : onFutureAction(item),
+            )
+          }
+        />
+      ))}
+    </OperationalMenuSection>
+  );
+  const personalControls = (
+    <>
+      {variant !== "system" && (!hideSwitchUnit || onSwitchCollaborator || variant === "full") && (
+        <MenuCard plain={variant !== "profile"}>
+          {onSwitchCollaborator && (
+            <MenuItem icon={UsersRound} label="Alternar colaborador"
+              onClick={() => runAndClose(onSwitchCollaborator)} />
           )}
-
-          {contextualItems?.map((item) => (
+          {!hideSwitchUnit && <MenuItem
+            icon={Warehouse}
+            label="Trocar unidade"
+            onClick={() => runAndClose(() => onFutureAction("Trocar unidade"))}
+          />}
+          {variant === "full" && (
             <MenuItem
-              key={item}
-              icon={Settings}
-              label={item}
-              onClick={() => runAndClose(() => (item === "Ajuda" ? onHelp() : onFutureAction(item)))}
-            />
-          ))}
-          {Boolean(contextualItems?.length) && <div className="my-1 h-px bg-current/10" />}
-          <MenuItem icon={Warehouse} label="Trocar unidade" onClick={() => runAndClose(() => onFutureAction("Trocar unidade"))} />
-          <MenuItem
-            icon={Repeat2}
-            label="Trocar modo operacional"
-            onClick={() => {
-              if (!hasOperationalModes) {
-                runAndClose(() => onFutureAction("Trocar modo operacional"));
-                return;
-              }
-              setModeOpen((value) => !value);
-            }}
-          />
+              icon={Repeat2}
+              label="Trocar modo operacional"
+              expanded={hasOperationalModes ? modeOpen : undefined}
+              controls={hasOperationalModes ? modeId : undefined}
+              onClick={() => {
+                if (!hasOperationalModes) {
+                  runAndClose(() => onFutureAction("Trocar modo operacional"));
+                  return;
+                }
+                setModeOpen((value) => !value);
+              }}
+            >
+              {hasOperationalModes && <ExpansionIcon expanded={modeOpen} />}
+            </MenuItem>
+          )}
           {modeOpen && hasOperationalModes && (
-            <div className="mb-1 mt-0.5 rounded-xl bg-[#fff4e8]/8 px-1 py-1 dark:bg-[#685c20]/7">
-              {availableOperationalModes!.map((mode) => {
-                const active = mode === currentOperationalMode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => runAndClose(() => onOperationalModeChange!(mode))}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] font-medium text-[#fff4e8] transition-colors hover:bg-[#fff4e8]/10 focus:outline-none dark:text-[#685c20] dark:hover:bg-[#685c20]/8"
-                  >
-                    <span>{mode}</span>
-                    {active && <Check className="h-3.5 w-3.5 stroke-[1.9]" />}
-                  </button>
-                );
-              })}
+            <div
+              id={modeId}
+              className="space-y-1 border-t border-[#e6e0d5] p-2 dark:border-white/10"
+            >
+              {availableOperationalModes!.map((mode) => (
+                <Button
+                  key={mode}
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={mode === currentOperationalMode}
+                  className={cn(
+                    "min-h-11 w-full justify-start gap-2",
+                    catalogReadingTextClassName,
+                  )}
+                  onClick={() =>
+                    runAndClose(() => onOperationalModeChange!(mode))
+                  }
+                >
+                  <CatalogChoiceMarker
+                    active={mode === currentOperationalMode}
+                  />
+                  <span>{mode}</span>
+                </Button>
+              ))}
             </div>
           )}
-          {hasInterfaceScale && (
-            <div className="my-1">
-              <button
-                type="button"
-                onClick={() => setZoomOpen((value) => !value)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#fff4e8] transition-colors hover:bg-[#fff4e8]/10 focus:outline-none dark:text-[#685c20] dark:hover:bg-[#685c20]/8"
-                aria-expanded={zoomOpen}
-              >
-                <ZoomIn className="h-4 w-4 shrink-0 stroke-[1.8]" />
-                <span className="min-w-0 flex-1">Zoom da tela</span>
-                <span className="shrink-0 text-[11px] font-semibold opacity-72">
-                  {scaleOptions.find((option) => option.value === interfaceScale)?.label ?? "Aa"}
-                </span>
-                <span className="relative flex h-4 w-4 shrink-0 items-center justify-center text-current/72 transition-colors hover:text-current">
-                  {zoomOpen ? <ChevronUp className="h-3.5 w-3.5 stroke-[1.6]" /> : <ChevronDown className="h-3.5 w-3.5 stroke-[1.6]" />}
-                </span>
-              </button>
-
-              {zoomOpen && (
-                <div className="mx-3 mb-1 grid grid-cols-3 gap-1 rounded-xl bg-[#fff4e8]/8 p-1 dark:bg-[#685c20]/7">
-                  {scaleOptions.map((option) => {
-                    const active = option.value === interfaceScale;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => onInterfaceScaleChange!(option.value)}
-                        className={cn(
-                          "h-8 cursor-pointer rounded-lg text-xs font-semibold transition-colors focus:outline-none",
-                          active
-                            ? "bg-[#fff4e8] text-[#685c20] dark:bg-[#685c20] dark:text-[#f3c4a2]"
-                            : "text-current/72 hover:bg-current/10 hover:text-current",
-                        )}
-                        aria-label={option.name}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-          {!hasContextualHelp && <MenuItem icon={HelpCircle} label="Ajuda" onClick={() => runAndClose(onHelp)} />}
-          <MenuItem icon={Settings} label="Configurações" onClick={() => runAndClose(() => onFutureAction("Configurações"))} />
-          <div className="my-1 h-px bg-current/10" />
-          <MenuItem icon={LogOut} label="Sair" onClick={() => runAndClose(onLogout)} />
+        </MenuCard>
+      )}
+      {variant !== "system" && (
+        <MenuCard plain={variant !== "profile"}>
+          <AppearanceControls
+            interfaceScale={interfaceScale}
+            onInterfaceScaleChange={onInterfaceScaleChange}
+          />
+        </MenuCard>
+      )}
+      {variant !== "system" && (
+        <div className="border-t border-[#e6e0d5] pt-2 dark:border-white/10">
+          <MenuItem
+            icon={LogOut}
+            label="Sair"
+            onClick={() => runAndClose(onLogout)}
+          />
         </div>
       )}
-    </div>
+    </>
+  );
+  const menuButton = trigger ?? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Menu"
+            aria-description={menuPendencies?.count ?
+              `${menuPendencies.count} ${menuPendencies.count === 1 ? "pendência" : "pendências"} de outros setores` : undefined}
+            data-operational-menu-trigger
+            className={cn(
+              "relative h-11 w-11 rounded-full text-current hover:bg-white/10 hover:text-current",
+              !isDeliveryMenu && introPulse && "animate-pulse",
+              deliveryPendencies && "rounded-[7px] aria-expanded:bg-white/10",
+            )}
+          >
+            <Menu className="h-5 w-5 stroke-[1.8]" aria-hidden="true" />
+            {deliveryPendencies ? (menuPendencies && menuPendencies.count > 0 && (
+              <span aria-hidden="true" data-delivery-menu-bell data-unseen={menuPendencies.unseen || undefined}
+                className="absolute right-0 top-px isolate grid size-[19px] place-items-center rounded-full bg-[#ffdd9d] text-[#4b3012] [&>svg.lucide]:size-3!">
+                {menuPendencies.unseen && <span className="absolute inset-0 -z-10 rounded-full bg-[#ffdd9d] motion-safe:animate-[delivery-correction-pulse_2.6s_ease-in-out_infinite] motion-reduce:hidden" />}
+                <Bell strokeWidth={2} />
+              </span>
+            )) : <OperationalAttentionSignal level={variant !== "profile" ? attention : undefined} />}
+            {!deliveryPendencies && shouldSignalMenu && !attention && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute right-1 top-1 h-1.5 w-1.5 rounded-full",
+                  introPulse && !hasHealthAlert
+                    ? "bg-emerald-500"
+                    : healthLevelDotClasses[healthLevel],
+                )}
+              />
+            )}
+          </Button>
+  );
+  const menuContent = (
+          <OperationalReadingSurface scale={interfaceScale}>
+            {contextualMenu ? (
+              <OperationalMenuHeader
+                title={`Menu · ${menuTitle}`}
+                context={menuContext}
+                onClose={() => setOpen(false)}
+              />
+            ) : (
+              <div
+                className={cn(
+                  "sticky top-0 z-10 flex items-center gap-2 border-b border-[#e6e0d5] bg-[#fffdfa] p-2 dark:border-white/10 dark:bg-[#171712]",
+                  contextualContent &&
+                    "border-transparent bg-white dark:border-transparent dark:bg-[#222925]",
+                )}
+              >
+                <div className="min-w-0 flex-1">
+                  {variant === "system" || hideSwitchUnit ? (
+                    <p className="px-3 py-2 font-bold">Menu</p>
+                  ) : (
+                    <MenuItem
+                      icon={User}
+                      label="Meu perfil"
+                      onClick={() =>
+                        runAndClose(() => onFutureAction("Meu perfil"))
+                      }
+                    />
+                  )}
+                </div>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center">
+                  <HeaderSurfaceCloseButton onClose={() => setOpen(false)} />
+                </div>
+              </div>
+            )}
+            <div className="space-y-2 p-2">
+              {menuPendencies?.content(() => setOpen(false))}
+              {variant === "profile" ? (
+                <>
+                  {profileContent?.(() => setOpen(false))}
+                  {!hideSwitchUnit && <DeliveryPushSettings />}
+                  {!hideSwitchUnit && <AuthorizationAlertSettings />}
+                  {personalControls}
+                </>
+              ) : (
+                <>
+                  {contextualMenu && contextualSection}
+                  {contextualMenu && relatedContent && (
+                    <OperationalMenuSection title="Rotinas relacionadas">
+                      {relatedContent(() => setOpen(false))}
+                    </OperationalMenuSection>
+                  )}
+                  {supportContent && (
+                    <OperationalMenuSection title="Suporte">
+                      {supportContent(() => setOpen(false))}
+                    </OperationalMenuSection>
+                  )}
+                  <OperationalMenuSection title="Geral">
+                    <GuideMenu unit={guideUnit} />
+                    {!deliveryPendencies && <OperationalAttentionMenu onSelect={() => setOpen(false)} />}
+                    {onOpenHistory && (
+                      <MenuCard plain>
+                        <MenuItem
+                          icon={History}
+                          label="Histórico e central"
+                          onClick={() => runAndClose(onOpenHistory)}
+                        />
+                      </MenuCard>
+                    )}
+                    {healthItems.length > 0 && (
+                      <MenuCard plain>
+                        <MenuItem
+                          icon={Activity}
+                          label="Saúde do sistema"
+                          expanded={healthOpen}
+                          controls={healthId}
+                          onClick={() => setHealthOpen((value) => !value)}
+                        >
+                          <span
+                            className={cn(
+                              "text-[length:var(--catalog-text-sm)] group-hover:text-inherit",
+                              catalogProductDescriptionToneClassName,
+                            )}
+                          >
+                            ISO {healthScore}%
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "h-2 w-2 shrink-0 rounded-full",
+                              healthLevelDotClasses[healthLevel],
+                            )}
+                          />
+                          <ExpansionIcon expanded={healthOpen} />
+                        </MenuItem>
+                        {healthOpen && (
+                          <div
+                            id={healthId}
+                            className="space-y-2 border-t border-[#e6e0d5] p-3 dark:border-white/10"
+                          >
+                            {(healthAttentionItems.length > 0
+                              ? healthAttentionItems
+                              : healthItems
+                            )
+                              .slice(0, 4)
+                              .map((item) => (
+                                <div
+                                  key={item.id}
+                                  className={cn(
+                                    "flex justify-between gap-2",
+                                    catalogReadingTextClassName,
+                                  )}
+                                >
+                                  <span className="min-w-0 break-words">
+                                    {item.label}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "shrink-0",
+                                      catalogProductDescriptionToneClassName,
+                                    )}
+                                  >
+                                    {healthStatusLabels[item.status]}
+                                  </span>
+                                </div>
+                              ))}
+                            <MenuItem
+                              icon={FileText}
+                              label="Relatórios de saúde"
+                              onClick={() =>
+                                runAndClose(() =>
+                                  onFutureAction("Relatórios de saúde"),
+                                )
+                              }
+                            />
+                          </div>
+                        )}
+                      </MenuCard>
+                    )}
+                    {personalControls}
+                    {variant === "full" && <DeliveryPushSettings />}
+                    {
+                      <MenuCard plain>
+                        {!hasContextualHelp && (
+                          <MenuItem
+                            icon={HelpCircle}
+                            label="Ajuda"
+                            onClick={() => runAndClose(onHelp)}
+                          />
+                        )}
+                        {variant === "full" && (
+                          <MenuItem
+                            icon={Settings}
+                            label="Configurações"
+                            onClick={() =>
+                              runAndClose(() => onFutureAction("Configurações"))
+                            }
+                          />
+                        )}
+                      </MenuCard>
+                    }
+                  </OperationalMenuSection>
+                  {!contextualMenu && contextualSection}
+                  {contextualMenu ? (
+                    <OperationalMenuSection title="Preferências">
+                      {interfaceScale && onInterfaceScaleChange && (
+                        <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
+                          <AppearanceControls
+                            interfaceScale={interfaceScale}
+                            onInterfaceScaleChange={onInterfaceScaleChange}
+                          />
+                        </OperationalMenuGroup>
+                      )}
+                      <AuthorizationAlertSettings guide={false} />
+                    </OperationalMenuSection>
+                  ) : (
+                    <AuthorizationAlertSettings />
+                  )}
+                </>
+              )}
+            </div>
+          </OperationalReadingSurface>
+  );
+  return (
+    <Popover.Root open={open} onOpenChange={changeOpen}>
+      <Popover.Trigger asChild>{menuButton}</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content side="bottom" align="end" sideOffset={8} collisionPadding={8}
+          aria-label="Menu de operações"
+          className={cn("z-50", operationalMenuSurfaceClassName,
+            !contextualMenu && contextualContent &&
+              "border-[#d5d9ce] bg-white text-[#22251c] dark:border-[#444c46] dark:bg-[#222925] dark:text-[#f0f2ed]")}>
+          {menuContent}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
-
 const healthLevelDotClasses: Record<HealthLevel, string> = {
   green: "bg-emerald-500",
   yellow: "bg-amber-400",
   orange: "bg-orange-500",
   red: "bg-red-600",
 };
-
 const healthStatusLabels: Record<HealthStatus, string> = {
   online: "Online",
   warning: "Atenção",
   offline: "Offline",
   pending: "Pendente",
 };
+function MenuCard({
+  children,
+  plain = false,
+}: {
+  children: React.ReactNode;
+  plain?: boolean;
+}) {
+  return (
+    <section
+      className={
+        plain
+          ? ""
+          : "overflow-hidden rounded-[14px] border border-[#e6dfd5] bg-white dark:border-border/50 dark:bg-card"
+      }
+    >
+      {children}
+    </section>
+  );
+}
+function ExpansionIcon({ expanded }: { expanded: boolean }) {
+  return <OperationalMenuChevron expanded={expanded} />;
+}
 
 function MenuItem({
   icon: Icon,
   label,
   onClick,
+  expanded,
+  controls,
+  children,
 }: {
   icon: LucideIcon;
   label: string;
   onClick: () => void;
+  expanded?: boolean;
+  controls?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
-      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#fff4e8] transition-colors hover:bg-[#fff4e8]/10 focus:outline-none dark:text-[#685c20] dark:hover:bg-[#685c20]/8"
+      aria-label={label}
+      aria-expanded={expanded}
+      aria-controls={controls}
+      className={cn(
+        "group",
+        operationalMenuRowClassName,
+        expanded !== undefined && "font-semibold",
+      )}
     >
-      <Icon className="h-4 w-4 stroke-[1.8]" />
-      {label}
-    </button>
+      <Icon aria-hidden="true" className="h-5 w-5 shrink-0 stroke-[1.8]" />
+      <span className="min-w-0 flex-1">{label}</span>
+      {children}
+    </Button>
   );
 }

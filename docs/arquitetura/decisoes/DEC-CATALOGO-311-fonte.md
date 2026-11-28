@@ -1,0 +1,15 @@
+# DEC-CATALOGO-311 — Atendimento manual e encaminhamento para conferência
+
+Status: approved_later. Fonte: conversa local de 08/10/2026. Aprovação: “excelente, pode implementear conforme sugeriu!”. Complementos explícitos: “a principio nao vamos usar api”; “registar mais de um celular, porem selecionar o que vai estar ativo”; compartilhar o cardápio sem necessariamente acompanhar mensagens, “isso tbm sera autorizado pelo gerente”. Endereço público: “pendente, apos finalizarmos os detalhes aqui vamos registrar”.
+
+## Evidências e escopo aprovado
+
+Pedido anterior: a cozinha não pode acompanhar pelo celular por causa do óleo; após aceitar, atendimento encaminha a separação e conferência; quem separa enumera as cestinhas. Colaborador pode acumular setores com um único usuário. Proposta aceita: fila de encaminhamentos, assumir ou informar impedimento, ficha imprimível de produção, conferência dos itens e volumes antes de liberar ao entregador, garçom ou balcão, histórico com responsável e horário. Não inferir preparo nem entrega a partir de impressão ou comunicação.
+
+Fontes locais: convex/catalog/attendanceOrders.ts aceita pedidos; convex/production/stations.ts vincula postos; convex/venda/presencialPreparation.ts encaminha balcão e mesas; convex/operations/baskets.ts controla saída e retorno; convex/operations/dispatch.ts controla entrega; convex/administration/central.ts agrega fontes; src/pages/catalog/page.tsx contém compartilhamento público. src/pages/whatsapp/page.tsx registra respostas simuladas e não conecta provedor. Estes pontos serão integrados, preservando autenticação, unidade e autorização gerencial exclusiva.
+
+Funções operacionais acumuladas e permissões de compartilhar/atender são por unidade, concedidas pelo gerente, sem conferir administração ou gerência. Cadastro de canais manuais permite vários números e um ativo por unidade. A conta aberta no WhatsApp Web continua dependendo do vínculo realizado pelo usuário; selecionar um número no ERP não conecta nem troca essa conta. Mensagens e respostas rápidas permanecem no WhatsApp Business. Link público HTTPS fica pendente até configuração pelo gerente. Não enviar mensagens, vincular dispositivos reais ou publicar site durante validação.
+
+Conferência reúne pedidos do catálogo e presenciais, reserva números de cestinhas sem duplicar números ativos, registra responsável, preparação física confirmada, checklist da versão corrente, liberação e entrega presencial. Alteração posterior invalida a conferência. Pedidos antigos sem marcação de conferência obrigatória conservam compatibilidade; novos encaminhamentos exigem liberação antes da expedição.
+
+Primitivos de catálogo, cabeçalho operacional, marcadores quadrados e superfícies internas existentes são as fontes visuais. Nenhuma modificação de identidade, PIN, imagens ou preços comerciais. Linha de base inicial externa: C:/Users/aiste/AppData/Local/Temp/alvorada-311-before/initial-baseline.json. Apenas allowed_files; sem staging, commit, push ou publicação. Validar isolamento por unidade, concorrência, idempotência, revogação e impedimento de liberação incompleta, depois build, lint e guard:all.

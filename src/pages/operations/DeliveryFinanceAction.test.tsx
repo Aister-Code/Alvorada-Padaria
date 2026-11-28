@@ -1,0 +1,317 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { getFunctionName } from "convex/server";
+import { DeliveryFinanceAction } from "./DeliveryFinanceAction";
+import { OrderActionsMenu } from "./OrderActionsMenu";
+import { OrderSummaryCard } from "../catalog/_components/OrderSummaryCard";
+import { OperatorContext } from "@/auth/sessionCredential";
+const mock = vi.hoisted(() => ({
+  data: {} as Record<string, unknown>,
+  role: "delivery",
+  forms: vi.fn(),
+  terminals: {} as Record<string, unknown>,
+  outing: null as Record<string, unknown> | null,
+}));
+vi.mock("convex/react", () => ({
+  useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
+    if (args === "skip") return undefined;
+    switch (getFunctionName(ref)) {
+      case "operations/terminals:list": return mock.terminals;
+      case "operations/terminals:settlement": return mock.outing;
+      case "operations/finance:detail": return mock.data;
+      case "operations/finance:events": return { page: [] };
+    }
+  },
+}));
+vi.mock("@/auth/sessionCredential", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/auth/sessionCredential")>(),
+  useOperatorAccess: () => ({ operator: { role: mock.role } }),
+}));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
+vi.mock("./PaymentControl", () => ({
+  PaymentControl: (props: unknown) => {
+    mock.forms(props);
+    return <div>Formulário financeiro canônico</div>;
+  },
+}));
+vi.mock("../dashboard/_components/OperationalDialog", () => ({
+  OperationalDialog: ({
+    children,
+    title,
+    onClose,
+    open = true,
+  }: {
+    children: ReactNode;
+    title: string;
+    onClose: () => void;
+    open?: boolean;
+  }) => open ? (
+    <div role="dialog" aria-label={title}>
+      <button onClick={onClose}>Fechar</button>
+      {children}
+    </div>
+  ) : null,
+}));
+const scope = {
+  credential: "a".repeat(64),
+  unit: "matriz",
+  mode: "delivery" as const,
+};
+const order = { kind: "presencial" as const, pedidoId: "fixture" as never };
+function view() {
+  return render(<DeliveryFinanceAction scope={scope} order={order} />);
+}
+beforeEach(() => {
+  mock.role = "delivery";
+  mock.forms.mockClear();
+  mock.terminals = { cashier: false, rows: [] };
+  mock.outing = null;
+  mock.data = {
+    cancelled: false,
+    completion: { completed: false },
+    balanceCents: 0,
+    settlementRequired: true,
+    record: {},
+    returnRequired: true,
+    storeReturn: { at: 1 },
+  };
+});
+afterEach(cleanup);
+describe("DEC381 próxima ação financeira", () => {
+  it("preserva recebimento autorizado no atendimento sem transformá-lo em recebimento de entregador", () => {
+    mock.role = "atendente";
+    mock.data.balanceCents = 1700;
+    render(
+      <DeliveryFinanceAction
+        scope={{ ...scope, mode: "atendimento" }}
+        order={order}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Receber pagamento" }));
+    expect(mock.forms).toHaveBeenCalledWith(
+      expect.objectContaining({ scope: { ...scope, mode: "atendimento" } }),
+    );
+  });
+  it("recebe apenas o saldo pendente, usando o formulário existente", () => {
+    mock.data.balanceCents = 1700;
+    view();
+    const button = screen.getByRole("button", { name: "Receber pagamento" });
+    expect(button.className).toContain("#946112");
+    expect(button.className).toContain("dark:!bg-[#efc36e]");
+    fireEvent.click(button);
+    expect(
+      screen.getByRole("dialog", { name: "Receber pagamento" }),
+    ).toBeTruthy();
+    expect(mock.forms).toHaveBeenCalledWith(
+      expect.objectContaining({
+        order,
+        scope,
+        showHistory: false,
+        showProgress: false,
+      }),
+    );
+  });
+  it("apresenta acerto com modo delivery e não confere caixa com perfil entregador", () => {
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Apresentar acerto" }));
+    expect(mock.forms).toHaveBeenCalledWith(expect.objectContaining({ scope }));
+    cleanup();
+    mock.data.record = { presented: { fact: { at: 2 } } };
+    view();
+    expect(
+      screen
+        .getByRole("button", { name: "Aguardando caixa" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Conferir acerto da entrega" }),
+    ).toBeNull();
+  });
+  it.each(["gerente", "proprietaria", "proprietario", "caixa"])(
+    "usa somente o acesso existente de caixa para %s",
+    (role) => {
+      mock.role = role;
+      mock.data.record = { presented: { fact: { at: 2 } } };
+      view();
+      const check = screen.getByRole("button", { name: "Conferir acerto da entrega" });
+      expect(check.className).toContain("#946112");
+      fireEvent.click(check);
+      expect(mock.forms).toHaveBeenCalledWith(
+        expect.objectContaining({ scope: { ...scope, mode: "caixa" } }),
+      );
+    },
+  );
+  it("mantém impedimentos, volta pendente e conclusão distintos", () => {
+    mock.data.storeReturn = null;
+    view();
+    expect(
+      screen
+        .getByRole("button", { name: "Aguardando volta à loja" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    cleanup();
+    mock.data.storeReturn = { at: 1 };
+    mock.data.dispatchIssue = "Revisar";
+    view();
+    expect(
+      screen
+        .getByRole("button", { name: "Apresentar acerto" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    cleanup();
+    mock.data.completion = { completed: true };
+    view();
+    const completed = screen.getByRole("button", { name: "Concluído" });
+    expect(completed.className).toContain("dark:!bg-[#67d594]");
+    expect(completed.hasAttribute("disabled")).toBe(true);
+  });
+  it("DEC591 usa o formulário canônico com a versão da entrega na cobrança em rota", () => {
+    mock.data.balanceCents = 1700;
+    render(<DeliveryFinanceAction scope={scope} order={order} deliveryVersion={3} />);
+    fireEvent.click(screen.getByRole("button", { name: "Registrar pagamento e entrega" }));
+    expect(mock.forms).toHaveBeenCalledWith(expect.objectContaining({
+      deliveryVersion: 3,
+      scope: expect.objectContaining({ mode: "delivery" }),
+    }));
+  });
+  it("mantém devolução pendente no caixa quando houver excedente", () => {
+    mock.data.balanceCents = -500;
+    view();
+    expect(
+      screen
+        .getByRole("button", { name: "Devolução pendente" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+  it("DEC601 mostra as escolhas por maquineta e libera o acerto de um aparelho mantido", () => {
+    const sipag = { id: "sipag" as never, name: "Sipag" };
+    const extra = { id: "extra" as never, name: "Extra" };
+    const assignedTo = "courier" as never;
+    const linked = [{ key: "pdv:fixture", number: "000004" }, { key: "pdv:second", number: "000005" }];
+    mock.outing = { courier: "Entregador", equipment: [
+      { ...sipag, status: "ready", canChoose: true, canKeep: true, orders: linked },
+      { ...extra, status: "pending", canUndo: true, orders: [{ key: "pdv:other", number: "000006" }] },
+    ] };
+    const renderAction = () => (
+      <DeliveryFinanceAction
+        scope={scope}
+        order={order}
+        returnedDispatch={{ assignedTo, equipment: [sipag, extra] }}
+        settlementEquipment={[sipag, extra]}
+      />
+    );
+    const { rerender } = render(renderAction());
+    expect(screen.getByText("2 pedidos")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Devolver Sipag" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Manter Sipag" })).toBeTruthy();
+    expect(screen.queryByText(/Com o entregador/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apresentar acerto" })).toBeNull();
+
+    mock.outing = { courier: "Entregador", equipment: [
+      { ...sipag, status: "kept", canChoose: true, orders: linked },
+      { ...extra, status: "pending", canUndo: true, orders: [{ key: "pdv:other", number: "000006" }] },
+    ] };
+    rerender(renderAction());
+    const kept = within(screen.getByRole("region", { name: "Sipag" }));
+    expect(kept.getByText("Mantida para próximas saídas")).toBeTruthy();
+    expect(kept.getByRole("button", { name: "Pedir devolução de Sipag" })).toBeTruthy();
+    expect(kept.queryByRole("button", { name: "Devolver Sipag" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Apresentar acerto" })).toBeTruthy();
+  });
+
+  it("DEC601 mantém a maquineta na ficha do Caixa nos estados sem botões", () => {
+    mock.role = "caixa";
+    const sipag = { id: "sipag" as never, name: "Sipag" };
+    const setTerminal = (status: "ready" | "pending" | "returned") => {
+      mock.outing = { courier: "Entregador 01", equipment: [{
+        ...sipag, status, version: 1, canConfirm: status === "pending",
+        orders: [{ key: "pdv:fixture", number: "000004" }],
+      }] };
+    };
+    const card = () => (
+      <OrderSummaryCard title="Pedido 000004" protocol="000004" operational counterSheet
+        deliveryFocus revealDetails totalCents={2700}
+        facts={{
+          itemSummary: "Pedido", basketNumbers: [],
+          deliveryPayment: {
+            totalCents: 2700, receivedCents: 2700, balanceCents: 0, status: "paid",
+            received: [{ method: "credit", amountCents: 2700 }], remaining: [],
+            tenderCents: null, changeCents: null, exactCash: false,
+          },
+        }}
+        settlement={{
+          footerContent: <DeliveryFinanceAction scope={scope} order={order} settlementEquipment={[sipag]} />,
+        }}
+      />
+    );
+    setTerminal("ready");
+    const { rerender } = render(card());
+    const equipment = screen.getByRole("region", { name: "Maquinetas da saída" });
+    expect(within(equipment).getByText("Sipag")).toBeTruthy();
+    expect(within(equipment).getByText("1 pedido")).toBeTruthy();
+    expect(within(equipment).getByText("Pedido 000004")).toBeTruthy();
+    expect(within(equipment).queryByRole("button")).toBeNull();
+    expect(equipment.closest("[data-order-card-action-row]")).toBeNull();
+    const finance = screen.getByText("Pago").closest("[data-order-card-delivery-finance]");
+    expect(finance).toBeTruthy();
+    expect(finance!.compareDocumentPosition(equipment) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Aguardando a decisão do entregador sobre a maquineta.")).toBeTruthy();
+
+    setTerminal("pending");
+    rerender(card());
+    fireEvent.click(screen.getByRole("button", { name: "Conferir recebimento" }));
+    expect(within(screen.getByRole("dialog", { name: "Devolução de maquineta" }))
+      .getByRole("button", { name: "Confirmar recebimento" })).toBeTruthy();
+
+    setTerminal("returned");
+    rerender(card());
+    expect(screen.getByText("Recebimento confirmado pelo Caixa")).toBeTruthy();
+    expect(screen.getByText("Acerto disponível para o entregador apresentar.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Apresentar acerto" })).toBeNull();
+
+    mock.data.record = { presented: { fact: { at: 2 } } };
+    rerender(card());
+    expect(screen.getByRole("button", { name: "Conferir acerto da entrega" })).toBeTruthy();
+  });
+
+  it.each(["caixa", "delivery"])("DEC601 mostra no menu mobile as correções autorizadas para %s", (role) => {
+    mock.role = role;
+    const terminal = { id: "sipag", name: "Sipag", status: "returned", canCorrect: role === "caixa",
+      orders: [{ key: "pdv:fixture", number: "000004" }], history: [] };
+    mock.outing = { courier: "Entregador 01", equipment: [terminal] };
+    mock.data.totalCents = 2700;
+    mock.data.record = { version: 1, receipt: { amountCents: 2700, method: "credit", fact: { at: 2 } } };
+    render(
+      <OperatorContext.Provider value={{
+        credential: scope.credential, ready: true,
+        operator: { operatorId: "001", name: "Operador", role, units: ["matriz"] },
+        login: vi.fn(), logout: async () => {},
+      }}>
+        <OrderActionsMenu scope={scope} order={order} deliverySettlement
+          deliveryDetails={{ info: null, payment: null }} />
+      </OperatorContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    const menu = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
+    expect(menu.getByRole("button", { name: "Histórico da saída" })).toBeTruthy();
+    if (role === "caixa") {
+      expect(menu.getByRole("button", { name: "Corrigir pagamento" })).toBeTruthy();
+      fireEvent.click(menu.getByRole("button", { name: "Corrigir devolução" }));
+      const correction = within(screen.getByRole("dialog", { name: "Corrigir devolução" }));
+      expect(correction.getByLabelText("Motivo da correção")).toBeTruthy();
+      fireEvent.click(correction.getByRole("button", { name: "Fechar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+      fireEvent.click(within(screen.getByRole("dialog", { name: "Detalhes do pedido" }))
+        .getByRole("button", { name: "Corrigir pagamento" }));
+      expect(within(screen.getByRole("dialog", { name: "Corrigir pagamento" }))
+        .getByRole("button", { name: "Ajustar registro" })).toBeTruthy();
+    } else {
+      expect(menu.queryByRole("button", { name: "Corrigir pagamento" })).toBeNull();
+      expect(menu.queryByRole("button", { name: "Corrigir devolução" })).toBeNull();
+      fireEvent.click(menu.getByRole("button", { name: "Histórico da saída" }));
+      expect(screen.getByRole("dialog", { name: "Histórico da saída" })).toBeTruthy();
+    }
+  });
+});

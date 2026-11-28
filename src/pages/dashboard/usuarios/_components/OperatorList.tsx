@@ -1,3 +1,4 @@
+import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
@@ -8,8 +9,14 @@ import OperatorFormModal from "./OperatorFormModal.tsx";
 import PinResetModal from "./PinResetModal.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import type { Doc } from "@/convex/_generated/dataModel.d.ts";
+import { isManagerRole, isOwnerRole } from "@/convex/auth/rolePermissions";
+import { DelegationSettings } from "../../_components/OperatorDelegation";
+import { Button } from "@/components/ui/button";
+import { OperationalDialog } from "../../_components/OperationalDialog";
+import { useClientRequests } from "../../../clientes/clientRequests";
+import { contextualActionLabels, listContextualExtras, setContextualExtra } from "../../../operations/ContextualResolution";
 
-type Operator = Doc<"operators">;
+type Operator = Omit<Doc<"operators">, "pinHash" | "authVersion">;
 
 type Props = {
   sessionOperatorId: string;
@@ -18,13 +25,86 @@ type Props = {
 
 type Filter = "all" | "active" | "inactive";
 
+function OperatorExtraAccess({
+  credential,
+  unit,
+  target,
+  onClose,
+}: {
+  credential: string;
+  unit: string;
+  target: Operator;
+  onClose: () => void;
+}) {
+  const args = { credential, unit, operatorId: target._id };
+  const access = useQuery(api.operations.terminals.extraAccess, unit === "matriz" ? args : "skip");
+  const extras = useQuery(listContextualExtras, args);
+  const http = useClientRequests();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <OperationalDialog open title="Autorizações extras" subtitle={target.name} onClose={onClose} busy={busy}>
+      <section className="space-y-2">
+        <h3 className="font-semibold">Acesso básico</h3>
+        <p>Herdado dos setores atribuídos ao colaborador nesta unidade.</p>
+      </section>
+      <section className="space-y-2">
+        <h3 className="font-semibold">Extras · {unit === "matriz" ? "Matriz" : unit}</h3>
+        {access ? (
+          <label className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" checked={access.enabled} disabled={busy}
+              onChange={async event => {
+                setBusy(true);
+                setError(false);
+                try {
+                  await http.mutation(api.operations.terminals.setExtraAccess, {
+                    ...args, enabled: event.target.checked,
+                  });
+                } catch {
+                  setError(true);
+                } finally {
+                  setBusy(false);
+                }
+              }} />
+            Vincular maquineta ao entregador do pedido
+          </label>
+        ) : unit === "matriz" && <p role="status">Carregando acesso de maquineta…</p>}
+        {Array.isArray(extras) && extras.map(({ action, enabled }) => (
+          <label key={action} className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" checked={enabled} disabled={busy}
+              onChange={async event => {
+                setBusy(true);
+                setError(false);
+                try {
+                  await http.mutation(setContextualExtra, { ...args, action, enabled: event.target.checked });
+                } catch {
+                  setError(true);
+                } finally {
+                  setBusy(false);
+                }
+              }} />
+            {contextualActionLabels[action]}
+          </label>
+        ))}
+        {error && <p role="alert">Não foi possível atualizar a autorização.</p>}
+      </section>
+    </OperationalDialog>
+  );
+}
+
 export default function OperatorList({ sessionOperatorId, unit }: Props) {
-  const operators = useQuery(api.operators.manage.listOperatorsByUnit, { unit }) as Operator[] | undefined;
+  const { credential, operator } = useOperatorAccess();
+  const operators = useQuery(
+    api.operators.manage.listOperatorsByUnit,
+    credential ? { unit, credential } : "skip",
+  );
 
   const [filter, setFilter] = useState<Filter>("active");
   const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<Operator | null>(null);
   const [pinTarget, setPinTarget] = useState<Operator | null>(null);
+  const [extraTarget, setExtraTarget] = useState<Operator | null>(null);
+  const [delegationTarget, setDelegationTarget] = useState<Operator | null>(null);
 
   const filtered = (operators ?? []).filter((op) => {
     if (filter === "active") return op.active;
@@ -76,7 +156,9 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
             <Users className="w-6 h-6 text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground mb-1">
-            {filter === "inactive" ? "Nenhum operador inativo" : "Nenhum operador cadastrado"}
+            {filter === "inactive"
+              ? "Nenhum operador inativo"
+              : "Nenhum operador cadastrado"}
           </p>
           <p className="text-xs text-muted-foreground">
             {filter === "active" || filter === "all"
@@ -91,7 +173,11 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
               key={op._id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, delay: i * 0.04, ease: "easeOut" as const }}
+              transition={{
+                duration: 0.18,
+                delay: i * 0.04,
+                ease: "easeOut" as const,
+              }}
             >
               <OperatorRow
                 operator={op}
@@ -100,12 +186,42 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
                 onEdit={setEditTarget}
                 onResetPin={setPinTarget}
               />
+              {credential && isOwnerRole(operator?.role) && op.active && op.role === "gerente" && (
+                <Button type="button" variant="outline" className="mt-2 min-h-11"
+                  aria-label={`Atuar em nome de colaboradores · ${op.name}`}
+                  onClick={() => setDelegationTarget(op)}>
+                  Atuar em nome de colaboradores
+                </Button>
+              )}
+              {credential && isManagerRole(operator?.role) &&
+                op.active && op.operatorId !== sessionOperatorId && !isManagerRole(op.role) && (
+                  <Button type="button" variant="outline" className="mt-2 min-h-11"
+                    aria-label={`Autorizações extras de ${op.name}`}
+                    onClick={() => setExtraTarget(op)}>
+                    Autorizações extras
+                  </Button>
+                )}
             </motion.div>
           ))}
         </div>
       )}
 
       {/* Modais */}
+      {delegationTarget && credential && (
+        <DelegationSettings key={`${unit}:${delegationTarget._id}`}
+          scope={{ credential, unit }} manager={delegationTarget._id}
+          managerUnits={delegationTarget.units}
+          name={delegationTarget.name} onClose={() => setDelegationTarget(null)} />
+      )}
+      {extraTarget && credential && (
+        <OperatorExtraAccess
+          key={`${unit}:${extraTarget._id}`}
+          credential={credential}
+          unit={unit}
+          target={extraTarget}
+          onClose={() => setExtraTarget(null)}
+        />
+      )}
       <OperatorFormModal
         open={showCreate}
         onClose={() => setShowCreate(false)}

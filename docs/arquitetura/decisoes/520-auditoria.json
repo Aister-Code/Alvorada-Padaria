@@ -1,0 +1,137 @@
+{
+  "task": "cabecalho-inclusao-520",
+  "at": "2026-10-31T22:31:00.229Z",
+  "decision_ids": [
+    "DEC-CATALOGO-520",
+    "DEC-CATALOGO-519",
+    "DEC-CATALOGO-503",
+    "DEC-CATALOGO-350",
+    "DEC-CATALOGO-341"
+  ],
+  "baseline": "ff2ab553681c927f8526fd4b841cda23a1564d5f948871bae7e0728cc1acfe43",
+  "contractSha": "e8eb700789a5c90757682cd632bee177e1d823e9a32385eaaab5326844a62807",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "2066b94ee47958a06433af6c23f14ba3c4dab5ff3f40b466c40caed1dd93ed62",
+      "after": "e8eb700789a5c90757682cd632bee177e1d823e9a32385eaaab5326844a62807"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "a870378737563ae9b2c91f3c7be2c84ee582181aa8042bd11b52406c013dce77",
+      "after": "eeac49f34fd03b880d7e7c31c8f1c9ca5aebdccf176460e503ab79f7d419be4b"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-520-fonte.md",
+      "before": null,
+      "after": "575e697f7a14fb80799cd58b311477dcb0a4f76799ca09ce2a75982cb280cd52"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/520-elegiveis.md",
+      "before": null,
+      "after": "0cc071f61e1359af6c97ea21c313079ae2f530b9d3a7aa7162531f2068d98745"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/520-validacao.md",
+      "before": null,
+      "after": "b1f1ccc29548787918a6b95e72fd529bb5d141476a3dd6102fb3e191a0524cf2"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalCatalogLayer.tsx",
+      "before": "23226d9a213856135facf75b515ba17bd2688a8f2c8bb5f470fa53c3f133e2f4",
+      "after": "7345dcb153658b350004b3dbcec71427ad4529c00721e8f12bb644e944272c50"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalCatalogLayer.test.tsx",
+      "before": "4da1d2b19d3ebdd99b270457ede1c492e7eb6743d1b5ab36a2aa5a94c6ffa45b",
+      "after": "b62906d4d359710191114526081798f31c06ec8c0561ee44291f0de77bce4802"
+    }
+  ],
+  "validation": {
+    "total": 151,
+    "passed": 151,
+    "suites": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalCatalogLayer.test.tsx",
+        "pass": true,
+        "tests": 10
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderConfiguredItemEditor.test.tsx",
+        "pass": true,
+        "tests": 11
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/dashboard/_components/DashboardHelpPanel.test.tsx",
+        "pass": true,
+        "tests": 14
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/encomendas/EncomendaForm.test.tsx",
+        "pass": true,
+        "tests": 1
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/CounterOrderPayment.test.tsx",
+        "pass": true,
+        "tests": 24
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChanges.test.tsx",
+        "pass": true,
+        "tests": 91
+      }
+    ],
+    "checks": {
+      "files": [
+        "src/pages/catalog/_components/OperationalCatalogLayer.tsx",
+        "src/pages/catalog/_components/OperationalCatalogLayer.test.tsx"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "src/pages/catalog/_components/OperationalCatalogLayer.tsx"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "lan": {
+      "at": "2026-10-31T22:29:57.047Z",
+      "url": "https://padaria.local:5173/?v=520",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=520",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalCatalogLayer.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "screenshots": [
+      "desktop-no-notice.png",
+      "mobile-balcao-day.png",
+      "mobile-encomenda-night-large.png",
+      "mobile-final.png",
+      "mobile-mesas-night-large.png",
+      "mobile-pizza-nested.png",
+      "mobile-product-nested.png"
+    ],
+    "commercialMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-cabecalho-inclusao-520/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

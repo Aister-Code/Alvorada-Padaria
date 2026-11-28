@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<div id="compact-draft-preview" class="viz-dotted-background">
+  <article class="erp-order is-draft" aria-label="Rascunho com cabeçalho compacto">
+    <header>
+      <h2>Aister</h2>
+      <div class="erp-meta"><span>#000025</span><span class="erp-divider" aria-hidden="true"></span><time>10:51</time></div>
+    </header>
+    <div class="erp-order-actions"><button type="button" aria-label="Cancelar pedido" disabled><i data-lucide="circle-x" aria-hidden="true"></i></button></div>
+    <div class="erp-price-box">
+      <span class="erp-status">Rascunho</span>
+      <strong>R$ 0,00</strong>
+      <button class="erp-expand cursor-interaction" type="button" aria-expanded="false" aria-controls="compact-draft-details" aria-label="Expandir pedido #000025"><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+    </div>
+    <div id="compact-draft-details" class="erp-details" hidden><span>Pedido #000025 · 0 itens</span><span>Consumo no local · Rascunho</span></div>
+  </article>
+</div>
+<style>
+#compact-draft-preview{display:flex;justify-content:center;padding:58px 16px 24px;color-scheme:light dark}
+#compact-draft-preview .erp-order{box-sizing:border-box;width:220px;max-width:100%;padding:12px;background:light-dark(#fff,#25251d);color:light-dark(#171b12,#f7eadf);border:1.5px solid light-dark(#dedfd6,#535548);border-radius:14px;font-family:Poppins,sans-serif}
+#compact-draft-preview .erp-order.is-draft{border-color:light-dark(#bd8a3f,#cda05a)}
+#compact-draft-preview h2{font-size:21px;line-height:1.3;font-weight:700;margin:0 0 5px}
+#compact-draft-preview .erp-meta{display:flex;align-items:center;white-space:nowrap;font-size:13px;line-height:1.5;font-weight:600;color:light-dark(#474b40,#ddd8cb)}
+#compact-draft-preview .erp-divider{display:block;align-self:center;width:1px;height:13px;background:light-dark(#bfc2b7,#75786a);margin:0 8px;flex:none}
+#compact-draft-preview time{font-weight:500}
+#compact-draft-preview .erp-order-actions{display:flex;justify-content:flex-end;margin:12px 0}
+#compact-draft-preview .erp-order-actions button{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:light-dark(#af0e25,#f293a3);border:0;opacity:1}
+#compact-draft-preview .erp-order-actions svg{width:20px;height:20px}
+#compact-draft-preview .erp-price-box{display:flex;flex-direction:column;align-items:center;background:light-dark(#f8faf1,#303326);border-radius:12px;padding:9px 5px 5px}
+#compact-draft-preview .is-draft .erp-price-box{background:light-dark(#fff7ea,#373022)}
+#compact-draft-preview .erp-status{font-size:14px;line-height:1.5;font-weight:600;color:light-dark(#474b40,#ddd8cb)}
+#compact-draft-preview .is-draft .erp-status{color:light-dark(#85571a,#ebbd78)}
+#compact-draft-preview strong{font-size:25px;line-height:1.4;font-weight:700;margin-bottom:8px}
+#compact-draft-preview .erp-expand{display:grid;place-items:center;width:100%;height:44px;background:light-dark(#e9eddb,#444b31);color:light-dark(#414830,#e1e8c5);border:0;border-radius:10px}
+#compact-draft-preview .erp-expand svg{width:20px;height:20px}
+#compact-draft-preview .erp-expand[aria-expanded="true"] svg{transform:rotate(180deg)}
+#compact-draft-preview .erp-details{padding-top:12px;font-size:12px;line-height:1.7;font-weight:500}
+#compact-draft-preview .erp-details span{display:block}
+#compact-draft-preview [hidden]{display:none!important}
+</style>
+<script>
+(() => {
+const root=document.getElementById('compact-draft-preview');
+const card=root.querySelector('.erp-order');
+const button=root.querySelector('.erp-expand');
+const state={highlight:true,expanded:false};
+function restore(snapshot){const saved=snapshot?.privateContent;if(saved){if(typeof saved.highlight==='boolean')state.highlight=saved.highlight;if(typeof saved.expanded==='boolean')state.expanded=saved.expanded;}}
+function render(){card.classList.toggle('is-draft',state.highlight);root.querySelector('.erp-status').textContent=state.highlight?'Rascunho':'0 itens';root.querySelector('.erp-details').hidden=!state.expanded;button.setAttribute('aria-expanded',String(state.expanded));button.setAttribute('aria-label',`${state.expanded?'Recolher':'Expandir'} pedido #000025`);}
+function save(){window.openai?.setWidgetState({modelContent:{proposta:'rascunho-no-preco-divisoria-vertical',destaque:state.highlight},privateContent:{...state}})?.catch(()=>{});}
+restore(window.openai?.widgetState);render();
+button.addEventListener('click',()=>{state.expanded=!state.expanded;render();save();});
+window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState);render();});
+if(globalThis.Tweak){const tweak=new Tweak({container:card,onChange:()=>{render();save();}});tweak.addToggle(state,'highlight',{label:'Destaque de rascunho'});}
+})();
+</script>

@@ -1,0 +1,113 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-480",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-479"
+  ],
+  "implementation": "Fichas retidas recebem resumo reativo autorizado; expansão, página, posição e contadores nativos preservados",
+  "consumers": [
+    "Balcão e filas de Mesas",
+    "Preparo presencial",
+    "Preparo do cardápio",
+    "Acompanhamento operacional do cardápio",
+    "WhatsApp por setor",
+    "Conferência pela fila",
+    "Entregas e Expedição"
+  ],
+  "preserved": [
+    "Acompanhamento público",
+    "Caixa e Financeiro",
+    "Conta e comanda de Mesa",
+    "Lista própria de Encomendas",
+    "Regras, permissões e histórico",
+    "Layout aprovado dia e noite"
+  ],
+  "tests": {
+    "focused": 20,
+    "report": "verified-tests.json",
+    "failed": 0,
+    "files": 13,
+    "passed": 392
+  },
+  "staticChecks": [
+    {
+      "name": "prettier",
+      "code": 0,
+      "seconds": 5.117
+    },
+    {
+      "name": "tsc",
+      "code": 0,
+      "seconds": 78.549
+    },
+    {
+      "name": "eslint",
+      "code": 0,
+      "seconds": 34.173
+    }
+  ],
+  "desktop": {
+    "oldTotal": 6000,
+    "realOrderWrites": 0,
+    "order": "000024",
+    "width": 1280,
+    "items": 2,
+    "currentTotal": 6900,
+    "openAfter": 3,
+    "height": 900,
+    "preparingAfter": 1,
+    "openBefore": 4,
+    "horizontalOverflow": false,
+    "preview": "https://padaria.local:5205/.codex/qa/480-desk.html?theme=day&scale=normal",
+    "facts": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-atual-480/desktop-current.json",
+    "preparingBefore": 0,
+    "stage": "Em produção",
+    "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-atual-480/desktop-corrected.png"
+  },
+  "runtime": {
+    "reads": [
+      {
+        "path": "venda/presencial:selectedSummary",
+        "registered": true,
+        "noOrderRead": true
+      },
+      {
+        "path": "catalog/operationalOverview:selectedSummary",
+        "registered": true,
+        "noOrderRead": true
+      }
+    ],
+    "codegen": false,
+    "shortcut": [
+      {
+        "path": "/",
+        "status": 200,
+        "newRead": false,
+        "newHelper": false
+      },
+      {
+        "path": "/src/pages/presencial/page.tsx",
+        "status": 200,
+        "newRead": true,
+        "newHelper": true
+      },
+      {
+        "path": "/src/pages/operations/retainedQueueRows.ts",
+        "status": 200,
+        "newRead": false,
+        "newHelper": true
+      }
+    ],
+    "backend": "local existente em 3210",
+    "envPreservedBytes": true
+  },
+  "guard": {
+    "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-atual-480/guard-all.log",
+    "command": "npm run guard:all"
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

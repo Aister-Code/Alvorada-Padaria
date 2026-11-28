@@ -1,0 +1,134 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-524"
+  ],
+  "at": "2026-11-01T02:26:47.746Z",
+  "branch": "feature/m005-caixa",
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "baseline_sha256": "d4ac859e8992e4999a147f7230e5fd75db719954fbf2b0fcb6d77e2079e687b2",
+  "original_baseline_sha256": "63f1d3765094c43061f529d839cdf723118e88bc85347279096ec34cdb99b7ae",
+  "menu_amendment": "Preserved all entry hashes, HEAD and capture time. Only OrderActionsMenu.tsx was added to scope.",
+  "evidence_root": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-impressao-caixa-524/",
+  "validation": {
+    "node_tests": 24,
+    "feature_vitest_tests": 76,
+    "regression_vitest_tests": 367,
+    "menu_rechecks": 74,
+    "unique_checks": 467,
+    "scoped_type_diagnostics": 0,
+    "preexisting_other_diagnostics": 23,
+    "eslint": "passed",
+    "powershell": "3 parsed; C# compiled with Windows PowerShell 5.1; no Print call",
+    "guard_all": "passed; final check repeated after documentation",
+    "local_backend": "dry-run and deployment succeeded at 127.0.0.1:3210; no codegen, order or payment mutations",
+    "lan": {
+      "at": "2026-11-01T02:25:18.560Z",
+      "url": "https://padaria.local:5173/?v=524-impressao",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=524-impressao",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/AttendancePrintControl.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/CashPrintStationPanel.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PaymentPrintOffer.ts",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PurchaseReceiptButton.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/ProductionPrintControl.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "No hardware connected, paired or printed",
+    "Driver, interface, paper, margins and cutter pending physical commissioning",
+    "No fiscal or card-acquirer document emission"
+  ],
+  "package": {
+    "name": "Alvorada-Elgin-i9-DEC524.zip",
+    "sha256": "b4807ad960485b3a3d5ce417ae7fa9402320267a96f84763aa6e3297df5cc93a"
+  },
+  "no_git_mutation": true,
+  "files_sha256": {
+    ".codex/current-task.yaml": "293b3860664aa47ee160f16c0a8686a55455c0df1c3a0f0cb1a9e58050ba6f7a",
+    ".codex/worktree-baseline.json": "c4f47bd602e0db779b226fef71fddf059e3fdef62f713df040192a17c6582f1d",
+    ".codex/qa/524-preview.html": "ee4c1c8adba23236a0cab22274bf05972edbc2cef1fe32b37a0bbbb9cc6d8e96",
+    ".codex/qa/524-preview.tsx": "d69f685519966f8175390c26c139762181092dc22b884262fdc95bdfc0024078",
+    ".codex/qa/524-session.ts": "316d3512e81356b38a8fdde1f08f63fbbf6300b3811d50fa1a34f377490c28c3",
+    "docs/arquitetura/decisoes/pizza.yaml": "5c98480318d5710d90580892aa1907719244e1db73e4e7d35b9f47c1be29d196",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-524-fonte.md": "b630284c0fc475cfca4e040405a22251a03511870511871c31969d7bf2100d35",
+    "docs/arquitetura/decisoes/524-elegiveis.md": "8b24b593f0faabc6b64a52aa6519a99b56492e29f56ab4a73a4c4bba13fdbf09",
+    "docs/arquitetura/decisoes/524-validacao.md": "8f67fc0fc90e2a745330618a82ad86430baefd38a4b2cbd70fcee29f7ba09714",
+    "convex/schema.ts": "1c305f5966ce18159669cec9157575f5f1deed68ffe0baffb46ed288ef5c5cf1",
+    "convex/operations/attendancePrintContracts.ts": "65ac629c50f78bae659db51f109703778bd7457b7f31d6f13e37cfa58390612e",
+    "convex/operations/attendancePrintHelpers.ts": "5a6006570e8922966ef6e4fa29ceb2bd12e30ea4c81935e8f7f55fc29f3b686b",
+    "convex/operations/attendancePrints.ts": "c21b4536344dba39e10136e8d07edf16b86b84cdd595590fe1c26332471080e0",
+    "convex/operations/attendancePrints.test.ts": "8c49d6245807a09be2dba86caeff4d1c049a8a9192828a0a688fb0c09c06a154",
+    "convex/operations/printQueue.ts": "17fc67c96f9862f6a494e7e311efd168c663ee6a7b34f72c8e1a629b7de7925d",
+    "convex/operations/printStations.ts": "b76933c15f5550b57fb6b01733c88dea79836fb5fd791ee223d3bb1aa81d26ee",
+    "src/pages/operations/attendancePrintReferences.ts": "545a118916988d6fc8b5a137f08047ecbc6fb50a74f53f6f8fc3b1263ec6c1fa",
+    "src/pages/operations/attendancePrintPresentation.ts": "012193b8781013c82cf7ffe1a6a2685f2e2b3c6e74a5e5ef737301ad2cc0646f",
+    "src/pages/operations/attendancePrintPresentation.test.ts": "b85d857ad9ea1e17e057a84bdabadc392b1a58691395386f897537bbeef6e31c",
+    "src/pages/operations/AttendancePrintControl.tsx": "5b59993fb4e19b924d6dde73bf36508239284e0f785e3731687daa701faf43ff",
+    "src/pages/operations/AttendancePrintControl.test.tsx": "6bc4afff418e79857cab3c450f5227a8065040d3983207fa98324afd38e6977b",
+    "src/pages/operations/AttendancePrintHistory.tsx": "a0335a58bb523c2024d86a0eb0617d0469009f79f4659e156a15f9ea1b9a1376",
+    "src/pages/operations/AttendancePrintHistory.test.tsx": "3cfa8e90e591e603015473b423aec21584f6cf9354e85072f3300a1be3f22084",
+    "src/pages/operations/CashPrintStationPanel.tsx": "9098ea8ba826d90c33d10abb4a1dceb2d4f2fe0e3a41ba8bc396e85ee0ff7f0e",
+    "src/pages/operations/CashPrintStationPanel.test.tsx": "f6b2fe6c0491395c86a92695604dd59e3c6785399e423c1dafd0362f0a38ba7f",
+    "src/pages/operations/BusinessProfilePanel.tsx": "8c818f0e554c86271e3030cd998fc8f0954a3055d2ecbdba96315624278085d0",
+    "src/pages/operations/BusinessProfilePanel.test.tsx": "f90610abd4ad7630d520425c18f89e51606d2c97de82fc13549b0d3d3d9f82ca",
+    "src/pages/operations/ProductionPrintControl.tsx": "926ce352f63536a70e7d7a5b761c0f4013b5f4e24d89e9241097d4a567d3e3ad",
+    "src/pages/operations/ProductionPrintHistory.tsx": "dcae658bc0d189a3847674175417f99075aec46b4f8b4f9717e7c0a3ab400e0f",
+    "src/pages/operations/PaymentControl.tsx": "7d5b3bdb20303d7d026f1ed4101f9249733416d219fe327ac2aee33b2b20d15a",
+    "src/pages/operations/PurchaseReceiptButton.tsx": "11b0e8c4840a0dd0f5272b0cd0913fdae499aea9e79af9e55a06a1bfae139701",
+    "src/pages/operations/PaymentPrintOffer.ts": "32650ee2c7620cba0eac9bdd640c6cf9955c71e093f10b4eba3d885801cc283a",
+    "src/pages/operations/PaymentPrintOffer.test.ts": "285552f897501577700ea2992cb439c7ccb0ce4554cd09171b2de55ce0be3962",
+    "src/components/providers/catalogOperationFeedback.tsx": "fed91f88e6b85a95d8cfefb80706530c1446017cae7ce9b96267eb0de1ac6f32",
+    "src/components/providers/catalogOperationFeedback.test.tsx": "1500bccd89ae78e5bbf545a2d6bccafc4a08d9248a17f9e9dcd2773c9e148953",
+    "src/pages/catalog/_components/CheckoutSaveFeedback.tsx": "a8ddb17772db557a3983210506a79e5ef7b246b6d0013b1570c5eeaa64bf3cdc",
+    "src/pages/catalog/_components/CheckoutSaveFeedback.test.tsx": "6ed880900dd064b571c4a422a9681b6671c87e2481127f5e95ffc049415bd490",
+    "src/pages/presencial/page.tsx": "7ea67933141925e217a4f597b5a49abbab523991fb8ea58ee418fc31563bc52b",
+    "src/pages/presencial/TablesPanel.tsx": "e3cb131a92d2f10d770762b47a90426d410e98924d2637986b7a324b883b83e7",
+    "src/pages/encomendas/page.tsx": "9f2295ebb33d7f77bd3c58d27d04c27895d329753361fcec71a83aa5088f91a5",
+    "src/pages/catalog/_components/OrderTracking.tsx": "987535ddda4c3f0cffa05130818d628e34c57063c151571150a6c932a7c0da59",
+    "src/pages/operations/DispatchPanel.tsx": "0fc84b41f03d286a9b82b850cfed145848f7537c2dbf8bd442668d252185b6c9",
+    "src/pages/operations/FinanceQueue.tsx": "4a462e9f0e23277a3f8fedacc1e41e51239179c4a128b26b26b1af95c5b6598e",
+    "src/pages/operations/OrderConferenceBoard.tsx": "d9a5e435c54d0974121a5de2e8ed8a93e80ddb29408b3b4d40563174e0477a69",
+    "src/pages/caixa/page.tsx": "694a813697a411c51702481ee069caebedb9b2b08fce23ea97407530f2a0ef93",
+    "scripts/printing/cashier-agent.mjs": "1732c6725b3c7143976d8d68d6ccc2ebc8c8488102f640911a773bc4693b6c36",
+    "scripts/printing/cashier-agent.test.mjs": "6f9ab777289171b2f63fbbc104f62a14b955f7668808c7b29bae23a7e81bf408",
+    "scripts/printing/thermal-layout.mjs": "b8c28179aaf0e2366f9071a7439af4e213c3e688329c3d7fdf0d0e7bbe1183d0",
+    "scripts/printing/thermal-layout.test.mjs": "7ec98a2e2acab8641c3f6f99b1383c607dcefd5159b234f017da0bc36221e6d9",
+    "scripts/printing/print-windows.ps1": "c245361fb32f64bd6bf1f679985dce35fdcca567fa1afff53182d4de5670b918",
+    "scripts/printing/install-cashier.ps1": "2b3689d1026b8fe87e3b3f958a27fbc2dd3d5099fb77e0117e93c0fa6861735a",
+    "scripts/printing/uninstall-cashier.ps1": "9392621c2936f84c512c779c7ef3a45f3d1c4c465238574933e436b1200349b9",
+    "scripts/printing/README.md": "a102147398709f51d96a27dbd491efb36ae51ded43d343c4ab1a14cdb8a693bf",
+    "src/pages/operations/OrderActionsMenu.tsx": "9bd543180366bde5dd93a496706427b84596d4f9b56b0aed51ba3c7b65d6ae99"
+  }
+}

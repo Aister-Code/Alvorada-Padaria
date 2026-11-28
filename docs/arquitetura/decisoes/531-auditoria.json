@@ -1,0 +1,320 @@
+{
+  "decision": "DEC-CATALOGO-531",
+  "at": "2026-11-02T00:48:53.098Z",
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "branch": "feature/m005-caixa",
+  "originalEntriesPreserved": true,
+  "originalEntryCount": 2579,
+  "originalEntriesSha256": "6df81c50d08d3845e4c7ac21e754bffe12331061baedff716de1d0073977c8d8",
+  "changedFiles": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "84c3bd3b98936181e6eb24b6e6164350103b3dabfccdef46c9c7d42d20f63f4e"
+    },
+    {
+      "path": ".codex/qa/531-preview.html",
+      "sha256": "8fda8508b865fd38ae53482a9a0e0e81f9975926cb0bb583d763fd96e3513f0d"
+    },
+    {
+      "path": ".codex/qa/531-preview.tsx",
+      "sha256": "37a73dae40d86a3f021f0caf1a5162e57f73b93537d77906294bf855ca725762"
+    },
+    {
+      "path": ".codex/qa/531-session.ts",
+      "sha256": "31f676d62cae89b5ba964e26179fc7cea1aa3cf87ff505f4160cb363405f4f6e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-531-fonte.md",
+      "sha256": "af7506d04d0f0ee0540ea8664b2fc42ab834945b13656ec25600e6736d9d47c8"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/531-elegiveis.md",
+      "sha256": "97a4ac680570d6e331356b1ef1837d75af29e684c558bea3c00bc22d5ddfe0d6"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/531-validacao.md",
+      "sha256": "6bdb6cdb87139d089a913f63c502db2f7781839de71d38800cdb41bc071f808f"
+    },
+    {
+      "path": "convex/schema.ts",
+      "sha256": "775b2e92cd55e8f7fba0f37327b92f2d7bd0fe52fed801821b58d2a2bf4588a1"
+    },
+    {
+      "path": "convex/operations/paperPreparation.ts",
+      "sha256": "e688a69dbec9d73336abf620e6938eeb12f7b4ec22b0eed4b864bbf80298123c"
+    },
+    {
+      "path": "convex/operations/paperPreparation.test.ts",
+      "sha256": "b78e6f171daea1a573eb6eacd912eda9d1cea3132f64a1e441a4086bee6a52f0"
+    },
+    {
+      "path": "convex/operations/paperPreparationModel.ts",
+      "sha256": "bbcf1d3d49f5fa4d83d449ce69413f8b63f757b3caff69bdfc095a14ab3cb850"
+    },
+    {
+      "path": "convex/operations/fulfillment.ts",
+      "sha256": "90c8034ae1c060b4eaaeafd602303d0c076cc1aeb79ac276764736a708048d1d"
+    },
+    {
+      "path": "convex/operations/fulfillment.test.ts",
+      "sha256": "8df81134942107b8dd3dd8d741ae0ecc5ca6d1b37e9f2b6cf8b7fc3a599baa80"
+    },
+    {
+      "path": "convex/operations/dispatch.ts",
+      "sha256": "b5e97cad80b366bb50d7fd35b6a0d824b43473f6f25938f0981ad3e64af84e97"
+    },
+    {
+      "path": "convex/operations/dispatch.test.ts",
+      "sha256": "6164ecefee6464aea52eb8f3fb18e0a385e416cedde267a900f2eba9cc56c890"
+    },
+    {
+      "path": "convex/operations/changes.ts",
+      "sha256": "018c759c1ef1b1acb32fa185d42819dd8eec624b74b362d86f41ffd96fbdd764"
+    },
+    {
+      "path": "convex/operations/changes.test.ts",
+      "sha256": "bd24f04b1c51de2b9b80f45bc7704c44dbb735a449ed3122a5e10a127650ad81"
+    },
+    {
+      "path": "convex/operations/returns.ts",
+      "sha256": "26bf7e1e8b201f9362e46d992d2b57f14f0689cb7b3f04e196d78f847def2b92"
+    },
+    {
+      "path": "convex/operations/preparationReturns.ts",
+      "sha256": "20f0431200b047cac36aebbdf827e2b9717578399ce353f3e56fcf097128ba7a"
+    },
+    {
+      "path": "convex/operations/preparationReturns.test.ts",
+      "sha256": "08f5d557da6f9ac55fe347083d8345faa16f5812a65d75f91bee750a97e91865"
+    },
+    {
+      "path": "convex/operations/productionPrints.ts",
+      "sha256": "c03bae79f903e37c2b69fa2f580ad8d79bd2bde922064d73f2e307049a1556be"
+    },
+    {
+      "path": "convex/operations/productionPrintModel.ts",
+      "sha256": "674d0035eae054f30eb2353a04d0a091a084229a128daf1ac9a0fe78abae6524"
+    },
+    {
+      "path": "convex/operations/orderHistoryPrelude.ts",
+      "sha256": "5d340c9b73f0e534f12839418db980786ec1a31f8759de3dc3d47f6ee75cd721"
+    },
+    {
+      "path": "convex/catalog/attendanceOrders.ts",
+      "sha256": "4bb463f6ef751e3d569884ebad60072355aa594502a0be95ff26beb6c30c3663"
+    },
+    {
+      "path": "convex/catalog/attendanceOrders.test.ts",
+      "sha256": "90fb1d4ac376351b4a8143da86585fb058a0f16a7ff155a4be51bf685345fcfa"
+    },
+    {
+      "path": "convex/catalog/preparation.ts",
+      "sha256": "e620a5927f7fe2e449d1ca2e7c844475e03c3e50c3b06a845b89cf04af3ab764"
+    },
+    {
+      "path": "convex/catalog/preparation.test.ts",
+      "sha256": "51eda0d6a1573b1c68a5cc36b44078fccc0e45750be684c0b4b8e2cf96a9017a"
+    },
+    {
+      "path": "convex/venda/presencialPreparation.ts",
+      "sha256": "5c795ed516b7d871ebb4bb9daa90f2ea21d88c4aea2ba415caf3a1633404585f"
+    },
+    {
+      "path": "convex/encomendas/orders.test.ts",
+      "sha256": "7bf82d8312ddab661547a532c2797a84b7f1e407e8140c9573738f15a6e5d521"
+    },
+    {
+      "path": "src/pages/operations/OrderPreparationControl.tsx",
+      "sha256": "354838da748e9163737d3bffd2a82cec706d4ecd3a46e150a83be350f39c5f75"
+    },
+    {
+      "path": "src/pages/operations/OrderPreparationControl.test.tsx",
+      "sha256": "493d3cf9dc64e48ba40859f431319a840ca9e4f04e4f4931a568e52d4c3cdd83"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.tsx",
+      "sha256": "3930762d1263a5d358ec0560505cc0654fd8d3cfc83a6c573f16a17ab153fe88"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.test.tsx",
+      "sha256": "85f6b61aa18b61f1a4077bf3e2e0ae11fe51cc808519e5c0f16fc4bbcfe9a503"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceBoard.tsx",
+      "sha256": "4d7e0e561e00fbb3b251c5fd1b1112f8c872aa3088a158c8ba7c665607c4e02b"
+    },
+    {
+      "path": "src/pages/operations/DispatchPanel.tsx",
+      "sha256": "f737d404c13d312b94a4d39d0c59b9e1530542d38778891fceb086b82711a09f"
+    },
+    {
+      "path": "src/pages/operations/OperationalTimelines.test.tsx",
+      "sha256": "3da3002cf81c3c5f2e6c42ca8aed4a8473eb5fea581d7847ee43ccc9d3d49563"
+    },
+    {
+      "path": "src/pages/encomendas/page.tsx",
+      "sha256": "045bc4ef0983d2eac2a1f3a381df841517403a3588518d97b5d9829afd28e3f2"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderTracking.tsx",
+      "sha256": "a4c0fb4e8979b84b04e48d966ea160beadcc4a3258134657575ecdc718abd703"
+    },
+    {
+      "path": "src/pages/presencial/page.tsx",
+      "sha256": "f60068431fdecd5a88d250378574a99d84cb1aee702a3236de50108724e83f46"
+    },
+    {
+      "path": "convex/production/contracts.ts",
+      "sha256": "fcb994e25ad612481ccd617635b17f019ac2898b7bed015158dd68556022859a"
+    },
+    {
+      "path": "convex/production/contracts.test.ts",
+      "sha256": "fa01812fcd123abe440386c8fd7a6452199ad28c4b540282c21f80ce6e784084"
+    },
+    {
+      "path": "convex/production/stations.ts",
+      "sha256": "dd35498946fc08ef16bff6a881513ed9fe1fdf6a07b6ddb3d2384f22a99a52a6"
+    },
+    {
+      "path": "convex/production/stations.test.ts",
+      "sha256": "6831d25bf034f2c9b2a15d562d464cf429752a021cd86050a2bc8192e932f861"
+    }
+  ],
+  "validation": {
+    "at": "2026-11-02T00:43:42.945Z",
+    "tests": 441,
+    "suites": 20,
+    "failures": 0,
+    "uiExitClean": true,
+    "reports": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/catalog/attendanceOrders.test.ts",
+        "report": "regressions-corrected.json",
+        "tests": 32,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/catalog/preparation.test.ts",
+        "report": "regressions-corrected.json",
+        "tests": 36,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/encomendas/orders.test.ts",
+        "report": "regressions-final.json",
+        "tests": 17,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/changes.test.ts",
+        "report": "regressions-final.json",
+        "tests": 78,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/dispatch.test.ts",
+        "report": "handoff-regressions.json",
+        "tests": 37,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/dispatchReceipt.test.ts",
+        "report": "regressions-final.json",
+        "tests": 10,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/fulfillment.test.ts",
+        "report": "handoff-regressions.json",
+        "tests": 18,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/preparationReturns.test.ts",
+        "report": "regressions-corrected.json",
+        "tests": 14,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/returns.test.ts",
+        "report": "regressions-corrected.json",
+        "tests": 32,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/venda/presencialPreparation.test.ts",
+        "report": "regressions-final.json",
+        "tests": 11,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/paperPreparation.test.ts",
+        "report": "posts-print-history.json",
+        "tests": 16,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/production/contracts.test.ts",
+        "report": "posts-print-history.json",
+        "tests": 2,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderPreparationControl.test.tsx",
+        "report": "cta-final.json",
+        "tests": 7,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/PaperPreparationChecklist.test.tsx",
+        "report": "cta-final.json",
+        "tests": 8,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/encomendas/page.test.tsx",
+        "report": "ui-regressions.json",
+        "tests": 9,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/operationalTimelines.test.tsx",
+        "report": "ui-regressions.json",
+        "tests": 14,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderConferenceActions.test.tsx",
+        "report": "ui-regressions.json",
+        "tests": 25,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/presencial/page.test.tsx",
+        "report": "ui-regressions.json",
+        "tests": 56,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/productionPrintModel.test.ts",
+        "report": "posts-print-history.json",
+        "tests": 4,
+        "status": "passed"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/production/stations.test.ts",
+        "report": "posts-print-history.json",
+        "tests": 15,
+        "status": "passed"
+      }
+    ]
+  },
+  "teamVerification": "qa-preparo-conferencia-531/team-verification.json",
+  "guards": "qa-preparo-conferencia-531/guards-final.log",
+  "lint": "qa-preparo-conferencia-531/lint.log",
+  "localHTTPS": "qa-preparo-conferencia-531/loopback-health.json",
+  "physicalPrintExecuted": false,
+  "realOrderChangedForTesting": false,
+  "commit": false,
+  "push": false
+}

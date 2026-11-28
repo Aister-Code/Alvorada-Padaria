@@ -1,0 +1,179 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-509",
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-507",
+    "DEC-CATALOGO-506",
+    "DEC-CATALOGO-495"
+  ],
+  "evidence": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-ficha-parcial-509",
+  "approvedVisual": "8abd717839b162ee76b23ebeb7b6e3190b3210f6885f170f8563007c445ed862",
+  "tests": {
+    "passed": 133,
+    "reports": [
+      {
+        "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+        "report": "src_pages_catalog__components_OrderSummaryCard_test_tsx.json",
+        "passed": 90
+      },
+      {
+        "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+        "report": "src_pages_operations_CounterOrderPayment_test_tsx.json",
+        "passed": 24
+      },
+      {
+        "file": "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+        "report": "src_pages_catalog__components_OperationalOrderFacts_test_tsx.json",
+        "passed": 12
+      },
+      {
+        "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+        "report": "src_pages_operations_OperationalAccountPayment_test_tsx.json",
+        "passed": 6
+      },
+      {
+        "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+        "report": "src_pages_operations_OrderCardFinancialSummary_test_tsx.json",
+        "passed": 1
+      }
+    ]
+  },
+  "checks": {
+    "types": 0,
+    "lint": 0,
+    "format": 0,
+    "tests": [
+      "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "src/pages/operations/CounterOrderPayment.test.tsx",
+      "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+      "src/pages/operations/OperationalAccountPayment.test.tsx",
+      "src/pages/operations/OrderCardFinancialSummary.test.tsx"
+    ]
+  },
+  "layoutChecks": {
+    "types": 0,
+    "lint": 0
+  },
+  "baseline": {
+    "preserved": true,
+    "recaptured": false
+  },
+  "measurements": {
+    "counter": {
+      "amountSize": "22px",
+      "beforeHeight": 176,
+      "centersDifference": 0,
+      "countRow": "02 itensR$ 120,00",
+      "gap": 26.9375,
+      "height": 176,
+      "overflow": false,
+      "summary": "ParcialR$ 50,00A pagarR$ 70,00",
+      "width": 164
+    },
+    "expanded": {
+      "balanceCount": 1,
+      "headerCount": false,
+      "overflow": false,
+      "summary": "TotalR$ 120,00ParcialR$ 50,00Saldo a pagarR$ 70,00"
+    },
+    "mesa": {
+      "amountSize": "23.1818px",
+      "beforeHeight": 369.25,
+      "centersDifference": 0,
+      "gap": 8,
+      "height": 369.234375,
+      "overflow": false,
+      "summary": "ParcialR$ 20,00A pagarR$ 40,00",
+      "width": 144
+    },
+    "counterQueue": "Abertos · 3 / Em preparo · 0",
+    "mesaQueue": "Em preparo · 1 / Prontos · 0"
+  },
+  "screenshots": [
+    {
+      "file": "mesa-compacto-noite.png",
+      "sha256": "2ca395645127cedaeb159d5d67f243a591cb1bc1b0bdb37c3344e13990dd6b34"
+    },
+    {
+      "file": "mobile-compacto-dia.png",
+      "sha256": "57fbd141f558bba203ae95d087f2370d355e19b7f33d5fc078d817b07a884589"
+    },
+    {
+      "file": "mobile-expandido-dia.png",
+      "sha256": "e3a2f33d7e266635dbaa36b423374c5e28186abf8941f232aae08706eb928feb"
+    }
+  ],
+  "lan": {
+    "at": "2026-10-31T00:00:15.867Z",
+    "url": "https://padaria.local:5173/?v=509",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=509",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "1c3b348112aa1036da1b05867028ca9d9b4e202d19008a6862c3d546f40cf6b9"
+      },
+      {
+        "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "77d177fb7fd6f31641cdd1e945a7b77e98f8b087db37764df12e4a636852143f"
+      },
+      {
+        "path": "/src/pages/operations/PaymentControl.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "abcb1e82c220a11d0b52d2ebbd0952e2529f22239417144e139baee87c1fee4d"
+      },
+      {
+        "path": "/src/pages/operations/CounterOrderPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "026e08dc11a58d82cdeb56769cbc3c56b76829ddd6e077006313a7b73d0cdc14"
+      },
+      {
+        "path": "/src/pages/operations/OrderCardFinancialSummary.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "4e83c9e67bc3493edb708c29373974365cac5a32e118f0853a1da3977fefa11f"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "659617c34dbc7f4dd5f0715601df2075b5ec17273b3fce1629604ce8dfb7f757"
+      },
+      {
+        "path": "/src/pages/operations/paymentViewport.ts",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "64c2fc06139ee15dc43edde199ead2e68f82906dca67862b74af572040cd1374"
+      },
+      {
+        "path": "/src/pages/operations/useOrderFinancialSummary.ts",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "c88be2dbb0fccfceb41b24c37864fd1085a975a793880a136b8f7117a6f35c5e"
+      }
+    ]
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "resultPath": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-ficha-parcial-509/guard-result.json",
+    "logPath": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-ficha-parcial-509/guard-all.log"
+  },
+  "backendChanged": false,
+  "commercialCommands": 0,
+  "staging": false,
+  "commit": false,
+  "push": false
+}

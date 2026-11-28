@@ -1,0 +1,217 @@
+{
+  "decision": "DEC-CATALOGO-537",
+  "at": "2026-11-02T20:46:33.623Z",
+  "baselineHash": "1e29475ce528baa3edbf8dd61dc821f3722b44cb1091dd7205bb3e4215994575",
+  "baselinePreserved": true,
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "headUnchanged": true,
+  "testsPassed": 462,
+  "unresolvedFailures": 0,
+  "preexistingTypeErrors": 17,
+  "guardEvidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/guard-final.log",
+  "changes": [
+    {
+      "path": ".codex/current-task.yaml",
+      "before": "2259a6c138381208d6dd6cd205834b9175432e399306a3ef65030c8f92dcf60d",
+      "after": "400c58045cc576c202ae28c6c1e4df0bc99cc1e1b802280a2a0fae474271622d"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "before": null,
+      "after": "a041e0dda286de9b41e79ef2f0ad8a228f75ddd4907d56f648af9dad02c5c8f4"
+    },
+    {
+      "path": ".codex/qa/537-preview.html",
+      "before": null,
+      "after": "6b123bdf78c6e0c305304faa5c847ab1180858237dab0f47944505fa572beed4"
+    },
+    {
+      "path": ".codex/qa/537-preview.tsx",
+      "before": null,
+      "after": "64926822c3bd932ae311bb7814546e425f45ae6b868af95fa9329d8c8b5c4c8e"
+    },
+    {
+      "path": ".codex/qa/537-session.ts",
+      "before": null,
+      "after": "b5636a4cf5d18459723ede3980a83d16d063ca0d863d1d1f13f0a5d647eacf85"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "16f05fbdf48c04e33f25bedb3b1daea7dffbfb40a295c43c4f2ea9e5b7260152",
+      "after": "5d3d4dbb176187ab5b2859efd985c96d0af5812794cee8c77123140cf4d17495"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-537-fonte.md",
+      "before": null,
+      "after": "50be7a53acdffa025d31a9ed386d3f61c9417cfb87f7127e0f9f428e3a93390e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/537-elegiveis.md",
+      "before": null,
+      "after": "ea198ebd77284dae0773a7bf24115ea7fa94b05dbb13b11c520cf33455346150"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/537-validacao.md",
+      "before": null,
+      "after": "dad66a0aad2043196198cad3eeb21e192905a4c18b1a7f682bde473b722723df"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "ed9602233cf7a5513f8f236e25e69361ce3662a12231744466d5fc01cdc77a5c",
+      "after": "398d213ede933716d473b2614b5c2b59a85640f69cd33c4ae9198d9bed2e8a75"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "e06c9f7ab5327311015381fc1200a81d21a0b6fbc2962c3c2f35afb166c010bc",
+      "after": "c930a786c01b88ab4ad60bc60e059de225e68d0fc7fc5889071b3982c08d75a5"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderQueueLayout.tsx",
+      "before": "7f4a4c3c10319abb8df97bfbdc1a10785ce58233001e3b6fddf66f88963b5e53",
+      "after": "0adf427f1024aa81fb8fe89d03bfbd1210b9388ee17585cb0dfaf18ccdb7c3b9"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderQueueLayout.test.tsx",
+      "before": "d6e9e49a5d26b6ffd79e93dd09ea3cfcd72e6b94baebff3b7a42b9547a4d5372",
+      "after": "1de5faf221aabaa6833a4ef61adf7349a670940215bd77da639336794ea73a8f"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderServiceIndicator.tsx",
+      "before": "d46e6294e727b245c7adff4194a75795d7aa4d5cb82c73c26e34bf615beaefe0",
+      "after": "01d919a40bb91783048293438bab23e759d7b7db4a7b90d9087652057e767455"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalOrderFacts.tsx",
+      "before": "76df7a79e4fc0f981d2b76ed7e6929b4856ba978eb0edc079c98a2d0bad72bf3",
+      "after": "6e04b2bf1ad7102f090dd6167b3d58473161f5646e8e27e5186b89e18a539d1f"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+      "before": "e78b77243aea762d4e63484786af8dbcae7bd7ac4b567e77ebbad36e15022fa2",
+      "after": "e6ff8f00df77aa958b556475f21b90049c04c81445b2d3c87dc5660e4a73bdfd"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.tsx",
+      "before": "c0021431a79f9c996230ce3d5deaa527f1b7171134e1987399112d81ed9c93ef",
+      "after": "b403813d3936aedc8b7aa0477d9314e1541e4554b42695e689c95ffe0f642764"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.tsx",
+      "before": "9cc76a6ad1338959f3c89befe662d63482b1464002885e5f06f45680e717f89f",
+      "after": "b0b7033e257421e09ca0a67caf95196d489575c1670919d3b9ab2553c6438621"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.test.tsx",
+      "before": "4ae9d7771710ca1e7894f610055067003283805476b527499bf4e7dfdb837558",
+      "after": "1dd717f03a6c84e99cbf7cf35b2ba843092c5aaa22dd4bc7bddb90380b1beb0a"
+    },
+    {
+      "path": "src/pages/operations/OrderChangeReview.test.tsx",
+      "before": "db990469832c92dc66a235089e490e3402501cf135986753646ed2afe9129c48",
+      "after": "242f3d99dc6afba81b34ce4d74e940069d5e155b4e00093fbe078ba3d547c974"
+    },
+    {
+      "path": "src/pages/operations/OrderChangeCommunication.tsx",
+      "before": null,
+      "after": "9e21756ce8888b3d1382a0d9b879ab69a239465d563570cc5b0fcb1b6ae4f380"
+    },
+    {
+      "path": "src/pages/operations/OrderChangeCommunication.test.tsx",
+      "before": null,
+      "after": "20036899e1b4d7410ae5801f59bc3d9062b96252e508d763bb140cc29cbf3258"
+    },
+    {
+      "path": "src/pages/operations/OrderCardFinancialSummary.tsx",
+      "before": "bbf2c57421b0b232acf445e4fdd08fde005db03ee7718ce88c7f47505cf60a99",
+      "after": "882f1b323f5c582a111f071e52243104a17e4af31ed117a060bb74cc03b5fd2a"
+    },
+    {
+      "path": "src/pages/operations/OrderCorrectionTasks.tsx",
+      "before": "d3b884dd14da932618d5ad305c66ceda4391d318a243fd7233d1e25810d88f47",
+      "after": "7d3247a2003c26205c821790540c4f15ed8e84ff7fb8b753e0d0ae0f2dff4cc4"
+    },
+    {
+      "path": "convex/operations/changes.ts",
+      "before": "018c759c1ef1b1acb32fa185d42819dd8eec624b74b362d86f41ffd96fbdd764",
+      "after": "f4a14e58f10b2e09b4a3db0a47d58126393a109d33bad71b6f10f6b2593eb1ab"
+    },
+    {
+      "path": "convex/operations/changes.test.ts",
+      "before": "bd24f04b1c51de2b9b80f45bc7704c44dbb735a449ed3122a5e10a127650ad81",
+      "after": "f1f9fcd0572af4d9b6325b8afa95f2643aa63edf07b1ecdd5bf749f89844fcbd"
+    },
+    {
+      "path": "convex/operations/changesContracts.ts",
+      "before": "71daee4aa0a32beef8907784418779cfe7871e99cdf2add9e28a3146dbfa6ec5",
+      "after": "c68ae4f1c333a49b9aaccbbc66b2e836753d97e9093c6ecc2ee85dbb838f48c9"
+    },
+    {
+      "path": "convex/operations/changeCommunication.ts",
+      "before": null,
+      "after": "05283002fab0a6b986c4457f4b799c3170498be1e5ebbf858cbd67041c420a2a"
+    },
+    {
+      "path": "convex/operations/changeCommunicationModel.ts",
+      "before": null,
+      "after": "a57f3b6c441b761b91425731018eab42b080cf7f6daa057ddc9e28ebfef6b0f9"
+    },
+    {
+      "path": "convex/operations/changeCommunicationModel.test.ts",
+      "before": null,
+      "after": "ffe4d86bc1c93d0ca159daab15b2c991adb33ac1a13ccab7f10e3c8b34e32ffb"
+    },
+    {
+      "path": "convex/operations/correctionTasks.ts",
+      "before": "892f0ea54564cb4be5c600da08aa9eb96f0950adbd5931bbfb0869a2577ba5f1",
+      "after": "965332fdf8d62ce18136dfcfbf72b3da7a307911c3403f7eabf9e0715be72080"
+    },
+    {
+      "path": "convex/operations/correctionTaskContracts.ts",
+      "before": "902586e41823a151b9f00a1d1e8bc56271bcb2bf142c57d66c66310906885e54",
+      "after": "09999b2331e59120f01049c70af3ff3897e83981477d1115fc139a3e1d4b90a7"
+    },
+    {
+      "path": "convex/operations/productionPrints.ts",
+      "before": "c03bae79f903e37c2b69fa2f580ad8d79bd2bde922064d73f2e307049a1556be",
+      "after": "f45985b5e3d3befa19aabd22beb62332d2974305d90eb6eb1bd8e286ba49fdcf"
+    },
+    {
+      "path": "src/pages/operations/DispatchPanel.tsx",
+      "before": "4d456131cad4adb74544d0335e0fcb89ceef021a1ebc879319d9d0ac557f9855",
+      "after": "5e9092cb6a0b55fbc03ddb227c2c9445ed7bec566e04684df494e89416552715"
+    },
+    {
+      "path": "src/pages/operations/dispatch.test.tsx",
+      "before": "3ad7339f11d369ae95fc2bd5a12b954e762a5e2b9617a3b4c27c1f4bc9d853cd",
+      "after": "ab196117f9b431dd40512603795c5742139476fcccb512b1fdb822bb02422483"
+    }
+  ],
+  "stagingOrCommitOrPushPerformed": false,
+  "followUp": {
+    "at": "2026-11-02T21:56:32.533Z",
+    "decision": "DEC-CATALOGO-537",
+    "scopeAdded": [
+      "src/pages/operations/DispatchPanel.tsx",
+      "src/pages/operations/dispatch.test.tsx"
+    ],
+    "baselineOriginalArtifact": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/baseline-inicial.json",
+    "baselineEntriesPreserved": true,
+    "baselineMetadataRegularized": true,
+    "directedTestsPassed": 135,
+    "preexistingDispatchFailures": 50,
+    "newFailures": 0,
+    "comparisonReports": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/tests-dispatch-whatsapp-address.json",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/tests-dispatch-before-contact.json",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/tests-dispatch-537-final.json",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/tests-whatsapp-address-final.json"
+    ],
+    "guardEvidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/guard-whatsapp-address.log",
+    "lintEvidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/lint-whatsapp-address-final.log",
+    "screenshots": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/mobile-whatsapp-endereco-dia.png",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-537/mobile-whatsapp-endereco-noite.png"
+    ],
+    "stagingOrCommitOrPushPerformed": false
+  }
+}

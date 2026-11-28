@@ -1,10 +1,68 @@
+import { formatControlQuantity } from "@/pages/catalog/_components/catalogQuantityPresentation";
+import {
+  DineInGuestProvider,
+  DineInGuestBanner,
+  DineInGuestCheckout,
+  useDineInGuest,
+} from "./_components/DineInGuest";
+import { EditIconButton } from "@/components/ui/EditIconButton";
+import {
+  useOperatorAppearance,
+  interfaceScaleFactors,
+} from "@/components/providers/operatorAppearance";
+import { AppearanceControls } from "@/pages/dashboard/_components/AppearanceControls";
+import { catalogTotalMoneyClassName } from "./_components/CatalogChoicePrimitives";
+import {
+  OrderItemDetailLabel,
+  OrderItemSectionText,
+  orderItemDetailLabelClassName,
+} from "./_components/OrderItemDetailText";
+import { CatalogPanelHeader } from "./_components/CatalogPanelHeader";
+import { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
+export { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
+import { CatalogFooterHelp } from "./_components/CatalogFooterHelp";
+import { CatalogSearchField } from "./_components/CatalogSearchField";
+import {
+  catalogCategoryPrimaryRailClassName,
+  catalogCategorySecondaryRailClassName,
+  useCatalogCategoryRail,
+} from "./_components/useCatalogCategoryRail";
+import { rankNameOrLiteralMatch } from "@/convex/textSearch";
+import { NameSearchResults } from "./_components/NameSearchResults";
+import {
+  CatalogActionBar,
+  catalogPrimaryActionClassName,
+} from "./_components/CatalogActionBar";
+import { CheckoutSubmissionStatus } from "./_components/CheckoutSubmissionStatus";
+import {
+  isValidSaleQuantity,
+  addSaleQuantities,
+  saleTotalCents,
+} from "@/convex/catalog/saleQuantity";
+import {
+  CatalogItemQuantity,
+  CatalogItemRemove,
+  CatalogItemEdit,
+  CatalogBagButton,
+  catalogBagDockClassName,
+} from "./_components/CatalogItemActions";
+import {
+  isPizzaProduct,
+  pizzaDisplayName,
+  buildPizzaFlavorChoices,
+  withPizzaKind,
+} from "./_components/catalogPizzaProducts";
 import { useQuery } from "convex/react";
+import { makeFunctionReference } from "convex/server";
+import type { ReceivingMethod } from "@/convex/business/receivingSetupContracts";
+import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api.js";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -15,52 +73,110 @@ import {
   type UIEvent,
 } from "react";
 import { useTheme } from "next-themes";
+import { useCatalogOpeningScroll } from "./_components/useCatalogOpeningScroll";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
+import { catalogSuccessDurationMs } from "./_components/CheckoutSaveFeedback";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
   CupSodaIcon,
   DownloadIcon,
-  ExternalLinkIcon,
   GiftIcon,
   HelpCircleIcon,
   HamburgerIcon,
   MessageCircleIcon,
-  MoonIcon,
   PizzaIcon,
   SearchIcon,
   Share2Icon,
-  ShoppingBagIcon,
   SparklesIcon,
   SoupIcon,
   StarIcon,
   StoreIcon,
   SmartphoneIcon,
-  SunIcon,
-  Trash2Icon,
   TrophyIcon,
-  TypeIcon,
   UtensilsCrossedIcon,
   UserIcon,
   WheatIcon,
   XIcon,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
-import { Input } from "@/components/ui/input.tsx";
+import { toast } from "@/components/providers/operationToast";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import alvoradaInstitutionalSignature from "@/assets/branding/alvorada-signature-horizontal-v2-dark.png";
 import alvoradaInstitutionalWordmark from "@/assets/branding/alvorada-wordmark-v2-dark.png";
 import alvoradaHeroGastronomico from "@/assets/catalog/alvorada-hero-gastronomico-oficial-v1.png";
+import { CatalogCampaignBanner } from "./_components/CatalogCampaignBanner";
 import pizzaDoisSaboresImage from "@/assets/catalog/pizza-dois-sabores-realista.png";
 import ProductSheet from "./_components/ProductSheet.tsx";
+import { CatalogContactFields } from "./_components/CatalogContactFields";
+import {
+  CheckoutCustomerStep,
+  type CheckoutCustomerDraft,
+} from "./_components/CheckoutCustomerStep";
+import { CheckoutPaymentStep } from "./_components/CheckoutPaymentStep";
+import {
+  CheckoutReviewSummary,
+  CheckoutReviewTotals,
+} from "./_components/CheckoutReviewSummary";
+import {
+  canContinueCheckoutCustomer,
+  getCheckoutPaymentIssue,
+  getCheckoutTotals,
+  type CheckoutPaymentDraft,
+  checkoutPaymentInput,
+} from "./_components/checkoutPayment";
+import { useCheckoutFieldScroll } from "./_components/useCheckoutFieldScroll";
+import { useDeliveryQuote } from "./_components/useDeliveryQuote";
+import { useBagQuote } from "./_components/useBagQuote";
+import {
+  useCheckoutSubmission,
+  type CheckoutSubmissionController,
+} from "./_components/useCheckoutSubmission";
+import { submissionIssue } from "./_components/checkoutSubmission";
+import type { CatalogRequestReceipt } from "@/convex/catalog/requestContracts";
+import {
+  applyBagSnapshot,
+  checkoutComboTotal,
+  toCheckoutBag,
+  withCheckoutIdentity,
+  replaceCheckoutItem,
+  mergeCheckoutItems,
+  receiptBagProduct,
+} from "./_components/checkoutBag";
+import {
+  bagReviewMessage,
+  bagUnavailableMessage,
+} from "@/convex/catalog/bagContracts";
+import {
+  useCustomerContext,
+  type CustomerContextController,
+} from "./_components/useCustomerContext";
+import { customerContextIssue } from "./_components/customerContextClient";
+import {
+  customerContextCredentialStorageKey,
+  readCustomerContextCredential,
+} from "./_components/customerContextCredential";
+import { CustomerOrdersSheet } from "./_components/CustomerOrdersSheet";
+import { CustomerChatEntry } from "../chat/CustomerChatEntry";
+import { NativeChatAlerts } from "../chat/NativeChatAlerts";
+import { useNativeChat } from "../chat/NativeChatProvider";
+import type { CatalogCustomerSnapshot } from "@/convex/catalog/customerContextContracts";
+import {
+  emptyCheckoutAddressBook,
+  readCheckoutAddressBook,
+  saveCheckoutAddressBook,
+  type CheckoutAddressBook,
+} from "./_components/checkoutAddressBook";
+import { getRuralCustomerCondition } from "@/convex/catalog/deliveryFeeUtils";
 import {
   catalogDockDividerClassName,
   catalogDockDividerFillClassName,
   catalogHeaderDividerClassName,
   catalogPanelActionDividerClassName,
   catalogPanelTitleClassName,
+  catalogReadingTextClassName,
   catalogProductDescriptionToneClassName,
 } from "./_components/CatalogChoicePrimitives.tsx";
 import {
@@ -88,6 +204,7 @@ import type {
 } from "@/convex/catalog/highlightsUtils";
 
 import { HeaderSurfaceBackButton } from "./_components/HeaderSurfaceBackButton.tsx";
+import { CatalogStaffNavigation } from "./_components/CatalogStaffNavigation";
 import type {
   PizzaCartSelection,
   Product,
@@ -95,6 +212,7 @@ import type {
   ProductOption,
 } from "./_components/ProductSheet.tsx";
 import {
+  getConfirmedOptionPrice,
   getPizzaFlavorPrice,
   getPizzaKey,
   type PizzaFlavorChoice,
@@ -113,6 +231,9 @@ type CategoryDoc = {
 };
 
 type ProductDoc = {
+  hasCustomizations?: boolean;
+  catalogPizzaKind?: "salgada" | "doce";
+  saleUnit?: "unidade" | "kg";
   _id: Id<"products">;
   _creationTime: number;
   documentKey?: string;
@@ -155,8 +276,6 @@ type CartAddFeedback = {
 
 const CATALOG_CART_FIRST_FEEDBACK_MS = 1600;
 const CATALOG_CART_UPDATE_FEEDBACK_MS = 700;
-const CATALOG_WHATSAPP_HELP_URL =
-  "https://wa.me/5569992720689?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20o%20card%C3%A1pio%20da%20Alvorada.";
 
 type PizzaBuilderState = {
   mode: PizzaMode;
@@ -323,7 +442,7 @@ const catalogPromotionExperience: {
       title: "Frete grátis",
       description: "Em pedidos acima de R$ 60,00",
       state: "available",
-      published: true,
+      published: false,
     },
     {
       id: "combo-da-semana",
@@ -388,7 +507,7 @@ const CATALOG_ANNOUNCEMENT_DISMISSED_PREFIX =
 const CATALOG_ANNOUNCEMENT_ATTENTION_DELAYS_MS = [2200, 3650] as const;
 const catalogTopAnnouncement: CatalogAnnouncementConfig = {
   id: "frete-gratis-60",
-  enabled: true,
+  enabled: false,
   text: "Frete grátis em pedidos acima de R$ 60,00",
   dismissPolicy: "next_access",
   repeatLimit: "unlimited",
@@ -493,25 +612,99 @@ const useCatalogVisualViewportMetrics = (active: boolean) => {
 };
 
 type CatalogHelpDockSurface = "product" | "pizza" | "bag";
+type CatalogContextualHelpState = {
+  surface: CatalogHelpDockSurface | null;
+  suppressed: boolean;
+  hasDock: boolean;
+  onOpen: (trigger: HTMLButtonElement) => void;
+};
+const CatalogContextualHelpContext =
+  createContext<CatalogContextualHelpState | null>(null);
+
+function CatalogHelpScope({
+  children,
+  highlights,
+  state,
+}: {
+  children: ReactNode;
+  highlights: HighlightSelection[] | null;
+  state: CatalogContextualHelpState;
+}) {
+  return (
+    <CatalogHighlightsContext.Provider value={highlights}>
+      <CatalogContextualHelpContext.Provider value={state}>
+        {children}
+      </CatalogContextualHelpContext.Provider>
+    </CatalogHighlightsContext.Provider>
+  );
+}
+
+function CatalogContextualHelp({
+  surface,
+  placement = "dock",
+}: {
+  surface: CatalogHelpDockSurface;
+  placement?: "dock" | "contextual";
+}) {
+  const context = useContext(CatalogContextualHelpContext);
+  if (!context || context.surface !== surface || context.suppressed)
+    return null;
+  if (placement === "contextual" && context.hasDock) return null;
+  const trigger = (
+    <CatalogHelpTrigger
+      placement={
+        placement === "dock" && surface !== "bag" ? "dockIcon" : placement
+      }
+      onOpen={context.onOpen}
+    />
+  );
+  return placement === "dock" ? (
+    <div
+      className={`flex shrink-0 self-stretch ${catalogDockDividerClassName}`}
+    >
+      {trigger}
+    </div>
+  ) : (
+    trigger
+  );
+}
 
 const useCatalogHelpDockLayout = (surface: CatalogHelpDockSurface | null) => {
   const [layout, setLayout] = useState({
     hasDock: false,
     blocked: false,
+    host: null as HTMLElement | null,
   });
 
   useEffect(() => {
     if (!surface || typeof window === "undefined") {
-      setLayout({ hasDock: false, blocked: false });
+      setLayout({ hasDock: false, blocked: false, host: null });
       return undefined;
     }
 
     let animationFrame = 0;
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    let observedElements: Element[] = [];
 
     const updateLayout = () => {
-      const hasDock = Boolean(
-        document.querySelector(`[data-catalog-bottom-dock="${surface}"]`),
+      const host = document.querySelector<HTMLElement>(
+        `[data-catalog-help-surface="${surface}"]`,
       );
+      const docks = Array.from(
+        host?.querySelectorAll<HTMLElement>(
+          `[data-catalog-bottom-dock="${surface}"]`,
+        ) ?? [],
+      );
+      const hasDock = docks.length > 0;
+      const elements = host ? [host, ...docks] : [];
+      if (
+        elements.length !== observedElements.length ||
+        elements.some((element, index) => element !== observedElements[index])
+      ) {
+        resizeObserver.disconnect();
+        elements.forEach((element) => resizeObserver.observe(element));
+        observedElements = elements;
+      }
       const blocked = Boolean(
         document.querySelector('[data-catalog-blocks-help="true"]'),
       );
@@ -520,9 +713,11 @@ const useCatalogHelpDockLayout = (surface: CatalogHelpDockSurface | null) => {
         const next = {
           hasDock,
           blocked,
+          host,
         };
         return current.hasDock === next.hasDock &&
-          current.blocked === next.blocked
+          current.blocked === next.blocked &&
+          current.host === next.host
           ? current
           : next;
       });
@@ -538,7 +733,11 @@ const useCatalogHelpDockLayout = (surface: CatalogHelpDockSurface | null) => {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["data-catalog-bottom-dock", "data-catalog-blocks-help"],
+      attributeFilter: [
+        "data-catalog-bottom-dock",
+        "data-catalog-blocks-help",
+        "data-catalog-help-surface",
+      ],
     });
     window.addEventListener("resize", scheduleUpdate);
     scheduleUpdate();
@@ -546,6 +745,7 @@ const useCatalogHelpDockLayout = (surface: CatalogHelpDockSurface | null) => {
     return () => {
       window.cancelAnimationFrame(animationFrame);
       mutationObserver.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener("resize", scheduleUpdate);
     };
   }, [surface]);
@@ -595,7 +795,14 @@ const catalogTextScaleStyle = (scale: CatalogTextScale) => {
     "--catalog-reading-leading": "calc(20px * var(--catalog-text-scale))",
     "--catalog-panel-primary": "calc(15px * var(--catalog-text-scale))",
     "--catalog-text-title": "calc(14px * var(--catalog-text-scale))",
-    "--catalog-cart-label": "calc(13px * var(--catalog-text-scale))",
+    "--catalog-cart-label": "calc(16px * var(--catalog-text-scale))",
+    "--catalog-cart-count": "calc(12px * var(--catalog-text-scale))",
+    "--catalog-bag-height": "calc(64px * var(--catalog-text-scale))",
+    "--catalog-feedback-text": "calc(16px * var(--catalog-text-scale))",
+    "--catalog-money-text": "calc(16px * var(--catalog-text-scale))",
+    "--catalog-total-money": "calc(22px * var(--catalog-text-scale))",
+    "--catalog-action-money": "calc(20px * var(--catalog-text-scale))",
+    "--catalog-order-money": "calc(18px * var(--catalog-text-scale))",
     "--catalog-text-lg": "calc(18px * var(--catalog-text-scale))",
     "--catalog-sheet-title": "calc(26px * var(--catalog-text-scale))",
     "--catalog-sheet-title-leading": "calc(29px * var(--catalog-text-scale))",
@@ -611,23 +818,51 @@ const catalogTextScaleStyle = (scale: CatalogTextScale) => {
     "--catalog-product-description": "calc(14px * var(--catalog-text-scale))",
     "--catalog-product-description-leading":
       "calc(18px * var(--catalog-text-scale))",
-    "--catalog-product-price": "calc(16px * var(--catalog-text-scale))",
+    "--catalog-product-price": "calc(18px * var(--catalog-text-scale))",
   } as CSSProperties;
 };
+
+export function CatalogReadingSurface({
+  children,
+  scaleFactor,
+}: {
+  children: ReactNode;
+  scaleFactor?: string;
+}) {
+  const appearance = useOperatorAppearance();
+  const effectiveScale =
+    scaleFactor ?? (appearance ? interfaceScaleFactors[appearance.scale] : "1");
+  return (
+    <div
+      style={
+        {
+          ...catalogTextScaleStyle("normal"),
+          "--catalog-text-scale": effectiveScale,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
+  );
+}
 
 const formatCatalogPrice = (value: number) =>
   value.toFixed(2).replace(".", ",");
 const formatCatalogPublicPrice = (value: number) =>
   `R$ ${formatCatalogPrice(value)}`;
 const formatCatalogItemCount = (quantity: number) =>
-  `${quantity} ${quantity === 1 ? "item" : "itens"}`;
+  `${formatControlQuantity(quantity)} ${quantity === 1 ? "item" : "itens"}`;
 const getProductDisplayPrice = (
   product: Pick<ProductDoc, "price" | "basePrice" | "priceFrom">,
 ) => product.price ?? product.basePrice ?? product.priceFrom;
 
 const getProductPublicPriceUnit = (
-  product: Pick<ProductDoc, "name" | "description" | "documentKey">,
+  product: Pick<
+    ProductDoc,
+    "name" | "description" | "documentKey" | "saleUnit"
+  >,
 ) => {
+  if (product.saleUnit === "kg") return "/kg";
   const text = normalizeKey(
     [product.name, product.description, product.documentKey]
       .filter(Boolean)
@@ -709,98 +944,6 @@ const normalizeKey = (value: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
-
-const isManagerPizzaProductType = (value?: string) => {
-  if (!value) return false;
-  const normalized = normalizeKey(value).replace(/[\s-]+/g, "_");
-  return (
-    normalized === "pizza" ||
-    normalized === "pizzaria" ||
-    normalized.startsWith("pizza_")
-  );
-};
-
-const isPizzaProduct = (product: ProductDoc | Product) => {
-  const normalizedName = normalizeKey(product.name);
-  const managerMarkedAsPizza = [
-    product.productType,
-    product.catalogProductType,
-    product.productKind,
-  ].some(isManagerPizzaProductType);
-  return (
-    managerMarkedAsPizza ||
-    Boolean(product.fallbackConfiguration?.pizzaConfiguration) ||
-    Boolean(
-      product.options?.some((option) => option.optionType === "pizza_tamanho"),
-    ) ||
-    normalizedName.includes("pizza") ||
-    product.documentKey?.includes("PIZ") === true
-  );
-};
-
-const getFallbackPizzaFlavors = (product: ProductDoc): PizzaFlavorChoice[] =>
-  (product.fallbackConfiguration?.pizzaFlavors ?? []).map((flavor) => ({
-    _id: flavor._id ?? product._id,
-    documentKey: flavor.documentKey,
-    name: flavor.name,
-    description:
-      flavor.documentKey === product.documentKey ? product.description : "",
-    imageUrl:
-      flavor.documentKey === product.documentKey ? product.imageUrl : "",
-    options: flavor.options,
-    price: product.price,
-    basePrice: product.basePrice,
-    priceFrom: product.priceFrom,
-    fallbackConfiguration: product.fallbackConfiguration,
-  }));
-
-const buildPizzaFlavorChoices = (products: ProductDoc[]) => {
-  const choices = new Map<string, PizzaFlavorChoice>();
-  for (const product of products.filter(isPizzaProduct)) {
-    choices.set(getPizzaKey(product), product);
-    for (const flavor of getFallbackPizzaFlavors(product)) {
-      choices.set(getPizzaKey(flavor), {
-        ...choices.get(getPizzaKey(flavor)),
-        ...flavor,
-        imageUrl: choices.get(getPizzaKey(flavor))?.imageUrl || flavor.imageUrl,
-        description:
-          choices.get(getPizzaKey(flavor))?.description || flavor.description,
-      });
-    }
-  }
-  return Array.from(choices.values());
-};
-
-const getPizzaKind = (
-  flavor: Pick<PizzaFlavorChoice, "name" | "description" | "documentKey">,
-): PizzaKind => {
-  const haystack = normalizeKey(
-    [flavor.name, flavor.description, flavor.documentKey]
-      .filter(Boolean)
-      .join(" "),
-  );
-  const sweetHints = [
-    "doce",
-    "chocolate",
-    "brigadeiro",
-    "banana",
-    "nutella",
-    "morango",
-    "prestigio",
-    "romeu",
-    "goiabada",
-    "leite condensado",
-  ];
-  return sweetHints.some((hint) => haystack.includes(normalizeKey(hint)))
-    ? "sweet"
-    : "savory";
-};
-
-const withPizzaKind = (flavors: PizzaFlavorChoice[]): PizzaFlavorWithKind[] =>
-  flavors.map((flavor) => ({
-    ...flavor,
-    pizzaKind: getPizzaKind(flavor),
-  }));
 
 const getTwoFlavorStartPrice = (
   flavors: PizzaFlavorWithKind[],
@@ -1001,9 +1144,45 @@ const CATALOG_SEARCH_AUTO_COLLAPSE_AFTER = 36;
 const CATALOG_SEARCH_SURFACE_DELTA = 52;
 const CATALOG_SEARCH_PRESS_HIGHLIGHT_MS = 600;
 
-export default function CatalogPage() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const attendance = useQuery(api.catalog.attendance.get, {});
+function useCatalogSuccessFeedback() {
+  const { show, clear, node } = useCatalogOperationFeedback();
+  const current = useRef<{ message: string; expiresAt: number } | null>(null);
+  const showSuccess = useCallback(
+    (message: string) => {
+      if (
+        current.current?.message === message &&
+        current.current.expiresAt > Date.now()
+      )
+        return;
+      current.current = {
+        message,
+        expiresAt: Date.now() + catalogSuccessDurationMs,
+      };
+      show({ kind: "success", message });
+    },
+    [show],
+  );
+  const clearSuccess = useCallback(() => {
+    current.current = null;
+    clear();
+  }, [clear]);
+  return { node, showSuccess, clearSuccess };
+}
+
+export default function CatalogPage(
+  props: { onBackToSystem?: () => void } = {},
+) {
+  return (
+    <DineInGuestProvider>
+      <CatalogContent {...props} />
+    </DineInGuestProvider>
+  );
+}
+function CatalogContent({
+  onBackToSystem,
+}: { onBackToSystem?: () => void } = {}) {
+  const dineInGuest = useDineInGuest();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const remoteCategories = useQuery(api.catalog.categories.list, {}) as
     CategoryDoc[] | undefined;
   const [activeCategoryId, setActiveCategoryId] =
@@ -1053,6 +1232,11 @@ export default function CatalogPage() {
   );
   const [customerName, setCustomerName] = useState(initialCustomerNameFromUrl);
   const [visitorContact, setVisitorContact] = useState(initialVisitorContact);
+  const {
+    node: successFeedbackNode,
+    showSuccess,
+    clearSuccess,
+  } = useCatalogSuccessFeedback();
   const [customerEditing, setCustomerEditing] = useState(false);
   const [customerDraftName, setCustomerDraftName] = useState(
     () => initialVisitorContact().name,
@@ -1071,6 +1255,52 @@ export default function CatalogPage() {
   const [hasCatalogScrolled, setHasCatalogScrolled] = useState(false);
   const [visualCart, setVisualCart] = useState<VisualCartItem[]>([]);
   const [visualBagOpen, setVisualBagOpen] = useState(false);
+  const [showSavedRequest, setShowSavedRequest] = useState(false);
+  const [ordersCredential, setOrdersCredential] = useState<string | null>(null);
+  const [ordersRequestId, setOrdersRequestId] = useState<
+    CatalogRequestReceipt["requestId"] | null
+  >(null);
+  const submission = useCheckoutSubmission();
+  const clearSubmission = submission.clear;
+  const [customerContextEpoch, setCustomerContextEpoch] = useState(0);
+  const customerContext = useCustomerContext();
+  const nativeChat = useNativeChat();
+  const [chatRequested, setChatRequested] = useState(false);
+  const clearCustomerContext = useCallback(() => {
+    setOrdersCredential(null);
+    clearSubmission();
+    setShowSavedRequest(false);
+    setVisitorContact({ name: "", phone: "" });
+    setCustomerName("");
+    setCustomerDraftName("");
+    setCustomerDraftPhone("");
+    setCustomerEditing(false);
+    setCustomerDiscardConfirmOpen(false);
+    setActiveHeaderSurface(null);
+    setVisualBagOpen(false);
+    setCustomerContextEpoch((epoch) => epoch + 1);
+  }, [clearSubmission]);
+  useEffect(() => {
+    const handleContextChange = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        (event.key === customerContextCredentialStorageKey &&
+          event.oldValue &&
+          event.oldValue !== event.newValue)
+      )
+        clearCustomerContext();
+    };
+    window.addEventListener("storage", handleContextChange);
+    return () => window.removeEventListener("storage", handleContextChange);
+  }, [clearCustomerContext]);
+  const exitCustomerContext = async () => {
+    if (customerContext.busy) return;
+    try {
+      await customerContext.exit(clearCustomerContext);
+    } catch {
+      toast.error("Não foi possível salvar. Tente novamente.");
+    }
+  };
   const [helpOpen, setHelpOpen] = useState(false);
   const [installSheetOpen, setInstallSheetOpen] = useState(false);
   const [installPromptEvent, setInstallPromptEvent] =
@@ -1085,6 +1315,7 @@ export default function CatalogPage() {
   const headerRef = useRef<HTMLElement | null>(null);
   const headerSurfaceRef = useRef<HTMLDivElement | null>(null);
   const pageScrollRef = useRef<HTMLDivElement | null>(null);
+  useCatalogOpeningScroll(pageScrollRef);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const compactSearchButtonRef = useRef<HTMLButtonElement | null>(null);
   const searchHighlightTimerRef = useRef<number | null>(null);
@@ -1102,6 +1333,27 @@ export default function CatalogPage() {
   const secondaryCategoryRailRef = useRef<HTMLDivElement | null>(null);
   const lastHeaderTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lastHelpTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreHelpAfterChatRef = useRef(false);
+  const helpChatWasOpenRef = useRef(false);
+  useEffect(() => {
+    if (!restoreHelpAfterChatRef.current) return;
+    if (nativeChat.activeScope?.audience === "customer") {
+      helpChatWasOpenRef.current = true;
+      return;
+    }
+    if (!helpChatWasOpenRef.current || chatRequested) return;
+    restoreHelpAfterChatRef.current = false;
+    helpChatWasOpenRef.current = false;
+    const timer = window.setTimeout(() => {
+      const trigger = lastHelpTriggerRef.current?.isConnected
+        ? lastHelpTriggerRef.current
+        : pageScrollRef.current?.querySelector<HTMLButtonElement>(
+            "[data-catalog-help-trigger]",
+          );
+      trigger?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [nativeChat.activeScope, chatRequested]);
   const lastInstallTriggerRef = useRef<HTMLButtonElement | null>(null);
   const categories = remoteCategories;
   const orderedCategorySlots = useMemo(
@@ -1123,8 +1375,8 @@ export default function CatalogPage() {
   const isDark = resolvedTheme === "dark";
   const showHeaderInstallAction = !isStandalone && !installedThisSession;
   const installationLabel = isStandalone
-    ? "Catálogo instalado"
-    : "Instalar catálogo";
+    ? "Cardápio instalado"
+    : "Instalar cardápio";
   const isSchedulePreview =
     import.meta.env.DEV &&
     typeof window !== "undefined" &&
@@ -1148,11 +1400,19 @@ export default function CatalogPage() {
       (customerEditing ? customerDisplayName : visitorContact.name) ||
       cleanCustomerDraftPhone !== visitorContact.phone);
   const visualCartQuantity = visualCart.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) =>
+      total + (item.product.saleUnit === "kg" ? 1 : item.quantity),
     0,
   );
   const visualCartTotal = visualCart.reduce(
-    (total, item) => total + (item.product.price ?? 0) * item.quantity,
+    (total, item) =>
+      total +
+      saleTotalCents(
+        Math.round((item.product.price ?? 0) * 100),
+        item.quantity,
+        item.product.saleUnit,
+      ) /
+        100,
     0,
   );
   const activeHelpDockSurface: CatalogHelpDockSurface | null = visualBagOpen
@@ -1166,6 +1426,8 @@ export default function CatalogPage() {
   const catalogViewportMetrics = useCatalogVisualViewportMetrics(true);
   const catalogKeyboardOpen = catalogViewportMetrics.keyboardInset > 96;
   const helpTriggerSuppressed =
+    nativeChat.activeScope?.audience === "customer" ||
+    chatRequested ||
     helpOpen ||
     installSheetOpen ||
     customerDiscardConfirmOpen ||
@@ -1206,7 +1468,7 @@ export default function CatalogPage() {
     };
   }, [visualBagOpen, visualCartQuantity]);
   const closeHeaderSurface = useCallback(
-    (force = false) => {
+    (force = false, restoreFocus = true) => {
       if (!force && customerDraftDirty) {
         setCustomerDiscardConfirmOpen(true);
         return;
@@ -1214,7 +1476,8 @@ export default function CatalogPage() {
       setCustomerDiscardConfirmOpen(false);
       setCustomerEditing(false);
       setActiveHeaderSurface(null);
-      window.setTimeout(() => lastHeaderTriggerRef.current?.focus(), 0);
+      if (restoreFocus)
+        window.setTimeout(() => lastHeaderTriggerRef.current?.focus(), 0);
     },
     [customerDraftDirty],
   );
@@ -1314,18 +1577,17 @@ export default function CatalogPage() {
     if (choice.outcome === "accepted") {
       setInstalledThisSession(true);
       setInstallSheetOpen(false);
-      toast.success("Alvorada adicionada ao aparelho");
+      showSuccess("Alvorada adicionada ao aparelho");
     }
   };
-  const handleOpenCatalogWhatsApp = () => {
-    const phone = attendance?.contacts[attendance.activeIndex]?.phone;
-    const url = phone
-      ? CATALOG_WHATSAPP_HELP_URL.replace("5569992720689", phone)
-      : CATALOG_WHATSAPP_HELP_URL;
-    window.open(url, "_blank", "noopener,noreferrer");
+  const handleOpenCatalogChat = () => {
+    restoreHelpAfterChatRef.current = true;
+    helpChatWasOpenRef.current = false;
     setHelpOpen(false);
+    setChatRequested(true);
   };
   const handleVisitorContactSave = (contact: VisitorContact) => {
+    clearSuccess();
     let saved = false;
     try {
       saved = saveVisitorContact(
@@ -1345,10 +1607,11 @@ export default function CatalogPage() {
     setCustomerDraftName(contact.name);
     setCustomerDraftPhone(contact.phone);
     closeHeaderSurface(true);
-    toast.success("Dados salvos!");
+    showSuccess("Dados salvos!");
   };
   const handleAddVisualItem = (product: Product, quantity = 1) => {
     if (typeof product.price !== "number") return;
+    product = withCheckoutIdentity(product);
     const feedbackKind = visualCartQuantity === 0 ? "first" : "update";
     cartFeedbackSequenceRef.current += 1;
     setCartAddFeedback({
@@ -1372,7 +1635,14 @@ export default function CatalogPage() {
       if (current) {
         return items.map((item) =>
           (item.product.cartKey ?? item.product._id) === productKey
-            ? { ...item, quantity: item.quantity + quantity }
+            ? {
+                ...item,
+                quantity: addSaleQuantities(
+                  item.quantity,
+                  quantity,
+                  item.product.saleUnit,
+                ),
+              }
             : item,
         );
       }
@@ -1391,11 +1661,12 @@ export default function CatalogPage() {
     productKey: string,
     quantity: number,
   ) => {
-    const safeQuantity = Math.max(1, quantity);
     setVisualCart((items) =>
       items.map((item) =>
         String(item.product.cartKey ?? item.product._id) === productKey
-          ? { ...item, quantity: safeQuantity }
+          ? isValidSaleQuantity(quantity, item.product.saleUnit)
+            ? { ...item, quantity }
+            : item
           : item,
       ),
     );
@@ -1450,11 +1721,7 @@ export default function CatalogPage() {
   const handleSaveProductEdit = (product: Product, quantity: number) => {
     if (!editingProductKey) return;
     setVisualCart((items) =>
-      items.map((item) =>
-        String(item.product.cartKey ?? item.product._id) === editingProductKey
-          ? { product, quantity }
-          : item,
-      ),
+      replaceCheckoutItem(items, editingProductKey, product, quantity),
     );
   };
   const handleCloseProductSheet = () => {
@@ -1467,10 +1734,12 @@ export default function CatalogPage() {
     const editingCartKey = pizzaBuilder?.editingCartKey;
     if (!editingCartKey) return;
     setVisualCart((items) =>
-      items.map((item) =>
-        String(item.product.cartKey ?? item.product._id) === editingCartKey
-          ? { product, quantity }
-          : item,
+      mergeCheckoutItems(
+        items.map((item) =>
+          String(item.product.cartKey ?? item.product._id) === editingCartKey
+            ? { product, quantity }
+            : item,
+        ),
       ),
     );
   };
@@ -1500,7 +1769,7 @@ export default function CatalogPage() {
 
       if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(message);
-        toast.success("Mensagem do cardápio copiada");
+        showSuccess("Mensagem do cardápio copiada");
         return;
       }
     } catch {
@@ -1546,7 +1815,7 @@ export default function CatalogPage() {
     setSelectedProduct(product);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     if (themeUrlAppliedRef.current) return;
     themeUrlAppliedRef.current = true;
@@ -1555,8 +1824,10 @@ export default function CatalogPage() {
     );
     if (forcedTheme === "dark" || forcedTheme === "light") {
       setTheme(forcedTheme);
+    } else if (theme === "system") {
+      setTheme("light");
     }
-  }, [setTheme]);
+  }, [theme, setTheme]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1623,7 +1894,7 @@ export default function CatalogPage() {
       setInstalledThisSession(true);
       setInstallSheetOpen(false);
       updateStandalone();
-      toast.success("Alvorada adicionada ao aparelho");
+      showSuccess("Alvorada adicionada ao aparelho");
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -1650,7 +1921,7 @@ export default function CatalogPage() {
       window.removeEventListener("appinstalled", handleAppInstalled);
       standaloneMedia.removeEventListener("change", updateStandalone);
     };
-  }, []);
+  }, [showSuccess]);
 
   useEffect(() => {
     if (!helpOpen && !installSheetOpen) return undefined;
@@ -1743,6 +2014,20 @@ export default function CatalogPage() {
 
   const isSearching = searchTerm.trim().length > 0;
   const showFullSearch = searchExpanded || isSearching;
+  const primaryCategoryRail = useCatalogCategoryRail({
+    railRef: categoryRailRef,
+    activeKey: activeCatalogKey,
+    expanded: categoriesExpanded,
+    visible: Boolean(categories) && !showFullSearch,
+    items: orderedCategorySlots,
+  });
+  const secondaryCategoryRail = useCatalogCategoryRail({
+    railRef: secondaryCategoryRailRef,
+    activeKey: activeCatalogKey,
+    expanded: categoriesExpanded,
+    visible: Boolean(categories) && categoriesExpanded && !showFullSearch,
+    items: orderedCategorySlots,
+  });
 
   useEffect(() => {
     if (!categoriesExpanded) return;
@@ -1765,24 +2050,6 @@ export default function CatalogPage() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [categoriesExpanded]);
-
-  useEffect(() => {
-    const activeButton =
-      categoryRailRef.current?.querySelector(
-        `[data-category-touch-key="${activeCatalogKey}"]`,
-      ) ??
-      secondaryCategoryRailRef.current?.querySelector(
-        `[data-category-secondary-touch-key="${activeCatalogKey}"]`,
-      );
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    activeButton?.scrollIntoView({
-      block: "nearest",
-      inline: "center",
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  }, [activeCatalogKey, showFullSearch]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -1940,8 +2207,14 @@ export default function CatalogPage() {
   const headerStatusLabel = isStoreOpen ? "Aberto" : "Agendar";
 
   return (
-    <CatalogHighlightsContext.Provider
-      value={highlightsSession?.[catalogDaypart] ?? null}
+    <CatalogHelpScope
+      highlights={highlightsSession?.[catalogDaypart] ?? null}
+      state={{
+        surface: activeHelpDockSurface,
+        suppressed: helpTriggerSuppressed,
+        hasDock: helpDockLayout.hasDock,
+        onOpen: openHelp,
+      }}
     >
       <div
         ref={pageScrollRef}
@@ -1950,6 +2223,7 @@ export default function CatalogPage() {
         data-text-scale={textScale}
         style={catalogTextScaleStyle(textScale)}
       >
+        {successFeedbackNode}
         {showGuideLines && (
           <div
             aria-hidden="true"
@@ -1965,7 +2239,8 @@ export default function CatalogPage() {
             />
           </div>
         )}
-        <CatalogOpeningVisual />
+        <CatalogOpeningVisual onBackToSystem={onBackToSystem} onCampaignProduct={handleSelectProduct} onCampaignCombo={handleAddVisualItem} />
+        <DineInGuestBanner />
         <header
           ref={headerRef}
           className={`sticky top-0 z-40 box-border h-[65px] border-b border-[#444a2f] bg-[#515735] py-[2px] text-[#f7c6a8] shadow-[0_1px_0_rgba(255,255,255,0.04)_inset] dark:border-[#444a2f] dark:bg-[#515735] ${headerOpticalInsetClass}`}
@@ -1988,7 +2263,7 @@ export default function CatalogPage() {
                     });
                   }}
                   className="flex min-w-0 items-center justify-start focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f7c6a8]/40"
-                  aria-label="Voltar ao início do catálogo"
+                  aria-label="Voltar ao início do cardápio"
                   aria-expanded={false}
                 >
                   <span
@@ -2068,7 +2343,7 @@ export default function CatalogPage() {
                   type="button"
                   onClick={(event) => openInstallSheet(event.currentTarget)}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-transparent text-[#f7c6a8]/92 transition-colors hover:bg-white/7 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f7c6a8]/40 min-[390px]:h-11 min-[390px]:w-11"
-                  aria-label="Instalar catálogo neste aparelho"
+                  aria-label="Instalar cardápio neste aparelho"
                   aria-haspopup="dialog"
                   aria-expanded={installSheetOpen}
                   aria-controls="catalog-install-surface"
@@ -2120,6 +2395,34 @@ export default function CatalogPage() {
             onCustomerDraftNameChange={setCustomerDraftName}
             onCustomerDraftPhoneChange={setCustomerDraftPhone}
             onVisitorContactSave={handleVisitorContactSave}
+            onCustomerExit={
+              customerContext.hasContext ? exitCustomerContext : undefined
+            }
+            customerContextBusy={customerContext.busy}
+            onOpenOrders={
+              submission.available || customerContext.hasContext
+                ? () => {
+                    closeHeaderSurface(true, false);
+                    if (submission.pending) {
+                      setShowSavedRequest(true);
+                      setVisualBagOpen(true);
+                      void submission.load();
+                      return;
+                    }
+                    try {
+                      const credential = readCustomerContextCredential(
+                        window.localStorage,
+                      );
+                      if (!credential) return;
+                      setVisualBagOpen(false);
+                      setOrdersRequestId(null);
+                      setOrdersCredential(credential);
+                    } catch {
+                      toast.error("Erro ao conectar. Tente novamente.");
+                    }
+                  }
+                : undefined
+            }
             onEditCustomer={() => {
               setCustomerDraftName(customerDisplayName);
               setCustomerDraftPhone(visitorContact.phone);
@@ -2187,7 +2490,6 @@ export default function CatalogPage() {
             <>
               <motion.div layout className="w-full">
                 <div
-                  ref={categoryRailRef}
                   data-category-primary-grid
                   className="grid h-11 min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-x-0.5"
                   aria-label="Categorias principais"
@@ -2195,10 +2497,16 @@ export default function CatalogPage() {
                   {categories ? (
                     <>
                       <div
+                        ref={categoryRailRef}
                         data-category-primary-options
-                        className="flex min-w-0 items-center justify-between"
+                        data-category-scroll-rail="primary"
+                        className={catalogCategoryPrimaryRailClassName}
+                        {...primaryCategoryRail}
                       >
-                        {primaryCategorySlots.map((slot) => (
+                        {(categoriesExpanded
+                          ? primaryCategorySlots
+                          : orderedCategorySlots
+                        ).map((slot) => (
                           <CategoryTab
                             key={slot.key}
                             slot={slot}
@@ -2230,53 +2538,56 @@ export default function CatalogPage() {
                 </div>
               </motion.div>
 
-              <AnimatePresence initial={false}>
+              <motion.div
+                id={CATALOG_CATEGORY_SECONDARY_ID}
+                initial={false}
+                animate={{
+                  opacity: categoriesExpanded && categories ? 1 : 0,
+                  height: categoriesExpanded && categories ? 44 : 0,
+                  y: categoriesExpanded ? 0 : -4,
+                }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+                aria-hidden={!categoriesExpanded}
+              >
                 {categoriesExpanded && categories && (
-                  <motion.div
-                    id={CATALOG_CATEGORY_SECONDARY_ID}
-                    key="secondary-categories"
-                    initial={{ opacity: 0, height: 0, y: -4 }}
-                    animate={{ opacity: 1, height: "auto", y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -4 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="w-full">
+                  <div className="w-full">
+                    <div
+                      data-category-secondary-grid
+                      className="grid h-11 min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-x-0.5"
+                      aria-label="Categorias adicionais e busca"
+                    >
                       <div
                         ref={secondaryCategoryRailRef}
-                        data-category-secondary-grid
-                        className="grid h-11 min-w-0 grid-cols-[minmax(0,1fr)_40px] items-center gap-x-0.5"
-                        aria-label="Categorias adicionais e busca"
+                        data-category-secondary-options
+                        data-category-scroll-rail="secondary"
+                        className={catalogCategorySecondaryRailClassName}
+                        {...secondaryCategoryRail}
                       >
-                        <div
-                          data-category-secondary-options
-                          className="flex min-w-0 items-center justify-between"
-                        >
-                          {secondaryCategorySlots.map((slot) => (
-                            <CategoryTab
-                              key={slot.key}
-                              slot={slot}
-                              active={activeCatalogKey === slot.key}
-                              onClick={() => handleSelectSlot(slot)}
-                              secondary
-                            />
-                          ))}
-                        </div>
-                        <button
-                          type="button"
-                          ref={compactSearchButtonRef}
-                          onClick={openSearchFromCompact}
-                          data-category-search-visual="compact"
-                          className="flex h-10 w-10 items-center justify-center justify-self-end rounded-[10px] border-l border-[#deded9] bg-transparent text-[#515735] transition-colors hover:bg-[#515735]/6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-border/35 dark:text-[#f0d0ba] dark:hover:bg-white/8"
-                          aria-label="Abrir busca"
-                        >
-                          <SearchIcon className="h-[18px] w-[18px] stroke-[2.2]" />
-                        </button>
+                        {secondaryCategorySlots.map((slot) => (
+                          <CategoryTab
+                            key={slot.key}
+                            slot={slot}
+                            active={activeCatalogKey === slot.key}
+                            onClick={() => handleSelectSlot(slot)}
+                            secondary
+                          />
+                        ))}
                       </div>
+                      <button
+                        type="button"
+                        ref={compactSearchButtonRef}
+                        onClick={openSearchFromCompact}
+                        data-category-search-visual="compact"
+                        className="flex h-10 w-10 items-center justify-center justify-self-end rounded-[10px] border-l border-[#deded9] bg-transparent text-[#515735] transition-colors hover:bg-[#515735]/6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:border-border/35 dark:text-[#f0d0ba] dark:hover:bg-white/8"
+                        aria-label="Abrir busca"
+                      >
+                        <SearchIcon className="h-[18px] w-[18px] stroke-[2.2]" />
+                      </button>
                     </div>
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              </motion.div>
             </>
           )}
 
@@ -2290,31 +2601,20 @@ export default function CatalogPage() {
                 transition={{ duration: 0.16 }}
                 className="overflow-hidden"
               >
-                <div className="relative mx-auto mb-1.5 mt-1.5 flex h-11 w-full max-w-[352px] items-center px-1">
-                  <SearchIcon className="absolute left-4 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[#8a9299]" />
-                  <Input
-                    ref={searchInputRef}
-                    aria-label="Buscar produto ou sabor"
-                    placeholder="Buscar produto ou sabor..."
-                    value={searchTerm}
-                    onChange={(e) => handleSearchTermChange(e.target.value)}
-                    onPointerDown={activateSearchPressHighlight}
-                    onClick={activateSearchPressHighlight}
-                    className={`h-10 rounded-[14px] border bg-white pl-10 pr-11 text-[length:var(--catalog-text-title)] font-medium text-[#202020] shadow-none transition-[border-color,box-shadow] duration-300 placeholder:text-[#8e969d] focus-visible:border-[#b7c3b3] focus-visible:ring-1 focus-visible:ring-[#0fae79]/25 motion-reduce:transition-none dark:bg-card dark:text-foreground ${
-                      isSearchPressHighlighted
-                        ? "border-[#f04a2a] ring-2 ring-[#f04a2a]/20 focus-visible:border-[#f04a2a] focus-visible:ring-[#f04a2a]/20 dark:border-[#f04a2a] dark:ring-[#f04a2a]/20 dark:focus-visible:border-[#f04a2a]"
-                        : "border-[#e1e2de] dark:border-border/50"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#6e777f] transition-colors hover:bg-[#e8e2d2]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:hover:bg-white/[0.06]"
-                    onClick={clearSearchAndRestoreCategory}
-                    aria-label="Fechar busca"
-                  >
-                    <XIcon className="h-4 w-4" />
-                  </button>
-                </div>
+                <CatalogSearchField
+                  inputRef={searchInputRef}
+                  value={searchTerm}
+                  onValueChange={handleSearchTermChange}
+                  onClear={() => {
+                    suppressSearchAutoCollapseUntilRef.current =
+                      Date.now() + 700;
+                    setSearchExpanded(true);
+                    handleSearchTermChange("");
+                  }}
+                  onActivate={activateSearchPressHighlight}
+                  highlighted={isSearchPressHighlighted}
+                  onClose={clearSearchAndRestoreCategory}
+                />
               </motion.div>
             )}
           </AnimatePresence>
@@ -2322,7 +2622,9 @@ export default function CatalogPage() {
 
         <main
           className={`flex-1 px-[7.8px] pt-2 ${
-            visualCartQuantity > 0 ? "pb-24" : "pb-28"
+            visualCartQuantity > 0
+              ? "pb-[calc(var(--catalog-bag-height)+env(safe-area-inset-bottom)+3rem)]"
+              : "pb-28"
           }`}
         >
           {!catalogSession ? (
@@ -2402,7 +2704,7 @@ export default function CatalogPage() {
                   "--catalog-help-label": "var(--catalog-text-sm)",
                 } as CSSProperties
               }
-              className="relative flex h-[48px] w-full overflow-hidden rounded-[7px] border border-[#394822]/40 bg-[#4f642e] text-white shadow-[0_10px_22px_rgba(31,36,24,0.22)] dark:border-[#6f7429]/55 dark:bg-[#4f642e]"
+              className={catalogBagDockClassName}
             >
               <AnimatePresence>
                 {cartAddFeedback?.kind === "first" && (
@@ -2417,17 +2719,13 @@ export default function CatalogPage() {
                   />
                 )}
               </AnimatePresence>
-              <button
-                type="button"
-                className="relative z-10 flex h-full min-w-0 flex-1 items-center gap-2.5 px-3 text-left transition-colors hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f04a2a]/35"
-                onClick={() => setVisualBagOpen(true)}
-                aria-label={`Ver sacola: ${formatCatalogItemCount(
-                  visualCartQuantity,
-                )}, ${formatCatalogPublicPrice(visualCartTotal)} na sacola`}
+              <CatalogBagButton
+                onOpen={() => {
+                  setShowSavedRequest(false);
+                  setVisualBagOpen(true);
+                }}
+                label={`Ver sacola: ${formatCatalogItemCount(visualCartQuantity)}, ${formatCatalogPublicPrice(visualCartTotal)} na sacola`}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
-                  <ShoppingBagIcon className="h-[24px] w-[24px] stroke-[1.9]" />
-                </span>
                 <span
                   className="min-w-0 flex-1"
                   aria-live="polite"
@@ -2445,7 +2743,7 @@ export default function CatalogPage() {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.16 }}
-                        className="block truncate text-[length:var(--catalog-cart-label)] font-bold"
+                        className="block break-words text-[length:var(--catalog-cart-label)] font-bold leading-tight"
                       >
                         {cartAddFeedback?.kind === "first"
                           ? "Adicionado à sacola"
@@ -2461,7 +2759,7 @@ export default function CatalogPage() {
                       }
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.24, ease: "easeOut" }}
-                      className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#f04a2a] px-1 text-[length:var(--catalog-text-tiny)] font-extrabold leading-none text-white"
+                      className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#f04a2a] px-1 text-[length:var(--catalog-cart-count)] font-extrabold leading-none text-white"
                     >
                       {visualCartQuantity}
                     </motion.span>
@@ -2475,12 +2773,12 @@ export default function CatalogPage() {
                     }
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, ease: "easeOut" }}
-                    className="mt-0.5 block truncate text-[length:var(--catalog-text-sm)] font-medium leading-none text-white/82"
+                    className="mt-0.5 block break-words text-[length:var(--catalog-action-money)] font-extrabold tabular-nums leading-tight text-white"
                   >
                     {formatCatalogPublicPrice(visualCartTotal)}
                   </motion.span>
                 </span>
-              </button>
+              </CatalogBagButton>
               {!activeHelpDockSurface && !helpTriggerSuppressed && (
                 <>
                   <div
@@ -2495,19 +2793,19 @@ export default function CatalogPage() {
         )}
 
         <ProductSheet
+          footerHelpControl={<CatalogContextualHelp surface="product" />}
           product={selectedProduct}
           isEditing={Boolean(editingProductKey)}
           initialSelection={selectedProduct?.cartProductSelection}
-          helpControl={
-            !helpTriggerSuppressed ? (
-              <CatalogHelpTrigger placement="dockIcon" onOpen={openHelp} />
-            ) : undefined
-          }
           onAdd={handleAddVisualItem}
           onSave={editingProductKey ? handleSaveProductEdit : undefined}
           onClose={handleCloseProductSheet}
         />
         <PizzaBuilder
+          footerHelpControl={<CatalogContextualHelp surface="pizza" />}
+          floatingHelpControl={
+            <CatalogContextualHelp surface="pizza" placement="contextual" />
+          }
           open={pizzaBuilder !== null}
           mode={pizzaBuilder?.mode ?? "single"}
           initialFlavor={pizzaBuilder?.initialFlavor ?? null}
@@ -2515,11 +2813,6 @@ export default function CatalogPage() {
           fallbackConfiguration={pizzaBuilder?.fallbackConfiguration}
           heroImageUrl={pizzaBuilder?.heroImageUrl}
           initialSelection={pizzaBuilder?.initialSelection}
-          helpControl={
-            !helpTriggerSuppressed ? (
-              <CatalogHelpTrigger placement="dockIcon" onOpen={openHelp} />
-            ) : undefined
-          }
           onAdd={handleAddVisualItem}
           onSave={
             pizzaBuilder?.editingCartKey ? handleSavePizzaEdit : undefined
@@ -2527,23 +2820,86 @@ export default function CatalogPage() {
           onClose={handleClosePizzaBuilder}
           onBackToList={handleClosePizzaBuilder}
         />
-        <VisualBagSheet
-          open={visualBagOpen}
-          items={visualCart}
-          total={visualCartTotal}
-          onClose={() => setVisualBagOpen(false)}
-          onOpenHelp={openHelp}
-          showHelp={!helpTriggerSuppressed}
-          onChangeQuantity={handleChangeVisualItemQuantity}
-          onRemove={handleRemoveVisualItem}
-          onEdit={handleEditVisualItem}
-        />
-        {activeHelpDockSurface &&
-          activeHelpDockSurface !== "bag" &&
-          !helpDockLayout.hasDock &&
-          !helpTriggerSuppressed && (
-            <CatalogHelpTrigger placement="contextual" onOpen={openHelp} />
-          )}
+        {ordersCredential && (
+          <CustomerOrdersSheet
+            key={ordersCredential}
+            credential={ordersCredential}
+            initialRequestId={ordersRequestId}
+            onClose={() => {
+              setOrdersCredential(null);
+              setOrdersRequestId(null);
+              closeHeaderSurface(true);
+            }}
+          />
+        )}
+        {dineInGuest ? (
+          <DineInGuestCheckout
+            open={visualBagOpen}
+            items={visualCart}
+            onClose={() => setVisualBagOpen(false)}
+            onSent={(sent) =>
+              setVisualCart((current) =>
+                current.filter(
+                  (item) =>
+                    !sent.some(
+                      (i) =>
+                        i.itemKey ===
+                          String(item.product.cartKey ?? item.product._id) &&
+                        i.quantity === item.quantity,
+                    ),
+                ),
+              )
+            }
+            onEdit={handleEditVisualItem}
+            onRemove={handleRemoveVisualItem}
+          />
+        ) : (
+          <VisualBagSheet
+            footerHelpControl={<CatalogContextualHelp surface="bag" />}
+            key={customerContextEpoch}
+            open={visualBagOpen}
+            items={visualCart}
+            total={visualCartTotal}
+            onClose={() => {
+              if (!submission.busy) setVisualBagOpen(false);
+            }}
+            contact={visitorContact}
+            customerContext={customerContext}
+            submission={submission}
+            showSavedRequest={showSavedRequest}
+            onSubmitted={(receipt) => {
+              setShowSavedRequest(true);
+              setVisualCart((current) => {
+                const sent = receipt.bag.items;
+                return current.length === sent.length &&
+                  current.every((item) =>
+                    sent.some(
+                      (entry) =>
+                        entry.itemKey ===
+                          String(item.product.cartKey ?? item.product._id) &&
+                        entry.quantity === item.quantity,
+                    ),
+                  )
+                  ? []
+                  : current;
+              });
+            }}
+            onTrackRequest={(request) => {
+              const credential = customerContext.access?.credential;
+              if (!credential) return;
+              setVisualBagOpen(false);
+              setOrdersRequestId(request.requestId);
+              setOrdersCredential(credential);
+            }}
+            viewportMetrics={catalogViewportMetrics}
+            onShowSuccess={showSuccess}
+            onClearSuccess={clearSuccess}
+            interactionBlocked={helpOpen}
+            onChangeQuantity={handleChangeVisualItemQuantity}
+            onRemove={handleRemoveVisualItem}
+            onEdit={handleEditVisualItem}
+          />
+        )}
         <CatalogHelpSheet
           open={helpOpen}
           textScale={textScale}
@@ -2551,10 +2907,25 @@ export default function CatalogPage() {
           onClose={closeHelp}
           onTextScaleChange={(scale) => handleTextScaleChange(scale, false)}
           onThemeChange={handleCatalogThemeChange}
-          onOpenWhatsApp={handleOpenCatalogWhatsApp}
+          onOpenChat={handleOpenCatalogChat}
+        />
+        <CustomerChatEntry
+          controller={customerContext}
+          openRequested={chatRequested}
+          onRequestHandled={() => setChatRequested(false)}
+        />
+        <NativeChatAlerts
+          scope={
+            customerContext.access
+              ? {
+                  audience: "customer",
+                  credential: customerContext.access.credential,
+                }
+              : null
+          }
         />
       </div>
-    </CatalogHighlightsContext.Provider>
+    </CatalogHelpScope>
   );
 }
 
@@ -2566,28 +2937,7 @@ function CatalogHelpTrigger({
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
   if (placement === "dock" || placement === "dockIcon") {
-    const compact = placement === "dockIcon";
-    return (
-      <button
-        type="button"
-        data-catalog-help-trigger={placement}
-        onClick={(event) => onOpen(event.currentTarget)}
-        className={
-          compact
-            ? "relative z-10 flex h-10 w-[72px] shrink-0 items-center justify-center gap-1 px-2 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
-            : "relative z-10 flex h-full w-[92px] shrink-0 items-center justify-center gap-1 px-2 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
-        }
-        aria-label="Abrir ajuda"
-      >
-        <HelpCircleIcon
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 stroke-[2]"
-        />
-        <span className="text-[length:var(--catalog-help-label,var(--catalog-text-sm))] font-bold leading-none">
-          Ajuda
-        </span>
-      </button>
-    );
+    return <CatalogFooterHelp placement={placement} onOpen={onOpen} />;
   }
 
   return (
@@ -2595,10 +2945,10 @@ function CatalogHelpTrigger({
       type="button"
       data-catalog-help-trigger={placement}
       onClick={(event) => onOpen(event.currentTarget)}
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+1.35rem)] right-[max(12px,calc((100vw-28rem)/2+12px))] ${
+      className={`bottom-[calc(env(safe-area-inset-bottom)+1.35rem)] ${
         placement === "contextual"
-          ? "z-[70] h-11 min-w-11"
-          : "z-40 h-12 min-w-12"
+          ? "absolute right-3 z-[70] h-11 min-w-11"
+          : "fixed right-[max(12px,calc((100vw-28rem)/2+12px))] z-40 h-12 min-w-12"
       } flex items-center justify-center gap-2 rounded-full border border-emerald-300/70 bg-emerald-500 px-3 text-white shadow-[0_12px_24px_rgba(16,185,129,0.28)] transition-[bottom,background-color] duration-200 hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 motion-reduce:transition-none dark:border-emerald-300/35 dark:bg-emerald-500 dark:hover:bg-emerald-400`}
       aria-label="Abrir ajuda"
     >
@@ -2617,7 +2967,7 @@ function CatalogHelpSheet({
   onClose,
   onTextScaleChange,
   onThemeChange,
-  onOpenWhatsApp,
+  onOpenChat,
 }: {
   open: boolean;
   textScale: CatalogTextScale;
@@ -2625,7 +2975,7 @@ function CatalogHelpSheet({
   onClose: () => void;
   onTextScaleChange: (scale: CatalogTextScale) => void;
   onThemeChange: (theme: "light" | "dark") => void;
-  onOpenWhatsApp: () => void;
+  onOpenChat: () => void;
 }) {
   return (
     <AnimatePresence>
@@ -2664,7 +3014,7 @@ function CatalogHelpSheet({
 
             <button
               type="button"
-              onClick={onOpenWhatsApp}
+              onClick={onOpenChat}
               className="grid min-h-14 w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-2 border-t border-[#e6e0d5] px-4 py-2 text-left transition-colors hover:bg-black/[0.035] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5f8f3a]/30 dark:border-white/10 dark:hover:bg-white/[0.05]"
               aria-label="Falar com atendente"
             >
@@ -2676,40 +3026,24 @@ function CatalogHelpSheet({
                   Falar com atendente
                 </span>
               </span>
-              <ExternalLinkIcon
+              <ChevronRightIcon
                 className="h-4 w-4 justify-self-end stroke-[1.9] text-[#6f6a5d] dark:text-muted-foreground"
                 aria-hidden="true"
               />
             </button>
 
             <section
-              className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-2 border-t border-[#e6e0d5] px-4 py-2 dark:border-white/10"
-              aria-label="Texto"
+              className="border-t border-[#e6e0d5] px-1 py-2 dark:border-white/10"
+              aria-label="Aparência e zoom"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f3eadc] text-[#6b703d] dark:bg-white/10 dark:text-[#d9dba9]">
-                <TypeIcon className="h-[18px] w-[18px] stroke-[1.9]" />
-              </span>
-              <FieldLabel>Texto</FieldLabel>
-              <TextScaleSelector
-                value={textScale}
-                onChange={onTextScaleChange}
-                surface
+              <AppearanceControls
+                isDark={isDark}
+                onThemeChange={onThemeChange}
+                interfaceScale={textScale === "compact" ? "small" : textScale}
+                onInterfaceScaleChange={(scale) =>
+                  onTextScaleChange(scale === "small" ? "compact" : scale)
+                }
               />
-            </section>
-
-            <section
-              className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-2 border-t border-[#e6e0d5] px-4 py-2 dark:border-white/10"
-              aria-label="Aparência"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f3eadc] text-[#6b703d] dark:bg-white/10 dark:text-[#d9dba9]">
-                {isDark ? (
-                  <MoonIcon className="h-[18px] w-[18px] stroke-[1.9]" />
-                ) : (
-                  <SunIcon className="h-[18px] w-[18px] stroke-[1.9]" />
-                )}
-              </span>
-              <FieldLabel>Aparência</FieldLabel>
-              <ThemeModeSelector isDark={isDark} onChange={onThemeChange} />
             </section>
           </motion.section>
         </>
@@ -2795,7 +3129,7 @@ function CatalogInstallSheet({
                     id="catalog-install-title"
                     className={catalogPanelTitleClassName}
                   >
-                    Instale o catálogo
+                    Instale o cardápio
                   </h2>
                   <p className="mt-0.5 text-[length:var(--catalog-text-body)] font-medium leading-snug text-[#6f6a5d] dark:text-muted-foreground">
                     Peça com mais facilidade pelo celular.
@@ -2809,7 +3143,7 @@ function CatalogInstallSheet({
               {isStandalone ? (
                 <p className="flex min-h-10 items-center gap-2 text-[length:var(--catalog-text-body)] font-semibold leading-snug">
                   <SmartphoneIcon className="h-[18px] w-[18px] shrink-0 text-[#5f8f3a]" />
-                  Catálogo instalado neste aparelho.
+                  Cardápio instalado neste aparelho.
                 </p>
               ) : installPromptAvailable ? (
                 <button
@@ -2818,7 +3152,7 @@ function CatalogInstallSheet({
                   className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#f04a2a] px-4 text-[length:var(--catalog-choice-label)] font-extrabold text-white transition-colors hover:bg-[#d93f22] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f04a2a]/30"
                 >
                   <DownloadIcon className="h-[18px] w-[18px] stroke-[2]" />
-                  Instalar catálogo
+                  Instalar cardápio
                 </button>
               ) : !manualInstructionsOpen ? (
                 <button
@@ -2849,7 +3183,15 @@ function CatalogInstallSheet({
   );
 }
 
-function CatalogOpeningVisual() {
+function CatalogOpeningVisual({
+  onBackToSystem,
+  onCampaignProduct,
+  onCampaignCombo,
+}: {
+  onBackToSystem?: () => void;
+  onCampaignProduct: (product: Product) => void;
+  onCampaignCombo: (product: Product) => void;
+}) {
   const [showAnnouncement, setShowAnnouncement] = useState(() =>
     shouldShowCatalogAnnouncement(catalogTopAnnouncement),
   );
@@ -2886,15 +3228,19 @@ function CatalogOpeningVisual() {
       className="relative h-[114px] shrink-0 overflow-hidden bg-[#2f321f] text-white"
       aria-label="Promoção e destaques da Alvorada"
     >
-      <div className="absolute inset-0">
-        <img
-          src={alvoradaHeroGastronomico}
-          alt=""
-          className="h-full w-full object-cover object-center"
-          loading="eager"
-          decoding="async"
+      <CatalogCampaignBanner
+        cover={alvoradaHeroGastronomico}
+        announcementVisible={showAnnouncement}
+        staffNavigation={Boolean(onBackToSystem)}
+        onProduct={onCampaignProduct}
+        onCombo={onCampaignCombo}
+      />
+      {onBackToSystem && (
+        <CatalogStaffNavigation
+          onBack={onBackToSystem}
+          announcementVisible={showAnnouncement}
         />
-      </div>
+      )}
       <AnimatePresence initial={false}>
         {showAnnouncement && (
           <motion.div
@@ -2931,26 +3277,561 @@ function CatalogOpeningVisual() {
 }
 
 function VisualBagSheet({
+  footerHelpControl,
   open,
   items,
   total,
   onClose,
-  onOpenHelp,
-  showHelp,
+  contact,
+  customerContext,
+  submission,
+  showSavedRequest,
+  onSubmitted,
+  onTrackRequest,
+  viewportMetrics,
+  onShowSuccess,
+  onClearSuccess,
+  interactionBlocked,
   onChangeQuantity,
   onRemove,
   onEdit,
 }: {
+  footerHelpControl?: ReactNode;
   open: boolean;
   items: VisualCartItem[];
   total: number;
   onClose: () => void;
-  onOpenHelp: (trigger: HTMLButtonElement) => void;
-  showHelp: boolean;
+  contact: VisitorContact;
+  customerContext: CustomerContextController;
+  submission: CheckoutSubmissionController;
+  showSavedRequest: boolean;
+  onSubmitted: (receipt: CatalogRequestReceipt) => void;
+  onTrackRequest: (receipt: CatalogRequestReceipt) => void;
+  viewportMetrics: { keyboardInset: number; height: number };
+  onShowSuccess: (message: string) => void;
+  onClearSuccess: () => void;
+  interactionBlocked: boolean;
   onChangeQuantity: (productKey: string, quantity: number) => void;
   onRemove: (productKey: string) => void;
   onEdit: (item: VisualCartItem) => void;
 }) {
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [notifyByWhatsApp, setNotifyByWhatsApp] = useState(false);
+  const [checkoutDraft, setCheckoutDraft] =
+    useState<CheckoutCustomerDraft | null>(null);
+  const [checkoutStep, setCheckoutStep] = useState<
+    "customer" | "payment" | "review"
+  >("customer");
+  const [checkoutPayment, setCheckoutPayment] = useState<CheckoutPaymentDraft>({
+    method: null,
+    cashChange: null,
+    cashAmount: "",
+  });
+  const checkoutTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const checkoutActionRef = useRef<HTMLButtonElement | null>(null);
+  const checkoutBodyRef = useRef<HTMLDivElement | null>(null);
+  const resumeReviewAfterEditRef = useRef(false);
+  const customerSavePendingRef = useRef(false);
+  const receipt = showSavedRequest ? submission.receipt : null;
+  const submissionLocked =
+    submission.busy || submission.pending || Boolean(receipt);
+  const receiptCustomer: CheckoutCustomerDraft | null = receipt
+    ? {
+        ...receipt.contact,
+        fulfillment: receipt.delivery.fulfillment,
+        addresses: receipt.delivery.destination
+          ? [receipt.delivery.destination]
+          : [],
+        selectedAddressId: receipt.delivery.destination?.id ?? null,
+        addressEditor: null,
+      }
+    : null;
+  const receiptPayment: CheckoutPaymentDraft | null = receipt
+    ? {
+        method: receipt.payment.method,
+        ...(receipt.payment.portions
+          ? {
+              portions: receipt.payment.portions.map((p) => ({
+                method: p.method,
+                amount: (p.amountCents / 100).toFixed(2),
+              })),
+            }
+          : {}),
+        cashChange: receipt.payment.cashChange,
+        cashAmount:
+          receipt.payment.cashTenderCents === null
+            ? ""
+            : (receipt.payment.cashTenderCents / 100).toFixed(2),
+      }
+    : null;
+  const shownItems = receipt
+    ? receipt.bag.items.map((item) => ({
+        quantity: item.quantity,
+        product: withApprovedCatalogImages([receiptBagProduct(item)])![0],
+      }))
+    : items;
+  const delivery = useDeliveryQuote(
+    customerContext.access,
+    checkoutDraft?.fulfillment ?? null,
+    checkoutDraft?.selectedAddressId ?? null,
+    open && checkoutOpen && !receipt && !checkoutDraft?.addressEditor,
+  );
+  const bagInput = useMemo(() => {
+    try {
+      return toCheckoutBag(items);
+    } catch {
+      return null;
+    }
+  }, [items]);
+  const bag = useBagQuote(
+    customerContext.access,
+    bagInput,
+    open && checkoutOpen && !receipt && !checkoutDraft?.addressEditor,
+  );
+  const checkoutAddressEditor =
+    checkoutOpen &&
+    checkoutStep === "customer" &&
+    checkoutDraft?.fulfillment === "delivery"
+      ? checkoutDraft.addressEditor
+      : null;
+  const checkoutTotals = getCheckoutTotals(
+    checkoutStep === "customer"
+      ? Math.round(total * 100)
+      : (bag.current?.subtotalCents ?? 0),
+    checkoutStep !== "customer"
+      ? delivery.conflict || bag.conflict || !bag.current || bag.unavailable
+        ? null
+        : (delivery.current?.amountCents ?? null)
+      : checkoutDraft?.fulfillment === "pickup"
+        ? 0
+        : checkoutDraft?.fulfillment === "delivery" &&
+            checkoutDraft.addresses.some(
+              (a) => a.id === checkoutDraft.selectedAddressId,
+            )
+          ? getRuralCustomerCondition(
+              checkoutDraft.ruralCustomer === true,
+              checkoutDraft.addresses,
+              checkoutDraft.ruralOverride,
+            )
+            ? delivery.configured.ruralCents
+            : delivery.configured.urbanCents
+          : null,
+  );
+  const canContinueCustomer = canContinueCheckoutCustomer(checkoutDraft);
+  const receivingPolicy = useQuery(makeFunctionReference<"query",
+    { fulfillment: "delivery" | "pickup" }, { methods: ReceivingMethod[]; split: boolean; whatsappNotices?: true }
+  >("business/receivingSetup:catalogOptions"),
+    checkoutOpen && checkoutDraft?.fulfillment ? { fulfillment: checkoutDraft.fulfillment } : "skip");
+  const showWhatsAppConsent = checkoutDraft?.fulfillment === "delivery" && Boolean(receivingPolicy?.whatsappNotices);
+  const paymentMatchesPolicy = !receivingPolicy || (
+    (!checkoutPayment.method || receivingPolicy.methods.includes(checkoutPayment.method)) &&
+    (!checkoutPayment.portions || (receivingPolicy.split &&
+      checkoutPayment.portions.every(({ method }) => receivingPolicy.methods.includes(method))))
+  );
+  const canContinuePayment =
+    paymentMatchesPolicy &&
+    checkoutTotals.totalCents !== null &&
+    !delivery.conflict &&
+    !bag.conflict &&
+    !bag.unavailable &&
+    bag.current?.subtotalCents !== null &&
+    Boolean(bag.current) &&
+    getCheckoutPaymentIssue(
+      checkoutPayment,
+      checkoutTotals.totalCents ?? checkoutTotals.subtotalCents,
+    ) === null;
+  const canSaveCheckoutAddress = Boolean(
+    checkoutAddressEditor &&
+    checkoutDraft?.name.trim() &&
+    checkoutDraft.phone.trim() &&
+    (["logradouro", "numero", "bairro"] as const).every((key) =>
+      checkoutAddressEditor.values[key].trim(),
+    ),
+  );
+  const checkoutBusy =
+    submission.busy || customerContext.busy || delivery.busy || bag.busy;
+  const showCheckoutAction = Boolean(
+    checkoutOpen || receipt || submission.pending || showSavedRequest,
+  );
+  const checkoutActionDisabled =
+    checkoutBusy ||
+    (receipt
+      ? false
+      : submission.pending
+        ? false
+        : showSavedRequest
+          ? false
+          : !checkoutOpen
+            ? items.length === 0
+            : checkoutAddressEditor
+              ? !canSaveCheckoutAddress
+              : checkoutStep === "customer"
+                ? !canContinueCustomer || items.length === 0
+                : checkoutStep === "payment"
+                  ? !canContinueCustomer ||
+                    !canContinuePayment ||
+                    items.length === 0
+                  : !canContinueCustomer ||
+                    !canContinuePayment ||
+                    !bag.confirmed ||
+                    !delivery.confirmed ||
+                    items.length === 0);
+  const checkoutActionLabel = submission.sending
+    ? "Enviando pedido…"
+    : receipt
+      ? "Acompanhar pedido"
+      : submission.pending || (showSavedRequest && !receipt)
+        ? "Tentar novamente"
+        : checkoutAddressEditor
+          ? "Salvar"
+          : checkoutStep === "review"
+            ? "Enviar pedido"
+            : checkoutStep === "payment"
+              ? "Revisar pedido"
+              : checkoutOpen && checkoutStep === "customer"
+                ? "Ir para pagamento"
+                : "Fechar pedido";
+  const applyCustomerSnapshot = (
+    draft: CheckoutCustomerDraft,
+    saved: CatalogCustomerSnapshot,
+  ): CheckoutCustomerDraft => ({
+    ...draft,
+    name: saved.contact.name,
+    phone: saved.contact.phone,
+    addresses: saved.addresses,
+    selectedAddressId: saved.selectedAddressId,
+    ruralCustomer: saved.ruralCustomer,
+    ruralOverride: saved.ruralOverride,
+  });
+  const cacheCustomerSnapshot = (saved: CatalogCustomerSnapshot) => {
+    try {
+      saveCheckoutAddressBook(window.localStorage, {
+        addresses: saved.addresses,
+        selectedAddressId: saved.selectedAddressId,
+        ruralCustomer: saved.ruralCustomer,
+        ...(saved.ruralOverride !== undefined
+          ? { ruralOverride: saved.ruralOverride }
+          : {}),
+      });
+    } catch {
+      /* The persisted credential still allows recovery from the server. */
+    }
+  };
+  const startCheckout = async () => {
+    if (customerContext.busy || customerSavePendingRef.current) return;
+    if (items.length === 0) return;
+    let addressBook = emptyCheckoutAddressBook();
+    try {
+      addressBook = readCheckoutAddressBook(window.localStorage);
+    } catch {
+      // The browser may block access to localStorage itself.
+    }
+    setCheckoutDraft(
+      (draft) =>
+        draft ?? {
+          name: contact.name,
+          phone: contact.phone,
+          fulfillment: null,
+          ...addressBook,
+          addressEditor: null,
+        },
+    );
+    setCheckoutStep("customer");
+    setCheckoutOpen(true);
+    if (checkoutDraft) return;
+    customerSavePendingRef.current = true;
+    onClearSuccess();
+    try {
+      const saved = await customerContext.load();
+      if (saved) {
+        cacheCustomerSnapshot(saved);
+        setCheckoutDraft((draft) =>
+          draft ? applyCustomerSnapshot(draft, saved) : draft,
+        );
+      }
+    } catch {
+      toast.error("Não foi possível salvar. Tente novamente.");
+    } finally {
+      customerSavePendingRef.current = false;
+    }
+  };
+  const reviewCustomerConflict = async () => {
+    if (customerContext.busy || customerSavePendingRef.current) return;
+    customerSavePendingRef.current = true;
+    try {
+      const saved = await customerContext.load();
+      if (!saved) throw new Error("customer_context_unavailable");
+      cacheCustomerSnapshot(saved);
+      setCheckoutDraft((draft) =>
+        draft
+          ? { ...applyCustomerSnapshot(draft, saved), addressEditor: null }
+          : draft,
+      );
+      setCheckoutStep("customer");
+      setCheckoutOpen(true);
+    } catch {
+      toast.error("Não foi possível salvar. Tente novamente.");
+    } finally {
+      customerSavePendingRef.current = false;
+    }
+  };
+  const persistCustomerDraft = async (next: CheckoutCustomerDraft) => {
+    if (customerContext.busy || customerSavePendingRef.current) return false;
+    customerSavePendingRef.current = true;
+    onClearSuccess();
+    try {
+      const saved = await customerContext.save(
+        {
+          contact: { name: next.name, phone: next.phone },
+          addresses: next.addresses,
+          selectedAddressId: next.selectedAddressId,
+        },
+        next.ruralCustomer === true,
+      );
+      cacheCustomerSnapshot(saved);
+      setCheckoutDraft(applyCustomerSnapshot(next, saved));
+      onShowSuccess("Dados salvos!");
+      return saved;
+    } catch (error) {
+      if (customerContextIssue(error) === "conflict") {
+        toast.error("Cadastro atualizado em outra aba. Revise seus dados.", {
+          action: {
+            label: "Editar",
+            onClick: () => {
+              void reviewCustomerConflict();
+            },
+          },
+        });
+      } else {
+        toast.error("Não foi possível salvar. Tente novamente.");
+      }
+      return false;
+    } finally {
+      customerSavePendingRef.current = false;
+    }
+  };
+  const updateCheckoutDraft = (next: CheckoutCustomerDraft) => {
+    if (
+      customerContext.busy ||
+      delivery.busy ||
+      bag.busy ||
+      customerSavePendingRef.current
+    )
+      return;
+    onClearSuccess();
+    const bookOf = (draft: CheckoutCustomerDraft): CheckoutAddressBook => ({
+      addresses: draft.addresses,
+      selectedAddressId: draft.selectedAddressId,
+      ruralCustomer: getRuralCustomerCondition(
+        draft.ruralCustomer === true,
+        draft.addresses,
+        draft.ruralOverride,
+      ),
+      ...(draft.ruralOverride !== undefined
+        ? { ruralOverride: draft.ruralOverride }
+        : {}),
+    });
+    const book = bookOf(next);
+    if (
+      checkoutDraft &&
+      JSON.stringify(book) !== JSON.stringify(bookOf(checkoutDraft))
+    ) {
+      void persistCustomerDraft(next);
+      return;
+    }
+    setCheckoutDraft(next);
+  };
+  const returnToBag = () => {
+    if (submissionLocked) return;
+    setCheckoutOpen(false);
+    window.setTimeout(() => checkoutActionRef.current?.focus(), 0);
+  };
+  const returnCheckoutStep = () => {
+    if (submissionLocked || showSavedRequest) return;
+    if (checkoutStep === "customer") returnToBag();
+    else setCheckoutStep(checkoutStep === "review" ? "payment" : "customer");
+  };
+  const advanceCheckout = async () => {
+    if (
+      customerContext.busy ||
+      delivery.busy ||
+      bag.busy ||
+      submission.busy ||
+      customerSavePendingRef.current
+    )
+      return;
+    if (receipt) {
+      onTrackRequest(receipt);
+      return;
+    }
+    if (showSavedRequest && !submission.pending) {
+      await submission.load();
+      return;
+    }
+    if (submission.pending || (checkoutOpen && checkoutStep === "review")) {
+      if (!submission.pending && checkoutActionDisabled) return;
+      try {
+        const saved = customerContext.access?.snapshot;
+        const input =
+          saved &&
+          bag.quote &&
+          delivery.quote &&
+          checkoutTotals.totalCents !== null &&
+          checkoutPayment.method
+            ? {
+                expectedContextVersion: saved.version,
+                bagQuoteId: bag.quote.quoteId,
+                deliveryQuoteId: delivery.quote.quoteId,
+                expectedTotalCents: checkoutTotals.totalCents,
+                payment: checkoutPaymentInput(checkoutPayment),
+                ...(showWhatsAppConsent && notifyByWhatsApp ? { notifyByWhatsApp: true } : {}),
+              }
+            : undefined;
+        const sent = await submission.submit(input);
+        if (sent) {
+          setNotifyByWhatsApp(false);
+          setExpandedProductKeys(new Set());
+          onSubmitted(sent);
+        }
+      } catch (error) {
+        const issue = submissionIssue(error);
+        if (issue === "customer" || issue === "unavailable") {
+          setCheckoutStep("customer");
+          reportDeliveryIssue(error);
+        } else if (
+          issue === "bag" ||
+          issue === "delivery" ||
+          issue === "payment"
+        ) {
+          setCheckoutStep("payment");
+          toast.info(
+            issue === "delivery"
+              ? "Entrega atualizada. Confira o total e continue."
+              : issue === "payment"
+                ? "Revise o pagamento antes de enviar."
+                : bagReviewMessage,
+          );
+        } else toast.error("Não foi possível enviar. Tente novamente.");
+      }
+      return;
+    }
+    if (items.length === 0) return;
+    if (!checkoutOpen) return startCheckout();
+    if (checkoutStep === "customer" && canContinueCustomer) {
+      const saved = await persistCustomerDraft(checkoutDraft!);
+      if (saved && checkoutDraft?.fulfillment) {
+        try {
+          await delivery.create(
+            saved,
+            checkoutDraft.fulfillment,
+            saved.selectedAddressId,
+            false,
+          );
+          const quotedBag = await bag.create(saved, false);
+          if (quotedBag.issues.length) {
+            toast.info(
+              `${bagUnavailableMessage} ${quotedBag.issues.map((issue) => issue.productName).join(", ")}`,
+            );
+            returnToBag();
+            return;
+          }
+          if (quotedBag.priceChanged) {
+            setExpandedProductKeys(
+              new Set(
+                items.map((item) =>
+                  String(item.product.cartKey ?? item.product._id),
+                ),
+              ),
+            );
+            toast.info(bagReviewMessage);
+          }
+          setCheckoutStep("payment");
+        } catch (error) {
+          reportDeliveryIssue(error);
+        }
+      }
+    } else if (
+      checkoutStep === "payment" &&
+      canContinueCustomer &&
+      canContinuePayment
+    ) {
+      const saved = customerContext.access?.snapshot;
+      if (!saved || !checkoutDraft?.fulfillment) return;
+      try {
+        const quotedBag = await bag.create(saved, true);
+        if (quotedBag.issues.length || quotedBag.confirmedAt === null) {
+          setExpandedProductKeys(
+            new Set(
+              items.map((item) =>
+                String(item.product.cartKey ?? item.product._id),
+              ),
+            ),
+          );
+          toast.info(
+            quotedBag.issues.length ? bagUnavailableMessage : bagReviewMessage,
+          );
+          return;
+        }
+        const quoted = await delivery.create(
+          saved,
+          checkoutDraft.fulfillment,
+          checkoutDraft.selectedAddressId,
+          true,
+        );
+        if (quoted.confirmedAt === null) {
+          toast.info("Entrega atualizada. Confira o total e continue.");
+          return;
+        }
+      } catch (error) {
+        reportDeliveryIssue(error);
+        return;
+      }
+      setExpandedProductKeys(new Set());
+      setCheckoutStep("review");
+    }
+  };
+  const reportDeliveryIssue = (error: unknown) => {
+    if (customerContextIssue(error) === "conflict") {
+      toast.error("Cadastro atualizado em outra aba. Revise seus dados.", {
+        action: {
+          label: "Editar",
+          onClick: () => {
+            void reviewCustomerConflict();
+          },
+        },
+      });
+    } else toast.error("Não foi possível salvar. Tente novamente.");
+  };
+  useEffect(() => {
+    if (!open) {
+      setCheckoutOpen(false);
+      return;
+    }
+    if (resumeReviewAfterEditRef.current) {
+      resumeReviewAfterEditRef.current = false;
+      setCheckoutStep("review");
+      setCheckoutOpen(true);
+    }
+    if (!checkoutOpen && !receipt && !showSavedRequest && !submission.pending)
+      return;
+    const timer = window.setTimeout(() => {
+      checkoutBodyRef.current?.scrollTo({ top: 0 });
+      checkoutTitleRef.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [
+    open,
+    checkoutOpen,
+    checkoutStep,
+    receipt,
+    showSavedRequest,
+    submission.pending,
+  ]);
+
+  const [receiptDetailsVisible, setReceiptDetailsVisible] = useState(false);
+  useEffect(() => {
+    setReceiptDetailsVisible(false);
+  }, [receipt?.requestId]);
   const [expandedProductKeys, setExpandedProductKeys] = useState<Set<string>>(
     () => new Set(),
   );
@@ -2958,6 +3839,18 @@ function VisualBagSheet({
     productKey: string;
     productName: string;
   } | null>(null);
+
+  const checkoutFieldScroll = useCheckoutFieldScroll({
+    bodyRef: checkoutBodyRef,
+    active:
+      open &&
+      checkoutOpen &&
+      checkoutStep !== "review" &&
+      !interactionBlocked &&
+      !pendingRemoval,
+    viewportHeight: viewportMetrics.height,
+    keyboardInset: viewportMetrics.keyboardInset,
+  });
 
   useEffect(() => {
     if (!pendingRemoval) return undefined;
@@ -2990,7 +3883,7 @@ function VisualBagSheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/40"
+            className={`fixed inset-0 z-50 ${showCheckoutAction ? "bg-[#fbfaf7] dark:bg-card" : "bg-black/40"}`}
             onClick={onClose}
           />
           <motion.section
@@ -2999,361 +3892,681 @@ function VisualBagSheet({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed bottom-0 left-1/2 z-[60] flex max-h-[86vh] w-full max-w-md -translate-x-1/2 flex-col overflow-hidden rounded-t-[22px] bg-[#fbfaf7] text-[#171717] shadow-2xl dark:bg-card dark:text-card-foreground"
+            className={`fixed bottom-0 left-1/2 z-[60] flex w-full max-w-md -translate-x-1/2 flex-col overflow-hidden bg-[#fbfaf7] text-[#171717] shadow-2xl dark:bg-card dark:text-card-foreground ${showCheckoutAction ? "h-dvh max-h-dvh rounded-none" : "max-h-[86vh] rounded-t-[22px]"}`}
+            data-catalog-checkout-layout={
+              showCheckoutAction ? "full-screen" : "sheet"
+            }
+            data-catalog-help-surface="bag"
             role="dialog"
             aria-modal="true"
             aria-labelledby="visual-bag-title"
+            style={
+              showCheckoutAction && viewportMetrics.height > 0
+                ? {
+                    bottom: viewportMetrics.keyboardInset,
+                    height: viewportMetrics.height,
+                    maxHeight: viewportMetrics.height,
+                  }
+                : undefined
+            }
+            onKeyDown={(event) => {
+              if (
+                (!checkoutOpen &&
+                  !receipt &&
+                  !showSavedRequest &&
+                  !submission.pending) ||
+                interactionBlocked ||
+                pendingRemoval
+              )
+                return;
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                if (receipt || showSavedRequest) {
+                  if (!submission.busy) onClose();
+                } else returnCheckoutStep();
+              }
+              if (event.key !== "Tab") return;
+              const controls = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>(
+                  'button:not(:disabled), input:not(:disabled), [tabindex="0"]',
+                ),
+              );
+              const first = controls[0];
+              const last = controls.at(-1);
+              if (
+                event.shiftKey &&
+                (document.activeElement === first ||
+                  document.activeElement === checkoutTitleRef.current)
+              ) {
+                event.preventDefault();
+                last?.focus();
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first?.focus();
+              }
+            }}
           >
-            <div className="flex items-center justify-between border-b border-[#e6dfd5] px-4 py-3 dark:border-border/50">
-              <div>
-                <h2
-                  id="visual-bag-title"
-                  className={catalogPanelTitleClassName}
-                >
-                  Sacola
-                </h2>
-                <p className="text-[length:var(--catalog-text-body)] leading-[var(--catalog-choice-leading)] font-semibold text-[#6b7280] dark:text-muted-foreground">
-                  Revise seus itens antes de fechar
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[#242824] transition-colors hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:text-foreground dark:hover:bg-white/10"
-                aria-label="Fechar sacola"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
-            </div>
+            <CatalogPanelHeader
+              title={
+                receipt
+                  ? "Confirmação"
+                  : submission.sending
+                    ? "Envio do pedido"
+                    : checkoutOpen || submission.pending || showSavedRequest
+                      ? submission.pending || showSavedRequest
+                        ? "Revisar pedido"
+                        : checkoutStep === "payment"
+                          ? "Pagamento"
+                          : checkoutStep === "review"
+                            ? "Revisar pedido"
+                            : "Seus dados"
+                      : "Sacola"
+              }
+              titleId="visual-bag-title"
+              titleRef={checkoutTitleRef}
+              onBack={
+                checkoutOpen && !submissionLocked && !showSavedRequest
+                  ? returnCheckoutStep
+                  : () => {
+                      if (!submission.busy) onClose();
+                    }
+              }
+              backLabel={
+                checkoutOpen && !submissionLocked && !showSavedRequest
+                  ? checkoutStep === "customer"
+                    ? "Voltar para a sacola"
+                    : checkoutStep === "payment"
+                      ? "Voltar para seus dados"
+                      : "Voltar para pagamento"
+                  : receipt
+                    ? "Voltar"
+                    : "Fechar sacola"
+              }
+              backDisabled={submission.busy}
+              safeArea={showCheckoutAction}
+            />
 
-            <div className="flex-1 space-y-2 overflow-y-auto px-3 py-3">
-              {items.map((item) => {
-                const productKey = String(
-                  item.product.cartKey ?? item.product._id,
-                );
-                const productPrice =
-                  typeof item.product.price === "number"
-                    ? item.product.price
-                    : 0;
-                const configurable = Boolean(
-                  item.product.cartKey ||
-                  item.product.hasOptions ||
-                  item.product.hasSizes,
-                );
-                const cartReview = item.product.cartReview;
-                const additions =
-                  cartReview?.sections.flatMap(
-                    (section) => section.additions,
-                  ) ?? [];
-                const removals =
-                  cartReview?.sections.flatMap((section) => section.removals) ??
-                  [];
-                const borderText = cartReview?.border?.trim() ?? "";
-                const hasCustomBorder =
-                  borderText.length > 0 &&
-                  normalizeText(borderText).toLocaleLowerCase("pt-BR") !==
-                    "sem borda";
-                const personalizationCount =
-                  additions.length +
-                  removals.length +
-                  (hasCustomBorder ? 1 : 0) +
-                  (item.product.cartObservation ? 1 : 0);
-                const composition = getBagComposition(item.product);
-                const groupedHalves =
-                  item.product.cartPizzaSelection?.mode === "double";
-                const reviewSections = getBagReviewSections(item.product);
-                const hasReviewDetails =
-                  personalizationCount > 0 || composition.length > 0;
-                const reviewSummary = [
-                  cartReview?.summary ?? cartReview?.size,
-                  item.product.cartPizzaSelection?.mode === "double"
-                    ? "2 sabores"
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" • ");
-                const detailsExpanded = expandedProductKeys.has(productKey);
-                const detailsId = `bag-item-details-${productKey.replace(
-                  /[^a-zA-Z0-9_-]/g,
-                  "-",
-                )}`;
-
-                return (
-                  <article
-                    key={productKey}
-                    className="rounded-[13px] border border-[#e2e2de] bg-white p-2.5 shadow-[0_1px_2px_rgba(30,30,20,0.025)] dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035]"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <ProductVisualImage
-                        product={item.product as ProductDoc}
-                      />
-                      <div className="flex min-h-[74px] min-w-0 flex-1 flex-col">
-                        <span className="block line-clamp-2 text-[length:var(--catalog-product-name)] font-semibold leading-[var(--catalog-product-name-leading)] text-[#111827] dark:text-foreground">
-                          {normalizeText(item.product.name)}
-                        </span>
-                        {reviewSummary && (
-                          <span className="mt-0.5 block line-clamp-2 text-[length:var(--catalog-reading-text)] font-semibold leading-[var(--catalog-reading-leading)] text-[#667078] dark:text-muted-foreground">
-                            {reviewSummary}
-                          </span>
-                        )}
-                        <div className="mt-0.5 flex min-w-0 items-center justify-between gap-2">
-                          <span className="shrink-0 text-[length:var(--catalog-product-price)] font-extrabold leading-none text-[#1f2937] dark:text-foreground">
-                            {formatCatalogPublicPrice(productPrice)}
-                          </span>
-                          {personalizationCount > 0 && (
-                            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-[length:var(--catalog-text-sm)] font-semibold leading-tight text-[#6b7065] dark:text-muted-foreground">
-                              <span
-                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#6a742b]"
-                                aria-hidden="true"
-                              />
-                              {personalizationCount}{" "}
-                              {personalizationCount === 1
-                                ? "personalização"
-                                : "personalizações"}
-                            </span>
-                          )}
-                        </div>
-                        {(hasReviewDetails || configurable) && (
-                          <span
-                            className={`mt-auto flex min-h-8 w-full items-end gap-3 pt-1 ${
-                              hasReviewDetails
-                                ? "justify-between"
-                                : "justify-end"
-                            }`}
-                          >
-                            {hasReviewDetails && (
-                              <button
-                                type="button"
-                                onClick={() => toggleProductDetails(productKey)}
-                                className="inline-flex min-h-8 items-center gap-1 text-[length:var(--catalog-text-sm)] font-bold text-[#596442] transition-colors hover:text-[#f04a2a] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#cbd8a8]"
-                                aria-expanded={detailsExpanded}
-                                aria-controls={detailsId}
-                              >
-                                {detailsExpanded
-                                  ? "Ocultar detalhes"
-                                  : "Ver detalhes"}
-                                <ChevronDownIcon
-                                  className={`h-3.5 w-3.5 transition-transform ${
-                                    detailsExpanded ? "rotate-180" : ""
-                                  }`}
-                                />
-                              </button>
-                            )}
-                            {configurable && (
-                              <button
-                                type="button"
-                                onClick={() => onEdit(item)}
-                                className="inline-flex min-h-8 items-center text-[length:var(--catalog-text-sm)] font-bold text-[#f04a2a] transition-colors hover:text-[#d83d20] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-                                aria-label={`Editar ${item.product.name}`}
-                              >
-                                Editar
-                              </button>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {detailsExpanded && hasReviewDetails && (
-                      <div
-                        id={detailsId}
-                        className="mt-1.5 border-t border-[#ece6dc] pt-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] dark:border-border/45"
+            <div
+              ref={checkoutBodyRef}
+              {...checkoutFieldScroll}
+              className={`min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pt-3 pb-3 ${checkoutOpen ? "overscroll-contain scroll-py-3" : ""}`}
+            >
+              {submission.sending && <CheckoutSubmissionStatus />}
+              {!submission.sending && (
+                <>
+                  {receipt && receiptCustomer && receiptPayment && (
+                    <>
+                      <CheckoutSubmissionStatus protocol={receipt.protocol} />
+                      <dl
+                        className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-1 ${catalogReadingTextClassName}`}
                       >
-                        {!groupedHalves && composition.length > 0 && (
-                          <section className="space-y-1">
-                            <h3 className="font-extrabold text-[#30352d] dark:text-foreground">
-                              Composição original
-                            </h3>
-                            {composition.map((part, index) => (
-                              <div key={part.label ?? index}>
-                                {part.label && (
-                                  <h4 className="font-bold text-[#30352d] dark:text-foreground">
-                                    {part.label}
-                                  </h4>
-                                )}
-                                <p
-                                  className={
-                                    catalogProductDescriptionToneClassName
-                                  }
-                                >
-                                  {normalizeText(part.description)}
-                                </p>
-                              </div>
-                            ))}
-                          </section>
-                        )}
-                        {(cartReview?.size || cartReview?.border) && (
-                          <dl className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-2 gap-y-1">
-                            {cartReview?.size && (
-                              <>
-                                <dt className="font-bold text-[#6b7065] dark:text-muted-foreground">
-                                  {cartReview.sizeLabel ?? "Tamanho"}
-                                </dt>
-                                <dd className="font-semibold text-[#30352d] dark:text-foreground">
-                                  {cartReview.size}
-                                </dd>
-                              </>
-                            )}
-                            {cartReview?.border && (
-                              <>
-                                <dt className="font-bold text-[#6b7065] dark:text-muted-foreground">
-                                  Borda
-                                </dt>
-                                <dd className="font-semibold text-[#30352d] dark:text-foreground">
-                                  {cartReview.border}
-                                </dd>
-                              </>
-                            )}
-                          </dl>
-                        )}
-                        {reviewSections.map((section, sectionIndex) => {
-                          const standaloneRemovalSection =
-                            section.label === "Retiradas" &&
-                            section.additions.length === 0 &&
-                            section.removals.length > 0;
-
-                          const removalsLine = section.removals.length > 0 && (
-                            <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
-                              {!standaloneRemovalSection && (
-                                <>
-                                  <span className="font-bold">
-                                    Retiradas:
-                                  </span>{" "}
-                                </>
-                              )}
-                              {section.removals.join(", ")}
-                            </p>
-                          );
-
-                          return (
-                            <section
-                              key={`${section.label || "personalizacao"}-${sectionIndex}`}
-                              className="mt-2 border-t border-[#f0ebe3] pt-2 dark:border-border/35"
-                            >
-                              {section.label && (
-                                <h3 className="font-extrabold text-[#30352d] dark:text-foreground">
-                                  {section.label}
-                                </h3>
-                              )}
-                              {section.description && (
-                                <p
-                                  className={`mt-0.5 ${catalogProductDescriptionToneClassName}`}
-                                >
-                                  <span className="font-bold">
-                                    Composição original:
-                                  </span>{" "}
-                                  {normalizeText(section.description)}
-                                </p>
-                              )}
-                              {groupedHalves && removalsLine}
-                              {section.additions.length > 0 && (
-                                <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
-                                  {groupedHalves && (
-                                    <>
-                                      <span className="font-bold">
-                                        Adicionais:
-                                      </span>{" "}
-                                    </>
-                                  )}
-                                  {section.additions.join(", ")}
-                                </p>
-                              )}
-                              {!groupedHalves && removalsLine}
-                            </section>
-                          );
-                        })}
-                        {item.product.cartObservation && (
-                          <section className="mt-2 border-t border-[#f0ebe3] pt-2 dark:border-border/35">
-                            <h3 className="font-extrabold text-[#30352d] dark:text-foreground">
-                              Observação
-                            </h3>
-                            <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
-                              {normalizeText(item.product.cartObservation)}
-                            </p>
-                          </section>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <div className="flex h-9 items-center gap-1 rounded-[11px] bg-[#f3f1eb] px-1 dark:bg-background/70">
-                        <button
-                          type="button"
-                          disabled={item.quantity <= 1}
-                          onClick={() =>
-                            onChangeQuantity(productKey, item.quantity - 1)
+                        <dt className="text-muted-foreground">
+                          {receiptCustomer.fulfillment === "delivery"
+                            ? "Entrega"
+                            : "Retirada"}
+                        </dt>
+                        <dd className="text-right font-semibold">
+                          {receiptCustomer.fulfillment === "delivery"
+                            ? receiptCustomer.addresses.find(
+                                (address) =>
+                                  address.id ===
+                                  receiptCustomer.selectedAddressId,
+                              )?.bairro
+                            : "No balcão"}
+                        </dd>
+                        <dt className="text-muted-foreground">Pagamento</dt>
+                        <dd className="text-right font-semibold">
+                          {
+                            {
+                              credit: "Crédito",
+                              debit: "Débito",
+                              pix: "Pix",
+                              cash: "Dinheiro",
+                            }[receiptPayment.method!]
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[#242824] hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-45 dark:text-foreground dark:hover:bg-white/10"
-                          aria-label={`Diminuir quantidade de ${item.product.name}`}
-                        >
-                          -
-                        </button>
-                        <span
-                          className="min-w-5 text-center text-[length:var(--catalog-text-sm)] font-extrabold"
-                          aria-live="polite"
-                        >
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onChangeQuantity(productKey, item.quantity + 1)
-                          }
-                          className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[#242824] hover:bg-black/5 dark:text-foreground dark:hover:bg-white/10"
-                          aria-label={`Aumentar quantidade de ${item.product.name}`}
-                        >
-                          +
-                        </button>
-                      </div>
-
+                        </dd>
+                      </dl>
                       <button
                         type="button"
                         onClick={() =>
-                          setPendingRemoval({
-                            productKey,
-                            productName: normalizeText(item.product.name),
-                          })
+                          setReceiptDetailsVisible((visible) => !visible)
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[11px] text-[#6b7280] transition-colors hover:bg-black/5 hover:text-[#f04a2a] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:text-muted-foreground dark:hover:bg-white/10"
-                        aria-label={`Remover ${item.product.name}`}
+                        aria-expanded={receiptDetailsVisible}
+                        aria-controls="receipt-details"
+                        className="flex min-h-11 w-full items-center justify-center gap-2 text-[length:var(--catalog-text-body)] font-bold text-[#596442] dark:text-[#cbd8a8]"
                       >
-                        <Trash2Icon className="h-[17px] w-[17px]" />
+                        {receiptDetailsVisible
+                          ? "Ocultar detalhes do pedido"
+                          : "Ver detalhes do pedido"}
+                        <ChevronDownIcon
+                          aria-hidden="true"
+                          className={`h-4 w-4 ${receiptDetailsVisible ? "rotate-180" : ""}`}
+                        />
                       </button>
-                    </div>
-                  </article>
-                );
-              })}
+                      {receiptDetailsVisible && (
+                        <div id="receipt-details">
+                          <CheckoutReviewSummary
+                            customer={receiptCustomer}
+                            payment={receiptPayment}
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {submission.failed && !receipt && (
+                    <p
+                      role="alert"
+                      className={catalogProductDescriptionToneClassName}
+                    >
+                      Não foi possível enviar. Tente novamente.
+                    </p>
+                  )}
+                  {checkoutOpen &&
+                    !receipt &&
+                    checkoutStep !== "customer" &&
+                    (delivery.conflict ||
+                      delivery.reviewRequired ||
+                      bag.conflict ||
+                      bag.reviewRequired ||
+                      bag.unavailable) && (
+                      <p
+                        role="alert"
+                        className={catalogProductDescriptionToneClassName}
+                      >
+                        {delivery.conflict || bag.conflict
+                          ? "Cadastro atualizado em outra aba. Revise seus dados."
+                          : bag.unavailable
+                            ? `${bagUnavailableMessage} ${bag.current?.issues.map((issue) => issue.productName).join(", ") ?? ""}`
+                            : bag.reviewRequired
+                              ? bagReviewMessage
+                              : "Entrega atualizada. Confira o total e continue."}
+                      </p>
+                    )}
+                  {checkoutOpen &&
+                    !receipt &&
+                    !submission.pending &&
+                    checkoutDraft &&
+                    checkoutStep === "customer" && (
+                      <CheckoutCustomerStep
+                        showTitle={false}
+                        busy={customerContext.busy}
+                        draft={checkoutDraft}
+                        onChange={updateCheckoutDraft}
+                        canSaveAddress={canSaveCheckoutAddress}
+                      />
+                    )}
+                  {checkoutOpen &&
+                    !receipt &&
+                    !submission.pending &&
+                    checkoutDraft?.fulfillment &&
+                    checkoutStep === "payment" && (
+                      <CheckoutPaymentStep
+                        policy={receivingPolicy}
+                        showTitle={false}
+                        showTotal={false}
+                        draft={checkoutPayment}
+                        fulfillment={checkoutDraft.fulfillment}
+                        minimumCents={
+                          checkoutTotals.totalCents ??
+                          checkoutTotals.subtotalCents
+                        }
+                        totalCents={checkoutTotals.totalCents}
+                        onChange={setCheckoutPayment}
+                      />
+                    )}
+                  {checkoutOpen &&
+                    !receipt &&
+                    checkoutDraft &&
+                    checkoutStep === "review" && (
+                      <>
+                        <CheckoutReviewSummary
+                          customer={checkoutDraft}
+                          payment={checkoutPayment}
+                          showTitle={false}
+                          onEditCustomer={
+                            submissionLocked
+                              ? undefined
+                              : () => {
+                                  if (delivery.conflict)
+                                    void reviewCustomerConflict();
+                                  else setCheckoutStep("customer");
+                                }
+                          }
+                          onEditPayment={
+                            submissionLocked
+                              ? undefined
+                              : () => setCheckoutStep("payment")
+                          }
+                        />
+                        {showWhatsAppConsent && (
+                          <label className="flex min-h-11 items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={notifyByWhatsApp}
+                              disabled={submissionLocked}
+                              onChange={(event) => setNotifyByWhatsApp(event.target.checked)}
+                              className="size-4 shrink-0 accent-primary"
+                            />
+                            Receber avisos deste pedido pelo WhatsApp
+                          </label>
+                        )}
+                      </>
+                    )}
+                  {((receipt && receiptDetailsVisible) ||
+                    (!receipt && !checkoutOpen) ||
+                    (!receipt && checkoutStep === "review") ||
+                    (!receipt &&
+                      checkoutStep === "payment" &&
+                      (bag.reviewRequired || bag.unavailable))) &&
+                    shownItems.map((originalItem) => {
+                      const snapshot =
+                        checkoutOpen && !receipt
+                          ? bag.current?.items.find(
+                              (item) =>
+                                item.itemKey ===
+                                String(
+                                  originalItem.product.cartKey ??
+                                    originalItem.product._id,
+                                ),
+                            )
+                          : undefined;
+                      const comboTotal =
+                        checkoutOpen && !receipt
+                          ? checkoutComboTotal(originalItem.product, bag.current?.items)
+                          : undefined;
+                      const item = snapshot
+                        ? {
+                            ...originalItem,
+                            product: applyBagSnapshot(
+                              originalItem.product,
+                              snapshot,
+                            ),
+                          }
+                        : originalItem;
+                      const productKey = String(
+                        item.product.cartKey ?? item.product._id,
+                      );
+                      const productPrice =
+                        typeof item.product.price === "number"
+                          ? item.product.price
+                          : 0;
+                      const configurable =
+                        !submissionLocked &&
+                        !item.product.campaignCombo &&
+                        Boolean(
+                          item.product.cartKey ||
+                          item.product.hasOptions ||
+                          item.product.hasSizes,
+                        );
+                      const cartReview = item.product.cartReview;
+                      const additions =
+                        cartReview?.sections.flatMap(
+                          (section) => section.additions,
+                        ) ?? [];
+                      const removals =
+                        cartReview?.sections.flatMap(
+                          (section) => section.removals,
+                        ) ?? [];
+                      const borderText = cartReview?.border?.trim() ?? "";
+                      const hasCustomBorder =
+                        borderText.length > 0 &&
+                        normalizeText(borderText).toLocaleLowerCase("pt-BR") !==
+                          "sem borda";
+                      const personalizationCount =
+                        additions.length +
+                        removals.length +
+                        (hasCustomBorder ? 1 : 0) +
+                        (item.product.cartObservation ? 1 : 0);
+                      const composition = getBagComposition(item.product);
+                      const groupedHalves =
+                        item.product.cartPizzaSelection?.mode === "double";
+                      const reviewSections = getBagReviewSections(item.product);
+                      const hasReviewDetails =
+                        personalizationCount > 0 || composition.length > 0;
+                      const reviewSummary = [
+                        cartReview?.summary ?? cartReview?.size,
+                        item.product.cartPizzaSelection?.mode === "double"
+                          ? "2 sabores"
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" • ");
+                      const detailsExpanded =
+                        expandedProductKeys.has(productKey);
+                      const detailsId = `bag-item-details-${productKey.replace(
+                        /[^a-zA-Z0-9_-]/g,
+                        "-",
+                      )}`;
+
+                      return (
+                        <article
+                          key={productKey}
+                          className="rounded-[13px] border border-[#e2e2de] bg-white p-2.5 shadow-[0_1px_2px_rgba(30,30,20,0.025)] dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <ProductVisualImage
+                              product={item.product as ProductDoc}
+                            />
+                            <div className="flex min-h-[74px] min-w-0 flex-1 flex-col">
+                              <span className="block line-clamp-2 text-[length:var(--catalog-product-name)] font-semibold leading-[var(--catalog-product-name-leading)] text-[#111827] dark:text-foreground">
+                                {normalizeText(item.product.name)}
+                              </span>
+                              {reviewSummary && (
+                                <span className="mt-0.5 block line-clamp-2 text-[length:var(--catalog-reading-text)] font-semibold leading-[var(--catalog-reading-leading)] text-[#667078] dark:text-muted-foreground">
+                                  {reviewSummary}
+                                </span>
+                              )}
+                              <div className="mt-0.5 flex min-w-0 items-center justify-between gap-2">
+                                <span className="shrink-0 text-[length:var(--catalog-product-price)] font-extrabold leading-none text-[#1f2937] dark:text-foreground">
+                                  {formatCatalogPublicPrice(
+                                    (snapshot?.totalCents ?? comboTotal ??
+                                      saleTotalCents(
+                                        Math.round(productPrice * 100),
+                                        item.quantity,
+                                        item.product.saleUnit,
+                                      )) / 100,
+                                  )}
+                                </span>
+                                {personalizationCount > 0 && (
+                                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-[length:var(--catalog-text-sm)] font-semibold leading-tight text-[#6b7065] dark:text-muted-foreground">
+                                    <span
+                                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#6a742b]"
+                                      aria-hidden="true"
+                                    />
+                                    {personalizationCount}{" "}
+                                    {personalizationCount === 1
+                                      ? "personalização"
+                                      : "personalizações"}
+                                  </span>
+                                )}
+                              </div>
+                              {(hasReviewDetails || configurable) && (
+                                <span
+                                  className={`mt-auto flex min-h-8 w-full items-end gap-3 pt-1 ${
+                                    hasReviewDetails
+                                      ? "justify-between"
+                                      : "justify-end"
+                                  }`}
+                                >
+                                  {hasReviewDetails && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        toggleProductDetails(productKey)
+                                      }
+                                      className="inline-flex min-h-8 items-center gap-1 text-[length:var(--catalog-text-sm)] font-bold text-[#596442] transition-colors hover:text-[#f04a2a] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:text-[#cbd8a8]"
+                                      aria-expanded={detailsExpanded}
+                                      aria-controls={detailsId}
+                                    >
+                                      {detailsExpanded
+                                        ? "Ocultar detalhes"
+                                        : "Ver detalhes"}
+                                      <ChevronDownIcon
+                                        className={`h-3.5 w-3.5 transition-transform ${
+                                          detailsExpanded ? "rotate-180" : ""
+                                        }`}
+                                      />
+                                    </button>
+                                  )}
+                                  {configurable && (
+                                    <CatalogItemEdit
+                                      name={item.product.name}
+                                      onEdit={() => {
+                                        resumeReviewAfterEditRef.current =
+                                          checkoutOpen &&
+                                          checkoutStep === "review";
+                                        onEdit(originalItem);
+                                      }}
+                                    />
+                                  )}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {detailsExpanded && hasReviewDetails && (
+                            <div
+                              id={detailsId}
+                              className="mt-1.5 border-t border-[#ece6dc] pt-2 text-[length:var(--catalog-reading-text)] leading-[var(--catalog-reading-leading)] dark:border-border/45"
+                            >
+                              {!groupedHalves && composition.length > 0 && (
+                                <section className="space-y-1">
+                                  <h3 className="font-extrabold text-[#30352d] dark:text-foreground">
+                                    Composição original
+                                  </h3>
+                                  {composition.map((part, index) => (
+                                    <div key={part.label ?? index}>
+                                      {part.label && (
+                                        <h4 className="font-bold text-[#30352d] dark:text-foreground">
+                                          {part.label}
+                                        </h4>
+                                      )}
+                                      <p
+                                        className={
+                                          catalogProductDescriptionToneClassName
+                                        }
+                                      >
+                                        {normalizeText(part.description)}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </section>
+                              )}
+                              {(cartReview?.size || cartReview?.border) && (
+                                <dl className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-2 gap-y-1">
+                                  {cartReview?.size && (
+                                    <>
+                                      <dt
+                                        className={
+                                          orderItemDetailLabelClassName
+                                        }
+                                      >
+                                        {cartReview.sizeLabel ?? "Tamanho"}
+                                      </dt>
+                                      <dd className="font-semibold text-[#30352d] dark:text-foreground">
+                                        {cartReview.size}
+                                      </dd>
+                                    </>
+                                  )}
+                                  {cartReview?.border && (
+                                    <>
+                                      <dt
+                                        className={
+                                          orderItemDetailLabelClassName
+                                        }
+                                      >
+                                        Borda
+                                      </dt>
+                                      <dd className="font-semibold text-[#30352d] dark:text-foreground">
+                                        {cartReview.border}
+                                      </dd>
+                                    </>
+                                  )}
+                                </dl>
+                              )}
+                              {reviewSections.map((section, sectionIndex) => {
+                                const standaloneRemovalSection =
+                                  section.label === "Retiradas" &&
+                                  section.additions.length === 0 &&
+                                  section.removals.length > 0;
+
+                                const removalsLine = section.removals.length >
+                                  0 && (
+                                  <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
+                                    {!standaloneRemovalSection && (
+                                      <>
+                                        <OrderItemDetailLabel>
+                                          Retiradas:
+                                        </OrderItemDetailLabel>{" "}
+                                      </>
+                                    )}
+                                    {section.removals.join(", ")}
+                                  </p>
+                                );
+
+                                return (
+                                  <section
+                                    key={`${section.label || "personalizacao"}-${sectionIndex}`}
+                                    className="mt-2 border-t border-[#f0ebe3] pt-2 dark:border-border/35"
+                                  >
+                                    {section.label && (
+                                      <h3
+                                        className={
+                                          section.label === "Retiradas" ||
+                                          section.label === "Adicionais"
+                                            ? orderItemDetailLabelClassName
+                                            : "font-extrabold text-[#30352d] dark:text-foreground"
+                                        }
+                                      >
+                                        <OrderItemSectionText
+                                          text={section.label}
+                                        />
+                                      </h3>
+                                    )}
+                                    {section.description && (
+                                      <p
+                                        className={`mt-0.5 ${catalogProductDescriptionToneClassName}`}
+                                      >
+                                        <span className="font-bold">
+                                          Composição original:
+                                        </span>{" "}
+                                        {normalizeText(section.description)}
+                                      </p>
+                                    )}
+                                    {groupedHalves && removalsLine}
+                                    {section.additions.length > 0 && (
+                                      <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
+                                        {groupedHalves && (
+                                          <>
+                                            <OrderItemDetailLabel>
+                                              Adicionais:
+                                            </OrderItemDetailLabel>{" "}
+                                          </>
+                                        )}
+                                        {section.additions.join(", ")}
+                                      </p>
+                                    )}
+                                    {!groupedHalves && removalsLine}
+                                  </section>
+                                );
+                              })}
+                              {item.product.cartObservation && (
+                                <section className="mt-2 border-t border-[#f0ebe3] pt-2 dark:border-border/35">
+                                  <h3 className={orderItemDetailLabelClassName}>
+                                    Observação
+                                  </h3>
+                                  <p className="mt-0.5 text-[#626a61] dark:text-muted-foreground">
+                                    {normalizeText(
+                                      item.product.cartObservation,
+                                    )}
+                                  </p>
+                                </section>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <CatalogItemQuantity
+                              name={item.product.name}
+                              quantity={item.quantity}
+                              saleUnit={item.product.saleUnit}
+                              commitOnBlur
+                              readOnly={Boolean(receipt)}
+                              locked={submissionLocked}
+                              onChange={(quantity) =>
+                                onChangeQuantity(productKey, quantity)
+                              }
+                            />
+                            {!receipt && (
+                              <CatalogItemRemove
+                                name={item.product.name}
+                                locked={submissionLocked}
+                                onRemove={() =>
+                                  setPendingRemoval({
+                                    productKey,
+                                    productName: normalizeText(
+                                      item.product.name,
+                                    ),
+                                  })
+                                }
+                              />
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  {(receipt || (checkoutOpen && checkoutStep === "review")) && (
+                    <CheckoutReviewTotals
+                      totals={
+                        receipt
+                          ? getCheckoutTotals(
+                              receipt.subtotalCents,
+                              receipt.deliveryCents,
+                            )
+                          : checkoutTotals
+                      }
+                      payment={receiptPayment ?? checkoutPayment}
+                    />
+                  )}
+                </>
+              )}
             </div>
 
             <div
               data-catalog-bottom-dock="bag"
               className="border-t border-[#e6dfd5] bg-[#fbfaf7] px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 dark:border-border/50 dark:bg-card"
             >
-              <div
-                data-catalog-dock-action-group
-                className="flex h-12 items-stretch overflow-hidden rounded-[14px] bg-[#f04a2a] shadow-[0_8px_18px_rgba(31,36,24,0.18)]"
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    toast.info(
-                      "Fechamento do pedido será tratado na próxima etapa.",
-                    )
-                  }
-                  className="flex min-w-0 flex-1 items-center justify-center bg-[#f04a2a] px-3 text-[length:var(--catalog-text-title)] font-extrabold text-white transition-colors hover:bg-[#e13f22] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
-                >
-                  <span className="truncate">
-                    Fechar pedido · {formatCatalogPublicPrice(total)}
-                  </span>
-                </button>
-                {showHelp && (
-                  <div
-                    className={`w-[92px] shrink-0 ${catalogDockDividerClassName} text-white`}
-                  >
-                    <CatalogHelpTrigger placement="dock" onOpen={onOpenHelp} />
+              {checkoutOpen &&
+                !receipt &&
+                !submission.pending &&
+                !showSavedRequest &&
+                checkoutStep === "payment" && (
+                  <div className="pb-3">
+                    <CheckoutReviewTotals
+                      totals={checkoutTotals}
+                      payment={checkoutPayment}
+                      showPaymentDetails={false}
+                    />
                   </div>
                 )}
-              </div>
+              {receipt && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="mb-2 min-h-11 w-full text-center text-[length:var(--catalog-text-body)] font-semibold text-muted-foreground"
+                >
+                  Voltar ao cardápio
+                </button>
+              )}
+              {!showCheckoutAction && (
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <span className={catalogPanelTitleClassName}>Total</span>
+                  <strong className={catalogTotalMoneyClassName}>
+                    {formatCatalogPublicPrice(total)}
+                  </strong>
+                </div>
+              )}
+              <CatalogActionBar helpControl={footerHelpControl}>
+                <motion.button
+                  ref={checkoutActionRef}
+                  type={
+                    checkoutOpen && checkoutAddressEditor ? "submit" : "button"
+                  }
+                  form={
+                    checkoutOpen && checkoutAddressEditor
+                      ? "checkout-address-form"
+                      : undefined
+                  }
+                  onClick={checkoutAddressEditor ? undefined : advanceCheckout}
+                  disabled={checkoutActionDisabled}
+                  aria-busy={checkoutBusy}
+                  className={catalogPrimaryActionClassName}
+                >
+                  <span className="min-w-0">
+                    {showCheckoutAction ? checkoutActionLabel : "Fechar pedido"}
+                  </span>
+                </motion.button>
+              </CatalogActionBar>
             </div>
           </motion.section>
 
@@ -3431,7 +4644,7 @@ function VisualBagSheet({
   );
 }
 
-function CategoryTab({
+export function CategoryTab({
   slot,
   active,
   onClick,
@@ -3440,7 +4653,7 @@ function CategoryTab({
   primary = false,
   secondary = false,
 }: {
-  slot: CatalogCategorySlot;
+  slot: Omit<CatalogCategorySlot, "key"> & { key: string };
   active: boolean;
   onClick?: () => void;
   spread?: "start" | "center";
@@ -3507,12 +4720,18 @@ function CategoryTab({
   );
 }
 
-function CategoryExpander({
+export function CategoryExpander({
   expanded,
   onClick,
+  controls = CATALOG_CATEGORY_SECONDARY_ID,
+  expandLabel = "Expandir categorias",
+  collapseLabel = "Recolher categorias",
 }: {
   expanded: boolean;
   onClick: () => void;
+  controls?: string;
+  expandLabel?: string;
+  collapseLabel?: string;
 }) {
   return (
     <button
@@ -3520,9 +4739,9 @@ function CategoryExpander({
       onClick={onClick}
       data-category-expander-sequential
       className="flex h-11 w-10 min-w-10 items-center justify-center rounded-[10px] bg-transparent text-[#d83f25] transition-colors hover:bg-[#f04a2a]/7 active:bg-[#f04a2a]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d83f25]/30 dark:text-[#ff765b] dark:hover:bg-white/8"
-      aria-label={expanded ? "Recolher categorias" : "Expandir categorias"}
+      aria-label={expanded ? collapseLabel : expandLabel}
       aria-expanded={expanded}
-      aria-controls={CATALOG_CATEGORY_SECONDARY_ID}
+      aria-controls={controls}
     >
       <ChevronDownIcon
         className={`h-[18px] w-[18px] shrink-0 stroke-[2.7] transition-transform duration-200 motion-reduce:transition-none ${
@@ -3580,7 +4799,7 @@ function getHeaderSurfaceLayout(
   customerIdentified = true,
 ) {
   if (surface === "status") {
-    return "right-1.5 w-[min(306px,calc(100vw-12px))]";
+    return "right-1.5 w-[min(360px,calc(100vw-12px))]";
   }
 
   if (surface === "promotions") {
@@ -3608,6 +4827,9 @@ function CatalogHeaderSurface({
   onCustomerDraftNameChange,
   onCustomerDraftPhoneChange,
   onVisitorContactSave,
+  onCustomerExit,
+  onOpenOrders,
+  customerContextBusy,
   onEditCustomer,
   onSkipCustomerName,
   onDiscardCustomerDraft,
@@ -3630,6 +4852,9 @@ function CatalogHeaderSurface({
   onCustomerDraftNameChange: (name: string) => void;
   onCustomerDraftPhoneChange: (phone: string) => void;
   onVisitorContactSave: (contact: VisitorContact) => void;
+  onCustomerExit?: () => void;
+  onOpenOrders?: () => void;
+  customerContextBusy: boolean;
   onEditCustomer: () => void;
   onSkipCustomerName: () => void;
   onDiscardCustomerDraft: () => void;
@@ -3761,6 +4986,9 @@ function CatalogHeaderSurface({
             onDraftNameChange={onCustomerDraftNameChange}
             onDraftPhoneChange={onCustomerDraftPhoneChange}
             onVisitorContactSave={onVisitorContactSave}
+            onExit={onCustomerExit}
+            onOpenOrders={onOpenOrders}
+            contextBusy={customerContextBusy}
             onEdit={onEditCustomer}
             onSkip={onSkipCustomerName}
             onDiscardDraft={onDiscardCustomerDraft}
@@ -3823,6 +5051,7 @@ function CatalogHeaderFunctioningPanel({
   isSchedulePreview: boolean;
 }) {
   const rowDividerClass = "border-t border-[#2d2a21]/10 dark:border-border/50";
+  const scheduleInfoClass = "whitespace-nowrap";
 
   return (
     <div className="grid px-2.5 py-2">
@@ -3846,24 +5075,44 @@ function CatalogHeaderFunctioningPanel({
 
       <section className={`${rowDividerClass} py-2`} aria-label="Horários">
         <SectionLabel>Horários</SectionLabel>
-        <dl className="mt-2 grid gap-2">
-          <div className="grid grid-cols-[1fr_max-content] gap-3">
-            <SecondaryInfo as="dt">Segunda a quinta</SecondaryInfo>
-            <SecondaryInfo as="dd" className="font-semibold">
+        <dl
+          className="mt-2 grid gap-2"
+          style={
+            {
+              "--catalog-text-body":
+                "min(calc(13.5px * var(--catalog-text-scale)), calc((min(360px, calc(100vw - 12px)) - 30px) / 20))",
+            } as CSSProperties
+          }
+        >
+          <div className="grid grid-cols-[1fr_max-content] gap-2">
+            <SecondaryInfo as="dt" className={scheduleInfoClass}>
+              Segunda a quinta
+            </SecondaryInfo>
+            <SecondaryInfo
+              as="dd"
+              className={`${scheduleInfoClass} font-semibold`}
+            >
               05h às 22h
             </SecondaryInfo>
           </div>
-          <div className="grid grid-cols-[1fr_max-content] gap-3">
-            <SecondaryInfo as="dt">Sexta a domingo</SecondaryInfo>
-            <SecondaryInfo as="dd" className="font-semibold">
+          <div className="grid grid-cols-[1fr_max-content] gap-2">
+            <SecondaryInfo as="dt" className={scheduleInfoClass}>
+              Sexta a domingo
+            </SecondaryInfo>
+            <SecondaryInfo
+              as="dd"
+              className={`${scheduleInfoClass} font-semibold`}
+            >
               05h às 23h
             </SecondaryInfo>
           </div>
-          <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-3">
-            <SecondaryInfo as="dt">Feriados</SecondaryInfo>
+          <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-2">
+            <SecondaryInfo as="dt" className={scheduleInfoClass}>
+              Feriados
+            </SecondaryInfo>
             <SecondaryInfo
               as="dd"
-              className="text-right text-[length:var(--catalog-text-body)] font-semibold leading-snug"
+              className={`${scheduleInfoClass} text-right font-semibold leading-snug`}
             >
               Confira a programação do dia
             </SecondaryInfo>
@@ -3894,7 +5143,7 @@ function CatalogHeaderFunctioningPanel({
   );
 }
 
-function ThemeModeSelector({
+export function ThemeModeSelector({
   isDark,
   onChange,
   lightSurface = false,
@@ -3933,16 +5182,18 @@ function ThemeModeSelector({
   );
 }
 
-function TextScaleSelector({
+export function TextScaleSelector({
   value,
   onChange,
   surface = false,
   lightSurface = false,
+  ariaLabels,
 }: {
   value: CatalogTextScale;
   onChange: (scale: CatalogTextScale) => void;
   surface?: boolean;
   lightSurface?: boolean;
+  ariaLabels?: Partial<Record<CatalogTextScale, string>>;
 }) {
   const surfaceLabels: Record<CatalogTextScale, string> = {
     compact: "aa",
@@ -3976,7 +5227,10 @@ function TextScaleSelector({
             lightSurface={lightSurface}
             compact={!surface}
             aria-label={
-              surface ? surfaceAriaLabels[option.value] : `Texto ${option.name}`
+              ariaLabels?.[option.value] ??
+              (surface
+                ? surfaceAriaLabels[option.value]
+                : `Texto ${option.name}`)
             }
             aria-pressed={active}
           >
@@ -4002,6 +5256,9 @@ function CustomerPanel({
   onDraftNameChange,
   onDraftPhoneChange,
   onVisitorContactSave,
+  onExit,
+  onOpenOrders,
+  contextBusy,
   onEdit,
   onSkip,
   onDiscardDraft,
@@ -4020,6 +5277,9 @@ function CustomerPanel({
   onDraftNameChange: (name: string) => void;
   onDraftPhoneChange: (phone: string) => void;
   onVisitorContactSave: (contact: VisitorContact) => void;
+  onExit?: () => void;
+  onOpenOrders?: () => void;
+  contextBusy: boolean;
   onEdit: () => void;
   onSkip: () => void;
   onDiscardDraft: () => void;
@@ -4047,35 +5307,24 @@ function CustomerPanel({
           <p className="mt-1 text-[length:var(--catalog-text-body)] font-semibold leading-snug text-[#6f6a5d] dark:text-muted-foreground">
             Informe seu nome e celular.
           </p>
-          <div className="mt-2.5 grid gap-2">
-            <label className="grid gap-1.5" htmlFor="catalog-customer-name">
-              <span className="sr-only">Nome</span>
-              <input
-                id="catalog-customer-name"
-                value={draftName}
-                onChange={(event) => onDraftNameChange(event.target.value)}
-                className="h-9 w-full rounded-[11px] border border-[#e1ded5] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#28251f] outline-none transition-shadow focus:ring-2 focus:ring-primary/20 dark:border-border/50 dark:bg-white/8 dark:text-foreground"
-                placeholder="Seu nome"
-                autoComplete="given-name"
-              />
-            </label>
-            <label className="grid gap-1.5" htmlFor="catalog-customer-phone">
-              <span className="sr-only">Celular</span>
-              <input
-                id="catalog-customer-phone"
-                value={draftPhone}
-                onChange={(event) => onDraftPhoneChange(event.target.value)}
-                className="h-9 w-full rounded-[11px] border border-[#e1ded5] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#28251f] outline-none transition-shadow focus:ring-2 focus:ring-primary/20 dark:border-border/50 dark:bg-white/8 dark:text-foreground"
-                placeholder="(69) 99999-9999"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-              />
-            </label>
-          </div>
+          <CatalogContactFields
+            idPrefix="catalog-customer"
+            name={draftName}
+            phone={draftPhone}
+            onNameChange={onDraftNameChange}
+            onPhoneChange={onDraftPhoneChange}
+          />
           <p className="mt-1.5 text-[length:var(--catalog-text-body)] font-medium leading-snug text-[#7b776d] dark:text-muted-foreground">
             Fique por dentro das promoções.
           </p>
+          {!editing && onOpenOrders && (
+            <ActionRow
+              label="Meus pedidos"
+              description="Acompanhar"
+              onClick={onOpenOrders}
+              navigates
+            />
+          )}
         </div>
         <div
           data-customer-form-actions
@@ -4138,6 +5387,9 @@ function CustomerPanel({
         onEdit={onEdit}
       />
       <CustomerParticipationArea
+        onExit={onExit}
+        onOpenOrders={onOpenOrders}
+        contextBusy={contextBusy}
         installationLabel={installationLabel}
         installationInstalled={installationInstalled}
         onOpenInstallation={onOpenInstallation}
@@ -4183,14 +5435,7 @@ function PopoverTitle({
       </div>
       {onEdit ? (
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label="Editar dados"
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-[length:var(--catalog-text-sm)] font-bold text-[#f04a2a] transition-colors hover:text-[#d83d20] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
-          >
-            Editar
-          </button>
+          <EditIconButton label="Editar dados" onClick={onEdit} />
           <span
             aria-hidden="true"
             className={`h-5 w-px shrink-0 ${catalogPanelActionDividerClassName}`}
@@ -4227,26 +5472,6 @@ function SectionLabel({
           ? "text-[#5f5a4e]"
           : "text-[#77705f] dark:text-muted-foreground"
       } ${className}`}
-    >
-      {children}
-    </p>
-  );
-}
-
-function FieldLabel({
-  children,
-  lightSurface = false,
-}: {
-  children: ReactNode;
-  lightSurface?: boolean;
-}) {
-  return (
-    <p
-      className={`text-[length:var(--catalog-choice-label)] font-semibold leading-tight ${
-        lightSurface
-          ? "text-[#5f5a4e]"
-          : "text-[#5f5a4e] dark:text-muted-foreground"
-      }`}
     >
       {children}
     </p>
@@ -4350,21 +5575,6 @@ function CanonicalChevron() {
   );
 }
 
-function HeaderSurfaceCloseButton({ onClose }: { onClose: () => void }) {
-  return (
-    <span className="relative -mr-1 -mt-0.5 h-7 w-7 shrink-0">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[#7b776d] transition-colors hover:bg-black/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7b776d]/25"
-        aria-label="Fechar painel"
-      >
-        <XIcon className="h-4 w-4" />
-      </button>
-    </span>
-  );
-}
-
 function CustomerParticipationArea({
   focus,
   compact = false,
@@ -4372,6 +5582,9 @@ function CustomerParticipationArea({
   installationInstalled = false,
   onOpenInstallation,
   onOpen,
+  onExit,
+  onOpenOrders,
+  contextBusy = false,
 }: {
   focus?: HeaderSurface;
   compact?: boolean;
@@ -4379,6 +5592,9 @@ function CustomerParticipationArea({
   installationInstalled?: boolean;
   onOpenInstallation?: () => void;
   onOpen?: (surface: Exclude<HeaderSurface, null>) => void;
+  onExit?: () => void;
+  onOpenOrders?: () => void;
+  contextBusy?: boolean;
 }) {
   const title =
     focus === "promotions"
@@ -4394,9 +5610,9 @@ function CustomerParticipationArea({
     (feature) =>
       feature.enabled && feature.available && Boolean(feature.surface),
   );
-  const showAccountActions = enabledMemberFeatures.some(
-    (feature) => feature.key === "account",
-  );
+  const showAccountActions =
+    Boolean(onExit) ||
+    enabledMemberFeatures.some((feature) => feature.key === "account");
 
   if (compact && focus === "promotions") {
     return <CustomerPromotionsPanel />;
@@ -4408,6 +5624,16 @@ function CustomerParticipationArea({
         <SectionLabel className="mb-1">{title}</SectionLabel>
       )}
       <ul className="grid gap-0">
+        {onOpenOrders && (
+          <li className="border-t border-[#e6e0d5] py-1.5 dark:border-white/10">
+            <ActionRow
+              label="Meus pedidos"
+              description="Acompanhar"
+              onClick={onOpenOrders}
+              navigates
+            />
+          </li>
+        )}
         {enabledMemberFeatures.length > 0 && (
           <li className="border-t border-[#e6e0d5] py-1.5 dark:border-white/10">
             <div className="grid gap-1">
@@ -4439,7 +5665,12 @@ function CustomerParticipationArea({
         )}
         {showAccountActions && (
           <li className="border-t border-[#e6e0d5] pt-1.5 dark:border-white/10">
-            <ActionRow label="Sair" subtle />
+            <ActionRow
+              label="Sair"
+              subtle
+              onClick={onExit}
+              disabled={contextBusy}
+            />
           </li>
         )}
       </ul>
@@ -4562,6 +5793,7 @@ function ActionRow({
   onClick,
   navigates = false,
   subtle = false,
+  disabled = false,
 }: {
   icon?: LucideIcon;
   label: string;
@@ -4569,12 +5801,15 @@ function ActionRow({
   onClick?: () => void;
   navigates?: boolean;
   subtle?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-action-row
+      disabled={disabled}
+      aria-busy={disabled || undefined}
       className={`relative flex ${description ? "min-h-[46px] py-1.5" : "min-h-[38px] py-1"} w-full items-center justify-between rounded-[9px] px-1.5 text-left transition-colors hover:bg-black/[0.035] active:bg-black/[0.055] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:hover:bg-white/8 dark:active:bg-white/10 ${
         subtle
           ? "text-[#5f5a4e] dark:text-muted-foreground"
@@ -4759,12 +5994,16 @@ function PizzaCatalogSection({
   );
 }
 
-function PizzaTwoFlavorsEntryCard({
+export function PizzaTwoFlavorsEntryCard({
   flavors,
   onStart,
+  disabled = false,
+  strictSizePrices = false,
 }: {
   flavors: PizzaFlavorWithKind[];
   onStart: () => void;
+  disabled?: boolean;
+  strictSizePrices?: boolean;
 }) {
   const sizes: Array<{
     value: PizzaSize;
@@ -4775,9 +6014,25 @@ function PizzaTwoFlavorsEntryCard({
     { value: "G", slices: "8 FATIAS", devFallbackPrice: 65 },
   ];
   const priceRows = sizes.map((size) => {
-    const price =
-      getTwoFlavorStartPrice(flavors, size.value) ??
-      (import.meta.env.DEV ? size.devFallbackPrice : undefined);
+    const confirmedSizePrices = strictSizePrices
+      ? flavors
+          .map((flavor) =>
+            getConfirmedOptionPrice(
+              flavor.options?.find(
+                (option) =>
+                  option.optionType === "pizza_tamanho" &&
+                  option.metadata?.size === size.value,
+              ),
+            ),
+          )
+          .filter((price): price is number => price !== undefined)
+      : [];
+    const price = strictSizePrices
+      ? confirmedSizePrices.length > 0
+        ? Math.min(...confirmedSizePrices)
+        : undefined
+      : (getTwoFlavorStartPrice(flavors, size.value) ??
+        (import.meta.env.DEV ? size.devFallbackPrice : undefined));
     return { ...size, price };
   });
   const startPrice = priceRows.reduce<number | undefined>(
@@ -4789,12 +6044,15 @@ function PizzaTwoFlavorsEntryCard({
           : Math.min(lowest, size.price),
     undefined,
   );
-  const canStart = flavors.length > 0;
+  const canStart =
+    !disabled &&
+    flavors.length > 0 &&
+    (!strictSizePrices || startPrice !== undefined);
 
   return (
     <motion.article
       whileTap={{ scale: 0.99 }}
-      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none"
+      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none"
     >
       <button
         type="button"
@@ -4841,12 +6099,12 @@ function PizzaTwoFlavorsEntryCard({
                   <span className="whitespace-nowrap text-[11px] font-semibold leading-[11px] text-[#51583f] dark:text-[#dec9ba]">
                     A partir de
                   </span>
-                  <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] max-[360px]:text-[15px] max-[330px]:text-[14px] dark:text-[#f4dfcf]">
+                  <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] dark:text-[#f4dfcf]">
                     {formatCatalogPublicPrice(startPrice)}
                   </span>
                 </>
               ) : (
-                <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] max-[360px]:text-[15px] max-[330px]:text-[14px] dark:text-[#f4dfcf]">
+                <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] dark:text-[#f4dfcf]">
                   indisponível
                 </span>
               )}
@@ -4932,10 +6190,25 @@ function PizzaFlavorSection({
   );
 }
 
-function PizzaSectionHeading({ children }: { children: ReactNode }) {
+export function PizzaSectionHeading({
+  children,
+  icon,
+  toneClassName,
+}: {
+  children: ReactNode;
+  icon?: ReactNode;
+  toneClassName?: string;
+}) {
   return (
     <div className="flex items-center gap-2 px-1">
-      <h2 className="shrink-0 text-[length:var(--catalog-text-body)] font-bold leading-[1.15] text-[#20261d] dark:text-[#f4dfcf]">
+      <h2
+        className={cn(
+          "shrink-0 text-[length:var(--catalog-text-body)] font-bold leading-[1.15] text-[#20261d] dark:text-[#f4dfcf]",
+          icon && "flex items-center gap-2",
+          toneClassName,
+        )}
+      >
+        {icon}
         {children}
       </h2>
       <span
@@ -4971,7 +6244,7 @@ function PizzaFlavorCatalogCard({
   return (
     <motion.article
       whileTap={{ scale: 0.99 }}
-      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none"
+      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none"
     >
       <button
         type="button"
@@ -5010,12 +6283,12 @@ function PizzaFlavorCatalogCard({
                   <span className="whitespace-nowrap text-[11px] font-semibold leading-[11px] text-[#51583f] dark:text-[#dec9ba]">
                     A partir de
                   </span>
-                  <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] max-[360px]:text-[15px] max-[330px]:text-[14px] dark:text-[#f4dfcf]">
+                  <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] dark:text-[#f4dfcf]">
                     {formatCatalogPublicPrice(minPrice)}
                   </span>
                 </>
               ) : (
-                <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] max-[360px]:text-[15px] max-[330px]:text-[14px] dark:text-[#f4dfcf]">
+                <span className="whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] text-[#2f3326] dark:text-[#f4dfcf]">
                   Preço por tamanho
                 </span>
               )}
@@ -5081,31 +6354,39 @@ function SearchResults({
     "monte",
     "dois sabores",
   ].some((keyword) => normalizedTerm.includes(normalizeKey(keyword)));
+  const rankProduct = useCallback(
+    (product: ProductDoc) =>
+      rankNameOrLiteralMatch(
+        product.name,
+        normalizedTerm,
+        getProductSearchText(product, categories),
+      ),
+    [normalizedTerm, categories],
+  );
   const results = useMemo(() => {
     if (!products) return undefined;
-    return products.filter((product) => {
-      if (
-        normalizedTerm &&
-        !getProductSearchText(product, categories).includes(normalizedTerm)
-      ) {
-        return false;
-      }
-      if (scopeKey === "all") return true;
-      if (scopeKey === "highlights")
-        return (
-          selection?.some((item) => item.productId === product._id) ?? false
-        );
-      return activeScopeCategoryId
-        ? product.categoryId === activeScopeCategoryId
-        : false;
-    });
+    return products
+      .filter((product) => {
+        if (normalizedTerm && rankProduct(product) === null) {
+          return false;
+        }
+        if (scopeKey === "all") return true;
+        if (scopeKey === "highlights")
+          return (
+            selection?.some((item) => item.productId === product._id) ?? false
+          );
+        return activeScopeCategoryId
+          ? product.categoryId === activeScopeCategoryId
+          : false;
+      })
+      .sort((a, b) => (rankProduct(a) ?? 0) - (rankProduct(b) ?? 0));
   }, [
     activeScopeCategoryId,
-    categories,
     normalizedTerm,
     products,
     scopeKey,
     selection,
+    rankProduct,
   ]);
   const groupedResults = useMemo(() => {
     const groups = new Map<string, ProductDoc[]>();
@@ -5144,7 +6425,7 @@ function SearchResults({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-[13px] border border-[#e2e2de] bg-white px-3 py-2 dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035]">
+      <div className="rounded-[13px] border border-[#e2e2de] bg-white px-3 py-2 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]">
         <p className="text-[length:var(--catalog-text-xs)] font-semibold text-[#667078] dark:text-muted-foreground">
           {results.length} resultado{results.length !== 1 ? "s" : ""} para
           &quot;{term}&quot;
@@ -5185,37 +6466,49 @@ function SearchResults({
         />
       )}
 
-      {groupedResults.map(([label, productsInGroup]) => (
-        <section key={label} className="space-y-2">
-          <p className="px-1 text-[length:var(--catalog-text-xs)] font-extrabold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
-            {label}
-          </p>
-          {productsInGroup.map((product) =>
-            isPizzaProduct(product) ? (
-              <PizzaFlavorCatalogCard
-                key={product._id}
-                flavor={withPizzaKind([product])[0]}
-                onStart={() =>
-                  onStartPizza({
-                    mode: "single",
-                    initialFlavor: product,
-                    flavors: withPizzaKind(buildPizzaFlavorChoices([product])),
-                    fallbackConfiguration: product.fallbackConfiguration,
-                    heroImageUrl: product.imageUrl,
-                  })
-                }
-              />
-            ) : (
-              <ProductCard
-                key={product._id}
-                product={product}
-                onSelect={onSelect}
-                onAdd={onAdd}
-              />
-            ),
-          )}
-        </section>
-      ))}
+      <NameSearchResults rows={results} rank={rankProduct}>
+        {(matches) => {
+          const ids = new Set(matches.map((product) => product._id));
+          return groupedResults.map(([label, groupProducts]) => {
+            const productsInGroup = groupProducts.filter((product) =>
+              ids.has(product._id),
+            );
+            return productsInGroup.length > 0 ? (
+              <section key={label} className="space-y-2">
+                <p className="px-1 text-[length:var(--catalog-text-xs)] font-extrabold uppercase tracking-wide text-[#716c60] dark:text-muted-foreground">
+                  {label}
+                </p>
+                {productsInGroup.map((product) =>
+                  isPizzaProduct(product) ? (
+                    <PizzaFlavorCatalogCard
+                      key={product._id}
+                      flavor={withPizzaKind([product])[0]}
+                      onStart={() =>
+                        onStartPizza({
+                          mode: "single",
+                          initialFlavor: product,
+                          flavors: withPizzaKind(
+                            buildPizzaFlavorChoices([product]),
+                          ),
+                          fallbackConfiguration: product.fallbackConfiguration,
+                          heroImageUrl: product.imageUrl,
+                        })
+                      }
+                    />
+                  ) : (
+                    <ProductCard
+                      key={product._id}
+                      product={product}
+                      onSelect={onSelect}
+                      onAdd={onAdd}
+                    />
+                  ),
+                )}
+              </section>
+            ) : null;
+          });
+        }}
+      </NameSearchResults>
     </div>
   );
 }
@@ -5348,7 +6641,7 @@ function CatalogSpotlightTag({
   );
 }
 
-function ProductCard({
+export function ProductCard({
   product,
   context = "category",
   onSelect,
@@ -5362,10 +6655,8 @@ function ProductCard({
   const startsPizzaBuilder = isPizzaProduct(product);
   const baseCardName = getCatalogCardName(product);
   const cardName =
-    context === "highlights" &&
-    startsPizzaBuilder &&
-    !/^pizza\b/i.test(baseCardName)
-      ? `Pizza ${baseCardName}`
+    context === "highlights" && startsPizzaBuilder
+      ? pizzaDisplayName(baseCardName, "general")
       : baseCardName;
   const cleanName =
     context === "highlights" ? cardName : normalizeText(product.name);
@@ -5379,6 +6670,8 @@ function ProductCard({
   );
   const canAddVisualItem =
     typeof product.price === "number" &&
+    !product.hasCustomizations &&
+    product.saleUnit !== "kg" &&
     !product.hasOptions &&
     !product.hasSizes;
   const isVariablePrice = Boolean(
@@ -5395,7 +6688,7 @@ function ProductCard({
   return (
     <motion.article
       whileTap={{ scale: 0.99 }}
-      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035] dark:shadow-none"
+      className="relative overflow-hidden rounded-[11px] border border-[#e2e2de] bg-white px-2.5 py-2.5 text-left shadow-[0_1px_2px_rgba(30,30,20,0.025)] transition-colors dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:shadow-none"
     >
       <button
         type="button"
@@ -5440,7 +6733,7 @@ function ProductCard({
                 </span>
               )}
               <p
-                className={`flex min-w-0 flex-nowrap items-baseline gap-x-1 overflow-visible whitespace-nowrap text-[length:var(--catalog-product-price)] font-bold leading-[1.08] max-[360px]:text-[15px] max-[330px]:text-[14px] ${
+                className={`flex min-w-0 flex-wrap items-baseline gap-x-1 overflow-visible text-[length:var(--catalog-product-price)] font-bold leading-[1.08] ${
                   hasPromotionalPrice
                     ? "text-[#c83b24] dark:text-[#ff9b84]"
                     : "text-[#2f3326] dark:text-[#f4dfcf]"
@@ -5476,7 +6769,7 @@ function ProductCard({
   );
 }
 
-function ProductVisualImage({
+export function ProductVisualImage({
   product,
   showSpotlightTag = false,
 }: {
@@ -5555,7 +6848,7 @@ function ProductVisualImage({
 
 function ProductCardSkeleton() {
   return (
-    <div className="flex items-center gap-3 rounded-[11px] border border-[#e0e0dd] bg-white p-3 dark:border-[#f7c6a8]/[0.09] dark:bg-[#f7c6a8]/[0.035]">
+    <div className="flex items-center gap-3 rounded-[11px] border border-[#e0e0dd] bg-white p-3 dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)]">
       <Skeleton className="h-[76px] w-[76px] shrink-0 rounded-[11px]" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-3/4" />

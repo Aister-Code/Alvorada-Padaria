@@ -1,0 +1,10 @@
+# DEC-CATALOGO-566 — Equipe do turno e responsável no cabeçalho do pedido
+
+Solicitação na conversa: “nessa mensagem poderia dar a opcao de adiconar mais entregadores para o turno, inclusive poderia ajustar a opcao de escolha para poder inserir mais de um por turno. obs o nome do entregador (ou a falta dele) deveria aparecer abaixo de aguardando saide e ir mudando de status conforrme a linha do tempo de confimacao do pedido, oq vc sugere, inclusive o lapis tbm poderia estar a frente, facilitando e deixando mais intuitivo”.
+
+Captura de referência `codex-clipboard-c298c6a9-df50-4a86-a557-50f879e9b7aa.jpg`, SHA-256 `29FEE53454A0A000548E461FE7BF60132D55928750F920732A8494C2A7C63DF9`. O seletor informa a falta de substituto e o nome/lápis ficam no rodapé expandido. DEC-CATALOGO-382, 563, 564 e 565 fornecem permissões, etapas, rota e horários existentes.
+
+1. Mostrar **Adicionar entregadores ao turno** no seletor do pedido para quem já pode gerir a escala. Abrir o formulário de escala no próprio seletor. Preencher a janela em andamento quando identificável, priorizando o período do entregador atual. Horários continuam revisáveis. Atualizar a lista para escolha explícita depois do cadastro.
+2. Permitir selecionar vários colaboradores elegíveis com o marcador canônico, compartilhando o mesmo horário, e salvar de uma vez. Validar todos os colaboradores e gravar na mesma transação. Manter registros individuais para consultas, retirada de cada pessoa e compatibilidade com períodos anteriores.
+3. No cartão de entrega, mostrar abaixo da etapa atual o nome ou **Sem entregador**, também recolhido. Estados seguem os dados do pedido: **Aguardando entregador**, **Aguardando saída**, **A caminho**, **Entregue**. Manter rota na linha da etapa quando já disponível. Mover o lápis para a frente do nome como ação adjacente antes da saída, conforme a autorização existente. A confirmação e o checklist continuam na etapa atual.
+4. Verificar a entrada pela escala, o atalho, a escolha individual, o salvamento em lote e o cartão no preview mobile.

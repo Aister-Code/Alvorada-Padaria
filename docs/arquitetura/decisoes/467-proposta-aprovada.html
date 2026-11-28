@@ -1,0 +1,86 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;800&display=swap">
+<div id="rodape-ajuda-linha-unica" aria-label="Quantidade na mesma linha e mais espaço para Ajuda">
+  <div class="viz-dotted-background preview">
+    <div class="viewport">
+      <div class="strip" aria-label="Controles da edição da pizza">
+        <div class="quantity" aria-label="Quantidade">
+          <button type="button" class="cursor-interaction" data-action="minus" aria-label="Diminuir quantidade">−</button>
+          <output aria-live="polite">02</output>
+          <button type="button" class="cursor-interaction" data-action="plus" aria-label="Aumentar quantidade">+</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="save cursor-interaction" data-action="save"><span class="label">Salvar<br>alterações</span><strong class="money">R$ 120,00</strong></button>
+          <button type="button" class="help cursor-interaction" data-action="help" aria-expanded="false"><i data-lucide="circle-help" aria-hidden="true"></i><span>Ajuda</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="status" role="status" hidden>Alterações salvas.</p>
+    <aside class="help-panel" aria-label="Ajuda da edição" hidden><strong>Ajuda</strong><button type="button" class="cursor-interaction" data-action="focus-quantity">Quantidade</button><button type="button" class="cursor-interaction" data-action="close-help">Fechar</button></aside>
+  </div>
+  <style>
+    #rodape-ajuda-linha-unica .preview { padding: 20px 0; }
+    #rodape-ajuda-linha-unica .viewport { --preview-scale: 1; width: min(334px, 100%); height: calc(84px * var(--preview-scale)); margin: 0 auto; }
+    #rodape-ajuda-linha-unica .strip { display: grid; grid-template-columns: 121px minmax(0, 1fr); align-items: stretch; gap: 11px; width: 334px; height: 84px; transform: scale(var(--preview-scale)); transform-origin: top left; color-scheme: light; font-family: Poppins, Arial, sans-serif; color: #262a25; background: #fdfef8; }
+    #rodape-ajuda-linha-unica .strip, #rodape-ajuda-linha-unica .strip * { box-sizing: border-box; }
+    #rodape-ajuda-linha-unica button { font-family: inherit; }
+    #rodape-ajuda-linha-unica [hidden] { display: none !important; }
+    #rodape-ajuda-linha-unica .quantity { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; width: 121px; height: 84px; border-radius: 12px; background: #f1f2ec; }
+    #rodape-ajuda-linha-unica .quantity button { display: grid; place-items: center; width: 44px; height: 84px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #262a25; font-size: 22px; line-height: 1; font-weight: 700; }
+    #rodape-ajuda-linha-unica .quantity button:disabled { color: #92978f; }
+    #rodape-ajuda-linha-unica output { min-width: 2ch; font-size: 22px; line-height: 33px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+    #rodape-ajuda-linha-unica .actions { display: flex; min-width: 0; height: 84px; border-radius: 14px; background: #f04a2a; }
+    #rodape-ajuda-linha-unica .save { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1 1 0%; min-width: 0; height: 84px; padding: 8px 4px; gap: 4px; border: 0; border-radius: 14px 0 0 14px; background: transparent; color: #fff; text-align: center; }
+    #rodape-ajuda-linha-unica .label { font-size: 14px; line-height: 18px; font-weight: 800; white-space: nowrap; }
+    #rodape-ajuda-linha-unica .money { flex: none; font-size: 20px; line-height: 27.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #rodape-ajuda-linha-unica .help { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; flex: 0 0 78px; width: 78px; height: 84px; padding: 0 4px; border: 0; border-left: 1px solid #ffffff66; border-radius: 0 14px 14px 0; background: transparent; color: #fff; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; }
+    #rodape-ajuda-linha-unica .help svg { flex: 0 0 16px; width: 16px; height: 16px; }
+    #rodape-ajuda-linha-unica .help span { flex: none; }
+    #rodape-ajuda-linha-unica .status, #rodape-ajuda-linha-unica .help-panel { width: min(334px, 100%); box-sizing: border-box; margin: 10px auto 0; padding: 12px; border-radius: 12px; color-scheme: light; background: #fdfef8; color: #262a25; font-family: Poppins, Arial, sans-serif; font-size: 14px; line-height: 20px; }
+    #rodape-ajuda-linha-unica .status { color: #147458; }
+    #rodape-ajuda-linha-unica .help-panel button { display: block; min-height: 44px; width: 100%; text-align: left; border: 0; background: transparent; color: #262a25; font-size: 14px; }
+  </style>
+  <script>
+    (() => {
+      const root = document.getElementById('rodape-ajuda-linha-unica');
+      const viewport = root.querySelector('.viewport');
+      const strip = root.querySelector('.strip');
+      let quantity = 2;
+      const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+      const restore = (snapshot) => {
+        const saved = snapshot?.modelContent;
+        if (saved?.proposal === 'divisoria-ajuda-mesma-linha' && Number.isSafeInteger(saved.quantity) && saved.quantity > 0) quantity = saved.quantity;
+      };
+      const fit = () => viewport.style.setProperty('--preview-scale', String(Math.min(1, viewport.clientWidth / 334)));
+      const render = () => {
+        root.querySelector('output').textContent = String(quantity).padStart(2, '0');
+        root.querySelector('[data-action="minus"]').disabled = quantity <= 1;
+        root.querySelector('.money').textContent = currency.format(quantity * 60);
+        fit();
+      };
+      const persist = () => window.openai?.setWidgetState?.({ modelContent: { proposal: 'divisoria-ajuda-mesma-linha', quantity }, privateContent: null })?.catch(() => {});
+      restore(window.openai?.widgetState);
+      render();
+      root.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'plus' || action === 'minus') {
+          quantity = Math.max(1, quantity + (action === 'plus' ? 1 : -1));
+          root.querySelector('.status').hidden = true;
+          render(); persist();
+        } else if (action === 'save') root.querySelector('.status').hidden = false;
+        else if (action === 'help' || action === 'close-help' || action === 'focus-quantity') {
+          const panel = root.querySelector('.help-panel');
+          panel.hidden = action !== 'help' || !panel.hidden;
+          root.querySelector('.help').setAttribute('aria-expanded', String(!panel.hidden));
+          if (action === 'focus-quantity') root.querySelector('[data-action="plus"]').focus();
+          else if (action === 'close-help') root.querySelector('.help').focus();
+        }
+      });
+      window.addEventListener('openai:set_globals', (event) => {
+        if (event.detail?.globals?.widgetState) { restore(event.detail.globals.widgetState); render(); }
+      });
+      new ResizeObserver(fit).observe(viewport);
+    })();
+  </script>
+</div>

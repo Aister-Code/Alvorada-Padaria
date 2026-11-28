@@ -1,0 +1,291 @@
+{
+  "decision": "DEC-CATALOGO-463",
+  "references": [
+    "DEC-CATALOGO-462",
+    "DEC-CATALOGO-461",
+    "DEC-CATALOGO-261",
+    "DEC-CATALOGO-454",
+    "DEC-CATALOGO-460"
+  ],
+  "tests": [
+    {
+      "file": "src/pages/presencial/TablesPanel.test.tsx",
+      "passed": 32,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/venda/cart.test.tsx",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalSaleReceipt.test.tsx",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/encomendas/EncomendaForm.test.tsx",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderCancellations.test.tsx",
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.test.tsx",
+      "passed": 51,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalItemCard.test.tsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderItemCard.test.tsx",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderItemsPreview.test.tsx",
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderReviewQuantity.test.tsx",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderTracking.test.tsx",
+      "passed": 40,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/venda/_components/OrderReviewEditor.test.tsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/PizzaBuilder.test.tsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/pizzaViewport.test.ts",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "passed": 203,
+  "failed": 0,
+  "geometry": {
+    "button": {
+      "bottom": 630.375,
+      "height": 44,
+      "left": 16,
+      "right": 288,
+      "top": 586.375,
+      "width": 272,
+      "x": 16,
+      "y": 586.375
+    },
+    "dock": {
+      "bottom": 704,
+      "height": 57.390625,
+      "left": 0,
+      "right": 319,
+      "top": 646.609375,
+      "width": 319,
+      "x": 0,
+      "y": 646.609375
+    },
+    "reserved": "58px",
+    "viewport": {
+      "height": 704,
+      "width": 319
+    }
+  },
+  "changedFiles": [
+    {
+      "path": ".codex/current-task.yaml",
+      "existing": true,
+      "sha256": "1f37971f3e83d5e2f70da7000cadc0f1bc95e58cb7d1391aea080b697edd0a88"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "existing": true,
+      "sha256": "e1e5c3aa4f34986b1d26075986134f83ea75655883f8ee788dc335a3210ca8b9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "existing": true,
+      "sha256": "62cf9bf24d6b5003da8f7b5559245fcc8352dc94003a9d0daa1ec4d7f5048ca6"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-463-fonte.md",
+      "existing": false,
+      "sha256": "0cb27182b3492d810baed81f27b700067b76e0bb51f58aee92bf3cb018102a12"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/463-proposta-aprovada.html",
+      "existing": false,
+      "sha256": "f75ec5b74d5d357a1541f91dec6b1fceeaa9ecf34342d305afad9062bad0a762"
+    },
+    {
+      "path": ".codex/qa/463-mobile.html",
+      "existing": false,
+      "sha256": "ea8a5edf19d0718602fa724b0f1548f46cef8cdabc2c991e014169c20e3b9761"
+    },
+    {
+      "path": ".codex/qa/463-mobile.tsx",
+      "existing": false,
+      "sha256": "ae533aa1b3529d76b34b753ab5265d59af8327326f72ba39636fab819e9fdabb"
+    },
+    {
+      "path": "src/pages/catalog/_components/PizzaBuilder.tsx",
+      "existing": true,
+      "sha256": "703c71377d577cf3dc2252d3248040c4d2e3c7513b6a5cf371fc59b7e93bb731"
+    },
+    {
+      "path": "src/pages/catalog/_components/PizzaBuilder.test.tsx",
+      "existing": true,
+      "sha256": "b8cb65ffe81b72c6e680856430908160bb11a776fb32ff2b433a34263beface4"
+    },
+    {
+      "path": "src/pages/catalog/_components/pizzaViewport.ts",
+      "existing": false,
+      "sha256": "38c8f6292947bfb12116fc8b38c2c3868d7a03371c1ab8426f9b05834205d901"
+    },
+    {
+      "path": "src/pages/catalog/_components/pizzaViewport.test.ts",
+      "existing": false,
+      "sha256": "6f376d44d8e5bedcade737c8ac219c12630e6aa2f8d077f571118ea7126f281f"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalSaleReceipt.tsx",
+      "existing": true,
+      "sha256": "780947ae34cb26929b3f37f4e64f7e968c73eafd9fbaeaca01436762124e8b04"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalSaleReceipt.test.tsx",
+      "existing": true,
+      "sha256": "cd8dd4d3f4751d5621f4621abfd2229f990788d0347051ec8eed50a249a7f777"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemCard.tsx",
+      "existing": true,
+      "sha256": "e20460acf5d2ef98c0a97d5f332e368bb4dda682485052f64b7173616ec179d9"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemCard.test.tsx",
+      "existing": true,
+      "sha256": "1f4b67cfd6afb641618766195e05a6320e718e7abaf682a749a526d79d82fb16"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalItemCard.tsx",
+      "existing": true,
+      "sha256": "18f77d8ed2e440c0aee903a48a87276c5e2ebd26dc4d2fa4212a68bbe96c2ada"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalItemCard.test.tsx",
+      "existing": true,
+      "sha256": "4cb99bad263ec02bb115b2352a485df3a01c8afde7b5272c8dd87698e5d0f260"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemsPreview.tsx",
+      "existing": true,
+      "sha256": "7c92def238659786046041aaf5e1d14b3f88a2e1d8822cd9514226817c61844a"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemsPreview.test.tsx",
+      "existing": true,
+      "sha256": "901274590d7d6fbd1dc0d84dd6ef827ae96b80377802b483d3b06d05fd300b7e"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderTracking.tsx",
+      "existing": true,
+      "sha256": "242fda9fa138a9a5f3943c97142e52bae69273bf9fd50dad46f887d2dc5a930e"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderReviewQuantity.test.tsx",
+      "existing": true,
+      "sha256": "0e1b7e9cb85a24112b753d7621e4e8b93ab40f40ff90b28267bc6422e19a1c94"
+    },
+    {
+      "path": "src/pages/venda/_components/Carrinho.tsx",
+      "existing": true,
+      "sha256": "b7a0e3dad06abc315b6c13ac407094a40993c29c13de9494b7a96a4a5e812fd6"
+    },
+    {
+      "path": "src/pages/catalog/page.tsx",
+      "existing": true,
+      "sha256": "2993e25039120899e38d5be20efd27a42075b8e74d9358eaa848bdd886f73fd4"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.tsx",
+      "existing": true,
+      "sha256": "aff087df8428a33d9965aa53a290c63ccee5be05ef78f6a2cea687c0d00ecf56"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.test.tsx",
+      "existing": true,
+      "sha256": "13c5645b0d8675c0845be9a221c75c6d41b77b07e844811855e2facd86a9223d"
+    },
+    {
+      "path": "src/pages/operations/OrderCancellations.tsx",
+      "existing": true,
+      "sha256": "23bd7547ec1727994d3c3bc57ac623ef297cce91583aa3af6d9aee525e37b08e"
+    },
+    {
+      "path": "src/pages/operations/OrderCancellations.test.tsx",
+      "existing": true,
+      "sha256": "0e2322b1b6c35ae14dbd563120d17acb4d871dd63bcea327266d5e510827ef80"
+    },
+    {
+      "path": "src/pages/presencial/page.tsx",
+      "existing": true,
+      "sha256": "aa67b5322e2e3f3e3b6b5b83b8dabde1602ac93abfee44e20b2ef4475b868dfc"
+    }
+  ],
+  "manual": [
+    "Confirmação das duas metades acima do dock em criação no PDV",
+    "Observação depois de visível; título e campo com brilho; sem foco automático",
+    "Cupom 02 unidades, nota Teste, subtotal e total R$ 100,00, sem R$ 50,00 unitário",
+    "Revisão -> editar -> salvar -> revisão preserva quantidade 02, nota e total",
+    "Catálogo público: duas unidades de Misto Quente R$18; três unidades R$27; item de teste removido sem enviar pedido",
+    "Mesa no tema escuro com aviso persistente e leitura ampliada; CTA inteiro acima do dock; observação visível"
+  ],
+  "validationNotes": [
+    "Primeira rodada ampla encontrou propostas de cancelamento com quantidade zero; renderização agora usa zero, como changedTotal do backend; 87 testes históricos reexecutados e aprovados.",
+    "ESLint: zero erros; um aviso pré-existente em OrderCancellations.tsx sobre ledger.current no cleanup.",
+    "Nenhum backend, catálogo comercial, arquivo protegido, staging, commit ou push alterado."
+  ],
+  "evidenceDirectory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa463",
+  "finishedAt": "2026-10-26T17:45:28.274Z",
+  "observationGeometry": {
+    "dock": {
+      "bottom": 704,
+      "height": 123.96875,
+      "left": 0,
+      "right": 319,
+      "top": 580.03125,
+      "width": 319,
+      "x": 0,
+      "y": 580.03125
+    },
+    "field": {
+      "bottom": 548.546875,
+      "height": 61.1875,
+      "left": 16,
+      "right": 288,
+      "top": 487.359375,
+      "width": 272,
+      "x": 16,
+      "y": 487.359375
+    },
+    "keyboardNotFocused": true
+  }
+}

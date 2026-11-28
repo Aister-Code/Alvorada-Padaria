@@ -1,0 +1,14 @@
+# DEC-CATALOGO-484 — CTA visível após salvar e última divisória contextual
+
+Fonte verificável: screenshot C:/Users/aiste/AppData/Local/Temp/codex-clipboard-ce8ab7de-8655-48ba-b40d-16e1177677eb.jpg. Ao finalizar a edição, o CTA Confirmar pedido aparece cortado pelo rodapé de filas. A divisória sob o último item fica rente ao botão Adicionar itens. Código auditado: OperationalDialog.tsx:104 restaura foco; OrderChanges.tsx:549 fecha após a persistência, sem garantir visibilidade da próxima ação; OperationalSaleReceipt.tsx:64 coloca borda em toda linha.
+
+Proposta anterior aprovada: após salvar, ajustar somente a rolagem necessária para mostrar o CTA inteiro e uma margem, junto do total quando couber; considerar rodapé, faixa de aviso, teclado e área segura; esperar estabilização da tela; preservar ficha expandida e contexto; não mover se o CTA já aparece inteiro, ao cancelar ou na falha; remover apenas a última divisória quando Adicionar itens estiver visível; conservar separações entre produtos e cabeçalho; componentes compartilhados em Balcão, Mesas, Delivery, Encomendas e demais resumos elegíveis; mobile/desktop, dia/noite e leitura ampliada.
+
+Aprovação humana explícita: “excelente, implemente em todos os elegíveis: rolagem após salvar para mostrar o CTA inteiro e remoção apenas da divisória acima de Adicionar itens. mantenha o padrão dia e noite e mostre no mobile e desk”.
+
+## Escopo
+
+- Um controlador canônico da ficha revela somente a ação principal existente após uma edição efetivamente salva. Espera fechamento dos diálogos, restauração de foco, teclado e geometria atualizada, move apenas o contêiner de rolagem necessário e preserva foco/expansão/posição/identidade. Sem salto ao topo nem CTA duplicado. Nenhuma rolagem por cancelamento, erro ou simples atualização da lista. Sem ação principal ou sem necessidade, não mover. Cancelar tarefa pendente na desmontagem/interação do usuário.
+- Aplicar o sinal de sucesso nos editores canônicos de alteração e de linha registrada e na edição nativa de rodada de Mesa; os consumidores existentes de OrderSummaryCard herdam a mesma regra. Pagamentos, preparo, confirmação e contadores permanecem intactos.
+- A última borda só é removida quando imediatamente seguida pela ação Adicionar itens. Nos demais casos permanece. A regra vive no componente canônico, sem variantes locais. Conservar bordas entre produtos, cabeçalho e demais seções.
+- Não alterar layout, cores, fontes, CTA, permissão, dados, backend, ambiente, manifesto, worker, schema ou histórico. Provas com componentes reais e operações exclusivamente em memória; atalho https://padaria.local:5173/ preservado. Prévia mobile/desk, dia/noite e descrições longas/teclado; testes funcionais apropriados, TypeScript, lint, formatação e npm run guard:all. Sem staging, commit ou push.

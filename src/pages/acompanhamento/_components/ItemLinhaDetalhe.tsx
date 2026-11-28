@@ -1,8 +1,10 @@
+import { formatSaleQuantity, type SaleUnit } from "@/convex/catalog/saleQuantity";
 import { cn } from "@/lib/utils.ts";
 
 type Props = {
   nome: string;
   quantidade: number;
+  saleUnit?: SaleUnit;
   subtotal: number;
   statusProducao: string;
   observacaoItem?: string;
@@ -20,7 +22,7 @@ function formatBRL(val: number) {
   return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-export default function ItemLinhaDetalhe({ nome, quantidade, subtotal, statusProducao, observacaoItem }: Props) {
+export default function ItemLinhaDetalhe({ nome, quantidade, saleUnit, subtotal, statusProducao, observacaoItem }: Props) {
   const cfg = STATUS_CONFIG[statusProducao] ?? { label: statusProducao, classes: "bg-muted text-muted-foreground" };
 
   return (
@@ -32,7 +34,7 @@ export default function ItemLinhaDetalhe({ nome, quantidade, subtotal, statusPro
         )}
       </div>
       <div className="flex items-center gap-2 shrink-0">
-        <span className="text-xs text-muted-foreground">×{quantidade}</span>
+        <span className="text-xs text-muted-foreground">{formatSaleQuantity(quantidade, saleUnit)}</span>
         <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded-full", cfg.classes)}>{cfg.label}</span>
         <span className="text-sm font-semibold text-foreground w-16 text-right">{formatBRL(subtotal)}</span>
       </div>

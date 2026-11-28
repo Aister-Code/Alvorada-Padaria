@@ -1,0 +1,123 @@
+{
+  "task_id": "metades-texto-unido-492",
+  "decision_ids": ["DEC-CATALOGO-492", "DEC-CATALOGO-487"],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/pre-task.json",
+    "originalSnapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/baseline.json",
+    "scopeExtension": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/scope-extension-proof.json",
+    "outsidePreviousScopeChanged": [],
+    "protectedCount": 2878
+  },
+  "implementation": {
+    "component": "OrderItemSectionText in OrderItemDetailText.tsx",
+    "textPreserved": true,
+    "onlyShortHalfLabelsNoWrap": true,
+    "structuredOnly": true,
+    "freeNotesUnchanged": true,
+    "colorsFontsSpacingQuantitiesPricesAndRulesUnchanged": true,
+    "coverage": [
+      "flat operational receipts",
+      "structured review/history cards and original composition",
+      "expanded public cart",
+      "pizza builder titles, confirmation, standby and summary"
+    ],
+    "search": "analysis and proposal only; all matching functions protected"
+  },
+  "validation": {
+    "tests": {
+      "passed": 57,
+      "failed": 0,
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/tests-final.json"
+    },
+    "testAdaptation": "Two queries in the existing OrderItemsPreview test now use the unchanged accessible heading name because the no-wrap span splits the text nodes.",
+    "typescript": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "mobile": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/mobile-dia.jpg",
+    "desktopNight": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/desktop-noite-editor.jpg",
+    "desktopMeasurements": [
+      {
+        "height": 21,
+        "rects": 1,
+        "text": "1ª metade",
+        "whiteSpace": "nowrap"
+      },
+      {
+        "height": 21,
+        "rects": 1,
+        "text": "2ª metade",
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "lan": {
+      "at": "2026-10-29T18:29:52.730Z",
+      "url": "https://padaria.local:5173/?v=492",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "checks": [
+        {
+          "path": "/?v=492",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "e3a35298c6eae189f552097165bed4002f4df6e85b6220bcb82cd65471fe2910"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderItemDetailText.tsx",
+          "status": 200,
+          "bytes": 12703,
+          "sha256": "31b6703194fc5323e5793a36764cd871f4386072402a02c2de71950c6ac5c670"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderItemCard.tsx",
+          "status": 200,
+          "bytes": 68297,
+          "sha256": "1651cd291da31bed2ec38164a3039b8c145a69426d784b1af671ed76a4f28620"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1020119,
+          "sha256": "e9e5c03d4be6ad9fdf4d72de0f52ed9f66c4c4cdc3119ab47d7ce6d3d93d521f"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1031230,
+          "sha256": "a6e64b43bc9ed5f1e2acb76f140862cb01d6fbaadff9cb01f4f56eaabcf1d377"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284106,
+          "sha256": "3113abd4d548387020e5f2240238cbc1e1cde274876f2d610b59199cf3c0be71"
+        }
+      ]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-metades-492/guard-all.log"
+  },
+  "sourceHashes": {
+    "src/pages/catalog/_components/OrderItemDetailText.tsx": {
+      "before": "ccf0d9a815004e01fd0ae96cb0997e29718ebf893441545b7aa922f711badd37",
+      "after": "82b6caf896ccaa41a970d9bc468cdf775209f22b6611c078c3afab879a9a9d68"
+    },
+    "src/pages/catalog/_components/OrderItemCard.tsx": {
+      "before": "8f500abd1c59db402d83fbceafd08920b0047402564b799684a30c616564dd1f",
+      "after": "bb5558933ef26a17b0677d0bdae6b46f4de61f071e90b09a75aefa8ae6992d3e"
+    },
+    "src/pages/catalog/_components/PizzaBuilder.tsx": {
+      "before": "b8849f2cf455437b7b0b80556adffa2c4529de4858622d536fa6ad40af13f385",
+      "after": "a64502596aa0c8370113b934cb815448c567a69a95f98cf7bb49d9c12b666edc"
+    },
+    "src/pages/catalog/page.tsx": {
+      "before": "5702f2f2a6745339bb060fdd209922b13e19f4d4429005d975833191a017c904",
+      "after": "09f5d50cae137d7371915145a192468e4b620d71b957d00d46999e0ddf3f4e4d"
+    },
+    "src/pages/catalog/_components/OrderItemsPreview.test.tsx": {
+      "before": "f44edf284d871afc7d3c9f434f0796cae361ada709679306b4d69375f61db6ff",
+      "after": "87e2b8ec9db24a4661da54afdc156863685c0631f39efe628f3b9afadbf5658c"
+    }
+  },
+  "noBackendOrProductionDataChanges": true,
+  "noStagingCommitPush": true
+}

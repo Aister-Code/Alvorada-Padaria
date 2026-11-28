@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
+import { operationalLegacyViewportClassName } from "@/pages/dashboard/_components/OperationalViewport";
+import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
+import { useOperatorAccess } from "@/auth/sessionCredential";
+import { hasOperationalRole } from "@/convex/auth/rolePermissions";
+import { TrackingBoundary } from "../catalog/_components/OrderTracking";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { motion } from "motion/react";
-import { ArrowLeft, ClipboardList, Bike } from "lucide-react";
-import { toast } from "sonner";
+import { ClipboardList, Bike } from "lucide-react";
+import { toast } from "@/components/providers/operationToast";
 import type { OperatorSession } from "@/App.tsx";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
 import PedidoCard from "./_components/PedidoCard.tsx";
@@ -20,7 +26,8 @@ type Props = {
 };
 
 type Aba = "pedidos" | "delivery";
-type Filtro = "todos" | "enviado_producao" | "em_producao" | "pronto" | "entregue";
+type Filtro =
+  "todos" | "enviado_producao" | "em_producao" | "pronto" | "entregue";
 
 type AcompanhamentoPedido = {
   _id: Id<"pedidos">;
@@ -40,20 +47,35 @@ const FILTROS: { id: Filtro; label: string }[] = [
   { id: "entregue", label: "Entregues" },
 ];
 
-export default function AcompanhamentoPage({ operator, onBack, initialAba = "pedidos" }: Props) {
+function AuthorizedAcompanhamentoPage({
+  operator,
+  onBack,
+  initialAba = "pedidos",
+}: Props) {
   const [aba, setAba] = useState<Aba>(initialAba);
   const [filtro, setFiltro] = useState<Filtro>("todos");
-  const [pedidoSelecionadoId, setPedidoSelecionadoId] = useState<Id<"pedidos"> | null>(null);
+  const [pedidoSelecionadoId, setPedidoSelecionadoId] =
+    useState<Id<"pedidos"> | null>(null);
   const [showCancel, setShowCancel] = useState(false);
   const [showReabrir, setShowReabrir] = useState(false);
   const [loadingAction, setLoadingAction] = useState(false);
 
-  const unit = operator.units?.[0] ?? "alvorada-01";
+  const { credential } = useOperatorAccess();
+  const unit = operator.units?.find((value) => value !== "*") ?? "";
+  const scope = { credential: credential!, unit };
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-  const pedidos = useQuery(api.venda.pedidos.listarPedidosEmAndamento, { unit }) as AcompanhamentoPedido[] | undefined;
-  const filaDelivery = useQuery(api.venda.delivery.listarFilaDelivery, { unit });
-  const operadorConvex = useQuery(api.venda.operadores.resolveOperatorConvexId, { operatorId: operator.operatorId });
-
+  const pedidos = useQuery(
+    api.venda.pedidos.listarPedidosEmAndamento,
+    scope,
+  ) as AcompanhamentoPedido[] | undefined;
+  const filaDelivery = useQuery(api.venda.delivery.listarFilaDelivery, scope);
   const cancelarPedido = useMutation(api.venda.pedidos.cancelarPedido);
   const reabrirPedido = useMutation(api.venda.pedidos.reabrirPedido);
 
@@ -62,58 +84,63 @@ export default function AcompanhamentoPage({ operator, onBack, initialAba = "ped
   );
 
   const handleCancelar = async (motivo: string) => {
-    if (!pedidoSelecionadoId || !operadorConvex) return;
+    if (!pedidoSelecionadoId || !credential) return;
     setLoadingAction(true);
     try {
       await cancelarPedido({
         pedidoId: pedidoSelecionadoId,
-        operadorId: operadorConvex._id,
+        ...scope,
         motivoCancelamento: motivo,
       });
-      toast.success("Pedido cancelado com sucesso");
+      if (mounted.current) toast.success("Pedido cancelado com sucesso");
+      if (!mounted.current) return;
       setShowCancel(false);
       setPedidoSelecionadoId(null);
     } catch {
-      toast.error("Erro ao cancelar pedido");
+      if (mounted.current) toast.error("Erro ao cancelar pedido");
     } finally {
       setLoadingAction(false);
     }
   };
 
   const handleReabrir = async (motivo: string) => {
-    if (!pedidoSelecionadoId || !operadorConvex) return;
+    if (!pedidoSelecionadoId || !credential) return;
     setLoadingAction(true);
     try {
       await reabrirPedido({
         pedidoId: pedidoSelecionadoId,
-        operadorId: operadorConvex._id,
+        ...scope,
         motivoReabertura: motivo,
       });
-      toast.success("Pedido reaberto com sucesso");
+      if (mounted.current) toast.success("Pedido reaberto com sucesso");
+      if (!mounted.current) return;
       setShowReabrir(false);
       setPedidoSelecionadoId(null);
     } catch {
-      toast.error("Erro ao reabrir pedido");
+      if (mounted.current) toast.error("Erro ao reabrir pedido");
     } finally {
       setLoadingAction(false);
     }
   };
 
-  const deliveryBadge = (filaDelivery?.length ?? 0);
+  const deliveryBadge = filaDelivery?.length ?? 0;
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className={`flex flex-col ${operationalLegacyViewportClassName} bg-background`}>
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
-        <button onClick={onBack} className="cursor-pointer text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={20} />
-        </button>
+        <HeaderSurfaceBackButton home onBack={onBack} ariaLabel="Voltar ao Centro de Operações" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-base font-bold text-foreground">Painel de Pedidos</h1>
+          <h1 className="text-base font-bold text-foreground">
+            Painel de Pedidos
+          </h1>
           <p className="text-xs text-muted-foreground">
-            {pedidos === undefined ? "Carregando..." : `${pedidos.length} pedido${pedidos.length !== 1 ? "s" : ""} em andamento`}
+            {pedidos === undefined
+              ? "Carregando..."
+              : `${pedidos.length} pedido${pedidos.length !== 1 ? "s" : ""} em andamento`}
           </p>
         </div>
+      <div className="ml-auto"><OperationalAppearanceMenu /></div>
       </header>
 
       {/* Abas */}
@@ -180,14 +207,21 @@ export default function AcompanhamentoPage({ operator, onBack, initialAba = "ped
             {pedidos === undefined ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-40 rounded-2xl bg-muted animate-pulse" />
+                  <div
+                    key={i}
+                    className="h-40 rounded-2xl bg-muted animate-pulse"
+                  />
                 ))}
               </div>
             ) : pedidosFiltrados.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-48 gap-3 text-center">
                 <ClipboardList size={36} className="text-muted-foreground/40" />
-                <p className="text-sm font-medium text-muted-foreground">Nenhum pedido em andamento</p>
-                <p className="text-xs text-muted-foreground/60">Pedidos confirmados aparecerão aqui em tempo real.</p>
+                <p className="text-sm font-medium text-muted-foreground">
+                  Nenhum pedido em andamento
+                </p>
+                <p className="text-xs text-muted-foreground/60">
+                  Pedidos confirmados aparecerão aqui em tempo real.
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -196,7 +230,11 @@ export default function AcompanhamentoPage({ operator, onBack, initialAba = "ped
                     key={p._id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, delay: i * 0.03, ease: "easeOut" as const }}
+                    transition={{
+                      duration: 0.2,
+                      delay: i * 0.03,
+                      ease: "easeOut" as const,
+                    }}
                   >
                     <PedidoCard
                       numero={p.numero}
@@ -248,5 +286,27 @@ export default function AcompanhamentoPage({ operator, onBack, initialAba = "ped
         />
       )}
     </div>
+  );
+}
+
+export default function AcompanhamentoPage(props: Props) {
+  const access = useOperatorAccess();
+  if (
+    !access.ready ||
+    !access.credential ||
+    !access.operator ||
+    !hasOperationalRole(access.operator, ["gerente", "atendente", "caixa"], access.operator?.units.find(u => u !== "*") ?? "matriz")
+  )
+    return null;
+  const unit = access.operator.units.find((value) => value !== "*");
+  if (!unit) return null;
+  return (
+    <TrackingBoundary
+      key={access.credential + unit + access.operator.operatorId}
+      audience="operator"
+      className="contents"
+    >
+      <AuthorizedAcompanhamentoPage {...props} operator={access.operator} />
+    </TrackingBoundary>
   );
 }

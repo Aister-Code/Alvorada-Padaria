@@ -1,5 +1,12 @@
 import { ConvexError, v } from "convex/values";
-import { internalMutation, query } from "../_generated/server";
+import {
+  internalMutation,
+  mutation,
+  query,
+  type QueryCtx,
+} from "../_generated/server";
+import { publicProductPresentation } from "./publicProductPresentation";
+import { requireManagerSession } from "../auth/sessionUtils";
 import type { DatabaseReader } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import {
@@ -7,6 +14,7 @@ import {
   catalogMigrationStatusValidator,
   priceStatusValidator,
   productOriginValidator,
+  saleUnitValidator,
 } from "./contracts";
 import {
   assertCategoryExists,
@@ -92,6 +100,11 @@ async function buildPublicProduct(
   const source = product.documentKey ? "structured" : "legacy";
 
   return {
+    ...(await publicProductPresentation(
+      ctx,
+      product._id,
+      sellability.priceFrom,
+    )),
     _id: product._id,
     _creationTime: product._creationTime,
     documentKey: product.documentKey,
@@ -102,11 +115,11 @@ async function buildPublicProduct(
     description: product.shortDescription ?? product.description,
     shortDescription: product.shortDescription,
     origin: product.origin,
+    saleUnit: product.saleUnit,
     active: product.active,
     featured: product.featured,
     displayOrder: product.displayOrder ?? Number.MAX_SAFE_INTEGER,
     basePrice: product.basePrice,
-    price: product.price,
     priceStatus: product.priceStatus,
     imageUrl: product.imageUrl,
     hasSizes: product.hasSizes,
@@ -253,6 +266,7 @@ export const createMaster = internalMutation({
     slug: v.string(),
     shortDescription: v.optional(v.string()),
     origin: productOriginValidator,
+    saleUnit: v.optional(saleUnitValidator),
     active: v.optional(v.boolean()),
     featured: v.optional(v.boolean()),
     displayOrder: v.number(),
@@ -298,6 +312,7 @@ export const createMaster = internalMutation({
       family: args.family,
       shortDescription: args.shortDescription,
       origin: args.origin,
+      saleUnit: args.saleUnit,
       displayOrder: args.displayOrder,
       basePrice: args.basePrice,
       priceStatus: args.priceStatus,
@@ -464,5 +479,259 @@ export const updateMigrationStatusMaster = internalMutation({
       version: getNextVersion(product.version),
     });
     return args.productId;
+  },
+});
+
+// DEC-CATALOGO-297: session-scoped management; inactive rows stay recoverable.
+async function managementActor(
+  ctx: QueryCtx,
+  credential: string,
+  unit: string,
+) {
+  const actor = await requireManagerSession(ctx, credential, unit);
+  if (unit !== "matriz")
+    throw new ConvexError("A gestão do catálogo é restrita à Matriz.");
+  return actor;
+}
+const managementArgs = { credential: v.string(), unit: v.string() };
+function availabilityFingerprint(rows: Doc<"productUnitAvailability">[]) {
+  return JSON.stringify(rows.map(row => [row._id, row.version, row.active,
+    row.available, row.temporarilyUnavailable, row.unavailableReason ?? ""]));
+}
+export const availabilityForManagement = query({
+  args: { ...managementArgs, productId: v.id("products") },
+  handler: async (ctx, args) => {
+    await managementActor(ctx, args.credential, args.unit);
+    if (!(await ctx.db.get(args.productId))) throw new ConvexError("Produto não encontrado.");
+    const rows = await ctx.db.query("productUnitAvailability")
+      .withIndex("by_product_unit", q => q.eq("productId", args.productId).eq("unit", args.unit)).collect();
+    const active = rows.filter(row => row.active);
+    return { fingerprint: availabilityFingerprint(rows), configured: active.length === 1,
+      available: active.length === 1 ? active[0].available && !active[0].temporarilyUnavailable : null,
+      reason: active.length === 1 ? active[0].unavailableReason ?? "" : "",
+      activeCount: active.length };
+  },
+});
+export const listForManagement = query({
+  args: managementArgs,
+  handler: async (ctx, args) => {
+    await managementActor(ctx, args.credential, args.unit);
+    const products = await ctx.db.query("products").collect();
+    return Promise.all(
+      products.sort(compareCatalogOrder).map(async (product) => {
+        const category = await ctx.db.get(product.categoryId);
+        const options = await listActiveOptions(ctx, product._id);
+        const sellability = determineProductSellability({
+          product,
+          category,
+          options,
+        });
+        return {
+          ...product,
+          options,
+          hasOptions: options.length > 0 || Boolean(product.hasSizes),
+          legacySizes: product.documentKey ? undefined : product.sizes,
+          sellable: sellability.sellable,
+          sellabilityReason: sellability.reason,
+          priceFrom: sellability.priceFrom,
+          source: product.documentKey ? "structured" : "legacy",
+        };
+      }),
+    );
+  },
+});
+async function versionedProduct(
+  ctx: QueryCtx,
+  productId: Id<"products">,
+  expectedVersion: string,
+) {
+  const product = await ctx.db.get(productId);
+  if (!product) throw new ConvexError("Produto não encontrado.");
+  if ((product.version ?? "0") !== expectedVersion)
+    throw new ConvexError(
+      "Este produto foi alterado por outro colaborador. Feche a edição e tente novamente.",
+    );
+  return product;
+}
+function validPrice(price: number) {
+  if (
+    !Number.isFinite(price) ||
+    price < 0 ||
+    Math.round(price * 100) / 100 !== price
+  )
+    throw new ConvexError(
+      "Informe um preço válido com até duas casas decimais.",
+    );
+}
+export const setActiveForManagement = mutation({
+  args: {
+    ...managementArgs,
+    productId: v.id("products"),
+    expectedVersion: v.string(),
+    active: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    const product = await versionedProduct(
+      ctx,
+      args.productId,
+      args.expectedVersion,
+    );
+    if (args.active) {
+      const category = await assertCategoryExists(ctx, product.categoryId);
+      const options = await listActiveOptions(ctx, product._id);
+      const state = determineProductSellability({
+        product: { ...product, active: true },
+        category,
+        options,
+      });
+      if (!state.sellable)
+        throw new ConvexError(
+          "Confirme o preço e a categoria antes de ativar o produto.",
+        );
+    }
+    await ctx.db.patch(product._id, {
+      active: args.active,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor.operatorId,
+      version: getNextVersion(product.version),
+    });
+  },
+});
+export const editForManagement = mutation({
+  args: {
+    ...managementArgs,
+    productId: v.id("products"),
+    expectedVersion: v.string(),
+    name: v.string(),
+    categoryId: v.id("categories"),
+    origin: productOriginValidator,
+    description: v.string(),
+    imageUrl: v.optional(v.string()),
+    basePrice: v.optional(v.number()),
+    optionPrices: v.array(
+      v.object({
+        optionId: v.id("productOptions"),
+        expectedVersion: v.string(),
+        price: v.number(),
+      }),
+    ),
+      availability: v.optional(v.object({
+        available: v.boolean(), expectedFingerprint: v.string(), reason: v.string(),
+      })),
+  },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    const product = await versionedProduct(
+      ctx,
+      args.productId,
+      args.expectedVersion,
+    );
+    const name = args.name.trim();
+    if (!name || name.length > 200)
+      throw new ConvexError("Informe o nome do produto (até 200 caracteres).");
+    if (args.description.length > 2000)
+      throw new ConvexError("A descrição deve ter até 2000 caracteres.");
+    const category = await assertCategoryExists(ctx, args.categoryId);
+    const imageUrl = args.imageUrl?.trim();
+    if (
+      imageUrl &&
+      !(
+        /^https?:\/\/[^\s]+$/i.test(imageUrl) ||
+        /^\/(?!\/)[^\s\\]*$/.test(imageUrl)
+      )
+    )
+      throw new ConvexError("Informe uma URL de foto válida.");
+    const options = await listActiveOptions(ctx, product._id);
+    if (
+      new Set(args.optionPrices.map((row) => row.optionId)).size !==
+      args.optionPrices.length
+    )
+      throw new ConvexError("Opção repetida.");
+    for (const row of args.optionPrices) {
+      validPrice(row.price);
+      const option = options.find((option) => option._id === row.optionId);
+      if (!option || (option.version ?? "0") !== row.expectedVersion)
+        throw new ConvexError(
+          "As opções foram alteradas. Feche a edição e tente novamente.",
+        );
+    }
+    if (args.basePrice !== undefined) {
+      validPrice(args.basePrice);
+      if (options.length || product.hasSizes)
+        throw new ConvexError("Edite os preços das opções deste produto.");
+    }
+    const nextOptions = options.map((option) => {
+      const row = args.optionPrices.find((row) => row.optionId === option._id);
+      return row
+        ? { ...option, price: row.price, priceStatus: "confirmado" as const }
+        : option;
+    });
+    const next = {
+      ...product,
+      categoryId: args.categoryId,
+      ...(args.basePrice !== undefined
+        ? { basePrice: args.basePrice, priceStatus: "confirmado" as const }
+        : {}),
+    };
+    if (
+      product.active &&
+      !determineProductSellability({
+        product: next,
+        category,
+        options: nextOptions,
+      }).sellable
+    )
+      throw new ConvexError(
+        "O produto ativo precisa de categoria e preço confirmados.",
+      );
+      const availabilityRows = args.availability ? await ctx.db.query("productUnitAvailability")
+        .withIndex("by_product_unit", q => q.eq("productId", args.productId).eq("unit", args.unit)).collect() : [];
+      if (args.availability && availabilityFingerprint(availabilityRows) !== args.availability.expectedFingerprint)
+        throw new ConvexError("Disponibilidade alterada. Reabra a revisão antes de salvar.");
+      if (args.availability && args.availability.reason.length > 500) throw new ConvexError("Use até 500 caracteres para o motivo.");
+      if (args.availability && !args.availability.available && args.availability.reason.trim().length < 3)
+        throw new ConvexError("Informe o motivo da indisponibilidade.");
+    const audit = {
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor.operatorId,
+    };
+    for (const row of args.optionPrices) {
+      const option = options.find((option) => option._id === row.optionId)!;
+      await ctx.db.patch(option._id, {
+        price: row.price,
+        priceStatus: "confirmado",
+        ...audit,
+        version: getNextVersion(option.version),
+      });
+    }
+    await ctx.db.patch(product._id, {
+      name,
+      categoryId: args.categoryId,
+      origin: args.origin,
+      description: args.description.trim(),
+      shortDescription: args.description.trim(),
+      ...(args.imageUrl !== undefined
+        ? { imageUrl: imageUrl || undefined }
+        : {}),
+      ...(args.basePrice !== undefined
+        ? { basePrice: args.basePrice, priceStatus: "confirmado" }
+        : {}),
+      ...audit,
+      version: getNextVersion(product.version),
+    });
+      if (args.availability) {
+        const now = new Date().toISOString();
+        const current = availabilityRows.find(row => row.active) ?? availabilityRows[0];
+        const fields = { available: args.availability.available, temporarilyUnavailable: false,
+          unavailableReason: args.availability.available ? undefined : args.availability.reason.trim(),
+          active: true, updatedAt: now, updatedBy: actor.operatorId };
+        if (current) await ctx.db.patch(current._id, { ...fields, version: getNextVersion(current.version) });
+        else await ctx.db.insert("productUnitAvailability", { ...fields, unit: args.unit,
+          productId: product._id, createdAt: now, createdBy: actor.operatorId, version: "1" });
+        for (const duplicate of availabilityRows.filter(row => row.active && row._id !== current?._id))
+          await ctx.db.patch(duplicate._id, { active: false, updatedAt: now,
+            updatedBy: actor.operatorId, version: getNextVersion(duplicate.version) });
+      }
   },
 });

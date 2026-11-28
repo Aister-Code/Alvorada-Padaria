@@ -1,0 +1,156 @@
+{
+  "decision": "DEC-CATALOGO-499",
+  "at": "2026-10-30T02:57:11.550Z",
+  "frontend": {
+    "total": 98,
+    "passed": 97,
+    "preExistingFailures": [
+      "DEC478 mantém quantidade por peso e preço automático bloqueado dentro da edição"
+    ],
+    "preExistingReproducedBeforeTask": true,
+    "finalChangedTests": {
+      "total": 73,
+      "passed": 73
+    },
+    "dialogAfterHeightAdjustment": {
+      "total": 0,
+      "passed": 0
+    }
+  },
+  "realPersistence": {
+    "total": 2,
+    "passed": 2,
+    "inMemoryOnly": true,
+    "verified": [
+      "Cliente/Estabelecimento em reason",
+      "Histórico com nota, sabores e retiradas",
+      "Itens remanescentes e total",
+      "Sem antecipar preparo",
+      "Último item mantém cancelamento explícito",
+      "Retry do mesmo operationId não duplica histórico"
+    ]
+  },
+  "uniqueChecksPassed": 99,
+  "typescriptPassed": true,
+  "eslintPassed": true,
+  "prettierPassed": true,
+  "desktop": {
+    "buttons": [
+      {
+        "bottom": 63,
+        "disabled": false,
+        "height": 44,
+        "label": "Fechar painel",
+        "pressed": null,
+        "width": 44,
+        "x": 839,
+        "y": 19
+      },
+      {
+        "bottom": 248,
+        "disabled": false,
+        "height": 44,
+        "label": "Cliente",
+        "pressed": "false",
+        "width": 486,
+        "x": 397,
+        "y": 204
+      },
+      {
+        "bottom": 296,
+        "disabled": false,
+        "height": 44,
+        "label": "Estabelecimento",
+        "pressed": "true",
+        "width": 486,
+        "x": 397,
+        "y": 252
+      },
+      {
+        "bottom": 365,
+        "disabled": false,
+        "height": 44,
+        "label": "Cancelar",
+        "pressed": null,
+        "width": 239,
+        "x": 397,
+        "y": 321
+      },
+      {
+        "bottom": 365,
+        "disabled": false,
+        "height": 44,
+        "label": "Revisar cancelamento",
+        "pressed": null,
+        "width": 239,
+        "x": 644,
+        "y": 321
+      }
+    ],
+    "dialog": {
+      "bottom": 378,
+      "height": 368,
+      "width": 512,
+      "x": 384,
+      "y": 10
+    },
+    "overflow": false,
+    "textInputs": 0,
+    "viewport": {
+      "height": 720,
+      "width": 1280
+    }
+  },
+  "lan": {
+    "at": "2026-10-30T02:52:04.365Z",
+    "url": "https://padaria.local:5173/?v=499",
+    "address": "192.168.1.165",
+    "certificateValidated": true,
+    "checks": [
+      {
+        "path": "/?v=499",
+        "status": 200,
+        "sha256": "660ce151f3de3f20ac809cad7a8ad5ed0d131332dd9b7f0afea51900b9fddbf2"
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "sha256": "3abc3f3b485e228491af51140ff50e36c87fb77de0d8a45c7a29053e70e53146"
+      },
+      {
+        "path": "/src/pages/operations/OrderItemRemoval.tsx",
+        "status": 200,
+        "sha256": "63975eab7cc11365fd1bca0e214f5292fb342805a6a83d282ffa12bb63ab7843"
+      },
+      {
+        "path": "/src/pages/operations/OrderItemRemovalDialog.tsx",
+        "status": 200,
+        "sha256": "299008dcdd8393b8228dd80b534bf33de177eb6d499a83dc31adb1fb4a22c095"
+      }
+    ]
+  },
+  "scope": [
+    "OrderChangeEditor em Balcão, Mesas/comandas, Delivery/Atendimento/Cardápio, Encomendas e demais entradas autorizadas",
+    "OrderItemRemoval na confirmação existente"
+  ],
+  "preserved": [
+    "Menus e edição canônica",
+    "Permissões/último item",
+    "Revisão antes da gravação",
+    "Motivo/aprovador do cancelamento integral iniciado por outros comandos",
+    "Preços, personalizações e histórico",
+    "Contratos próprios de sacola/rascunho"
+  ],
+  "backendChanges": 0,
+  "realBusinessMutations": 0,
+  "screenshots": [
+    "mobile-dia-confirmacao.jpg",
+    "mobile-noite-confirmacao.jpg",
+    "desktop-confirmacao.jpg"
+  ],
+  "preview": {
+    "port": 5216,
+    "path": "/.codex/qa/499-preview.html",
+    "transport": "Reutiliza /__qa498 e as funções reais da sessão em memória 498; nenhum acesso a pedidos reais"
+  }
+}

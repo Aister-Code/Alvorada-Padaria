@@ -1,8 +1,20 @@
+import { formatSaleQuantity, formatItemCount, formatControlQuantity } from "@/convex/catalog/saleQuantity";
+import { EditIconButton } from "@/components/ui/EditIconButton";
+import { useOperatorAppearance, writeOperatorPreferences } from "@/components/providers/operatorAppearance";
+import { TrackingBoundary } from "../catalog/_components/OrderTracking";
+import { useOperatorAccess } from "@/auth/sessionCredential";
+import { Inbox as NativeInbox } from "@/pages/chat/Inbox";
+import { useNativeChat } from "@/pages/chat/NativeChatProvider";
+import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { hasOperationalRole } from "@/convex/auth/rolePermissions";
+import { isManagerRole } from "@/convex/auth/rolePermissions";
+import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
+import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type WheelEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { useTheme } from "next-themes";
+import { MetaWhatsAppInbox } from "./MetaWhatsAppInbox";
+import { CatalogReceptionPanel } from "./CatalogReceptionPanel";
 import {
-  ArrowLeft,
   Banknote,
   Ban,
   BarChart3,
@@ -28,7 +40,6 @@ import {
   MessageCircle,
   MoreVertical,
   Mic,
-  Moon,
   Package,
   Phone,
   ReceiptText,
@@ -38,7 +49,6 @@ import {
   ShoppingCart,
   Shuffle,
   Sparkles,
-  Sun,
   Tag,
   AlarmClock,
   Trash2,
@@ -400,7 +410,7 @@ const channelVisuals: Record<string, { icon: LucideIcon; className: string; labe
   catalogo: {
     icon: BookOpen,
     className: "text-amber-700 dark:text-amber-300",
-    label: "Catalogo Digital",
+    label: "Cardápio",
   },
 };
 
@@ -667,8 +677,8 @@ function saveBlockedContacts(operatorId: string, contacts: BlockedContact[]) {
   localStorage.setItem(blockedContactsKey(operatorId), JSON.stringify(contacts));
 }
 
-function saveOperatorPreferences(operatorId: string, preferences: OperatorPreferences) {
-  localStorage.setItem(preferencesKey(operatorId), JSON.stringify(preferences));
+function saveOperatorPreferences(operatorId: string, preferences: Partial<OperatorPreferences>) {
+  writeOperatorPreferences(operatorId, preferences);
 }
 
 const interfaceScaleClasses: Record<InterfaceScale, string> = {
@@ -751,7 +761,7 @@ function buildCustomerMemorySummary({
   const preference = pedidoDetalhe?.itens?.[0]?.nomeSnapshot
     ? pedidoDetalhe.itens[0].nomeSnapshot
     : sessionCount > 0
-      ? "Cardápio digital"
+      ? "Cardápio"
       : "A confirmar";
   const account = conversation.pedidoId && pedidoDetalhe?.pedido?.status !== "entregue" ? "Pendente" : "OK";
 
@@ -901,7 +911,7 @@ function channelVisual(conversation: WhatsAppConversation) {
 
 
 function getAuthorizedOperationalModes(role: string) {
-  if (role === "gerente" || role === "superadmin") {
+  if (isManagerRole(role) || role === "superadmin") {
     return ["Atendimento", "Venda Balcão", "Caixa", "Delivery", "Produção", "Gerência"];
   }
   if (role === "caixa") return ["Caixa", "Venda Balcão"];
@@ -1620,7 +1630,7 @@ function CartPanel({
           {(items.length > 0 ? items : [{ nome: "Itens do carrinho", quantidade: cart.session.quantidadeItens }]).map((item, index) => (
             <div key={`${item.nome}-${index}`} className="flex items-center justify-between rounded-2xl bg-white/7 px-3 py-2 text-xs dark:bg-[#1f1f1a]/7">
               <span>{item.nome ?? "Produto"}</span>
-              <span className="font-semibold">{item.quantidade ?? 1}x</span>
+              <span className="font-semibold">{formatSaleQuantity(item.quantidade ?? 1)}</span>
             </div>
           ))}
         </div>
@@ -1629,9 +1639,7 @@ function CartPanel({
           <span>{formatBRL(cart.session.valorEstimado)}</span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => toast.info("Edição do carrinho será conectada na próxima etapa")} className="cursor-pointer rounded-2xl bg-white/8 px-3 py-2 text-xs font-medium dark:bg-[#685c20]/8">
-            Editar
-          </button>
+          <EditIconButton label="Editar carrinho" onClick={() => toast.info("Edição do carrinho será conectada na próxima etapa")} />
           <button type="button" onClick={() => toast.info("Pedido deve ser confirmado explicitamente")} className="cursor-pointer rounded-2xl bg-[#f04a2a] px-3 py-2 text-xs font-semibold text-white">
             Confirmar pedido
           </button>
@@ -1700,7 +1708,7 @@ function SaveCustomerPanel({
         <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-white/7 p-1 text-[10px] font-semibold dark:bg-[#685c20]/8">
           {([
             ["cliente", "Cliente"],
-            ["catalogo", "Catálogo"],
+            ["catalogo", "Cardápio"],
             ["venda", "Venda"],
           ] as const).map(([key, label]) => (
             <button
@@ -1796,7 +1804,7 @@ function SaveCustomerPanel({
               </button>
             ))}
             <p className="rounded-2xl bg-white/7 px-3 py-2 text-current/68 dark:bg-[#1f1f1a]/7">
-              Catálogo contextual preparado para consultar itens sem sair da conversa.
+              Cardápio contextual preparado para consultar itens sem sair da conversa.
             </p>
           </div>
         )}
@@ -2598,7 +2606,7 @@ function ConversationListPanel({
                         aria-label="Ver carrinho"
                       >
                         <ShoppingCart className="h-3.5 w-3.5" />
-                        <span className="text-[9px] font-semibold">{activeSession.quantidadeItens ?? 0}</span>
+                        <span className="text-[9px] font-semibold">{formatControlQuantity(activeSession.quantidadeItens ?? 0)}</span>
                       </button>
                     )}
                     <button
@@ -2959,8 +2967,8 @@ function ConversationListPanel({
                                         {message.kind === "pix" ? message.pixKey : message.text}
                                       </span>
                                     </div>
-                                    <button
-                                      type="button"
+                                    <EditIconButton
+                                      label={`Editar mensagem rápida ${message.title}`}
                                       onClick={() =>
                                         setQuickMessageDraft({
                                           id: message.id,
@@ -2971,10 +2979,7 @@ function ConversationListPanel({
                                           pixKeyType: message.pixKeyType ?? "phone",
                                         })
                                       }
-                                      className="cursor-pointer rounded-full px-1.5 py-1 text-[9px] font-semibold text-current/68 hover:bg-white/10 hover:text-current dark:hover:bg-[#685c20]/8"
-                                    >
-                                      Editar
-                                    </button>
+                                    />
                                   </div>
                                 ))}
                               </div>
@@ -3202,14 +3207,7 @@ function ConversationDetailScreen({
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-[#1f1f1a]/10 px-1 py-2 dark:border-[#f7f2ec]/10">
-        <button
-          type="button"
-          onClick={onBack}
-          className="cursor-pointer rounded-full p-2 text-current/68 hover:bg-[#1f1f1a]/7 dark:hover:bg-[#f3c4a2]/9"
-          aria-label="Voltar para conversas"
-        >
-          <ArrowLeft className="h-5 w-5 stroke-[1.8]" />
-        </button>
+        <HeaderSurfaceBackButton onBack={onBack} ariaLabel="Voltar para conversas" />
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold">{isTransfer ? "Repasse" : customerLabel(conversation!)}</h2>
           <p className="truncate text-xs text-current/56">{isTransfer ? journey.transfer.paraPerfil : conversationSubtitle(journey)}</p>
@@ -3231,7 +3229,7 @@ function ConversationDetailScreen({
             {session && (
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-current/44">Carrinho</p>
-                <p className="text-sm">{session.quantidadeItens ?? 0} itens · {formatBRL(session.valorEstimado)}</p>
+                <p className="text-sm">{formatItemCount(session.quantidadeItens ?? 0)} · {formatBRL(session.valorEstimado)}</p>
               </div>
             )}
             <div>
@@ -3711,7 +3709,7 @@ function CustomerMemoryPanel({
               <div className="space-y-1">
                 {firstItems.map((item, index) => (
                   <p key={`${item.nomeSnapshot}-${index}`}>
-                    {item.quantidade ?? 1}x {item.nomeSnapshot ?? "Item"} · {formatBRL(item.subtotal)}
+                    {formatSaleQuantity(item.quantidade ?? 1)} {item.nomeSnapshot ?? "Item"} · {formatBRL(item.subtotal)}
                   </p>
                 ))}
               </div>
@@ -3753,7 +3751,7 @@ function CustomerMemoryPanel({
               <div className="space-y-1">
                 {recentSessions.map((session) => (
                   <p key={session._id}>
-                    {session.status} · {session.quantidadeItens ?? 0} itens · {formatBRL(session.valorEstimado)}
+                    {session.status} · {formatItemCount(session.quantidadeItens ?? 0)} · {formatBRL(session.valorEstimado)}
                   </p>
                 ))}
               </div>
@@ -3844,10 +3842,10 @@ function FocusedJourney({
     parsedItems.length > 0
       ? parsedItems
           .slice(0, 2)
-          .map((item) => `${item.quantidade ?? 1}x ${item.nome ?? "Item"}`)
+          .map((item) => `${formatSaleQuantity(item.quantidade ?? 1)} ${item.nome ?? "Item"}`)
           .join(", ")
       : session
-        ? `${session.quantidadeItens ?? 0} itens`
+        ? `${formatItemCount(session.quantidadeItens ?? 0)}`
         : "Sem carrinho ativo";
   const hasUsefulMemory =
     fallbackMemory.recurrence !== "Primeiro contato" ||
@@ -4192,8 +4190,15 @@ function PrimaryNextAction({
   );
 }
 
-export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onStartOrder }: Props) {
-  const unit = operator.units?.[0] ?? "alvorada-01";
+export function AuthorizedWhatsAppReceptionPage({ operator, unit, onBack, onLogout, onStartOrder }: Props & { unit: string }) {
+  const access = useOperatorAccess();
+  const scope = { credential: access.credential!, unit };
+  const blockedContactsContext = `${operator.operatorId}:${unit}:${operator.role}`;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const availableOperationalModes = useMemo(
     () => getAuthorizedOperationalModes(operator.role),
@@ -4202,22 +4207,20 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
   const [operationalMode, setOperationalMode] = useState(() =>
     getInitialOperationalMode(operator.role),
   );
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const [showHelp, setShowHelp] = useState(false);
   const [preferences, setPreferences] = useState<OperatorPreferences>(() =>
     loadOperatorPreferences(operator.operatorId),
   );
-  const conversations = useQuery(api.ojc.whatsapp.listarConversasAbertas, { unit }) as
+  const sharedAppearance = useOperatorAppearance();
+  const interfaceScale = sharedAppearance?.scale ?? preferences.interfaceScale;
+
+  const conversations = useQuery(api.ojc.whatsapp.listarConversasAbertas, scope) as
     | WhatsAppConversation[]
     | undefined;
   const transferencias = useQuery(api.ojc.transferencias.listarPendentesPorPerfil, {
-    unit,
+    ...scope,
     perfil: operator.role,
   }) as TransferenciaTrabalho[] | undefined;
-  const operadorConvex = useQuery(api.venda.operadores.resolveOperatorConvexId, {
-    operatorId: operator.operatorId,
-  });
 
   const hasRealConversations = (conversations?.length ?? 0) > 0;
   const hasRealTransfers = (transferencias?.length ?? 0) > 0;
@@ -4253,7 +4256,7 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
   const [saveCustomerPanel, setSaveCustomerPanel] = useState<SaveCustomerPanelState>(null);
   const [contactOptionsPanel, setContactOptionsPanel] = useState<ContactOptionsPanelState>(null);
   const [blockedContactsPanelOpen, setBlockedContactsPanelOpen] = useState(false);
-  const [blockedContacts, setBlockedContacts] = useState<BlockedContact[]>(() => loadBlockedContacts(operator.operatorId));
+  const [blockedContacts, setBlockedContacts] = useState<BlockedContact[]>(() => loadBlockedContacts(blockedContactsContext));
   const [elasticOffset, setElasticOffset] = useState(0);
   const elasticTimeoutRef = useRef<number | null>(null);
   const [sending, setSending] = useState(false);
@@ -4276,7 +4279,7 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
   const updatePreferences = (patch: Partial<OperatorPreferences>) => {
     const next = { ...preferences, ...patch };
     setPreferences(next);
-    saveOperatorPreferences(operator.operatorId, next);
+    saveOperatorPreferences(operator.operatorId, patch);
   };
 
   const blockContact = (conversation: WhatsAppConversation) => {
@@ -4289,7 +4292,7 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
     };
     const next = [nextContact, ...blockedContacts.filter((contact) => contact.id !== id)];
     setBlockedContacts(next);
-    saveBlockedContacts(operator.operatorId, next);
+    saveBlockedContacts(blockedContactsContext, next);
     toast.success("Contato bloqueado");
   };
 
@@ -4348,31 +4351,35 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
 
   const messages = useQuery(
     api.ojc.whatsapp.listarMensagens,
-    selectedConversation && !selectedIsDemo ? { conversaId: selectedConversation._id } : "skip",
+    selectedConversation && !selectedIsDemo ? { ...scope, conversaId: selectedConversation._id } : "skip",
   ) as WhatsAppMessage[] | undefined;
 
   const catalogSessions = useQuery(
     api.ojc.catalogo.listarPorConversa,
-    selectedConversation && !selectedIsDemo ? { conversaWhatsAppId: selectedConversation._id } : "skip",
+    selectedConversation && !selectedIsDemo ? { ...scope, conversaWhatsAppId: selectedConversation._id } : "skip",
   ) as SessaoCatalogoResumo[] | undefined;
 
   const customerConversations = useQuery(
     api.ojc.whatsapp.buscarConversaPorTelefone,
     selectedConversation && !selectedIsDemo
-      ? { unit, telefone: selectedConversation.clienteTelefoneSnapshot }
+      ? { ...scope, telefone: selectedConversation.clienteTelefoneSnapshot }
       : "skip",
   ) as WhatsAppConversation[] | undefined;
 
   const customerSessions = useQuery(
     api.ojc.catalogo.buscarSessoesPorTelefone,
     selectedConversation && !selectedIsDemo
-      ? { unit, telefone: selectedConversation.clienteTelefoneSnapshot }
+      ? { ...scope, telefone: selectedConversation.clienteTelefoneSnapshot }
       : "skip",
   ) as SessaoCatalogoResumo[] | undefined;
 
   const pedidoDetalhe = useQuery(
     api.venda.pedidos.getPedidoDetalhe,
-    selectedConversation?.pedidoId && !selectedIsDemo ? { pedidoId: selectedConversation.pedidoId } : "skip",
+    access.ready && access.credential &&
+    hasOperationalRole(access.operator?.role, ["gerente", "atendente", "caixa"]) &&
+    selectedConversation?.pedidoId && !selectedIsDemo
+      ? { credential: access.credential, unit, pedidoId: selectedConversation.pedidoId }
+      : "skip",
   ) as PedidoDetalheResumo | undefined;
 
   const effectiveMessages = selectedIsDemo ? demoMessages : messages;
@@ -4420,52 +4427,52 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
   const assumirSessaoCatalogo = useMutation(api.ojc.catalogo.assumirSessao);
 
   const handleAssume = async () => {
-    if (!selectedConversation || !operadorConvex) return;
+    if (!selectedConversation) return;
     if (selectedIsDemo) {
       toast.info("Cenário demonstrativo: conversa já está sob atendimento");
       return;
     }
     try {
-      await assumirConversa({ conversaId: selectedConversation._id, operadorId: operadorConvex._id });
-      toast.success("Conversa assumida");
+      await assumirConversa({ conversaId: selectedConversation._id, ...scope });
+      if (mounted.current) toast.success("Conversa assumida");
     } catch {
-      toast.error("Erro ao assumir conversa");
+      if (mounted.current) toast.error("Erro ao assumir conversa");
     }
   };
 
   const handleMarkRead = async () => {
     if (!selectedConversation) return;
     if (selectedIsDemo) {
-      toast.success("Cenário demonstrativo marcado como lido");
+      if (mounted.current) toast.success("Cenário demonstrativo marcado como lido");
       return;
     }
     try {
-      await marcarConversaLida({ conversaId: selectedConversation._id });
-      toast.success("Conversa marcada como lida");
+      await marcarConversaLida({ ...scope, conversaId: selectedConversation._id });
+      if (mounted.current) toast.success("Conversa marcada como lida");
     } catch {
-      toast.error("Erro ao marcar como lida");
+      if (mounted.current) toast.error("Erro ao marcar como lida");
     }
   };
 
   const handleSend = async (text: string) => {
-    if (!selectedConversation || !operadorConvex) return;
+    if (!selectedConversation) return;
     if (selectedIsDemo) {
-      toast.success("Resposta demonstrativa registrada");
+      if (mounted.current) toast.success("Resposta demonstrativa registrada");
       return;
     }
     setSending(true);
     try {
       await enviarMensagem({
         conversaId: selectedConversation._id,
-        operadorId: operadorConvex._id,
+        ...scope,
         tipo: "texto",
         texto: text,
       });
-      toast.success("Resposta simulada registrada");
+      if (mounted.current) toast.success("Resposta simulada registrada");
     } catch {
-      toast.error("Erro ao registrar resposta");
+      if (mounted.current) toast.error("Erro ao registrar resposta");
     } finally {
-      setSending(false);
+      if (mounted.current) setSending(false);
     }
   };
 
@@ -4478,16 +4485,15 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
   };
 
   const handleClaimCatalog = async (session: SessaoCatalogoResumo) => {
-    if (!operadorConvex) return;
     if (selectedIsDemo) {
-      toast.success("Carrinho demonstrativo assumido");
+      if (mounted.current) toast.success("Carrinho demonstrativo assumido");
       return;
     }
     try {
-      await assumirSessaoCatalogo({ sessaoId: session._id, operadorId: operadorConvex._id });
-      toast.success("Carrinho do cardápio assumido");
+      await assumirSessaoCatalogo({ sessaoId: session._id, ...scope });
+      if (mounted.current) toast.success("Carrinho do cardápio assumido");
     } catch {
-      toast.error("Erro ao avocar sessão");
+      if (mounted.current) toast.error("Erro ao avocar sessão");
     }
   };
 
@@ -4504,7 +4510,7 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
     <div
       className={cn(
         "flex h-svh flex-col overflow-hidden bg-[#f7f7f4] text-[#1f1f1a] dark:bg-[#0b0b0a] dark:text-[#f7f2ec]",
-        interfaceScaleClasses[preferences.interfaceScale],
+        interfaceScaleClasses[interfaceScale],
       )}
     >
       <span
@@ -4517,21 +4523,14 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
         className="pointer-events-none fixed bottom-0 top-0 z-50 w-px scale-x-50 bg-sky-400/35 dark:bg-sky-300/45"
         style={{ right: "7.8px" }}
       />
-      <header className="grid shrink-0 grid-cols-[1.55rem_minmax(0,1fr)_10.75rem] items-center gap-1 border-b border-[#1f1f1a]/12 bg-[#f7f7f4]/96 px-[7.8px] py-2 text-[#1f1f1a] md:grid-cols-[1.7rem_minmax(0,1fr)_10.75rem] md:gap-2 md:px-[7.8px] md:py-3 dark:border-[#f7f2ec]/12 dark:bg-[#151513] dark:text-[#f7f2ec]">
-        <button
-          type="button"
-          onClick={onBack}
-          className="relative z-20 flex h-8 w-6 cursor-pointer items-center justify-start rounded-full text-current/72 transition-colors hover:text-current focus:outline-none"
-          aria-label="Voltar"
-        >
-          <ArrowLeft className="h-4 w-4 -translate-x-[3px] stroke-[1.65]" />
-        </button>
+      <header className="grid shrink-0 grid-cols-[2.75rem_minmax(0,1fr)_8rem] items-center gap-1 border-b border-[#1f1f1a]/12 bg-[#f7f7f4]/96 px-[7.8px] py-2 text-[#1f1f1a] md:grid-cols-[2.75rem_minmax(0,1fr)_8rem] md:gap-2 md:px-[7.8px] md:py-3 dark:border-[#f7f2ec]/12 dark:bg-[#151513] dark:text-[#f7f2ec]">
+        <HeaderSurfaceBackButton home onBack={onBack} ariaLabel="Voltar" />
         <div className="min-w-0">
           <h1 className="max-w-full whitespace-nowrap text-[12px] font-semibold uppercase leading-[1.05] tracking-[0.08em] sm:text-sm sm:tracking-[0.12em]">
             {filterLabelsByTab[activeTab]}
           </h1>
         </div>
-        <div className="flex w-full translate-x-[8.3px] items-center justify-end gap-[6px]">
+        <div className="flex w-full items-center justify-end gap-[6px]">
           <button
             type="button"
             onClick={() => setActiveTab("clientes")}
@@ -4548,21 +4547,14 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
           >
             <CalendarDays className="h-[1.1rem] w-[1.1rem] stroke-[1.7]" />
           </button>
-          <button
-            type="button"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="cursor-pointer rounded-full p-1.5 text-[#685c20]/62 transition-colors hover:text-[#685c20] focus:outline-none dark:text-[#f3c4a2]/62 dark:hover:text-[#f3c4a2]"
-            aria-label="Alternar tema"
-          >
-            {isDark ? <Sun className="h-[1.1rem] w-[1.1rem] stroke-[1.7]" /> : <Moon className="h-[1.1rem] w-[1.1rem] stroke-[1.7]" />}
-          </button>
+          <span className="sr-only">Unidade: {operationalUnitLabel(unit)}</span>
           <DashboardMenu
             contextualItems={contextualMenu[activeTab]}
             healthItems={healthItems}
             availableOperationalModes={availableOperationalModes}
             currentOperationalMode={operationalMode}
             onOperationalModeChange={setOperationalMode}
-            interfaceScale={preferences.interfaceScale}
+            interfaceScale={interfaceScale}
             onInterfaceScaleChange={(interfaceScale) => updatePreferences({ interfaceScale })}
             onHelp={() => setShowHelp(true)}
             onLogout={onLogout}
@@ -4688,10 +4680,7 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
                 onChange={setActiveTab}
                 onFilterChange={setFilter}
               />
-              <PlaceholderTab
-                title="Pedidos"
-                description="Pedidos do atendimento aparecerão aqui quando estiverem vinculados."
-              />
+              <CatalogReceptionPanel />
             </>
           )}
 
@@ -4880,5 +4869,26 @@ export default function WhatsAppReceptionPage({ operator, onBack, onLogout, onSt
 	        onClose={() => setMemoryOpen(false)}
 	      />
     </div>
+  );
+}
+
+
+export default function WhatsAppReceptionPage(props: Props) {
+  const access = useOperatorAccess();
+  const { openChat } = useNativeChat();
+  const unit = access.operator?.units?.find((value) => value !== "*") ?? "matriz";
+  if (!access.ready) return <p role="status">Carregando...</p>;
+  if (!access.credential || !access.operator) return <p role="alert">Acesso não autorizado. Faça login novamente.</p>;
+  const scope = { audience: "operator" as const, credential: access.credential, unit };
+  return (
+    <TrackingBoundary audience="operator" className="contents">
+      <div className="flex min-h-dvh flex-col bg-[#fbfaf7] text-[#171717] dark:bg-background dark:text-foreground">
+        <OperationalPageHeader home title="Conversas" unit={unit} onBack={props.onBack} />
+        {hasOperationalRole(access.operator, ["gerente", "atendente"], unit) && (
+          <MetaWhatsAppInbox key={`${access.credential}:${unit}`} credential={access.credential} unit={unit} onStartOrder={props.onStartOrder} />
+        )}
+        <NativeInbox credential={access.credential} unit={unit} onOpen={(target) => openChat(scope, target)} />
+      </div>
+    </TrackingBoundary>
   );
 }

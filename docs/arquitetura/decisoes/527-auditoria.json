@@ -1,0 +1,268 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-527"
+  ],
+  "at": "2026-11-01T18:47:58.057Z",
+  "baseline": {
+    "captured_at": "2026-11-01T17:24:34.715Z",
+    "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+    "original_entry_hashes_preserved": true,
+    "protected_files": 3102
+  },
+  "tests": {
+    "suites": 19,
+    "passed": 571,
+    "failed": 0,
+    "agent_passed": 26
+  },
+  "typescript": {
+    "unrelated_preexisting_test_errors": 17,
+    "functional_errors": 0
+  },
+  "local_backend": {
+    "url": "http://127.0.0.1:3210",
+    "deployed": true,
+    "codegen": false,
+    "store_data_mutated": false
+  },
+  "lan": {
+    "url": "https://padaria.local:5173/?v=527-delivery",
+    "verified_https_routes": 6,
+    "certificate_validation": true,
+    "invalid_credential_denied": true
+  },
+  "physical_printer_tested": false,
+  "automatic_production_default": false,
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  },
+  "changed": [
+    {
+      "path": ".codex/current-task.yaml",
+      "before": "e90d2b98d49517c8facebb15fc2206f271e2f1ddfd8e6731df14463a334ecd91",
+      "after": "53a67bdc9e80c6b2eb368245a1131ab21d83e0fb72d1c20ef9456df37d243558"
+    },
+    {
+      "path": ".codex/qa/527-preview.html",
+      "before": null,
+      "after": "dc2d1058567103d7ff8d232b6e7fd809a21495dcdceeefe72749fa6ef88df1b7"
+    },
+    {
+      "path": ".codex/qa/527-preview.tsx",
+      "before": null,
+      "after": "10fafc7a2a177dbd80d824a88ccff3e9a0ffca3db1765c6efb976cae1e6ec400"
+    },
+    {
+      "path": ".codex/qa/527-session.ts",
+      "before": null,
+      "after": "2615ce7dc04986156172d5172a0f05142ef1d574465080c9b5461044a182826d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "77f54f992cbfcb3d90023b9f89fa1f121392cba16146fb1e2d65f6b8b05797d9",
+      "after": "257e8f174de81122019bfc94a633823326446658e91e6dadea334ae3c30d39ad"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-527-fonte.md",
+      "before": null,
+      "after": "60ad75964ee1cd83095c5c433ddcf256e0c7d23bac42e41634d416bae2c08c85"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/527-elegiveis.md",
+      "before": null,
+      "after": "8a35fcc9045980ae66635c67d5f4c8938a33e1073d8fa3d688cdb3668b59f56e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/527-validacao.md",
+      "before": null,
+      "after": "8abc3691b26ca638385d39cc8f2370c02a20b4d718a87facf6de8ca2a1481a98"
+    },
+    {
+      "path": "convex/operations/attendancePrintContracts.ts",
+      "before": "79cf561dfbe924c0fb87d8c8233f708ea120d10b607fe9151c22d0154d4b7856",
+      "after": "957d8b3a97c50a4f135b97eae26709e2aaeb9b859dd0b662426ed2ac519d4500"
+    },
+    {
+      "path": "convex/operations/attendancePrints.ts",
+      "before": "0dbf63c1fe0c61e2b4016908010f88230c15ad751b6749887d0385ab53b2bb7b",
+      "after": "73cdf8f8d7dcea1be661b55bc408c75b81b099dda7b0eaf1a1365d613b8f2d4f"
+    },
+    {
+      "path": "convex/operations/attendancePrints.test.ts",
+      "before": "8c49d6245807a09be2dba86caeff4d1c049a8a9192828a0a688fb0c09c06a154",
+      "after": "8b48949fd9978a3a5b8330feb652c50426681df226ee9436ee9e752b2df04bad"
+    },
+    {
+      "path": "convex/operations/productionPrints.ts",
+      "before": null,
+      "after": "43ecab31c98581ddd63ad2df34afc55c6d82baeb30e18f1d1baf0714204db239"
+    },
+    {
+      "path": "convex/operations/productionPrintModel.ts",
+      "before": null,
+      "after": "a66f414d5533a082e7db8f76c7888e73cc33be88c4068c7f37fcc0329626efb4"
+    },
+    {
+      "path": "convex/operations/productionPrintModel.test.ts",
+      "before": null,
+      "after": "c42cba72fa385fd96a348333b92419612aea0a9c4e4e8ec77b7e7642a7cd6992"
+    },
+    {
+      "path": "convex/operations/printStations.ts",
+      "before": "b76933c15f5550b57fb6b01733c88dea79836fb5fd791ee223d3bb1aa81d26ee",
+      "after": "78e2620143e8517103835c469ab92caa9ab1287a9d0fa64e577c18e6b265cf0b"
+    },
+    {
+      "path": "convex/catalog/attendanceOrders.ts",
+      "before": "9a49d5c61c8ea9714d5d1aff20bd620f1f5ba620bb09f126ab6a14215c8506c0",
+      "after": "19700d2d6be2c4d935738abefd08786f7a78be7de997b7e70decbaa6bcdeaee6"
+    },
+    {
+      "path": "convex/venda/presencialPreparation.ts",
+      "before": "b43f22ab956f76c98f13fe7be471f286de35169c5658dc2cbebc498c00e68b41",
+      "after": "53957aff341a88c521e9b59cdfe3459eea982af7b47f65410e3e688f6c553874"
+    },
+    {
+      "path": "convex/operations/changes.ts",
+      "before": "5bfc76567c1d44592cd4c7b876254a3d2184d18f81140a44aeffb2db7b5337b8",
+      "after": "9471b980aa52ac936bd7d0418a4927ed7e911207827140f5a1d1c6840c81d4f8"
+    },
+    {
+      "path": "scripts/printing/thermal-layout.mjs",
+      "before": "3f90257724367f658e61b62dc8ff29c8a5689f229e4d9eb21d1ab773c7e7b74a",
+      "after": "7156e38b858d54edd8c83073b306d7a9e427fd5137c559642005e7e9aead8c26"
+    },
+    {
+      "path": "scripts/printing/thermal-layout.test.mjs",
+      "before": "c7f0c3a5b70c89c7e2f64e91ca893a9ec6822253b0a5e4095d8ae7d42ad3a91f",
+      "after": "bd15d99517fba2140cb8aadac0e8eaa3307134ab13d5ef2cb0d783b581dba815"
+    },
+    {
+      "path": "scripts/printing/print-windows.ps1",
+      "before": "c245361fb32f64bd6bf1f679985dce35fdcca567fa1afff53182d4de5670b918",
+      "after": "51158705ff7ad84ef965a1bb1865bf24728bd7fe34179c4c60968d25ec3be2eb"
+    },
+    {
+      "path": "scripts/printing/README.md",
+      "before": "a102147398709f51d96a27dbd491efb36ae51ded43d343c4ab1a14cdb8a693bf",
+      "after": "ecdcdb1492c2aa7da3d51b7ecdee6a345d54b136b6e1a023ac5f31233028a3c6"
+    },
+    {
+      "path": "src/pages/operations/AttendancePrintControl.tsx",
+      "before": "5b59993fb4e19b924d6dde73bf36508239284e0f785e3731687daa701faf43ff",
+      "after": "e92361e32ff74a1c3cc0d06cbe6afd7293332a20049cfdf2c5243f3f6e05087c"
+    },
+    {
+      "path": "src/pages/operations/AttendancePrintControl.test.tsx",
+      "before": "6bc4afff418e79857cab3c450f5227a8065040d3983207fa98324afd38e6977b",
+      "after": "aad59713ae08df6507a0bfd23859d01a2a52e09ecb3b9d2ff7e33761b3ffc415"
+    },
+    {
+      "path": "src/pages/operations/attendancePrintPresentation.ts",
+      "before": "012193b8781013c82cf7ffe1a6a2685f2e2b3c6e74a5e5ef737301ad2cc0646f",
+      "after": "3a331b666e034ef64c1745afc2322aa7369ab8ffcd7866e31318df2179b9a1b9"
+    },
+    {
+      "path": "src/pages/operations/CashPrintStationPanel.tsx",
+      "before": "9098ea8ba826d90c33d10abb4a1dceb2d4f2fe0e3a41ba8bc396e85ee0ff7f0e",
+      "after": "f95968c557a00bb64dc4d5854c729166578f935f8db9a77eaa6541816e44bd51"
+    },
+    {
+      "path": "src/pages/operations/CashPrintStationPanel.test.tsx",
+      "before": "f6b2fe6c0491395c86a92695604dd59e3c6785399e423c1dafd0362f0a38ba7f",
+      "after": "15839a9c039f04a3e541241a63a8e2fbb53726b22ff145752f671ffad3ebeafd"
+    },
+    {
+      "path": "src/pages/catalog-reception/page.tsx",
+      "before": "3c04b69b75f3b785301315cd995860c9e7a368f51d4e2abde90babed3b652562",
+      "after": "6a2b8a5a6a135b7b819916bf9efd032341121279c23199548baebdcccb737aec"
+    },
+    {
+      "path": "src/pages/catalog-reception/page.test.tsx",
+      "before": "1fa7df4c7738e02ca6712e7fb0562f628c59b99c62441fed52047f1f8762c522",
+      "after": "92396c39d056a3da9aa3b924548e2fa25f7ede8d0c3bf99b81980cb20902c00e"
+    },
+    {
+      "path": "src/pages/whatsapp/CatalogAcceptance.tsx",
+      "before": "4a7a8f9c675d21a811ec9b64d60329a310244fc5d250a77ec076227325e08695",
+      "after": "0facd04e0322da61bc9c9f337dbb90a3f083cdefe984aca18dbee73acffd903e"
+    },
+    {
+      "path": "src/pages/whatsapp/CatalogReceptionPanel.tsx",
+      "before": "15572299bdd2c5e20b540da70b2ce10b52052c4bf7d1bee8a1adeec2aebd13a4",
+      "after": "15fbc5d5d43adf4ef9bbfa66be0ef4345a07005c1388f4f205185215f7fb62c8"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "054abfad4683a79cad5f4c06b8980eabb10a056ef2fcf102ff7df399f63998f0",
+      "after": "ba10912244d1d1dbfc86a21d8fa99190fc15e749da1119b49e8ac06bced2f340"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderTracking.tsx",
+      "before": "987535ddda4c3f0cffa05130818d628e34c57063c151571150a6c932a7c0da59",
+      "after": "49bd852b6056e4fd9f2ef76c0ed3fbd5006846e39ec23c187388f9e29c487fd8"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderTracking.test.tsx",
+      "before": "5e3c193c1c08e16180f37f0a132bc2a6beb273c86482ba50a11f9a8d706e74d5",
+      "after": "29ecd9b11ee41535bfdfe358315efa883875a2185b74676b9328912d8f7f0d01"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemsPreview.tsx",
+      "before": "b1cb515cd0296840a1a82ab23b2bb8a1033b1b213db079c31f27970f57684177",
+      "after": "13084a526ff7e638e9d8f38d28f3c0ddffca17b045c3cdd1bb0c995ac66faa3d"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderItemsPreview.test.tsx",
+      "before": "87e2b8ec9db24a4661da54afdc156863685c0631f39efe628f3b9afadbf5658c",
+      "after": "1c763526ba5c90f3d0edb87fd54ab13356301038115a35f9b9510dacd34a036c"
+    },
+    {
+      "path": "src/pages/operations/DispatchPanel.tsx",
+      "before": "0fc84b41f03d286a9b82b850cfed145848f7537c2dbf8bd442668d252185b6c9",
+      "after": "d7a182a4d4ed2efdf8ccccec49b75780b629d875dd9a3ffb92cbe469285658a4"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceBoard.tsx",
+      "before": "d9a5e435c54d0974121a5de2e8ed8a93e80ddb29408b3b4d40563174e0477a69",
+      "after": "c42914d2e9bd277f7200cd8e7496f109265ef861a48a3aae8204e10909c1f04f"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceActions.test.tsx",
+      "before": "e42887e51d9c291965b4889baab79c02d03e61b035266184d57b50f37433b81a",
+      "after": "a2e4aca922581d1a8b9c033734b1fab9dbb3fdf51604f96e0253c0e730b0bda5"
+    },
+    {
+      "path": "src/pages/venda/page.tsx",
+      "before": "48b32e41554931cbaf06e859fa4e3a99cb450855884c872a0847edf499592840",
+      "after": "9486fd0f21ed394c0946cd86fdf493190159ceb2fa06d48cb56461feda79fcad"
+    },
+    {
+      "path": "src/pages/venda/cart.test.tsx",
+      "before": "573cf7c708ee894812d35d4d7619fc1db21816ff01e6f18435db757a079f4acd",
+      "after": "5c603dae3c51a1cf5fc53768bde256f070741207b1d6b7d1b5bb754308c4e79c"
+    },
+    {
+      "path": "src/pages/presencial/BalcaoOrderConfirmation.tsx",
+      "before": "ecb90496026a066a2b628fae85333fb72b133dc346b4a7d8588a040941d0917c",
+      "after": "f9eb43a31d6c61a2ca0295a0f72b3c58eb4cb16247423b082620a055002f236a"
+    },
+    {
+      "path": "src/pages/presencial/BalcaoOrderConfirmation.test.tsx",
+      "before": "3abe0896a911203999277827dbca5386e00cf42cea9f5b039d31038f379e41a3",
+      "after": "143c7993f3f5c2432f12aa8e5e320c5da9e9402207aff3914e034eb2d8a557d4"
+    },
+    {
+      "path": "src/pages/venda/_components/Carrinho.tsx",
+      "before": "b1a468a8aad675f806205f2458b9d91e3103da4f78dd8280634cf9ab846efe78",
+      "after": "6336ede64057632fab8aec50bce3b4e8a4f4dd079fcf64c55a78f96f1c7ba247"
+    },
+    {
+      "path": "convex/venda/pedidos.ts",
+      "before": "7caabad573d3663684f378c20942c40289dff98b4274a5528acf70cdb664a3e9",
+      "after": "75f408cb594d1cfd263e4cd451ca0cbf973269a5919df5ca8740b8ab076e059f"
+    }
+  ]
+}

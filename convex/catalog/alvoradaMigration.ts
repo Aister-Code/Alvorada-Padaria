@@ -378,6 +378,7 @@ function productPatch(seed: AlvoradaProductSeed, categoryId: Id<"categories">) {
     family: seed.family,
     shortDescription: seed.shortDescription,
     origin: seed.origin,
+    saleUnit: seed.saleUnit,
     displayOrder: seed.displayOrder,
     basePrice: seed.basePrice,
     priceStatus: seed.priceStatus,

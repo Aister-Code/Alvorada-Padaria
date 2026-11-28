@@ -1,16 +1,35 @@
+import {
+  CatalogPinSettingsAccess,
+  type CatalogPinSettingsProps,
+} from "./CatalogPinSettingsAccess";
+import { Store } from "lucide-react";
 import { useEffect, useState } from "react";
+import { CatalogSettingsSection } from "./CatalogSettingsSection";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CatalogChoiceMarker } from "@/pages/catalog/_components/CatalogChoicePrimitives";
-import { toast } from "sonner";
+import { toast } from "@/components/providers/operationToast";
 
 export default function CatalogAttendanceSettings({
   operatorId,
+  collapsible,
 }: {
   operatorId: string;
+  collapsible?: boolean;
 }) {
+  return (
+    <CatalogPinSettingsAccess operatorId={operatorId}>
+      {(props) => <Settings {...props} collapsible={collapsible} />}
+    </CatalogPinSettingsAccess>
+  );
+}
+function Settings({
+  access,
+  isCurrent,
+  collapsible,
+}: CatalogPinSettingsProps & { collapsible?: boolean }) {
   const settings = useQuery(api.catalog.attendance.get, {});
   const save = useMutation(api.catalog.attendance.save);
   const [contacts, setContacts] = useState<{ name: string; phone: string }[]>(
@@ -53,30 +72,31 @@ export default function CatalogAttendanceSettings({
     setSaving(true);
     try {
       await save({
-        operatorId,
+        ...access,
         pinHash: `pin_${pin}`,
         contacts: populated.map(({ name, phone }) => ({ name, phone })),
         activeIndex: selected,
       });
+      if (!isCurrent()) return;
       setPin("");
       setDirty(false);
       toast.success("Atendimento do cardápio atualizado");
     } catch (error) {
+      if (!isCurrent()) return;
       toast.error(
         error instanceof Error ? error.message : "Não foi possível salvar.",
       );
     } finally {
-      setSaving(false);
+      if (isCurrent()) setSaving(false);
     }
   };
   return (
-    <section
-      className="rounded-xl border bg-card p-4"
-      aria-labelledby="catalog-attendance-title"
+    <CatalogSettingsSection
+      id="catalog-attendance"
+      title="Atendimento do cardápio"
+      icon={Store}
+      disclosure={collapsible ? "page" : undefined}
     >
-      <h2 id="catalog-attendance-title" className="text-lg font-semibold">
-        Atendimento do cardápio
-      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Cadastre até três contatos do WhatsApp e selecione quem recebe o botão
         Falar com atendente. Apenas um contato fica ativo.
@@ -148,6 +168,6 @@ export default function CatalogAttendanceSettings({
           </Button>
         </form>
       )}
-    </section>
+    </CatalogSettingsSection>
   );
 }

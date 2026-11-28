@@ -1,0 +1,106 @@
+{
+  "task": "controles-clean-477",
+  "decisions": [
+    "DEC-CATALOGO-477",
+    "DEC-CATALOGO-476",
+    "DEC-CATALOGO-475"
+  ],
+  "tests": 190,
+  "suites": [
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "tests": 42,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "tests": 86,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "tests": 59,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalActionsMenu.test.tsx",
+      "tests": 3,
+      "status": "passed"
+    }
+  ],
+  "typeScript": "passed",
+  "eslint": "passed",
+  "ui": {
+    "testDataOnly": true,
+    "day": {
+      "cardHeight": 176,
+      "chevron": {
+        "height": 44,
+        "right": 146.5,
+        "width": 44,
+        "x": 102.5,
+        "y": 262.5
+      },
+      "chevronBackground": "rgba(0, 0, 0, 0)",
+      "chevronBorder": "0px",
+      "documentWidth": 319,
+      "menu": {
+        "height": 44,
+        "right": 146.5,
+        "width": 44,
+        "x": 102.5,
+        "y": 148.5
+      },
+      "surface": {
+        "background": "rgb(232, 237, 223)",
+        "height": "36px",
+        "inset": "4px",
+        "pointerEvents": "none",
+        "width": "36px"
+      },
+      "width": 319
+    },
+    "night": {
+      "cardHeight": 176,
+      "chevron": {
+        "background": "rgba(0, 0, 0, 0)",
+        "border": "0px",
+        "height": 44,
+        "width": 44
+      },
+      "documentWidth": 319,
+      "menu": {
+        "height": 44,
+        "width": 44
+      },
+      "surface": {
+        "background": "rgb(54, 59, 58)",
+        "height": "36px",
+        "pointerEvents": "none",
+        "width": "36px"
+      },
+      "width": 319
+    },
+    "menuOutsideSurfaceClick": true,
+    "chevronOutsideIconClick": true,
+    "keyboardCollapse": true,
+    "fullDateWhenExpanded": true,
+    "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-controles-clean-477"
+  },
+  "shortcut": {
+    "url": "https://padaria.local:5173/",
+    "rootStatus": 200,
+    "variantStatus": 200,
+    "cardStatus": 200,
+    "insetVariant": true,
+    "transparentChevron": true,
+    "cacheControl": [
+      "no-cache"
+    ]
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

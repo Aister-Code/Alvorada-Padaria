@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>
+      545 · Consulta de contas e extratos · Verificação isolada
+    </title>
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"><p>Carregando conferência…</p></div>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      if (["mobile", "desk"].includes(params.get("frame"))) {
+        const source = new URL(location.href);
+        source.searchParams.delete("frame");
+        const frame = document.createElement("iframe");
+        frame.title = "Preview mobile";
+        frame.src = source.href;
+        const width = params.get("frame") === "desk" ? 900 : params.get("width") === "320" ? 320 : 360;
+        frame.style.cssText = `display:block;width:min(${width}px,100vw);height:100dvh;border:0`;
+        document.body.style.margin = "0";
+        document.getElementById("root").replaceChildren(frame);
+      } else {
+        await import("/.codex/qa/545-preview.tsx");
+      }
+    </script>
+  </body>
+</html>

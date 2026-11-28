@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { convexTest } from "convex-test";
 import { api } from "../_generated/api";
+import { sessionDigest } from "../auth/sessionUtils";
 import schema from "../schema";
 import { initialMerchandising } from "./merchandisingUtils";
 
@@ -14,7 +15,7 @@ const modules = {
 async function setup(role = "gerente", active = true) {
   const t = convexTest(schema, modules);
   await t.run(async (ctx) => {
-    await ctx.db.insert("operators", {
+    const operatorRef = await ctx.db.insert("operators", {
       operatorId: "manager-test",
       name: "Gerente",
       role,
@@ -22,11 +23,22 @@ async function setup(role = "gerente", active = true) {
       pinHash: "pin_1234",
       units: ["matriz"],
     });
+    await ctx.db.insert("operatorSessions", {
+      credentialHash: await sessionDigest("e".repeat(64)),
+      operatorRef,
+      baseRole: role,
+      units: ["matriz"],
+      authVersion: 0,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+    });
   });
   return t;
 }
 
 const input = {
+  credential: "e".repeat(64),
+  unit: "matriz",
   operatorId: "manager-test",
   pinHash: "pin_1234",
   contacts: [{ name: "Principal", phone: "+55 69 99272-0689" }],
@@ -137,6 +149,8 @@ async function setupMerchandising(role = "gerente", active = true) {
 
 describe("DEC-CATALOGO-210: shared merchandising settings", () => {
   const merchandisingInput = {
+    credential: input.credential,
+    unit: input.unit,
     operatorId: input.operatorId,
     pinHash: input.pinHash,
     merchandising: initialMerchandising,

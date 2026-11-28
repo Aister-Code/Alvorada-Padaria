@@ -1,0 +1,288 @@
+{
+  "decision_ids": ["DEC-CATALOGO-490", "DEC-CATALOGO-489"],
+  "task_id": "busca-etapas-nomes-490",
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/pre-task.json",
+    "originalSnapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/baseline.json",
+    "scopeExtension": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/scope-extension-proof.json",
+    "outsideScopeChanges": []
+  },
+  "changedAllowed": [
+    ".codex/current-task.yaml",
+    ".codex/worktree-baseline.json",
+    "docs/arquitetura/decisoes/pizza.yaml",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-490-fonte.md",
+    "convex/operations/orderCardHelpers.ts",
+    "convex/operations/orderSearchContracts.ts",
+    "convex/operations/orderSearch.ts",
+    "convex/operations/orderSearch.test.ts",
+    "src/pages/operations/orderSearchReferences.ts",
+    "src/pages/operations/OrderSearchContext.ts",
+    "src/pages/operations/OrderSearchBoundary.tsx",
+    "src/pages/operations/OrderSearchResults.tsx",
+    "src/pages/operations/OrderSearchDestination.tsx",
+    "src/pages/operations/OrderSearchBoundary.test.tsx",
+    "src/pages/operations/OrderSearchResults.test.tsx",
+    "src/pages/catalog/_components/OperationalOrderSearch.tsx",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx",
+    "src/pages/catalog/_components/OrderTracking.tsx",
+    "src/pages/presencial/page.tsx",
+    "src/pages/presencial/page.test.tsx",
+    "src/pages/encomendas/page.tsx",
+    "src/pages/operations/DispatchPage.tsx",
+    "src/pages/operations/DispatchPanel.tsx",
+    "src/pages/operations/dispatch.test.tsx",
+    "src/pages/operations/FinanceQueue.tsx",
+    "src/pages/operations/ServiceJourneyQueue.tsx",
+    "src/pages/operations/ServiceJourneyQueue.test.tsx",
+    "src/pages/catalog-reception/page.tsx",
+    "src/pages/whatsapp/CatalogReceptionPanel.tsx",
+    "src/pages/dashboard/_lib/useOperationalQueueNotices.ts",
+    "src/pages/dashboard/_lib/useOperationalQueueNotices.test.tsx",
+    ".codex/qa/490-preview.html",
+    ".codex/qa/490-preview.tsx",
+    ".codex/qa/490-session.ts",
+    "src/pages/operations/OrderDraftResume.tsx"
+  ],
+  "implementation": {
+    "nameMatch": "rankNameMatch; aiter => Aister; numeric identifiers never fuzzy",
+    "exactFirst": "Exhaust native direct pages before querying similar names; explicit continuation, no silent cap",
+    "coverage": [
+      "Balcão",
+      "Mesas",
+      "Encomendas",
+      "Atendimento/Delivery",
+      "shared financial/production/name filters within existing view permissions"
+    ],
+    "temporaryStageBadge": true,
+    "financialStatusIndependent": true,
+    "nativeExpandedDestination": true,
+    "revalidatedDestination": true,
+    "originPreserved": [
+      "queue",
+      "filters",
+      "native cursors",
+      "selection",
+      "scroll"
+    ],
+    "hiddenOriginAcknowledgements": false,
+    "draftUsesOriginalEditor": true,
+    "canonicalControls": true
+  },
+  "tests": {
+    "reports": [
+      "focused.json",
+      "final-focused.json",
+      "release-focused.json",
+      "backend-final-tests.json",
+      "cached-dispatch-test.json",
+      "resume-final-tests.json",
+      "public-contract.json"
+    ],
+    "latestUnique": 507,
+    "passed": 490,
+    "newFlowPassed": 22,
+    "preexistingFailures": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento DEC-341 Delivery Aceitos oferece a ficha no topo recolhido e expandido sem imprimir ou alterar o pedido",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento as etapas ordenadas usam a mesma solicitação e troca de aba desmonta o detalhe anterior",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento abre a fila real com um único título seletor e ações locais explícitas",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento conferência e aceite preservam o snapshot e registram a autoria real",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento divergência real bloqueia Aceitar pedido e mantém o pedido enviado",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-250: área própria de recebimento fila vazia reutiliza a mensagem canônica sem criar pedidos demonstrativos",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-331: filas reais e novidades sem trocar a seleção mostra contagem e Novo separados; a chegada de atualização mantém fila e foco",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente DEC344 conserva a consulta ao cliente e a mudança de fila sem reintroduzir o chat global",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente mantém o botão de aceite depois da conferência, sem aceitar na inspeção",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog-reception/page.test.tsx",
+        "name": "DEC-CATALOGO-332: Todos por setor na recepção real troca a consulta plana por setores sem duplicar cards ou aceitar pedidos",
+        "report": "focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/dispatch.test.tsx",
+        "name": "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=false, origem=presencial",
+        "report": "release-focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/dispatch.test.tsx",
+        "name": "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=true, origem=presencial",
+        "report": "release-focused.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "name": "Catalog category menu distribution contract standardizes explicit close buttons across header contextual surfaces",
+        "report": "public-contract.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "name": "Catalog category menu distribution contract keeps promotions as a nested surface with back and close actions",
+        "report": "public-contract.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "name": "Catalog category menu distribution contract uses contextual back and safe replacement while editing eligible products",
+        "report": "public-contract.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "name": "Catalog category menu distribution contract keeps the canonical contextual back aligned with a softened olive identity",
+        "report": "public-contract.json"
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "name": "Catalog category menu distribution contract extends the public price grammar to the product sheet",
+        "report": "public-contract.json"
+      }
+    ],
+    "newFailures": 0,
+    "baselineComparison": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/baseline-tests.json",
+    "publicKnownSource": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-487/preexisting-contract-failures.json"
+  },
+  "staticChecks": [
+    {
+      "name": "format-final",
+      "code": 0
+    },
+    {
+      "name": "typescript-final",
+      "code": 0
+    },
+    {
+      "name": "eslint-final",
+      "code": 0
+    },
+    {
+      "name": "prettier-final",
+      "code": 0
+    }
+  ],
+  "backendTypecheck": {
+    "exitCode": 0,
+    "config": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/backend490.tsconfig.json",
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/backend-typescript.log"
+  },
+  "backendSync": {
+    "target": "http://127.0.0.1:3210",
+    "local": true,
+    "exitCode": 0,
+    "protectedPreserved": [
+      ".env.local",
+      "convex/schema.ts",
+      "convex/_generated/api.d.ts",
+      "convex/_generated/dataModel.d.ts",
+      "convex/_generated/server.d.ts",
+      "convex/_generated/server.js"
+    ],
+    "codegen": false,
+    "businessCommandsExecuted": 0,
+    "backups": ["local-backup-before-verified", "local-backup-after-verified"]
+  },
+  "mobile": {
+    "url": "https://padaria.local:5173/?v=490",
+    "checkedAt": "2026-10-29T17:24:59.610Z",
+    "address": "192.168.1.165",
+    "resources": [
+      {
+        "name": "app",
+        "status": 200,
+        "current": true,
+        "tlsAuthorized": true
+      },
+      {
+        "name": "canonical-search",
+        "status": 200,
+        "current": true,
+        "tlsAuthorized": true
+      },
+      {
+        "name": "search-return",
+        "status": 200,
+        "current": true,
+        "tlsAuthorized": true
+      },
+      {
+        "name": "exact-first-results",
+        "status": 200,
+        "current": true,
+        "tlsAuthorized": true
+      },
+      {
+        "name": "native-destination",
+        "status": 200,
+        "current": true,
+        "tlsAuthorized": true
+      }
+    ],
+    "backend": {
+      "local": true,
+      "finalSearchRecognized": true,
+      "invalidSessionRejected": true,
+      "businessWrites": 0
+    }
+  },
+  "visualEvidence": [
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/desk-aiter-resultados.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/desk-noite-ampliado.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-aiter-resultados.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-delivery-preparo.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-delivery-prontos.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-delivery-resultados.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-encomendas-prontas-noite.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-encomendas-resultados-noite.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-mesas-prontos.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-mesas-resultados.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-noite-320-ampliado.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-prontos-aberto.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/mobile-rascunho-pdv.png"
+  ],
+  "guard": {
+    "command": "npm run guard:all",
+    "status": "passed",
+    "exitCode": 0,
+    "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-busca-etapas-490/guard-all.log"
+  },
+  "noStagingCommitPush": true,
+  "businessWritesInRealData": 0,
+  "previews": {
+    "mobile": "http://127.0.0.1:5211/.codex/qa/490-preview.html?section=balcao&theme=day&scale=normal&frame=mobile",
+    "desktop": "http://127.0.0.1:5211/.codex/qa/490-preview.html?section=balcao&theme=day&scale=normal",
+    "night": "http://127.0.0.1:5211/.codex/qa/490-preview.html?section=balcao&theme=night&scale=large",
+    "isolatedMemory": true,
+    "temporaryViewportRestored": true
+  }
+}

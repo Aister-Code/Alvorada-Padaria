@@ -1,0 +1,228 @@
+{
+  "decision": "DEC-CATALOGO-545",
+  "at": "2026-11-04T04:57:21.922Z",
+  "allowed": 31,
+  "protected": 3333,
+  "guard": "passed",
+  "runtimeTypes": {
+    "files": 12,
+    "diagnostics": 0
+  },
+  "passedDistinctTests": 89,
+  "preexistingFailureNames": [
+    "DEC-282 — sessão do Caixa legado DEC-343 mostra impressão factual só ao abrir o histórico do pedido da unidade autorizada",
+    "DEC-282 — sessão do Caixa legado confirma somente após resposta do servidor, enviando contexto sem ID de ator",
+    "DEC-282 — sessão do Caixa legado consulta negada remove os dados anteriores e usa a mensagem canônica",
+    "DEC-282 — sessão do Caixa legado falha no fechamento mantém seleção para tentar novamente, sem mensagem de sucesso",
+    "DEC-282 — sessão do Caixa legado loading, logout e perfil não autorizado retiram dados e modal sem consultar a fila",
+    "DEC-282 — sessão do Caixa legado troca de credential desmonta o modal e descarta resposta do contexto anterior",
+    "DEC-282 — sessão do Caixa legado troca de unit desmonta o modal e descarta resposta do contexto anterior"
+  ],
+  "newFailures": 0,
+  "localBackendUpdated": true,
+  "realDataMutationsForQA": false,
+  "commit": false,
+  "push": false,
+  "staging": [],
+  "capturedBaselineSha256": "8143a50981f6742e922671e7cec193f693cc9d1c35fd3c51ef73fe4e1bfb0261",
+  "changes": [
+    {
+      "path": ".codex/qa/545-preview.html",
+      "hash": "09bd8ce6f18e79c050639de9bd8e3dc16bfff6e7d3f2658e44f48c6c0d7b9a7c",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": ".codex/qa/545-preview.tsx",
+      "hash": "fbe479ca9972a204bc6a2b62a6bc68bd1162df9b7cc24e5745e66c70a82f183a",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/clients/receivablePrints.ts",
+      "hash": "cf4debcfe2db52d59d6584523a193aab13bb79d7ac5f2d42fa8d3358090c1772",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/clients/receivableReportModel.test.ts",
+      "hash": "cd86446020bd6ad9437de9a67ee1aa37d174ce9e3814e413a04e25a697362176",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/clients/receivableReportModel.ts",
+      "hash": "4d579e204ccd2f37318ab8f40df520694ced680143c60b10bd4c9606fe32a962",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/clients/receivables.test.ts",
+      "hash": "451bb38260b311e13e90a0a018e3a243fe907b403edd426af0db8a7c063aa664",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/clients/receivables.ts",
+      "hash": "a704fb04947bd49b886c87558e166079e09107f7353efb4348c26fd9eb96fb48",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "convex/operations/attendancePrintContracts.ts",
+      "hash": "f577392c0aabe7e26d442617dd5096582d351ac69efd9477c942229edd68ae00",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/545-elegiveis.md",
+      "hash": "77164e028f1dfef09d0e4d16ae27734a00e20904f15851198ac43a40d30f90d1",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/545-validacao.md",
+      "hash": "f86479a2b4bd59ba5cdd710e9772a621b7f0dd2707cc685cd874d956ee11965b",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "scripts/printing/thermal-layout.mjs",
+      "hash": "a74c7eafa9bb4f51ac438a1a052d64ababb537ccd08ef1ce94c05452cfb35af8",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "scripts/printing/thermal-layout.test.mjs",
+      "hash": "6e6a1f7ddc4aaefad4a773bf1f5f220cdf52a7f885e85c3a216cc3d95c925f20",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/caixa/page.test.tsx",
+      "hash": "7279a4b687ba7c378e8c393967f30fb758a70b5eaf076b33595fd5ef917622b1",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/caixa/page.tsx",
+      "hash": "e75a13545c60368be68e9f1b9ab9394652efa5593c12f802a0ffa9d7c5e91327",
+      "exists": true,
+      "staged": false,
+      "unstaged": true,
+      "untracked": false,
+      "status": "unstaged"
+    },
+    {
+      "path": "src/pages/operations/ClientAccountsView.test.tsx",
+      "hash": "79569f663e96f7b36008363ee5c44ff073007c1b442f502b4d95eb495d0dbf05",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ClientAccountsView.tsx",
+      "hash": "746d991d24738121bccb7ccdd9578d80be5f828239ba7a53661168bd639dd65a",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ClientReceivableDetails.tsx",
+      "hash": "f3408303ebf5f91da3e3094e289bcaa79e3c431e79fda4406597b191e757ea1f",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ClientReceivables.test.tsx",
+      "hash": "2f7d67cbc2ec669cadde9de0c9c767fccab3a2646f239678d958b5fb71599d0f",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ClientReceivables.tsx",
+      "hash": "0253d086e664e3e9f9513bdc2599eff788eae97c8ea825dc13e0384f7ec3d594",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ClientReceivablesPrint.tsx",
+      "hash": "c2a3e9f0e21888d7ebbc94c2e40ca2776f329ee804db5ba9eb221a11badf882f",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/ReceivableClientsPanel.tsx",
+      "hash": "74ba4a7fdf6fc82d08f06b3bc6e2abd59947259b930f52c8be776891145a2477",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    },
+    {
+      "path": "src/pages/operations/clientFinanceReferences.ts",
+      "hash": "8214a6022d91b1fc29360f11017dac8e2deed173e789837f26fc5f99f64e6280",
+      "exists": true,
+      "staged": false,
+      "unstaged": false,
+      "untracked": true,
+      "status": "untracked"
+    }
+  ]
+}

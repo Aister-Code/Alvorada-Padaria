@@ -1,33 +1,37 @@
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
-
-type Props = {
+import { catalogProductDescriptionToneClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
+export default function SummaryCard({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  alert,
+}: {
   label: string;
   value: string;
   sub?: string;
   icon: LucideIcon;
-  color: string;     // icon bg class
-  alert?: boolean;   // highlight if needs attention
-};
-
-export default function SummaryCard({ label, value, sub, icon: Icon, color, alert }: Props) {
+  alert?: boolean;
+}) {
   return (
     <div
       className={cn(
-        "flex items-center gap-4 rounded-2xl border bg-card px-5 py-4",
-        alert ? "border-destructive/50 bg-destructive/5" : "border-border"
+        "min-w-0 rounded-[14px] border bg-white p-3 dark:bg-[#181816]",
+        alert ? "border-[#f04a2a]/35" : "border-[#e6dfd5] dark:border-white/10",
       )}
     >
-      <div className={cn("flex items-center justify-center rounded-xl text-white w-11 h-11 shrink-0", color)}>
-        <Icon className="w-5 h-5" />
+      <div className="flex min-h-12 items-start justify-between gap-2">
+        <p className="min-w-0 break-words font-semibold">{label}</p>
+        <Icon
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-[#515735] dark:text-[#d8d1c5]"
+        />
       </div>
-      <div className="min-w-0">
-        <p className="text-[11px] text-muted-foreground tracking-widest uppercase truncate">{label}</p>
-        <p className={cn("text-2xl font-bold leading-tight tabular-nums", alert ? "text-destructive" : "text-foreground")}>
-          {value}
-        </p>
-        {sub && <p className="text-[11px] text-muted-foreground truncate">{sub}</p>}
-      </div>
+      <p className="mt-1 text-[length:var(--catalog-text-lg)] font-extrabold tabular-nums">
+        {value}
+      </p>
+      {sub && <p className={catalogProductDescriptionToneClassName}>{sub}</p>}
     </div>
   );
 }

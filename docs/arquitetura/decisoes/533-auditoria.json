@@ -1,0 +1,184 @@
+{
+  "decision": "DEC-CATALOGO-533",
+  "baselineEntriesPreserved": true,
+  "baselineEntryCount": 2602,
+  "originalEntriesSha256": "900d010899d5e79c93a62818e19656617556bce7e3a359ada12037bb41b52e96",
+  "archives": [
+    "DEC532-current-task.yaml",
+    "DEC532-worktree-baseline.json"
+  ],
+  "validation": {
+    "decision": "DEC-CATALOGO-533",
+    "tests": 267,
+    "passed": 225,
+    "baselineFailures": 42,
+    "unexpectedFailures": 0,
+    "files": 8,
+    "newCases": 10,
+    "baselineReplay": {
+      "module": "DispatchPanel.tsx",
+      "hashVerified": true,
+      "sameFailures": 42
+    },
+    "suites": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/conferenceSimplified.test.ts",
+        "passed": 22,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/dispatch.test.ts",
+        "passed": 37,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/fulfillment.test.ts",
+        "passed": 18,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/paperPreparation.test.ts",
+        "passed": 17,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/dispatch.test.tsx",
+        "passed": 79,
+        "baselineFailures": 42
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderConferenceActions.test.tsx",
+        "passed": 30,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderCorrectionActions.test.tsx",
+        "passed": 13,
+        "baselineFailures": 0
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/PaperPreparationChecklist.test.tsx",
+        "passed": 9,
+        "baselineFailures": 0
+      }
+    ]
+  },
+  "changed": [
+    {
+      "path": ".codex/current-task.yaml",
+      "before": "78fd464c6eb015224533b855f1aa871a24e9c8046cbf7051600a94b2aacd24ed",
+      "after": "f959b152bf408f6a545d8f7553128f11578ca16556e2016eec1272f73d636e41"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "before": null,
+      "after": "510596be08de9c5fe8c533deebb5d65ab635e4c9529df642f5bd85c40e5bbee7"
+    },
+    {
+      "path": ".codex/qa/533-preview.html",
+      "before": null,
+      "after": "8354a4e6485037b7b1d966b6ddeca9fd121f77c93f11586e7f0275663dcf4e98"
+    },
+    {
+      "path": ".codex/qa/533-preview.tsx",
+      "before": null,
+      "after": "32061291ebb958a5641c36b789906d8ee4e1abc95fdfcdbd3cfc6f9bf1d65924"
+    },
+    {
+      "path": ".codex/qa/533-session.ts",
+      "before": null,
+      "after": "d7227c3a9218535dd396cb7d2c5e05c9929ea2284823a0afe7d0bca1f5d8c079"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "efd618c1db342ec67bab5ce07c485e5f6fc9fa13ce5cc9a4c595eddb13f8bdf4",
+      "after": "94a7c477930ddf0dbc3ea12a354a7bec9c5d0ae976525023a58684a3f5e8b1a7"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-533-fonte.md",
+      "before": null,
+      "after": "f4309d958053dd1754c19d4eb105d9ccacff8bc629e655e02420eeb2fcab1881"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/533-elegiveis.md",
+      "before": null,
+      "after": "7d02a3f9b168777c6cdfca2cf041f6b48687a5e1737f86e79b249c7d70b63663"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/533-validacao.md",
+      "before": null,
+      "after": "31c051e7054ff3a50d328bf27a8ee53f2230c378fce313a68e7a50bf4d193cf0"
+    },
+    {
+      "path": "convex/operations/fulfillment.ts",
+      "before": "3cd079911d4245252a1867c46559ee5c022ff00fe248e6535b53a8d19e0b21e2",
+      "after": "013c937a6611a3f7e99ac8c90645f11db94b46c1ed843bccd21799193f215c4f"
+    },
+    {
+      "path": "convex/operations/paperPreparation.ts",
+      "before": "e688a69dbec9d73336abf620e6938eeb12f7b4ec22b0eed4b864bbf80298123c",
+      "after": "e0a4425980e500e9b3fa59d6bc703ad3902ce3695dab39fd62bad157071de0bd"
+    },
+    {
+      "path": "convex/operations/paperPreparation.test.ts",
+      "before": "b78e6f171daea1a573eb6eacd912eda9d1cea3132f64a1e441a4086bee6a52f0",
+      "after": "aae6c350e3615775929100e2e7aa7eeaeaf1e4637820f93e3455d706ff8205d0"
+    },
+    {
+      "path": "convex/operations/conferenceSimplified.test.ts",
+      "before": "b4e53653a6dac25556e1b3361c6abcb057d2d6ddaad9ec21f901eeec4cfd2161",
+      "after": "823446d145daf102fb96b9e292e2d69eb674c03e35dd0b204793d19497c690ee"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceBoard.tsx",
+      "before": "a2ca3c75db1d89a77acacadd2cf98cc30e3d3f2ffa8f39a1e6214e8da4332859",
+      "after": "005f35ea618adf7295ddf64c6fb5e3b0274aeb7265f1a1e17c9f7fa09887f8cc"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.tsx",
+      "before": "3930762d1263a5d358ec0560505cc0654fd8d3cfc83a6c573f16a17ab153fe88",
+      "after": "0b471d814da5b360e13c446bada2ffb8c5e140232ac7869967182cd74c782a92"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.test.tsx",
+      "before": "85f6b61aa18b61f1a4077bf3e2e0ae11fe51cc808519e5c0f16fc4bbcfe9a503",
+      "after": "935d993945eb6cafafa1cdabc84f7483832825bbc52d06bbede7356b2f227fd1"
+    },
+    {
+      "path": "src/pages/operations/DispatchPanel.tsx",
+      "before": "f737d404c13d312b94a4d39d0c59b9e1530542d38778891fceb086b82711a09f",
+      "after": "56c9de4f9c954017463bc62a5809afb1c928152acb3724827e3ff11560e0c9bc"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceActions.test.tsx",
+      "before": "ebe7436a3b08104a9f18d8ae189a4961f13cc9fda1824b5db92e03bb557c6472",
+      "after": "8fb89be767060dbb9e2ea401ea4928e209829639a5bbb34d78696a2002d5f34c"
+    },
+    {
+      "path": "src/pages/operations/OrderCorrectionActions.test.tsx",
+      "before": "167e528f4b95e4da6497fdabf9861e4baea3c2b2a17782df7ede5653e8f6c6c9",
+      "after": "98606eb539c7250f3ffece0bcdf833c8f67021e26e42df52f8aad98dcfeb14ee"
+    },
+    {
+      "path": "src/pages/operations/dispatch.test.tsx",
+      "before": "cf462320eba11e46e72887dfe120e5aaa603ae9097b27d419a43cc98c79f0891",
+      "after": "a7a92352b4de46482f725e58274198960dfa26c0ef1968716393fd56c18ded97"
+    }
+  ],
+  "stagingEmpty": true,
+  "commit": false,
+  "push": false,
+  "guardAllPassed": true,
+  "localDeploymentReady": true,
+  "httpsEntry": {
+    "target": "127.0.0.1",
+    "status": 200,
+    "certificateValidated": true,
+    "at": "2026-11-02T03:40:49.533Z"
+  },
+  "contractCapture": {
+    "approved": true,
+    "previousContractArchived": true,
+    "otherPriorEntriesPreserved": 2601
+  }
+}

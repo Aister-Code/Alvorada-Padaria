@@ -1,0 +1,81 @@
+import type { MouseEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { LockKeyhole } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { openOrderPendingCorrection, pendingOrderControl, revealOrderPendingControl, usePendingActionNotice } from "../operations/PendingActionNotice";
+
+export type DeliveryReleaseBlocker = "correction" | "conference" | "pending";
+const blockerMessage = {
+  correction: "Corrija o item para liberar.",
+  conference: "Confira os itens para liberar.",
+  pending: "Resolva as pendências do pedido para liberar.",
+};
+
+export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, supportHost, support, conferenceResponsible, compact = false }: {
+  blocker?: DeliveryReleaseBlocker;
+  blocked: boolean;
+  busy: boolean;
+  onRelease: (event: MouseEvent<HTMLButtonElement>) => void;
+  supportHost?: HTMLElement | null;
+  support?: ReactNode;
+  conferenceResponsible?: string;
+  compact?: boolean;
+}) {
+  const notice = usePendingActionNotice();
+  const label = busy ? "Salvando..." : "Liberar para entrega";
+  const lock = blocker && <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />;
+  return (
+    <>
+      <Button
+        type="button"
+        variant="orderPrimary"
+        className={compact
+          ? "h-auto min-h-[34px] min-w-0 bg-clip-content p-0 text-[length:var(--catalog-text-sm,12px)] font-bold whitespace-normal [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:py-[5px]"
+          : "h-auto min-h-11 w-full min-w-0 whitespace-normal font-bold"}
+        data-order-delivery-release
+        data-ready-delivery-release
+        data-operational-guide-unit="matriz" data-operational-guide-step={40}
+        disabled={busy || (blocked && !blocker)}
+        aria-disabled={blocker ? true : undefined}
+        aria-busy={busy}
+        aria-label={label}
+        onClick={(event) => {
+          if (busy) return;
+          if (blocker) {
+            const anchor = event.currentTarget;
+            const order = anchor.closest("[data-operational-order-card]");
+            const responsible = order?.getAttribute("data-pending-responsible") || undefined;
+            if (blocker === "conference") {
+              if (conferenceResponsible) {
+                notice.show("Aguarde a conferência do pedido.", undefined, conferenceResponsible);
+                return;
+              }
+              notice.show(blockerMessage[blocker], () => {
+                if (pendingOrderControl(anchor, "[data-pending-conference-action]"))
+                  return openOrderPendingCorrection(anchor, "[data-pending-conference-action]");
+                return revealOrderPendingControl(anchor, "[data-pending-check]");
+              });
+            } else {
+              notice.show(blockerMessage[blocker], responsible ? undefined : () => openOrderPendingCorrection(anchor), responsible);
+            }
+            return;
+          }
+          if (!blocked) onRelease(event);
+        }}
+      >
+        {compact ? (
+          <span className="inline-flex min-h-[34px] min-w-0 items-center justify-center gap-1 px-2 py-1 leading-[1.15]">
+            {lock}{label}
+          </span>
+        ) : (
+          <>
+            {lock}
+            <span data-ready-cta-label>{busy ? label : <><span>Liberar para</span>{" "}<span>entrega</span></>}</span>
+          </>
+        )}
+      </Button>
+      {notice.node}
+      {supportHost ? createPortal(support, supportHost) : support}
+    </>
+  );
+}

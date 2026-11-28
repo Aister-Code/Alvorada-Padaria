@@ -1,0 +1,232 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-528"
+  ],
+  "at": "2026-11-01T20:32:18.086Z",
+  "task": "conferencia-troco-528",
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "headUnchanged": true,
+  "stagingEmpty": true,
+  "protectedFilesPreserved": true,
+  "previousControls": {
+    "contract": "53a67bdc9e80c6b2eb368245a1131ab21d83e0fb72d1c20ef9456df37d243558",
+    "baseline": "58ab1832a6b93fa74863d4b9066733d7aa7dfa1bc7ba572aee23fa5d501f553b"
+  },
+  "validation": {
+    "applicationTestsPassed": 321,
+    "thermalTestsPassed": 13,
+    "preexistingFailures": 49,
+    "introducedFailures": [],
+    "preexistingTypeErrors": 17,
+    "functionalTypeErrors": 0,
+    "lintFiles": 32,
+    "guardChecks": [
+      "GUARD OK: worktree changes match the captured baseline and task scope",
+      "GUARD OK: task contract is present and references active decisions",
+      "GUARD OK: all task decision ids are registered, sourced and active",
+      "GUARD OK: forbidden copy is absent from runtime UI files",
+      "GUARD OK: files outside allowed_files match the captured baseline",
+      "GUARD OK: protected files match the captured baseline and are not staged",
+      "GUARD OK: staging is empty",
+      "GUARD OK: catalog runtime uses only the approved physical source",
+      "GUARD OK: Catalog choices use the canonical marker primitive"
+    ]
+  },
+  "localDeployment": {
+    "url": "http://127.0.0.1:3210",
+    "applied": true,
+    "https": {
+      "at": "2026-11-01T20:22:38.136Z",
+      "url": "https://padaria.local:5173/?v=528-conferencia-troco",
+      "address": "192.168.1.176",
+      "checks": [
+        {
+          "path": "/?v=528-conferencia-troco",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/CashChangeHandoff.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/ConferenceIdentity.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/OrderConferenceBoard.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/DispatchPanel.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PaymentControl.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ],
+      "backend": {
+        "available": true,
+        "denied": true
+      }
+    }
+  },
+  "evidenceDirectory": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-conferencia-troco-528",
+  "sourceHashes": [
+    {
+      "file": ".codex/qa/528-preview.tsx",
+      "sha256": "a8c77c1acceb15c3349a4583138b343055b3b3cf7fdb95b21aca12afc67c0022"
+    },
+    {
+      "file": ".codex/qa/528-session.ts",
+      "sha256": "b92ce1e7e846732e9f0bfcd7f994e654811fe05fb9f82909d7709ef961c8f8e9"
+    },
+    {
+      "file": "convex/operations/cashHandoffModel.ts",
+      "sha256": "29b042238b31743724677289d6ff1cac56444ec5501c99d690bf26a2e60b0d98"
+    },
+    {
+      "file": "convex/operations/cashHandoffModel.test.ts",
+      "sha256": "1848fbad09942051715d804fcad9696b117b25c0bacb9c9f9e6956cdbb54fffa"
+    },
+    {
+      "file": "convex/operations/cashHandoffHelpers.ts",
+      "sha256": "82d42efbc19a73d83d6c67902eb4b4070c3a92ceb3f70f27e820a53534f08c09"
+    },
+    {
+      "file": "convex/operations/cashHandoff.ts",
+      "sha256": "71b59d17bd8d487c59baa6f3020a78863b0b086a28c32cb6ce1d8d31ec08f5fd"
+    },
+    {
+      "file": "convex/operations/cashHandoff.test.ts",
+      "sha256": "e63783b90ec081e7c1792c9e683f1677b03f04027d5dbcf2e98365b4c94da130"
+    },
+    {
+      "file": "convex/operations/financeContracts.ts",
+      "sha256": "85590d17cf6fabfc696bdaeb5365f2926de89720c8bc5b3d23b64d36f9dabdf5"
+    },
+    {
+      "file": "convex/operations/finance.test.ts",
+      "sha256": "e52ab9ca8cf0b07e873e084b39b747c659d9710643b43c774482a04968363954"
+    },
+    {
+      "file": "convex/operations/orderJourney.test.ts",
+      "sha256": "89f95a1de118577fe443dcbfa8c3a543710d0a6a50c00ff18fc3f31353ca906d"
+    },
+    {
+      "file": "convex/operations/fulfillment.ts",
+      "sha256": "6624b20c183dd37df89f7edeaea6607f012420ae4c94880ccc2894447cd66550"
+    },
+    {
+      "file": "convex/operations/dispatch.ts",
+      "sha256": "41c81414dd649bedc5c6c106b1975023d6c2f33cc25d4be91e9afa59c113b7d5"
+    },
+    {
+      "file": "convex/operations/attendancePrintContracts.ts",
+      "sha256": "7c014c1cda66214c1677897b08984d1d09f60b2d732ee6d7e1e27e7794f9a94b"
+    },
+    {
+      "file": "convex/operations/attendancePrintHelpers.ts",
+      "sha256": "ba7a9b8804359c3d259356c24adca0b1678c83e2b2ccbe52dec7c390b4615593"
+    },
+    {
+      "file": "convex/operations/attendancePrints.ts",
+      "sha256": "2756d68e9d12bea239c3dd3e189d73cdd0b4b64d2a34fd64f674ebecadaf6119"
+    },
+    {
+      "file": "convex/operations/attendancePrints.test.ts",
+      "sha256": "a8f958b22ce673f35d38dadcf8941c2ad7762bac1e62c63540ed521c5f5dea87"
+    },
+    {
+      "file": "scripts/printing/thermal-layout.mjs",
+      "sha256": "96f63ef5de5cb2670318a1119e1cb4f3fd2afb6dc175526e0a4937491ffa83eb"
+    },
+    {
+      "file": "scripts/printing/thermal-layout.test.mjs",
+      "sha256": "eed55d9ce7334ded5961566dafb5774dc2a678965d9df3d93fdbda84966599a5"
+    },
+    {
+      "file": "src/pages/operations/CashChangeHandoff.tsx",
+      "sha256": "9ebbccf27b263b16026a19d479255fd9acae3865cab7c2567d9709429026df85"
+    },
+    {
+      "file": "src/pages/operations/CashChangeHandoff.test.tsx",
+      "sha256": "6fba5e0e7c6ae97efbd7fcc92cd513f492e14697e204356dc95c420a275f5f7b"
+    },
+    {
+      "file": "src/pages/operations/cashHandoffApi.ts",
+      "sha256": "90b951ff857f585419f3900b48be274ae76dc550e72b8aaa5fcf2118c3f241ec"
+    },
+    {
+      "file": "src/pages/operations/ConferenceIdentity.tsx",
+      "sha256": "cd121c9b0c42c5c57fe94addde34d2cbc5ad73af555ba036f99ea2d926e76f35"
+    },
+    {
+      "file": "src/pages/operations/ConferenceIdentity.test.tsx",
+      "sha256": "389c5c195e969a926ccda55c04d144185cc1e570f2e8c235a440d300ac6dd13d"
+    },
+    {
+      "file": "src/pages/operations/OrderConferenceBoard.tsx",
+      "sha256": "7ced94a73bbb79b34d43a20a8310e438947ad37f8978f49da78370b4e03d7851"
+    },
+    {
+      "file": "src/pages/operations/OrderConferenceActions.test.tsx",
+      "sha256": "7d7bcaf9322c809694dc003f9560b2be24d829ac82529abbed9e6fd51b30e798"
+    },
+    {
+      "file": "src/pages/operations/PaymentControl.tsx",
+      "sha256": "4719c0041c999c2efc8b6b2fdf06bb406c8d02c338fd9a316b03a477372640b6"
+    },
+    {
+      "file": "src/pages/operations/finance.test.tsx",
+      "sha256": "b25d760eeceaaadab3308219dd1b6d2ac69d24b8a9da1d7e00f4f48e312d1b8f"
+    },
+    {
+      "file": "src/pages/operations/DispatchPanel.tsx",
+      "sha256": "6bb938aade905ad9e7dc02e7fca937c06b339deeb5de72899d6877682dd4835f"
+    },
+    {
+      "file": "src/pages/operations/dispatch.test.tsx",
+      "sha256": "cf462320eba11e46e72887dfe120e5aaa603ae9097b27d419a43cc98c79f0891"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.tsx",
+      "sha256": "347314d335415313d4afe3d9f3281c5877094ee5d296f35c2cec78592520a925"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.test.tsx",
+      "sha256": "aa6c83200ed54a6e819e62372f59e980b333cf99642cc499a1e6d092004a910d"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderAttendant.tsx",
+      "sha256": "6dd88865996fa3a7be32f4f8fa530e504ec1c8490a704366351d0a8d60b2f96c"
+    }
+  ],
+  "visualEvidence": [
+    "mobile-dia.png",
+    "desk-noite.png",
+    "entregador-antes.png",
+    "entregador-confirmado.png"
+  ],
+  "browserVerification": [
+    "Conferente: 002 | Ruth",
+    "Troco recebido pelo entregador",
+    "Liberar para entrega habilitado após recebimento",
+    "Impresso: Pedido #000024 | 002 · Ruth; recebido 50; saldo 70; troco 30"
+  ],
+  "realOrdersChangedByDemo": false,
+  "physicalPrintingTriggered": false,
+  "gitCommitOrPush": false
+}

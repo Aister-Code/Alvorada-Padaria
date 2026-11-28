@@ -1,0 +1,118 @@
+{
+  "at": "2026-10-26T15:52:28.683Z",
+  "mode": "Auditoria somente leitura; nenhum codigo, cadastro ou pedido alterado",
+  "products": 186,
+  "categories": 7,
+  "commercialOptions": 94,
+  "pizzaProducts": 14,
+  "pizzaAdditionGroups": 0,
+  "pizzaBorderUpgrades": 0,
+  "additionGroupsAllProducts": 0,
+  "findings": [
+    {
+      "priority": "Alta",
+      "topic": "Preco de X-Bacon",
+      "pdv": 18,
+      "catalogo": 26,
+      "cause": "PDV normaliza pelo basePrice confirmado; catalogo prioriza price",
+      "sources": [
+        "src/pages/catalog/_components/operationalProducts.ts:16",
+        "src/pages/catalog/page.tsx:831",
+        "src/pages/catalog/_components/ProductSheet.tsx:251"
+      ],
+      "screenshots": [
+        "x-bacon-pdv.png",
+        "x-bacon-catalogo.png"
+      ]
+    },
+    {
+      "priority": "Alta",
+      "topic": "Criar pizza de dois sabores",
+      "catalogo": "Entrada propria na categoria Pizzas e na busca; M/G",
+      "pdv": "OperationalSaleEntry sempre inicia mode single; sem entrada para nova pizza dupla",
+      "sources": [
+        "src/pages/catalog/page.tsx:5839",
+        "src/pages/catalog/_components/OperationalSaleEntry.tsx:382"
+      ]
+    },
+    {
+      "priority": "Media",
+      "topic": "Inclusao rapida pula personalizacao",
+      "products": [
+        "LAN-001 Misto Quente",
+        "LAN-011 X-Bacon"
+      ],
+      "catalogo": "Incluir no card adiciona direto; abrir nome/foto permite personalizar",
+      "pdv": "Selecionar abre ficha com retiradas antes de incluir",
+      "sources": [
+        "src/pages/catalog/page.tsx:6524",
+        "src/pages/catalog/page.tsx:6605",
+        "src/pages/catalog/_components/OperationalSaleEntry.tsx:100"
+      ]
+    },
+    {
+      "priority": "Alta",
+      "topic": "Tipo da pizza Californiana",
+      "registration": "doce",
+      "ui": "salgada pela inferencia do nome e ingredientes",
+      "impact": "Catalogo agrupa em Salgadas e filtra incorretamente combinacoes de dois sabores; backend valida pelo tipo cadastrado",
+      "sources": [
+        "src/pages/catalog/_components/catalogPizzaProducts.ts:106",
+        "convex/catalog/bagResolver.ts:321"
+      ]
+    },
+    {
+      "priority": "Media",
+      "topic": "Caminho de edicao fora da revisao do PDV",
+      "catalogo": "Lapis abre ficha completa",
+      "pdv": "Editar no cupom abre quantidade/observacao e exige Opcoes do produto para ficha completa; revisao abre direto",
+      "sources": [
+        "src/pages/venda/page.tsx:572",
+        "src/pages/venda/page.tsx:849",
+        "src/pages/venda/_components/OrderReviewEditor.tsx:200"
+      ]
+    }
+  ],
+  "sharedMissing": [
+    {
+      "topic": "Adicionais das pizzas",
+      "situation": "Nenhum grupo comercial de adicionais vinculado nas 14 pizzas; ausente nos dois canais"
+    },
+    {
+      "topic": "Bordas recheadas",
+      "situation": "Nenhum upgrade de borda vinculado nas 14 pizzas; ausente nos dois canais"
+    },
+    {
+      "topic": "Previa demonstrativa de adicionais",
+      "situation": "Existe fixture DEV condicionado a pizzaAddonsPreview=1; nao constitui cadastro comercial ativo",
+      "source": "src/pages/catalog/_components/PizzaBuilder.tsx:485"
+    }
+  ],
+  "aligned": {
+    "productIds": 186,
+    "commercialOptions": 94,
+    "beveragesWithOptions": 15,
+    "brothsWithOptions": 2,
+    "kgProducts": 4,
+    "sandwichesWithRemovalGroups": 24,
+    "upgrades": [
+      {
+        "products": [
+          "ART-001 Burguer Simples",
+          "ART-008 Caribe"
+        ],
+        "name": "+100 g de batata",
+        "price": 10
+      }
+    ],
+    "pizzaSizes": [
+      "P",
+      "M",
+      "G"
+    ],
+    "pizzaRemovals": "Conforme cada receita",
+    "observations": true,
+    "quantities": true
+  },
+  "referenceDecision": "DEC-CATALOGO-461; sem nova implementacao"
+}

@@ -1,0 +1,7 @@
+.order-completion-ghost{position:fixed;z-index:85;pointer-events:auto;border-radius:14px;outline:3px solid #15803d;box-shadow:0 0 0 5px #dcfce7;animation:order-completion-exit .36s ease-out both;overflow:hidden}
+.order-completion-ghost.dark{outline-color:#86efac;box-shadow:0 0 0 5px #14532d}
+@keyframes order-completion-exit{0%,55%{opacity:1}100%{opacity:0}}
+.order-number-double-pulse{display:inline-block!important;width:fit-content;border-radius:5px;color:#9c452d!important;background:#fff0df;font-weight:800!important;animation:order-number-pulse .55s ease-in-out 2}
+.dark .order-number-double-pulse{color:#ffcfad!important;background:#503522}
+@keyframes order-number-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 transparent}50%{opacity:.72;box-shadow:0 0 0 3px #ed9d6966}}
+@media(prefers-reduced-motion:reduce){.order-completion-ghost,.order-number-double-pulse{animation:none}}

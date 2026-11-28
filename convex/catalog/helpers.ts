@@ -1,3 +1,4 @@
+import { isValidSaleQuantity, type SaleUnit } from "./saleQuantity";
 import {
   CATALOG_CART_CONTRACT_VERSION,
   type PizzaPricingPolicy,
@@ -69,6 +70,7 @@ export type PizzaFlavorForPricing = {
 };
 
 export type CatalogCartSnapshotInput = {
+  saleUnit?: SaleUnit;
   cartItemId: string;
   productId?: Id<"products">;
   productDocumentKey: string;
@@ -238,7 +240,9 @@ export function compareCatalogOrder(a: CatalogDocument, b: CatalogDocument) {
   return aName.localeCompare(bName, "pt-BR", { sensitivity: "base" });
 }
 
-export function getSellableOptions(options: CatalogOptionForSellability[]) {
+export function getSellableOptions<T extends CatalogOptionForSellability>(
+  options: T[],
+) {
   return options.filter(isOptionCommerciallySellable).sort(compareCatalogOrder);
 }
 
@@ -588,7 +592,7 @@ export function calculatePizzaPrice({
 }
 
 export function buildCatalogCartItemSnapshot(input: CatalogCartSnapshotInput) {
-  if (!Number.isInteger(input.quantity) || input.quantity < 1)
+  if (!isValidSaleQuantity(input.quantity, input.saleUnit))
     throw new Error("quantidade_item_invalida");
   for (const complement of input.complements ?? []) {
     if (!Number.isInteger(complement.quantity) || complement.quantity < 1) {
@@ -612,6 +616,7 @@ export function buildCatalogCartItemSnapshot(input: CatalogCartSnapshotInput) {
     productionSectorSnapshot: input.productionSectorSnapshot,
     documentVersion: input.documentVersion,
     quantity: input.quantity,
+    ...(input.saleUnit ? { saleUnit: input.saleUnit } : {}),
     selectedOption: input.selectedOption,
     pizzaConfiguration: input.pizzaConfiguration,
     complements: input.complements?.map((complement) => ({

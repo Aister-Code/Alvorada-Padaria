@@ -1,15 +1,50 @@
-import { Moon, Sun } from "lucide-react";
-import { useState } from "react";
-import { useTheme } from "next-themes";
-import AlvoradaLogo from "@/components/branding/AlvoradaLogo.tsx";
-import type { HealthItem } from "../_lib/operationalHealth.ts";
-import DashboardMenu from "./DashboardMenu.tsx";
-import DashboardHelpPanel from "./DashboardHelpPanel.tsx";
-import type { InterfaceScale } from "./InterfaceScalePopover.tsx";
-import { toast } from "sonner";
+import { StaffActions } from "./StaffActions";
+import { formatRoleLabel } from "../_lib/roleLabel";
+import { useContext, useState, type ReactNode } from "react";
+import AlvoradaLogo from "@/components/branding/AlvoradaLogo";
+import type { HealthItem } from "../_lib/operationalHealth";
+import DashboardMenu from "./DashboardMenu";
+import DashboardHelpPanel from "./DashboardHelpPanel";
+import type { InterfaceScale } from "./InterfaceScalePopover";
+import { operationalUnitLabel } from "../_lib/unitLabel";
+import { OperationalReadingSurface } from "./OperationalReadingSurface";
+import { catalogReadingTextClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
+import { cn } from "@/lib/utils";
+import { toast } from "@/components/providers/operationToast";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
+import { OperationalRequestTabs } from "./OperationalRequestNavigation";
+import {
+  OperatorContext,
+  OperatorDelegationContext,
+  operatorDelegationApi,
+} from "@/auth/sessionCredential";
+import { useQuery } from "convex/react";
+import { makeFunctionReference } from "convex/server";
+import { DelegationPicker } from "./OperatorDelegation";
+import { OperationalDialog } from "./OperationalDialog";
+import { CollaboratorArea } from "./CollaboratorArea";
+import { OperationalHelpSearch } from "./OperationalHelpSearch";
+import { WorkModeContext, WorkModeRows } from "./WorkModeSwitcher";
+import { AdministrativeReadBoundary } from "./AdministrativeReadBoundary";
+
+type CashHeaderScope = { credential: string; unit: string };
+const shiftOwnerRef = makeFunctionReference<"query", CashHeaderScope, string | null>("operations/cashShift:headerShiftOwner");
+const profileContextClassName = "block truncate text-[length:var(--catalog-text-sm)] font-medium leading-tight text-[#f7c6a8]/80";
+
+function HomeShiftContext({ scope, unitLabel, fallback }: { scope: CashHeaderScope; unitLabel: string; fallback: ReactNode }) {
+  const owner = useQuery(shiftOwnerRef, scope);
+  if (!owner) return fallback;
+  return (
+    <span title={`${unitLabel} · Turno com ${owner}`} className={profileContextClassName}>
+      <span className="max-[379px]:hidden">{unitLabel} · </span>
+      <strong className="font-semibold text-[#f7c6a8]">Turno com {owner}</strong>
+    </span>
+  );
+}
 
 export type AttentionPriority = "info" | "attention" | "important" | "critical";
-
 type Props = {
   operatorName: string;
   role: string;
@@ -19,37 +54,14 @@ type Props = {
   interfaceScale: InterfaceScale;
   onInterfaceScaleChange: (value: InterfaceScale) => void;
   onLogout: () => void;
+  onOpenAgenda?: () => void;
+  onOpenAttention?: () => void;
+  hasAttention?: boolean;
+  attentionCount?: number | null;
   compactMargins?: boolean;
+  hideRequestTabs?: boolean;
+  menuContent?: (close: () => void) => ReactNode;
 };
-
-function formatUnitLabel(value: string) {
-  return value
-    .replace(/[-_]+/g, " ")
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
-}
-
-function formatRoleLabel(value: string) {
-  const normalized = value.trim().toLowerCase();
-  const labels: Record<string, string> = {
-    admin: "Administração",
-    superadmin: "Administração",
-    gerente: "Gerente",
-    atendimento: "Atendimento",
-    atendente: "Atendimento",
-    caixa: "Caixa",
-    producao: "Produção",
-    produção: "Produção",
-    delivery: "Delivery",
-    estoque: "Estoque",
-    financeiro: "Financeiro",
-  };
-
-  return labels[normalized] ?? formatUnitLabel(value);
-}
-
 export default function DashboardHeader({
   operatorName,
   role,
@@ -58,69 +70,147 @@ export default function DashboardHeader({
   interfaceScale,
   onInterfaceScaleChange,
   onLogout,
+  onOpenAttention,
   compactMargins = false,
+  hideRequestTabs = false,
+  menuContent,
 }: Props) {
   const [showHelp, setShowHelp] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
-  const unitLabel = formatUnitLabel(unit);
-  const roleLabel = formatRoleLabel(role);
-
+  const [areaOpen, setAreaOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [unitsOpen, setUnitsOpen] = useState(false);
+  const access = useContext(OperatorContext);
+  const delegation = useContext(OperatorDelegationContext);
+  const work = useContext(WorkModeContext);
+  const roleLabel = work?.modes.find((mode) => mode.page === "dashboard")?.label ?? formatRoleLabel(role);
+  const unitLabel = operationalUnitLabel(unit);
+  const scope = access?.credential ? { credential: access.credential, unit } : null;
+  const shiftScope = scope && access?.ready && unit === "matriz" &&
+    (access.operator?.units.includes(unit) || access.operator?.units.includes("*")) &&
+    hasOperationalRole(access.operator, ["gerente", "caixa"], unit) ? scope : null;
+  const profileContext = <span className={profileContextClassName} title={`${roleLabel} · ${unitLabel}`}>
+    {roleLabel} · {unitLabel}
+  </span>;
+  const candidates = useQuery(operatorDelegationApi.candidates,
+    scope && delegation && !delegation.active && isManagerRole(role) ? scope : "skip");
+  const units = [...new Set([unit, ...(access?.operator?.units.filter((value) => value !== "*") ?? [])])];
   return (
-    <header
-      className={`sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#1f1f1a]/12 bg-[#f7f7f4]/96 py-2.5 text-[#1f1f1a] backdrop-blur-sm dark:border-[#f7f2ec]/12 dark:bg-[#151513] dark:text-[#f7f2ec] ${
-        compactMargins ? "px-[7.8px] md:px-[7.8px]" : "px-4 md:px-6"
-      }`}
-    >
-      <div className={`flex min-w-0 items-center ${compactMargins ? "gap-[7.8px]" : "gap-2.5"}`}>
-        <AlvoradaLogo
-          variant="icon"
-          size="sm"
-          className={compactMargins ? "-translate-x-[2.75px]" : undefined}
-        />
-        <div className="hidden min-w-0 sm:block">
-          <p className="truncate text-[calc(14.5px*var(--rvl-font-scale,1))] font-semibold leading-[1.05]">
-            {operatorName}
-          </p>
-          <p className="truncate text-[calc(10px*var(--rvl-font-scale,1))] font-light leading-tight text-[#1f1f1a]/64 dark:text-[#f7f2ec]/68">
-            {roleLabel} <span aria-hidden="true">•</span> {unitLabel}
-          </p>
+    <OperationalReadingSurface scale={interfaceScale}>
+      <header
+        className={cn(
+          "sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#444a2f] bg-[#515735] py-2.5 text-[#f7c6a8] dark:border-[#444a2f] dark:bg-[#3d4634]",
+          compactMargins ? "px-[7.8px] md:px-[7.8px]" : "px-4 md:px-6",
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <AlvoradaLogo variant="icon" size="md" surface="olive" className="max-[340px]:w-8" />
+          <DashboardMenu
+            variant="profile"
+            profileContent={work ? (close) => <WorkModeRows close={close} /> : undefined}
+            hideSwitchUnit={Boolean(delegation?.active)}
+            onSwitchCollaborator={candidates?.length ? () => setPickerOpen(true) : undefined}
+            interfaceScale={interfaceScale}
+            onInterfaceScaleChange={onInterfaceScaleChange}
+            onHelp={() => setShowHelp(true)}
+            onLogout={onLogout}
+            onFutureAction={(label) => {
+              if (label === "Meu perfil" && access?.credential) {
+                setAreaOpen(true);
+              } else if (label === "Trocar unidade" && delegation && !delegation.active) {
+                setUnitsOpen(true);
+              } else {
+                toast.info(label + " - em breve");
+              }
+            }}
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                aria-label={`Opções de ${operatorName}`}
+                className="h-auto min-h-11 min-w-0 flex-1 justify-start gap-1 px-0 text-left text-current hover:bg-white/10 hover:text-current"
+              >
+                <span className="min-w-0 max-w-full">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span
+                      title={operatorName}
+                      className={cn(
+                        "block truncate font-bold",
+                        isManagerRole(role) ? "text-[length:var(--catalog-text-title)] leading-tight" : catalogReadingTextClassName,
+                      )}
+                    >
+                      {operatorName}
+                    </span>
+                    <ChevronDown aria-hidden="true" className="size-4! shrink-0" />
+                  </span>
+                  {shiftScope ? (
+                    <AdministrativeReadBoundary scopeKey={JSON.stringify([shiftScope.credential, unit, "home-cash-shift"])} fallback={profileContext}>
+                      <HomeShiftContext scope={shiftScope} unitLabel={unitLabel} fallback={profileContext} />
+                    </AdministrativeReadBoundary>
+                  ) : profileContext}
+                </span>
+              </Button>
+            }
+          />
         </div>
-        <div className="min-w-0 sm:hidden">
-          <p className="text-[calc(14.5px*var(--rvl-font-scale,1))] font-semibold leading-[1.05]">
-            {operatorName}
-          </p>
-          <p className="truncate text-[calc(10px*var(--rvl-font-scale,1))] font-light leading-tight text-[#1f1f1a]/64 dark:text-[#f7f2ec]/68">
-            {roleLabel} <span aria-hidden="true">•</span> {unitLabel}
-          </p>
+        <div className="ml-auto flex shrink-0 items-center sm:gap-1 [&_svg]:size-6!">
+          <StaffActions
+            unit={unit}
+            catalogOnly
+            catalogViewHref={isManagerRole(role) && unit === "matriz" ? "/cardapio" : undefined}
+          />
+          <OperationalHelpSearch unit={unit} />
+          <DashboardMenu
+            variant="system"
+            onOpenHistory={menuContent ? undefined : onOpenAttention}
+            contextualContent={menuContent}
+            menuTitle={menuContent ? "Pedidos" : undefined}
+            menuContext={menuContent ? "Visão geral" : undefined}
+            healthItems={healthItems}
+            interfaceScale={interfaceScale}
+            onInterfaceScaleChange={onInterfaceScaleChange}
+            onHelp={() => setShowHelp(true)}
+            onLogout={onLogout}
+            onFutureAction={(label) => toast.info(label + " - em breve")}
+            compact={compactMargins}
+          />
         </div>
-      </div>
-
-      <div className={`flex shrink-0 items-center justify-end ${compactMargins ? "min-w-[4.75rem] translate-x-[9px] gap-[6px]" : "gap-1"}`}>
-        <button
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          className={`cursor-pointer rounded-full text-[#1f1f1a]/62 transition-colors hover:text-[#685c20] focus:outline-none dark:text-[#f7f2ec]/58 dark:hover:text-[#f3c4a2] ${compactMargins ? "p-1.5" : "p-2"}`}
-          aria-label="Alternar tema"
-        >
-          {isDark ? <Sun className="h-[calc(1.15rem*var(--rvl-font-scale,1))] w-[calc(1.15rem*var(--rvl-font-scale,1))] stroke-[1.8]" /> : <Moon className="h-[calc(1.15rem*var(--rvl-font-scale,1))] w-[calc(1.15rem*var(--rvl-font-scale,1))] stroke-[1.8]" />}
-        </button>
-
-        <DashboardMenu
-          healthItems={healthItems}
-          interfaceScale={interfaceScale}
-          onInterfaceScaleChange={onInterfaceScaleChange}
-          onHelp={() => setShowHelp(true)}
-          onLogout={onLogout}
-          onFutureAction={(label) => toast.info(`${label} - em breve`)}
-          compact={compactMargins}
-        />
-      </div>
-
+        {!isManagerRole(role) && !hideRequestTabs && (
+          <div className="basis-full empty:hidden">
+            <OperationalRequestTabs />
+          </div>
+        )}
+      </header>
+      {pickerOpen && scope && !delegation?.active && (
+        <DelegationPicker scope={scope} onClose={() => setPickerOpen(false)} />
+      )}
+      {unitsOpen && delegation && !delegation.active && (
+        <OperationalDialog open title="Trocar unidade" onClose={() => setUnitsOpen(false)}>
+          <div className="grid gap-2">
+            {units.map((value) => (
+              <Button key={value} type="button" variant={value === unit ? "default" : "outline"}
+                aria-pressed={value === unit} onClick={() => {
+                  delegation.changeUnit(value);
+                  setUnitsOpen(false);
+                }}>
+                {operationalUnitLabel(value)}
+              </Button>
+            ))}
+          </div>
+        </OperationalDialog>
+      )}
       <DashboardHelpPanel
         open={showHelp}
         role={role}
+        interfaceScale={interfaceScale}
         onClose={() => setShowHelp(false)}
       />
-    </header>
+      {areaOpen && access?.credential && (
+        <CollaboratorArea
+          scope={{ credential: access.credential, unit }}
+          units={access.operator?.units ?? [unit]}
+          onClose={() => setAreaOpen(false)}
+        />
+      )}
+    </OperationalReadingSurface>
   );
 }

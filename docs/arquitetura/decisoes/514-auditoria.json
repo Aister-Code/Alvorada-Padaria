@@ -1,0 +1,180 @@
+{
+  "task": "cabecalho-total-acoes-514",
+  "at": "2026-10-31T16:00:12.432Z",
+  "decision_ids": [
+    "DEC-CATALOGO-514",
+    "DEC-CATALOGO-513",
+    "DEC-CATALOGO-512",
+    "DEC-CATALOGO-511",
+    "DEC-CATALOGO-509",
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-506"
+  ],
+  "baseline": "8acb2b841b9a6a752c340eab033b2b576669f46ea97a3b32b126a967c12c84dd",
+  "contractSha": "988ddbe74d241e620160c3379587c841b30580b8df67ccab4af3e2f472bde073",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "0151198b2c6cf8e2192507861477bfe07e8ba97975072f08adabe239ebd61d6e",
+      "after": "988ddbe74d241e620160c3379587c841b30580b8df67ccab4af3e2f472bde073"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "b64856e5d99b2c8ac2ed2bf569735801041d2ae8677cb51343326c5e56a1d603",
+      "after": "9240032011698998eb3cb78b83cd53c47c8dbab134fc2048d84cf442f53ac944"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-514-fonte.md",
+      "before": null,
+      "after": "047c08924270a8e87e15e40aa14c0575fe51be197a52dbfbae4633f620ed9bdb"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/514-elegiveis.md",
+      "before": null,
+      "after": "96cd07760cf9802fb9d577b7a9542b4a61b49968cd93abf8fd835da25d426c82"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/514-validacao.md",
+      "before": null,
+      "after": "832307f3b212cb1810efc95fd060d6a286f489111f90042945524583156a27f5"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "8eb8a7e13e8c6fb54dd6b62f4718617f5f9c67f3cc3bf87d9fb987c9028e96df",
+      "after": "f1fb4d52c3d4fba642ca8db8e32f09079740ba50976778dda279f970dec44969"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "364f6234fd1dd48bf7f912c6ac1e2f66421cae88e9b304235aeb3ecbeecd0787",
+      "after": "2234371dc3930b386d8f755468d18eadd55be7ae36eb322f8b01acd44e3c85b0"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderActionRow.tsx",
+      "before": "7080f2dfab7209ed3eafcf16ed5042d81614037ff27c2d831ca42df9fcb8c8ae",
+      "after": "840f38cadcce399129613b3f125e7a25041e984b97dce90b8021edd53c36bce7"
+    }
+  ],
+  "validation": {
+    "tests": {
+      "total": 557,
+      "passed": 547,
+      "preexistingFailures": 10,
+      "newFailures": 0,
+      "finalCard": 91
+    },
+    "lint": 0,
+    "format": 0,
+    "baselineComparison": {
+      "same": true,
+      "baselineTests": 118,
+      "baselineFailures": 10,
+      "currentFailures": 10,
+      "before": [
+        "DEC-CATALOGO-270: atribuição, saída, entrega e problema fila filtra fases, segue cursor vazio e expande/recolhe o pedido no mesmo card",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC392 mantém saída no card e expõe eventos somente no Histórico do pedido, noite=false",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC392 mantém saída no card e expõe eventos somente no Histórico do pedido, noite=true",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC490 abre o resultado expandido mesmo com detalhe em cache e recolhe ao trocar efetivamente de fila",
+        "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=false, origem=presencial",
+        "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=true, origem=presencial",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em grid, noite=false sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em grid, noite=true sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em list, noite=false sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em list, noite=true sem repetir recebimento"
+      ],
+      "after": [
+        "DEC-CATALOGO-270: atribuição, saída, entrega e problema fila filtra fases, segue cursor vazio e expande/recolhe o pedido no mesmo card",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC392 mantém saída no card e expõe eventos somente no Histórico do pedido, noite=false",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC392 mantém saída no card e expõe eventos somente no Histórico do pedido, noite=true",
+        "DEC-CATALOGO-333: entrega expansível na fila DEC490 abre o resultado expandido mesmo com detalhe em cache e recolhe ao trocar efetivamente de fila",
+        "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=false, origem=presencial",
+        "DEC392: Entregador enxuto e eventos no histórico nome atual sem repetição e eventos sob demanda, noite=true, origem=presencial",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em grid, noite=false sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em grid, noite=true sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em list, noite=false sem repetir recebimento",
+        "DEC412: Pedido e recebimento antes dos dados de apoio ordena a entrega em list, noite=true sem repetir recebimento"
+      ],
+      "served": [
+        {
+          "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "sha256": "8eb8a7e13e8c6fb54dd6b62f4718617f5f9c67f3cc3bf87d9fb987c9028e96df"
+        },
+        {
+          "file": "src/pages/catalog/_components/OrderActionRow.tsx",
+          "sha256": "7080f2dfab7209ed3eafcf16ed5042d81614037ff27c2d831ca42df9fcb8c8ae"
+        }
+      ],
+      "workingTreeEdited": false
+    },
+    "ui": [
+      "mobile-day-compact.png",
+      "mobile-day-expanded.png",
+      "mobile-night-320-compact.png",
+      "mobile-night-320-expanded.png",
+      "desk-encomenda-compact.png",
+      "desk-encomenda-expanded.png"
+    ],
+    "metrics": {
+      "mobileWidthPx": 360,
+      "compactBefore": {
+        "cardHeight": 176.78125,
+        "metaTop": 217,
+        "itemsTop": 238.5,
+        "financeTop": 259.5
+      },
+      "compactAfter": {
+        "cardHeight": 176.78125,
+        "metaTop": 213,
+        "itemsTop": 238.5,
+        "financeTop": 259.5
+      },
+      "delta": {
+        "metadata": -4,
+        "items": 0,
+        "finance": 0,
+        "height": 0
+      },
+      "expandedMobile": {
+        "lastItemToDivider": 16,
+        "dividerPadding": 16,
+        "lastItemBottomBorder": 0,
+        "addLeft": 29,
+        "totalLeft": 29,
+        "primaryRight": 316,
+        "totalRight": 316,
+        "ctaHeights": [
+          66.75,
+          66.75
+        ]
+      },
+      "nightWidthPx": 320,
+      "nightTextScale": "large",
+      "expandedDesktopEncomenda": {
+        "gapFromDetails": 16,
+        "dividerPadding": 16,
+        "addLeft": 337,
+        "totalLeft": 337,
+        "primaryRight": 928,
+        "totalRight": 928,
+        "ctaHeights": [
+          44,
+          44
+        ]
+      },
+      "testDataOnly": true
+    },
+    "lan": {
+      "url": "https://padaria.local:5173/?v=514",
+      "checks": 4,
+      "certificateValidated": true
+    },
+    "backendChanges": 0,
+    "realCommercialTestMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-cabecalho-total-514/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

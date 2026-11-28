@@ -1,3 +1,5 @@
+import { requireManagerSession } from "../auth/sessionUtils";
+import { verifyPin } from "../auth/pins";
 import { mutation, query } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
 import {
@@ -26,19 +28,22 @@ export const getMerchandising = query({
 
 export const saveMerchandising = mutation({
   args: {
+    credential: v.string(),
+    unit: v.string(),
     operatorId: v.string(),
     pinHash: v.string(),
     merchandising: merchandisingValidator,
   },
   handler: async (ctx, args) => {
-    const operator = await ctx.db
-      .query("operators")
-      .withIndex("by_operatorId", (q) => q.eq("operatorId", args.operatorId))
-      .unique();
+    const operator = await requireManagerSession(
+      ctx,
+      args.credential,
+      args.unit,
+    );
     if (
-      !operator?.active ||
-      operator.role !== "gerente" ||
-      operator.pinHash !== args.pinHash
+      args.unit !== "matriz" ||
+      operator.operatorId !== args.operatorId ||
+      !(await verifyPin(args.pinHash, operator.pinHash))
     ) {
       throw new ConvexError("Confirme o PIN de um gerente ativo para salvar.");
     }
@@ -105,20 +110,23 @@ export const get = query({
 
 export const save = mutation({
   args: {
+    credential: v.string(),
+    unit: v.string(),
     operatorId: v.string(),
     pinHash: v.string(),
     contacts: v.array(v.object({ name: v.string(), phone: v.string() })),
     activeIndex: v.number(),
   },
   handler: async (ctx, args) => {
-    const operator = await ctx.db
-      .query("operators")
-      .withIndex("by_operatorId", (q) => q.eq("operatorId", args.operatorId))
-      .unique();
+    const operator = await requireManagerSession(
+      ctx,
+      args.credential,
+      args.unit,
+    );
     if (
-      !operator?.active ||
-      operator.role !== "gerente" ||
-      operator.pinHash !== args.pinHash
+      args.unit !== "matriz" ||
+      operator.operatorId !== args.operatorId ||
+      !(await verifyPin(args.pinHash, operator.pinHash))
     ) {
       throw new ConvexError("Confirme o PIN de um gerente ativo para salvar.");
     }

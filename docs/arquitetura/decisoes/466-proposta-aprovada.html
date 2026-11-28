@@ -1,0 +1,104 @@
+<div id="rodape-padrao-print" aria-label="Rodapé conforme a referência enviada">
+  <div class="viz-dotted-background pp-stage">
+    <article class="pp-phone" aria-label="Editar Misto Quente, com o padrão do print">
+      <header class="pp-header"><h2>Editar lanche</h2></header>
+      <main class="pp-content">
+        <h1>Misto Quente</h1>
+        <p class="pp-description">Pão, presunto, mucarela e orégano.</p>
+        <strong class="pp-unit">R$ 9,00</strong>
+        <section class="pp-options" aria-label="Retiradas do lanche">
+          <div class="pp-title-row"><h3>Quer tirar algo?</h3><span>Opcional</span></div>
+          <button type="button" class="cursor-interaction pp-option" aria-pressed="true" data-option="presunto"><span class="pp-square"><i data-lucide="check" aria-hidden="true"></i></span><strong>Sem presunto</strong></button>
+          <button type="button" class="cursor-interaction pp-option" aria-pressed="false" data-option="mucarela"><span class="pp-square"><i data-lucide="check" aria-hidden="true"></i></span><strong>Sem mucarela</strong></button>
+          <button type="button" class="cursor-interaction pp-option" aria-pressed="true" data-option="oregano"><span class="pp-square"><i data-lucide="check" aria-hidden="true"></i></span><strong>Sem orégano</strong></button>
+        </section>
+        <section class="pp-note"><h3>OBSERVAÇÃO</h3><textarea aria-label="Observação do item" rows="2"></textarea></section>
+      </main>
+      <footer class="pp-footer" aria-label="Quantidade e Salvar alterações">
+        <div class="pp-quantity" aria-label="Quantidade do lanche">
+          <button type="button" class="cursor-interaction" data-action="minus" aria-label="Diminuir quantidade" disabled>−</button>
+          <output class="pp-count" aria-live="polite">01</output>
+          <button type="button" class="cursor-interaction" data-action="plus" aria-label="Aumentar quantidade">+</button>
+        </div>
+        <div class="pp-action-group">
+          <button type="button" class="cursor-interaction pp-save" data-action="save" aria-label="Salvar alterações · R$ 9,00"><span class="pp-save-label"><span>Salvar</span><span>alterações</span></span><strong class="pp-money" aria-live="polite">R$ 9,00</strong></button>
+          <button type="button" class="cursor-interaction pp-help" data-action="help" aria-label="Abrir ajuda"><i data-lucide="circle-help" aria-hidden="true"></i><span>Ajuda</span></button>
+        </div>
+      </footer>
+      <div class="pp-feedback" role="status" aria-live="polite" hidden>Alterações salvas.</div>
+      <aside class="pp-help-panel" aria-label="Ajuda da edição" hidden><div class="pp-title-row"><strong>Ajuda</strong><button type="button" class="cursor-interaction" data-action="close-help" aria-label="Fechar ajuda"><i data-lucide="x" aria-hidden="true"></i></button></div><button type="button" class="cursor-interaction" data-action="focus-quantity">Quantidade</button><button type="button" class="cursor-interaction" data-action="focus-note">Observação</button></aside>
+    </article>
+  </div>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    #rodape-padrao-print .pp-stage { display:flex; justify-content:center; padding:12px 0 20px; }
+    #rodape-padrao-print .pp-phone { --pp-width:360px; --pp-paper:#fdfef8; --pp-ink:#262a25; --pp-muted:#62665c; --pp-rule:#dedfd6; --pp-red:#f24b29; --pp-on-red:#fff; --pp-quantity:#f1f2ec; width:min(var(--pp-width),100%); min-width:0; position:relative; overflow:hidden; border-radius:16px; color-scheme:light; background:var(--pp-paper); color:var(--pp-ink); font-family:Poppins,Arial,sans-serif; box-shadow:0 3px 14px #25241b1a; }
+    #rodape-padrao-print .pp-phone * { box-sizing:border-box; }
+    #rodape-padrao-print .pp-phone [hidden] { display:none!important; }
+    #rodape-padrao-print .pp-phone button, #rodape-padrao-print .pp-phone textarea { font-family:inherit; }
+    #rodape-padrao-print .pp-phone h1, #rodape-padrao-print .pp-phone h2, #rodape-padrao-print .pp-phone h3, #rodape-padrao-print .pp-phone p { margin:0; }
+    #rodape-padrao-print .pp-header { padding:18px 13px; border-bottom:1px solid var(--pp-rule); background:#f5f3e8; }
+    #rodape-padrao-print .pp-header h2 { font-size:19px; line-height:26px; font-weight:800; }
+    #rodape-padrao-print .pp-content { padding:13px 13px 0; }
+    #rodape-padrao-print .pp-content h1 { font-size:26px; line-height:34px; font-weight:800; color:#10120d; }
+    #rodape-padrao-print .pp-description { font-size:13.5px; line-height:20px; color:var(--pp-muted); margin-top:2px; }
+    #rodape-padrao-print .pp-unit { display:block; margin-top:8px; font-size:18px; line-height:26px; font-weight:800; }
+    #rodape-padrao-print .pp-options { margin-top:8px; padding-top:10px; border-top:1px solid var(--pp-rule); }
+    #rodape-padrao-print .pp-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #rodape-padrao-print .pp-title-row h3 { font-size:15px; line-height:22px; font-weight:800; }
+    #rodape-padrao-print .pp-title-row>span { font-size:12px; line-height:18px; color:#72766c; }
+    #rodape-padrao-print .pp-option { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:9px 11px; margin-top:8px; border:1px solid #d6d7cf; border-radius:13px; background:#fff; color:#26251f; text-align:left; }
+    #rodape-padrao-print .pp-option[aria-pressed=true] { border-color:#c37559; background:#fcf4ee; }
+    #rodape-padrao-print .pp-option strong { font-size:14px; line-height:20px; font-weight:700; }
+    #rodape-padrao-print .pp-square { width:19px; height:19px; flex:0 0 19px; display:grid; place-items:center; border:1px solid #d6d7cf; border-radius:5px; background:#fff; color:#fff; }
+    #rodape-padrao-print .pp-square svg { width:14px; height:14px; opacity:0; }
+    #rodape-padrao-print .pp-option[aria-pressed=true] .pp-square { border-color:var(--pp-red); background:var(--pp-red); }
+    #rodape-padrao-print .pp-option[aria-pressed=true] .pp-square svg { opacity:1; }
+    #rodape-padrao-print .pp-note { margin-top:12px; padding-bottom:10px; }
+    #rodape-padrao-print .pp-note h3 { font-size:14px; line-height:21px; font-weight:800; }
+    #rodape-padrao-print .pp-note textarea { display:block; width:100%; min-height:48px; padding:9px; margin-top:5px; resize:vertical; background:#fff; border:1px solid var(--pp-rule); border-radius:9px; color:var(--pp-ink); font-size:16px; line-height:22px; }
+    #rodape-padrao-print .pp-footer { display:grid; grid-template-columns:121px minmax(0,1fr); align-items:stretch; gap:11px; padding:9px 13px 10px; border-top:1px solid #e5e6df; background:var(--pp-paper); }
+    #rodape-padrao-print .pp-quantity { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; width:121px; height:84px; border-radius:12px; background:var(--pp-quantity); color:var(--pp-ink); }
+    #rodape-padrao-print .pp-quantity button { display:grid; place-items:center; width:44px; height:84px; padding:0; border:0; border-radius:12px; background:transparent; color:var(--pp-ink); font-size:22px; line-height:1; font-weight:700; }
+    #rodape-padrao-print .pp-quantity button:disabled { color:#92978f; }
+    #rodape-padrao-print .pp-count { min-width:2ch; text-align:center; font-size:22px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums; }
+    #rodape-padrao-print .pp-action-group { display:flex; min-width:0; height:84px; overflow:hidden; border-radius:14px; background:var(--pp-red); }
+    #rodape-padrao-print .pp-save { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; flex:1; min-width:0; height:84px; padding:8px 4px; border:0; background:transparent; color:var(--pp-on-red); text-align:center; }
+    #rodape-padrao-print .pp-save-label { display:flex; flex-direction:column; align-items:center; font-size:14px; line-height:18px; font-weight:800; }
+    #rodape-padrao-print .pp-save-label>span { white-space:nowrap; }
+    #rodape-padrao-print .pp-money { display:block; max-width:100%; font-size:var(--pp-money-size,20px); line-height:27px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #rodape-padrao-print .pp-help { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:4px; width:66px; flex:0 0 66px; height:84px; padding:0 4px; border:0; border-left:1px solid #ffffff66; background:transparent; color:var(--pp-on-red); font-size:14px; line-height:20px; font-weight:700; white-space:nowrap; }
+    #rodape-padrao-print .pp-help svg { width:16px; height:16px; flex:0 0 16px; }
+    #rodape-padrao-print .pp-feedback { position:absolute; left:16px; right:16px; top:45%; padding:12px; text-align:center; border:1px solid #b5ead6; border-radius:12px; background:#ecfff6; color:#147458; font-size:14px; line-height:20px; font-weight:700; box-shadow:0 8px 20px #14221b20; }
+    #rodape-padrao-print .pp-help-panel { position:absolute; left:12px; right:12px; top:70px; padding:12px; border:1px solid var(--pp-rule); border-radius:12px; background:var(--pp-paper); box-shadow:0 8px 24px #19181526; }
+    #rodape-padrao-print .pp-help-panel button { min-height:44px; min-width:44px; border:0; background:transparent; color:var(--pp-ink); font-size:14px; }
+    #rodape-padrao-print .pp-help-panel>button { display:block; width:100%; text-align:left; }
+  </style>
+  <script>
+    (() => {
+      const root=document.getElementById('rodape-padrao-print');
+      const phone=root.querySelector('.pp-phone');
+      const count=root.querySelector('.pp-count');
+      const money=root.querySelector('.pp-money');
+      const save=root.querySelector('.pp-save');
+      const minus=root.querySelector('[data-action="minus"]');
+      const plus=root.querySelector('[data-action="plus"]');
+      const note=root.querySelector('textarea');
+      const help=root.querySelector('.pp-help-panel');
+      const feedback=root.querySelector('.pp-feedback');
+      const state={quantity:1,note:'',width:'360 px',presunto:true,mucarela:false,oregano:true};
+      let timer;
+      const total=()=>`R$ ${(state.quantity*9).toFixed(2).replace('.',',')}`;
+      function persist(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{proposta:'rodape-padrao-print',quantidade:state.quantity,total:total(),retiradas:['presunto','mucarela','oregano'].filter(key=>state[key])},privateContent:{...state,note:state.note.slice(0,2000)}}).catch(()=>{});}
+      function fitMoney(){money.style.removeProperty('--pp-money-size');const available=save.clientWidth-8;if(available>0&&money.scrollWidth>available)money.style.setProperty('--pp-money-size',`${Math.max(15,Math.floor(20*available/money.scrollWidth*100)/100)}px`);}
+      function render(){phone.style.setProperty('--pp-width',`${parseInt(state.width,10)}px`);count.textContent=String(state.quantity).padStart(2,'0');minus.disabled=state.quantity<=1;plus.disabled=state.quantity>=25;money.textContent=total();save.setAttribute('aria-label',`Salvar alterações · ${total()}`);root.querySelectorAll('[data-option]').forEach(button=>button.setAttribute('aria-pressed',String(state[button.dataset.option])));if(document.activeElement!==note)note.value=state.note;fitMoney();}
+      function restore(saved){const value=saved?.privateContent;if(!value)return;if(Number.isInteger(value.quantity))state.quantity=Math.min(25,Math.max(1,value.quantity));if(typeof value.note==='string')state.note=value.note.slice(0,2000);if(['320 px','360 px','390 px'].includes(value.width))state.width=value.width;['presunto','mucarela','oregano'].forEach(key=>{if(typeof value[key]==='boolean')state[key]=value[key];});}
+      restore(window.openai?.widgetState);render();
+      root.addEventListener('click',event=>{const option=event.target.closest('[data-option]');if(option){state[option.dataset.option]=!state[option.dataset.option];render();persist();return;}const button=event.target.closest('[data-action]');if(!button)return;switch(button.dataset.action){case'plus':state.quantity=Math.min(25,state.quantity+1);render();persist();break;case'minus':state.quantity=Math.max(1,state.quantity-1);render();persist();break;case'save':clearTimeout(timer);feedback.hidden=false;timer=setTimeout(()=>{feedback.hidden=true;},1800);break;case'help':help.hidden=!help.hidden;break;case'close-help':help.hidden=true;break;case'focus-quantity':help.hidden=true;plus.focus();break;case'focus-note':help.hidden=true;note.focus();break;}});
+      note.addEventListener('input',()=>{state.note=note.value;persist();});
+      window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);render();}});
+      const observer=new ResizeObserver(fitMoney);observer.observe(phone);if(document.fonts?.ready)document.fonts.ready.then(fitMoney);
+      if(globalThis.Tweak){const tweak=new Tweak({container:phone,onChange:()=>{render();persist();}});tweak.addSelect(state,'width',{label:'Largura móvel',options:['320 px','360 px','390 px']});}
+    })();
+  </script>
+</div>

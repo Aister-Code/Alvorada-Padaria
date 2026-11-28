@@ -1,0 +1,164 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<div id="consulta-debitos-extratos-assinatura">
+  <div class="dc-caption">Proposta · valores ilustrativos · posição em 03/11/2026</div>
+  <div class="viz-carousel viz-dotted-background" aria-label="Consulta de débitos e impressão para assinatura" data-previous-label="Anterior" data-next-label="Próxima">
+    <section class="dc-stage" data-variant="Contas do cliente" aria-label="Lista de débitos, vencimentos e atendente"><div class="dc-app" data-start="accounts" aria-label="Consulta de débitos do cliente"></div></section>
+    <section class="dc-stage" data-variant="Itens e vendedor" aria-label="Detalhes da conta e responsável pela venda" hidden><div class="dc-app" data-start="detail" aria-label="Detalhes da conta"></div></section>
+    <section class="dc-stage" data-variant="Pedido de origem" aria-label="Ficha original e histórico da venda" hidden><div class="dc-app" data-start="order" aria-label="Pedido de origem"></div></section>
+    <section class="dc-stage" data-variant="Opções de impressão" aria-label="Selecionar contas e modelo do extrato" hidden><div class="dc-app" data-start="options" aria-label="Opções de impressão"></div></section>
+    <section class="dc-stage" data-variant="Extrato resumido" aria-label="Extrato resumido em papel térmico com espaço para assinatura" hidden><div class="dc-app" data-start="summary" aria-label="Extrato resumido"></div></section>
+    <section class="dc-stage" data-variant="Extrato detalhado" aria-label="Extrato com itens, atendente, vencimentos e assinatura" hidden><div class="dc-app" data-start="detailed" aria-label="Extrato detalhado"></div></section>
+  </div>
+</div>
+<style>
+#consulta-debitos-extratos-assinatura{width:100%}
+#consulta-debitos-extratos-assinatura .dc-caption{font:12px Poppins,"Segoe UI",sans-serif;text-align:center;color:light-dark(#59604e,#cbd1bf);margin:0 0 10px}
+#consulta-debitos-extratos-assinatura .dc-stage{min-height:1330px;padding:12px 0 30px}
+#consulta-debitos-extratos-assinatura .dc-app{--dc-bg:light-dark(#f5f7ef,#1b2019);--dc-paper:light-dark(#fffef9,#2b3027);--dc-ident:light-dark(#eef1e4,#343e2b);--dc-ink:light-dark(#25281f,#f3f2e8);--dc-muted:light-dark(#59604e,#cbd1bf);--dc-line:light-dark(#c5c7b8,#78816e);--dc-olive:light-dark(#505736,#34402b);--dc-nav:light-dark(#f4c5a7,#f6d4bd);--dc-action:light-dark(#fa4b24,#ff9d76);--dc-action-ink:light-dark(#fff,#30231c);--dc-blue:light-dark(#235f78,#a4d9ed);--dc-blue-bg:light-dark(#eef8fa,#263e45);--dc-green:light-dark(#12694a,#a7e5be);--dc-green-bg:light-dark(#eaf7eb,#2a4531);--dc-red:light-dark(#a33323,#ffb19d);--dc-red-bg:light-dark(#fff0e8,#4b2f24);--dc-secondary:light-dark(#e8edda,#404d33);--dc-purple:light-dark(#7036b2,#d3b4fc);--dc-text:14px;width:100%;max-width:390px;margin:0 auto;background:var(--dc-bg);color:var(--dc-ink);font:var(--dc-text)/1.45 Poppins,"Segoe UI",sans-serif;isolation:isolate;border-radius:16px;overflow:clip;box-shadow:0 3px 18px color-mix(in srgb,var(--dc-ink) 10%,transparent)}
+#consulta-debitos-extratos-assinatura .dc-app *{box-sizing:border-box}
+#consulta-debitos-extratos-assinatura .dc-app :where(p,h2,h3){margin:0}
+#consulta-debitos-extratos-assinatura .dc-app h2{font-size:20px;font-weight:800;line-height:1.25}
+#consulta-debitos-extratos-assinatura .dc-app h3{font-size:15px;font-weight:750;line-height:1.35}
+#consulta-debitos-extratos-assinatura .dc-app :where(button,input){font:inherit;color:inherit}
+#consulta-debitos-extratos-assinatura .dc-app button{border:0;background:transparent}
+#consulta-debitos-extratos-assinatura .dc-app :where(button,input):focus-visible{outline:2px solid var(--dc-action);outline-offset:3px}
+#consulta-debitos-extratos-assinatura .dc-app button:disabled{opacity:.45}
+#consulta-debitos-extratos-assinatura .dc-app .dc-icon{width:44px;height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--dc-secondary)}
+#consulta-debitos-extratos-assinatura .dc-app .dc-plain{background:transparent}
+#consulta-debitos-extratos-assinatura .dc-app .dc-icon svg{width:21px;height:21px;stroke-width:2.3}
+#consulta-debitos-extratos-assinatura .dc-app .dc-small-icon{width:17px;height:17px;flex-shrink:0;stroke-width:2}
+#consulta-debitos-extratos-assinatura .dc-head{display:flex;align-items:center;gap:10px;padding:16px 14px;background:var(--dc-ident);border-bottom:1px solid var(--dc-line)}
+#consulta-debitos-extratos-assinatura .dc-head>div{min-width:0;flex:1}
+#consulta-debitos-extratos-assinatura .dc-head p{padding-top:4px;color:var(--dc-muted);font-size:13px}
+#consulta-debitos-extratos-assinatura .dc-body{padding:18px 16px 20px}
+#consulta-debitos-extratos-assinatura .dc-money{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}
+#consulta-debitos-extratos-assinatura .dc-muted{color:var(--dc-muted)}
+#consulta-debitos-extratos-assinatura .dc-meta{font-size:12px;color:var(--dc-muted)}
+#consulta-debitos-extratos-assinatura .dc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
+#consulta-debitos-extratos-assinatura .dc-row+.dc-row{margin-top:7px}
+#consulta-debitos-extratos-assinatura .dc-row>span:first-child{min-width:0}
+#consulta-debitos-extratos-assinatura .dc-finance{padding:13px 14px;border-radius:12px;background:var(--dc-blue-bg);margin-bottom:18px}
+#consulta-debitos-extratos-assinatura .dc-finance .dc-big{font-size:25px;font-weight:800}
+#consulta-debitos-extratos-assinatura .dc-finance .dc-received{color:var(--dc-green)}
+#consulta-debitos-extratos-assinatura .dc-finance .dc-overdue{border-top:1px solid var(--dc-line);padding-top:10px;margin-top:10px;color:var(--dc-red);font-weight:700}
+#consulta-debitos-extratos-assinatura .dc-account{background:var(--dc-paper);border:2px solid color-mix(in srgb,var(--dc-action) 54%,var(--dc-line));border-radius:14px;padding:13px 14px;margin-top:12px}
+#consulta-debitos-extratos-assinatura .dc-account h3{font-size:16px}
+#consulta-debitos-extratos-assinatura .dc-account .dc-dates{display:flex;align-items:center;gap:6px;margin-top:7px}
+#consulta-debitos-extratos-assinatura .dc-late{color:var(--dc-red);font-weight:650}
+#consulta-debitos-extratos-assinatura .dc-vendor{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:7px}
+#consulta-debitos-extratos-assinatura .dc-vendor b{font-weight:700;color:var(--dc-purple)}
+#consulta-debitos-extratos-assinatura .dc-separator{width:1px;height:1em;display:inline-block;background:var(--dc-line);flex-shrink:0}
+#consulta-debitos-extratos-assinatura .dc-account .dc-account-bottom{margin-top:12px;padding-top:11px;border-top:1px solid var(--dc-line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#consulta-debitos-extratos-assinatura .dc-account-bottom .dc-money{display:block;font-size:22px;line-height:1.25}
+#consulta-debitos-extratos-assinatura .dc-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--dc-blue);font-weight:650;min-height:44px;text-align:left;padding:4px 0}
+#consulta-debitos-extratos-assinatura .dc-link svg{width:18px;height:18px;stroke-width:2.3}
+#consulta-debitos-extratos-assinatura .dc-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid color-mix(in srgb,var(--dc-blue) 25%,var(--dc-blue-bg));border-radius:7px;color:var(--dc-blue);background:var(--dc-blue-bg);font-size:12px;font-weight:650}
+#consulta-debitos-extratos-assinatura .dc-badge svg{width:14px;height:14px}
+#consulta-debitos-extratos-assinatura .dc-app .dc-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 14px;border-radius:11px;background:var(--dc-action);color:var(--dc-action-ink);font-weight:750;margin-top:18px}
+#consulta-debitos-extratos-assinatura .dc-primary svg{width:20px;height:20px;flex-shrink:0}
+#consulta-debitos-extratos-assinatura .dc-app .dc-secondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--dc-line);border-radius:10px;background:var(--dc-paper);font-weight:650;margin-top:12px}
+#consulta-debitos-extratos-assinatura .dc-secondary svg{width:18px;height:18px;flex-shrink:0}
+#consulta-debitos-extratos-assinatura .dc-section{margin-top:18px;border-top:1px solid var(--dc-line);padding-top:16px}
+#consulta-debitos-extratos-assinatura .dc-identity{margin-bottom:16px}
+#consulta-debitos-extratos-assinatura .dc-identity strong{display:block;font-size:20px;font-weight:800}
+#consulta-debitos-extratos-assinatura .dc-identity .dc-meta{margin-top:5px}
+#consulta-debitos-extratos-assinatura .dc-item{padding:15px 0;border-bottom:1px solid var(--dc-line)}
+#consulta-debitos-extratos-assinatura .dc-item-title{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+#consulta-debitos-extratos-assinatura .dc-qty{font-size:17px;font-weight:800;white-space:nowrap;color:var(--dc-action);padding:3px 5px;border-radius:6px;background:color-mix(in srgb,var(--dc-action) 10%,var(--dc-paper))}
+#consulta-debitos-extratos-assinatura .dc-item-title strong{font-size:16px;font-weight:750}
+#consulta-debitos-extratos-assinatura .dc-item-title p{margin-top:3px;color:var(--dc-muted)}
+#consulta-debitos-extratos-assinatura .dc-item .dc-item-price{display:flex;justify-content:flex-end;margin-top:8px}
+#consulta-debitos-extratos-assinatura .dc-options{padding-left:0;margin-top:10px}
+#consulta-debitos-extratos-assinatura .dc-option-line{margin-top:4px}
+#consulta-debitos-extratos-assinatura .dc-option-line b{font-weight:700;color:light-dark(#86511c,#edc296)}
+#consulta-debitos-extratos-assinatura .dc-half{margin-top:11px;font-weight:700}
+#consulta-debitos-extratos-assinatura .dc-half span{white-space:nowrap}
+#consulta-debitos-extratos-assinatura .dc-receipt-line{margin-top:12px;padding:12px;border-radius:10px;background:var(--dc-green-bg)}
+#consulta-debitos-extratos-assinatura .dc-receipt-line strong{color:var(--dc-green)}
+#consulta-debitos-extratos-assinatura .dc-receipt-line .dc-meta{padding-top:5px}
+#consulta-debitos-extratos-assinatura .dc-facts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin:0}
+#consulta-debitos-extratos-assinatura .dc-facts dt{color:var(--dc-muted)}
+#consulta-debitos-extratos-assinatura .dc-facts dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+#consulta-debitos-extratos-assinatura .dc-selector{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;background:var(--dc-paper);border:1px solid var(--dc-line);min-height:50px;margin-top:10px}
+#consulta-debitos-extratos-assinatura .dc-selector input{appearance:auto;accent-color:var(--dc-action);width:21px;height:21px;flex-shrink:0;margin:0}
+#consulta-debitos-extratos-assinatura .dc-selector>span{flex:1;min-width:0}
+#consulta-debitos-extratos-assinatura .dc-selector small{display:block;color:var(--dc-muted);font-size:12px;margin-top:3px}
+#consulta-debitos-extratos-assinatura .dc-choice{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;width:100%;min-height:62px;border-radius:11px!important;border:1px solid var(--dc-line)!important;background:var(--dc-paper)!important;margin-top:10px}
+#consulta-debitos-extratos-assinatura .dc-choice[aria-pressed="true"]{border-color:var(--dc-action)!important;background:color-mix(in srgb,var(--dc-action) 6%,var(--dc-paper))!important}
+#consulta-debitos-extratos-assinatura .dc-square{width:21px;height:21px;border:1.5px solid var(--dc-action);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+#consulta-debitos-extratos-assinatura .dc-choice[aria-pressed="true"] .dc-square{background:var(--dc-action);color:var(--dc-action-ink)}
+#consulta-debitos-extratos-assinatura .dc-square svg{width:16px;height:16px;stroke-width:3}
+#consulta-debitos-extratos-assinatura .dc-choice strong{display:block;font-weight:700}
+#consulta-debitos-extratos-assinatura .dc-choice small{display:block;font-size:12px;color:var(--dc-muted);margin-top:3px}
+#consulta-debitos-extratos-assinatura .dc-print-total{margin-top:18px;border-top:1px solid var(--dc-line);padding-top:15px}
+#consulta-debitos-extratos-assinatura .dc-print-total .dc-money{font-size:24px}
+#consulta-debitos-extratos-assinatura .dc-paper-wrap{padding:18px 12px;background:var(--dc-ident)}
+#consulta-debitos-extratos-assinatura .dc-thermal{color-scheme:only light;width:100%;max-width:303px;margin:0 auto;padding:16px 15px 24px;background:#fff;color:#111;box-shadow:0 2px 8px #0002;font:13px/1.45 "Courier New",monospace;overflow-wrap:anywhere}
+#consulta-debitos-extratos-assinatura .dc-thermal h3{font:700 17px/1.3 "Courier New",monospace;text-align:center}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-center{text-align:center}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-small{font-size:12px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-head{margin:12px 0}
+#consulta-debitos-extratos-assinatura .dc-thermal hr{border:0;border-top:1px dashed #333;margin:13px 0}
+#consulta-debitos-extratos-assinatura .dc-thermal strong{font-weight:700}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-row>span:last-child{white-space:nowrap}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-row+.dc-paper-row{margin-top:3px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-balance{margin-top:6px;font-weight:700}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-grand{font-size:23px;font-weight:700;text-align:right;margin-top:3px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-item{margin:10px 0}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-item strong{font-size:14px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-paper-item p{margin-top:4px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-sign{margin-top:34px;border-top:1px solid #111;padding-top:6px;text-align:center}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-sign-name{margin-top:18px}
+#consulta-debitos-extratos-assinatura .dc-thermal .dc-sign-date{margin-top:18px}
+#consulta-debitos-extratos-assinatura .dc-history{margin-top:0}
+#consulta-debitos-extratos-assinatura .dc-history summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;min-height:48px;font-weight:650}
+#consulta-debitos-extratos-assinatura .dc-history summary::-webkit-details-marker{display:none}
+#consulta-debitos-extratos-assinatura .dc-history[open] summary svg{transform:rotate(180deg)}
+#consulta-debitos-extratos-assinatura .dc-history-entry{margin-top:12px;border-left:2px solid var(--dc-line);padding-left:11px}
+#consulta-debitos-extratos-assinatura .dc-history-entry strong{display:block}
+#consulta-debitos-extratos-assinatura .dc-notice{background:var(--dc-blue-bg);color:var(--dc-blue);padding:12px 14px;margin:12px 0;border-radius:10px;font-size:13px;font-weight:650}
+#consulta-debitos-extratos-assinatura .dc-footer-note{font-size:12px;color:var(--dc-muted);margin-top:11px}
+#consulta-debitos-extratos-assinatura .dc-app .dc-error{font-size:13px;color:var(--dc-red);margin-top:10px}
+@media(max-width:360px){#consulta-debitos-extratos-assinatura .dc-body{padding:16px 12px}#consulta-debitos-extratos-assinatura .dc-head{padding:14px 10px}#consulta-debitos-extratos-assinatura .dc-account{padding:12px}#consulta-debitos-extratos-assinatura .dc-stage{min-height:1400px}#consulta-debitos-extratos-assinatura .dc-thermal{font-size:12px}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('consulta-debitos-extratos-assinatura');
+  if (!root) return;
+  const money = cents => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
+  const accounts = [
+    {id:'000022',sold:'15/10/2026',time:'18:20',due:'30/10/2026',late:true,days:4,total:12000,paid:5000,vendor:'Ruth',vendorId:'001',module:'Balcão',items:[{qty:2,name:'Pizza G — Tradicional / Moda Alvorada',unit:6000,total:12000,details:true}]},
+    {id:'000023',sold:'18/10/2026',time:'19:10',due:'02/11/2026',late:true,days:1,total:6000,paid:0,vendor:'Atendente 01',vendorId:'012',module:'Mesas',items:[{qty:1,name:'Pizza G — Tradicional',unit:6000,total:6000}]},
+    {id:'000024',sold:'01/11/2026',time:'16:05',due:'16/11/2026',late:false,days:0,total:4500,paid:0,vendor:'Atendente 02',vendorId:'013',module:'Balcão',items:[{qty:5,name:'Misto Quente',unit:900,total:4500}]}
+  ];
+  const knownScreens = ['accounts','detail','order','options','summary','detailed'];
+  const stored = window.openai?.widgetState?.privateContent;
+  const selected = Array.isArray(stored?.selected) ? stored.selected.filter(id=>accounts.some(a=>a.id===id)) : accounts.map(a=>a.id);
+  const settings = {large:false};
+  const views = [...root.querySelectorAll('[data-start]')].map((app,index)=>({app,index,screen:knownScreens.includes(stored?.views?.[index]?.screen)?stored.views[index].screen:app.dataset.start,account:accounts.some(a=>a.id===stored?.views?.[index]?.account)?stored.views[index].account:accounts[0].id,format:stored?.views?.[index]?.format==='detailed'||(!stored?.views?.[index]&&app.dataset.start==='detailed')?'detailed':'summary',notice:''}));
+  function chosen(){return accounts.filter(a=>selected.includes(a.id));}
+  function totals(rows){return rows.reduce((s,a)=>({total:s.total+a.total,paid:s.paid+a.paid,balance:s.balance+a.total-a.paid,late:s.late+(a.late?a.total-a.paid:0)}),{total:0,paid:0,balance:0,late:0});}
+  const icon = (name,cls='dc-small-icon')=>`<i data-lucide="${name}" class="${cls}" aria-hidden="true"></i>`;
+  function button(v,action,text,cls='dc-primary',extra=''){const label=text.replace(/<[^>]*>/g,'').replace(/[^a-z0-9]/gi,'').slice(0,24);return `<button type="button" id="dc-${v.index}-${action}-${label}" class="${cls} cursor-interaction" data-action="${action}" ${extra}>${text}</button>`;}
+  function header(v,title,subtitle,back='accounts'){return `<header class="dc-head">${button(v,back,icon('chevron-left'),'dc-icon','aria-label="Voltar"')}<div><h2>${title}</h2><p>${subtitle}</p></div></header>`;}
+  function vendor(a){return `<div class="dc-vendor">${icon('user-round')}<span>${a.vendorId}</span><span class="dc-separator" aria-hidden="true"></span><b>${a.vendor}</b></div>`;}
+  function finance(rows,full=true){const t=totals(rows);return `<section class="dc-finance" aria-label="Posição financeira">${full?`<div class="dc-row"><span>Total das vendas</span><span class="dc-money">${money(t.total)}</span></div><div class="dc-row dc-received"><span>Recebido</span><span class="dc-money">${money(t.paid)}</span></div>`:''}<div class="dc-row"><strong>Em aberto</strong><strong class="dc-money dc-big">${money(t.balance)}</strong></div>${t.late?`<div class="dc-row dc-overdue"><span>Vencido</span><span class="dc-money">${money(t.late)}</span></div>`:''}</section>`;}
+  function item(a){return a.items.map(i=>`<section class="dc-item"><div class="dc-item-title"><span class="dc-qty">${String(i.qty).padStart(2,'0')} un.</span><div><strong>${i.name}</strong><p>${money(i.unit)} por unidade</p></div></div>${i.details?`<div class="dc-options"><div class="dc-half"><span>1ª metade</span> · Tradicional</div><p class="dc-option-line"><b>Retiradas:</b> Sem cebola, Sem orégano</p><div class="dc-half"><span>2ª metade</span> · Moda Alvorada</div><p class="dc-option-line"><b>Retiradas:</b> Sem cebola</p><p class="dc-option-line"><b>Observação:</b> Bem assada</p></div>`:''}<div class="dc-item-price"><strong class="dc-money">${money(i.total)}</strong></div></section>`).join('');}
+  function list(v){return header(v,'Contas do cliente','Aister · cadastro 000012')+`<main class="dc-body">${finance(accounts)}<h3>3 contas em aberto</h3>${accounts.map(a=>`<article class="dc-account"><div class="dc-row"><h3>Pedido ${a.id}</h3><span class="dc-meta">${a.module}</span></div><p class="dc-meta">Venda em ${a.sold}</p><div class="dc-dates ${a.late?'dc-late':''}">${icon('calendar-days')}<span>${a.late?'Vencida em':'Vence em'} ${a.due}</span></div>${vendor(a)}<div class="dc-account-bottom"><div><span class="dc-meta">Saldo a pagar</span><strong class="dc-money">${money(a.total-a.paid)}</strong>${a.paid?`<span class="dc-badge">${icon('check')}Parcial ${money(a.paid)}</span>`:''}</div><button type="button" class="dc-link cursor-interaction" data-action="detail" data-account="${a.id}">Ver itens ${icon('chevron-right')}</button></div></article>`).join('')}${button(v,'options',icon('printer')+'Imprimir extrato')}<p class="dc-footer-note">Posição em 03/11/2026</p></main>`;}
+  function detail(v,a){return header(v,'Conta '+a.id,'Aister')+`<main class="dc-body"><dl class="dc-facts"><dt>Venda</dt><dd>${a.sold} · ${a.time}</dd><dt>Vencimento</dt><dd class="${a.late?'dc-late':''}">${a.due}</dd><dt>Modalidade</dt><dd>${a.module}</dd></dl><section class="dc-section"><h3>Atendente da venda</h3>${vendor(a)}</section><section class="dc-section"><h3>Itens da conta</h3>${item(a)}</section>${a.paid?`<section class="dc-receipt-line"><strong>✓ Parcial recebido · ${money(a.paid)}</strong><p>Dinheiro · 30/10/2026, 16:58</p><p class="dc-meta">Recebido por 008 | Caixa 01</p></section>`:''}<section class="dc-section">${finance([a])}</section>${button(v,'order',icon('clipboard-list')+'Abrir pedido de origem','dc-secondary')}${button(v,'print-account',icon('printer')+'Imprimir esta conta')}<p class="dc-footer-note">Vendedor e recebimento identificados separadamente.</p></main>`;}
+  function history(a){return `<details class="dc-history" open><summary>Histórico ${icon('chevron-down')}</summary>${a.paid?`<div class="dc-history-entry"><strong>Parcial recebido · ${money(a.paid)}</strong><p class="dc-meta">30/10/2026 · 16:58 · 008 | Caixa 01</p><p>Dinheiro · saldo ${money(a.total-a.paid)}</p></div>`:''}<div class="dc-history-entry"><strong>Consumo encerrado · venda a prazo</strong><p class="dc-meta">${a.sold} · ${a.time} · ${a.vendorId} | ${a.vendor}</p><p>Prazo de 15 dias · sem juros</p></div><div class="dc-history-entry"><strong>Pedido registrado</strong><p class="dc-meta">${a.sold} · ${a.vendorId} | ${a.vendor}</p></div></details>`;}
+  function order(v,a){return header(v,a.module,'Concluídos','detail')+`<main class="dc-body"><article class="dc-account"><div class="dc-row"><div class="dc-identity"><strong>Aister</strong><p class="dc-meta">Pedido ${a.id} | ${a.sold} · ${a.time}</p>${vendor(a)}</div>${button(v,'order-menu',icon('ellipsis-vertical'),'dc-icon dc-plain','aria-label="Ações do pedido"')}</div><section class="dc-section"><h3>${icon('clipboard-list')} Itens</h3>${item(a)}</section><section class="dc-section">${finance([a])}</section><section class="dc-section">${history(a)}</section>${button(v,'detail','Voltar à conta','dc-secondary')}</article></main>`;}
+  function options(v){const rows=chosen(),t=totals(rows);return header(v,'Imprimir extrato','Aister')+`<main class="dc-body"><h3>Modelo do extrato</h3>${['summary','detailed'].map(format=>`<button type="button" id="dc-${v.index}-format-${format}" data-action="format" data-format="${format}" aria-pressed="${v.format===format}" class="dc-choice cursor-interaction"><span class="dc-square">${v.format===format?icon('check'):''}</span><span><strong>${format==='summary'?'Resumido':'Detalhado'}</strong><small>${format==='summary'?'Contas, vencimentos, parciais e saldos':'Inclui itens, quantidades e atendente'}</small></span></button>`).join('')}<section class="dc-section"><h3>Contas a imprimir</h3><label class="dc-selector cursor-interaction"><input id="dc-${v.index}-all" type="checkbox" data-select="all" ${selected.length===accounts.length?'checked':''}><span>Todas as contas em aberto</span></label>${accounts.map(a=>`<label class="dc-selector cursor-interaction"><input id="dc-${v.index}-select-${a.id}" type="checkbox" data-select="${a.id}" ${selected.includes(a.id)?'checked':''}><span><strong>Pedido ${a.id}</strong><small>${a.late?'Vencida em':'Vence em'} ${a.due}</small></span><strong class="dc-money">${money(a.total-a.paid)}</strong></label>`).join('')}</section><section class="dc-print-total" aria-live="polite"><div class="dc-row"><span>${rows.length} ${rows.length===1?'conta selecionada':'contas selecionadas'}</span><strong class="dc-money">${money(t.balance)}</strong></div></section><section class="dc-section"><div class="dc-row"><span>${icon('printer')} Impressora do Caixa</span><strong>Elgin i9</strong></div><p class="dc-footer-note">Papel 80 mm · com espaço para assinatura</p></section>${button(v,'preview','Gerar prévia','dc-primary',rows.length?'':'disabled')}${!rows.length?'<p class="dc-error" role="alert">Selecione ao menos uma conta.</p>':''}</main>`;}
+  function paper(rows,detailed){const t=totals(rows);return `<article class="dc-thermal" aria-label="Extrato para assinatura em papel de 80 milímetros"><h3>ALVORADA</h3><p class="dc-paper-center dc-paper-small">PADARIA · LANCHONETE · PIZZARIA</p><hr><h3>EXTRATO DE DÉBITOS</h3><p class="dc-paper-center">${detailed?'DETALHADO':'RESUMIDO'}</p><div class="dc-paper-head"><strong>Cliente: Aister</strong><p>Cadastro: 000012</p><p>Posição: 03/11/2026</p></div>${rows.map(a=>`<section><hr><strong>PEDIDO ${a.id} · ${a.module.toUpperCase()}</strong><p>Venda: ${a.sold} ${a.time}</p><p>Vencimento: ${a.due}</p><p><strong>${a.late?'VENCIDO · '+a.days+(a.days===1?' DIA':' DIAS'):'A VENCER'}</strong></p>${detailed?`<p>Atendente: ${a.vendorId} | ${a.vendor}</p>${a.items.map(i=>`<div class="dc-paper-item"><strong>${String(i.qty).padStart(2,'0')} un. ${i.name}</strong><div class="dc-paper-row"><span>${money(i.unit)} / un.</span><span>${money(i.total)}</span></div>${i.details?'<p><strong>1ª metade · Tradicional</strong></p><p><strong>Retiradas:</strong> Sem cebola, Sem orégano</p><p><strong>2ª metade · Moda Alvorada</strong></p><p><strong>Retiradas:</strong> Sem cebola</p><p><strong>Observação:</strong> Bem assada</p>':''}</div>`).join('')}`:''}<div class="dc-paper-row"><span>Total da venda</span><span>${money(a.total)}</span></div>${a.paid ? `<div class="dc-paper-row"><span>Recebido parcial</span><span>${money(a.paid)}</span></div>` : ""}${detailed&&a.paid?`<p class="dc-paper-small">Dinheiro · 30/10/2026 16:58<br>Recebido: 008 | Caixa 01</p>`:''}<div class="dc-paper-row dc-paper-balance"><span>SALDO DA CONTA</span><span>${money(a.total-a.paid)}</span></div></section>`).join('')}<hr><div class="dc-paper-row"><span>Total das vendas</span><span>${money(t.total)}</span></div><div class="dc-paper-row"><span>Total recebido</span><span>${money(t.paid)}</span></div><div class="dc-paper-row"><strong>Total vencido</strong><strong>${money(t.late)}</strong></div><hr><strong>SALDO DESTE EXTRATO</strong><div class="dc-paper-grand">${money(t.balance)}</div><p class="dc-paper-small">${rows.length} ${rows.length===1?'conta relacionada':'contas relacionadas'}</p><hr><p class="dc-paper-small">CONFERÊNCIA DE DÉBITOS</p><p class="dc-sign-name">Nome: ____________________</p><div class="dc-sign">Assinatura do cliente</div><p class="dc-sign-date">Data: _____/_____/_________</p><hr><p class="dc-paper-small">Emitido por 008 | Caixa 01<br>03/11/2026 · 10:30</p><p class="dc-paper-small dc-paper-center">EXEMPLO · DOCUMENTO NÃO FISCAL<br>Não é recibo de pagamento.</p></article>`;}
+  function printView(v){const detailed=v.screen==='detailed';return header(v,'Prévia do extrato',detailed?'Detalhado · Elgin i9 · 80 mm':'Resumido · Elgin i9 · 80 mm','options')+`<div class="dc-paper-wrap">${paper(chosen(),detailed)}</div><div class="dc-body">${v.notice?`<div class="dc-notice" role="status">${v.notice}</div>`:''}${button(v,'send',icon('printer')+'Enviar para impressora do Caixa','dc-primary',selected.length?'':'disabled')}${button(v,'options','Voltar às opções','dc-secondary')}</div>`;}
+  function paint(v){const a=accounts.find(a=>a.id===v.account)||accounts[0];v.app.style.setProperty('--dc-text',settings.large?'16px':'14px');v.app.innerHTML=v.screen==='accounts'?list(v):v.screen==='detail'?detail(v,a):v.screen==='order'?order(v,a):v.screen==='options'?options(v):printView(v);if(v.notice&&!['summary','detailed'].includes(v.screen)){const target=v.app.querySelector('main');if(target)target.insertAdjacentHTML('afterbegin',`<p class="dc-notice" role="status">${v.notice}</p>`);}}
+  function paintAll(){const focused=document.activeElement?.id;views.forEach(paint);if(globalThis.lucide)lucide.createIcons();if(focused&&root.querySelector('#'+CSS.escape(focused)))root.querySelector('#'+CSS.escape(focused)).focus({preventScroll:true});}
+  function persist(v){const snapshot={selected:[...selected],views:views.map(v=>({screen:v.screen,account:v.account,format:v.format}))};const result=window.openai?.setWidgetState?.({modelContent:{proposta:'Consulta de débitos e extratos para assinatura',tela:v?.screen??'accounts',contasSelecionadas:[...selected],formato:v?.format??'summary'},privateContent:snapshot});result?.catch(()=>{});}
+  root.addEventListener('click',event=>{const target=event.target.closest('button[data-action]');if(!target||target.disabled)return;const app=target.closest('[data-start]'),v=views.find(v=>v.app===app);if(!v)return;const action=target.dataset.action;v.notice='';if(action==='format'){v.format=target.dataset.format==='detailed'?'detailed':'summary';}else if(action==='preview'){v.screen=v.format;}else if(action==='print-account'){selected.splice(0,selected.length,v.account);v.screen='options';}else if(action==='send'){v.notice='Simulação de envio · impressora Elgin i9 do Caixa';}else if(action==='order-menu'){v.notice='Consulta da venda original · ações conforme permissão do operador';}else if(knownScreens.includes(action)){v.screen=action;if(target.dataset.account)v.account=target.dataset.account;}paintAll();persist(v);if(['detail','order','options','preview'].includes(action))v.app.scrollIntoView({block:'start',behavior:'auto'});});
+  root.addEventListener('change',event=>{const input=event.target.closest('input[data-select]');if(!input)return;const v=views.find(v=>v.app.contains(input));const key=input.dataset.select;if(key==='all'){selected.splice(0,selected.length,...(input.checked?accounts.map(a=>a.id):[]));}else if(accounts.some(a=>a.id===key)){const index=selected.indexOf(key);if(input.checked&&index<0)selected.push(key);else if(!input.checked&&index>=0)selected.splice(index,1);}paintAll();persist(v);});
+  window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.privateContent;if(!value)return;if(Array.isArray(value.selected))selected.splice(0,selected.length,...value.selected.filter(id=>accounts.some(a=>a.id===id)));value.views?.forEach((entry,index)=>{const v=views[index];if(!v||!entry)return;if(knownScreens.includes(entry.screen))v.screen=entry.screen;if(accounts.some(a=>a.id===entry.account))v.account=entry.account;if(['summary','detailed'].includes(entry.format))v.format=entry.format;});paintAll();});
+  paintAll();
+  if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:paintAll});tweak.addToggle(settings,'large',{label:'Texto ampliado'});}
+})();
+</script>

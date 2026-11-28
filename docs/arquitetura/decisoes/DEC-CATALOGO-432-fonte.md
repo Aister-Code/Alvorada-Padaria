@@ -1,0 +1,28 @@
+# DEC-CATALOGO-432 — Navegação geral e avisos sem duplicidade
+
+## Fonte humana e visual aprovada
+
+Conversa desta tarefa, 22/10/2026. Aprovação literal: “a agenda mostra o numero de compromissos ainda em aberto, caso haja novos deve piscar e ter numero diferente, pois assim saberemos que tem novas informacoes, isso pra todos os elefgiveis, apenas deixe os numeros pra agenda e pedidos, os demais apenas atraves de filtro dentro de cada modulo em local especifico (tipo menu tres pontinhos). compreendido? implemente conforme seu visualize, mas com esses ajustes de agora, correto?”
+
+Referência visual local verificável, apresentada imediatamente antes da aprovação: `C:/Users/aiste/.codex/visualizations/2026/10/20/01a15ab8-9292-7803-a72a-c733a36870b4/principal-atendimento-visivel.html`. Usar cabeçalho, hierarquia da página, paleta, Lista/Grade, avisos e módulos dessa proposta, corrigindo os contadores ilustrativos conforme esta decisão. Os dados da maquete não são dados operacionais.
+
+Na explicação antecedente, o usuário aprovou substituir o indicador de correções em Pedidos pelo total do módulo e eliminar repetições. Navegação proposta: Pedidos, PDV, Caixa, Agenda, Estoque, Clientes e Gestão; Usuários e configuração administrativa do Cardápio em Gestão; Produção e Separação no caminho dos pedidos. Cabeçalho apenas marca/perfil com chevron, Cardápio público e menu. Preservar permissões e atalhos das tarefas nos setores.
+
+Resposta humana à pergunta sobre fonte de funcionamento, nesta mesma tarefa: “Omitir o aviso até existir um estado real de funcionamento (recomendado)”. Não exibir Atendimento aberto, pausado ou fechado fictício, nem criar novo controle para esse estado.
+
+## Regras delimitadas
+
+1. Reutilizar marca, componentes, menus, diálogos, consultas privadas, CTAs e validações canônicos. Dia/noite e escala de leitura preservados. Manter 44 px de toque, logo de 44 px, título de 22 px, entrada em Lista recolhida e contornos de Grade aprovados.
+2. Cabeçalho: retirar Agenda, sino e troca de funções isolados; preferências pessoais e saída ficam no chevron do perfil; menu conserva ajuda, saúde e acesso ao histórico/central existente. Cardápio público conserva autorização de compartilhamento. Não criar telas fictícias para funcionalidades ainda não existentes.
+3. Rodapé: somente os sete módulos gerais, sujeitos às permissões existentes. Usar trilho horizontal quando necessário para acomodar alvos de toque e fonte ampliada; retirar menu secundário do rodapé. Gestão deve abrir área própria reutilizando os acessos administrativos existentes, e não retornar a Pedidos. Preservar acesso agregado às filas de Produção e Separação dentro de Pedidos.
+4. Somente Pedidos e Agenda recebem números no rodapé. Pedidos conta pedidos distintos do contexto autorizado, incluindo os canais elegíveis, e nunca itens, mensagens ou correções. Agenda conta compromissos ainda em aberto no escopo/período configurado da agenda; concluídos e cancelados não entram. Dados desconhecidos não viram zero e resultados limitados não se anunciam como totais exatos. Outros módulos conservam suas consultas/filtros internos sem contador global no rodapé.
+5. Total e novidades são informações distintas. Usar total neutro e quantidade de registros novos/alterados em destaque com pulso, somente nos dois módulos elegíveis, sem piscar a tela inteira. Respeitar redução de movimento. Alterações de um registro contam uma novidade por registro, inclusive quando o total não muda. Remoções/conclusões saem do conjunto elegível. O histórico inicial não deve produzir uma falsa chegada em massa. O reconhecimento local da novidade ao visitar/abrir o módulo não conclui tarefa, não dá ciência administrativa, não marca conversa como lida e não modifica recebimentos ou autorizações. Isolar por operador/unidade/escopo e não reconhecer revisão posterior à apresentada no clique.
+6. Avisos imediatos ficam antes dos setores: Mensagens, A corrigir e uma única apresentação de autorizações. Reutilizar conversa, correção, histórico e decisão existentes; preservar cliente/pedido/setor factual e permissões. Eliminar contador de autorização no Caixa/menu, bloco redundante de autorização e repetição do total de mensagens nos setores. Acesso de conversa por setor permanece contextual.
+7. Reposicionar o aviso canônico de autorização na tela principal, mantendo alerta global nas outras telas e dentro de modais; não duplicar consultas, vibração ou som. Abrir não decide. Reaproveitar preferências existentes de vibração/som. Suprimir aviso flutuante de chat somente quando o mesmo atendimento já tem acesso visível na área principal.
+8. Retirar a caixa de Pendências administrativas do conjunto de setores de pedidos e conservar seus acessos na Gestão/central. Correções operacionais permanecem na área principal; histórico continua acessível. Não mudar dados, papéis, PINs, schema, critérios de autorização ou fluxo do pedido.
+
+## Verificação e escopo
+
+Registrar baseline antes da tarefa e preservar as alterações anteriores. Evidência inicial em `%LOCALAPPDATA%/AlvoradaERP/qa432/before.json`; contrato anterior e baseline anterior preservados nessa pasta. Criar contrato DEC432 antes das alterações funcionais e capturar baseline compatível antes de editar o produto.
+
+Testar contagens distintas, escopos privados, agenda paginada, exclusão de encerrados, mudanças com total estável, reconhecimento por revisão, isolamento e falhas; navegação e ausência de contadores nos demais módulos; avisos sem duplicidade, permissões e foco. Verificar componentes reais em dia/noite e largura móvel, tipos/build, lint/formatação e `npm run guard:all`. Não operar pedidos reais, credenciais, câmeras ou pagamentos em QA. Sem staging, commit, push ou mudança de Git.

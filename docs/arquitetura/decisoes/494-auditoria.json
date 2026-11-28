@@ -1,0 +1,193 @@
+{
+  "task_id": "chegada-e-fragmentos-busca-494",
+  "decision_ids": [
+    "DEC-CATALOGO-494",
+    "DEC-CATALOGO-493",
+    "DEC-CATALOGO-492",
+    "DEC-CATALOGO-490"
+  ],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/pre-task.json",
+    "snapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/baseline.json",
+    "protectedCount": 2885
+  },
+  "implementation": {
+    "arrival": "Canonical OrderSummaryCard opens the matching identity, waits for visible loading/dialog/keyboard/layout to settle, minimally scrolls the actual clipping parents, and then pulses once in the shared amber and olive tones. Operator input, collapse and leaving cancel pending work.",
+    "longCard": "Whole card when it fits; otherwise existing primary action/total reveal. Read-only long cards align their heading.",
+    "sharedTones": "halfGuidance.ts; PizzaBuilder consumes its unchanged legacy pulse and RGB tokens",
+    "fragment": {
+      "minimumQueryLength": 3,
+      "minimumWordLength": 4,
+      "maximumEdits": 2,
+      "minimumSimilarity": 0.5,
+      "ranking": "Outras aproximações; whole-name candidates before fragments"
+    },
+    "numericAndLiteralGuardsPreserved": true,
+    "halfNumeralsPreserved": true,
+    "coverage": [
+      "Balcão/PDV orders",
+      "Mesas/comandas",
+      "Atendimento/Delivery/WhatsApp",
+      "Entregas",
+      "Encomendas",
+      "Históricos",
+      "Cadastro/seleção de clientes",
+      "Produção/preparo",
+      "Conferência/cestas",
+      "Caixa/Financeiro",
+      "Produtos PDV/Mesas",
+      "Cardápio/montador de pizza"
+    ],
+    "nativeArrivalCoverage": [
+      "Balcão/PDV",
+      "Mesas/comandas",
+      "Encomendas",
+      "Atendimento/Delivery",
+      "Entregadores",
+      "Recepção de pedidos do cardápio"
+    ]
+  },
+  "validation": {
+    "tests": {
+      "exitCode": 0,
+      "filesPassed": 9,
+      "testsPassed": 173,
+      "failures": 0,
+      "durationSeconds": 313.1,
+      "command": "vitest run convex/textSearch.test.ts convex/operations/orderSearch.test.ts src/pages/catalog/_components/useOrderActionReveal.test.tsx src/pages/catalog/_components/useOrderSearchArrival.test.tsx src/pages/catalog/_components/OrderSummaryCard.test.tsx src/pages/catalog/_components/PizzaBuilder.test.tsx src/pages/catalog/_components/OrderItemDetailText.test.tsx src/pages/operations/OrderSearchResults.test.tsx src/pages/operations/OrderSearchBoundary.test.tsx --maxWorkers=1"
+    },
+    "typescript": "passed: tsc -p tsconfig.app.json --noEmit",
+    "eslint": "passed: changed production/test TS/TSX files",
+    "visual": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/desk-arrival-glow.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/desk-arrival.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/desk-fragment-results.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/desk-positioned.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/desk-waster-results.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/mobile-arrival.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/mobile-night-arrival.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/mobile-night-fragment.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/mobile-waster-results.jpg"
+    ],
+    "lan": {
+      "at": "2026-10-29T20:12:48.974Z",
+      "url": "https://padaria.local:5173/?v=494",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "backend": {
+        "target": "http://127.0.0.1:3210",
+        "newOtherArgumentAccepted": true,
+        "invalidSessionRejected": true,
+        "businessMutations": 0
+      },
+      "checks": [
+        {
+          "path": "/?v=494",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "625252fbcef1f4772b7e8e5204ac9cb099bc8e053cf507ae2ce9c98bec91ee12"
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "bytes": 35710,
+          "sha256": "d7284ccfdaaa0186b60027af1c60688ab49ba6a56ca88d4eff3536adb985b20c"
+        },
+        {
+          "path": "/src/pages/catalog/_components/NameSearchResults.tsx",
+          "status": 200,
+          "bytes": 6981,
+          "sha256": "105d9bee4c19c0308204b3ca536f665f3ba92062cd5ce281386b2dd7e093e30f"
+        },
+        {
+          "path": "/src/pages/catalog/_components/useOrderSearchArrival.ts",
+          "status": 200,
+          "bytes": 5210,
+          "sha256": "dab143c2d8c0241dca5b299e7005aba0e6364c9b0104a1e6e58b410201b2d586"
+        },
+        {
+          "path": "/src/pages/catalog/_components/halfGuidance.ts",
+          "status": 200,
+          "bytes": 6443,
+          "sha256": "7084785b3397b0048f2148f37d379a43a3cdf4ed7d12546e2ee38ed982f66f6c"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "bytes": 223137,
+          "sha256": "6e01df4bc3b9ce4cdf7f9f966c7d1aa4b58287695e5119b4f2bfcb6c2753f5ff"
+        },
+        {
+          "path": "/src/pages/clientes/useClientNameSearch.ts",
+          "status": 200,
+          "bytes": 7272,
+          "sha256": "2bf6e6e6f37a2c650245addb1680034d6ed5f37b542c71a1cd201569ba2befd4"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1035147,
+          "sha256": "de5a59fa5328bbd8c80acbe6f34f7030766e7f3046116ebb1a583c0552188c56"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1023989,
+          "sha256": "7e84323f375fd8ef898f0f338ad04aedea58d9b20a6ca2eb34e0f40c884014c2"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284106,
+          "sha256": "3113abd4d548387020e5f2240238cbc1e1cde274876f2d610b59199cf3c0be71"
+        }
+      ]
+    },
+    "localSync": {
+      "target": "http://127.0.0.1:3210",
+      "local": true,
+      "exitCode": 0,
+      "protectedPreserved": [
+        ".env.local",
+        "convex/schema.ts",
+        "convex/_generated/api.d.ts",
+        "convex/_generated/dataModel.d.ts",
+        "convex/_generated/server.d.ts",
+        "convex/_generated/server.js"
+      ],
+      "codegen": false,
+      "businessCommandsExecuted": 0,
+      "backups": ["local-backup-before-final", "local-backup-after-final"]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-chegada-busca-494/guard-all.log"
+  },
+  "changeHashes": {
+    ".codex/current-task.yaml": "ef4e7b8de0620ae4f24baf9e328349a0021bd3180d24f49bbd106808b66221db",
+    ".codex/worktree-baseline.json": "91741dd4b58c6e6e6f182dab21ad019acb460e38dbe4a5f795d7ea0a67e6d0c8",
+    "docs/arquitetura/decisoes/pizza.yaml": "d2bf0c10f9f3900693e537c40ef8f59616aadfb2be6980b8de1d84797298162d",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-494-fonte.md": "b1a19dde87b857c8fc7ce2aea9b36ec778acbf3f975cbeb82de5b33fcb2785ca",
+    "convex/textSearch.ts": "7dc4c8c544101c4df375ff18a939ab17a4604320bc08f34117b7d74550f07f52",
+    "convex/textSearch.test.ts": "6d87e52d3561b09f8ff2f61fefe8fd9340c01c9a4c29747269736082b6c40061",
+    "convex/operations/orderSearch.test.ts": "b130d471b2a93b1f9bdfa70eb2dd7a3227e28515045d7f176c719747323a30ba",
+    "src/pages/catalog/_components/halfGuidance.ts": "5d4db49720a9f83207c31b9d06749b5ddc6ed79132a9d2b809570f5fb74c035f",
+    "src/pages/catalog/_components/PizzaBuilder.tsx": "bb14eed7cf7698780c6c5da9799a95479380de13c134b667d4a28b3281e6d330",
+    "src/pages/catalog/_components/useOrderActionReveal.ts": "8fc2fb1888b656b3408b943772dd9a3e4e9fbeb7808a987143caf5816987a966",
+    "src/pages/catalog/_components/useOrderActionReveal.test.tsx": "d320631df62f8b971a6e7d7f185058e4816daeb3ab16434684be8be2197cee64",
+    "src/pages/catalog/_components/useOrderSearchArrival.ts": "b4376bb7d8f6fba8d806e7d7efdb578a9079a287756a9003d1a85677beba81ee",
+    "src/pages/catalog/_components/useOrderSearchArrival.test.tsx": "f4a5a754050c1033d6dbcf86853f10abaeac39471bfc8eeddfd1ca31c690496d",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "7f8396a8ebcc6b853eb8f79cfade9884fc3174e9e746e6b4d02b768c73596a44",
+    "src/pages/catalog/_components/OrderSummaryCard.test.tsx": "52c33f5233f57750ceec022af584109a561bd8200fdfdeaf204b98fcef076599",
+    "src/pages/operations/OrderSearchContext.ts": "19118654a0c46d05b4e9f840f4a39bf99a103ab35db1d271872609ea606cd877",
+    "src/pages/encomendas/page.tsx": "01f0f4065c3bb4ba085f6a7e93ce45a76f9e0c6eebe6f492f7fa76b5a79b4f86",
+    "src/pages/operations/DispatchPanel.tsx": "eb240c382f32d590beaf9451fda01f62b1adef657b571d8fc66ba0f1452dfb9c",
+    ".codex/qa/494-preview.html": "f1e5c373066b8d9c6aca5ac33f3c014636fd023c049206c3d26045078945f001",
+    ".codex/qa/494-preview.tsx": "5a63b7c9caf1e3df271bdee3b684f210e668b7a2d649507a2caf8882994dab1b",
+    ".codex/qa/494-session.ts": "2f6f9904df417de973568dcd09ff57dcb4ff4f05bb6d37c716f0c94500cdd549"
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

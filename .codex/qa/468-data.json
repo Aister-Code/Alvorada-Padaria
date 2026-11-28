@@ -1,0 +1,406 @@
+{
+  "source": "Consultas reais em convex-test; dados locais; nenhuma operação de atendimento real",
+  "credential": "4444444444444444444444444444444444444444444444444444444444444444",
+  "lists": {
+    "balcao": {
+      "continueCursor": "_end_cursor",
+      "isDone": true,
+      "page": [
+        {
+          "abertura": "2026-10-27T14:50:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 1,
+            "itemSummary": "01 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112600000,
+            "totalCents": 900
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010623pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010623pedidos",
+            "revision": "c7611946f1dfec93f9a0956c00f93b6552ec9060828c11c77506fc42845326a5"
+          },
+          "numero": "000024",
+          "status": "aberto",
+          "total": 9,
+          "unit": "matriz"
+        },
+        {
+          "abertura": "2026-10-27T14:49:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 1,
+            "itemSummary": "01 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112540000,
+            "totalCents": 900
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010626pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010626pedidos",
+            "revision": "69b2ac21a70f1c286a6e7f75ddf351544b421bac4e4980e653581ac18a26514b"
+          },
+          "numero": "000023",
+          "status": "aberto",
+          "total": 9,
+          "unit": "matriz"
+        },
+        {
+          "abertura": "2026-10-27T14:48:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 2,
+            "itemSummary": "02 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112480000,
+            "totalCents": 1800
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010629pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010629pedidos",
+            "revision": "c7df690c103d3d54efe5b90027efe5ca8a97e4c6d95f5e8243e6150e754403ec"
+          },
+          "numero": "000022",
+          "status": "aberto",
+          "total": 18,
+          "unit": "matriz"
+        }
+      ],
+      "pageStatus": null,
+      "splitCursor": null
+    },
+    "open": {
+      "continueCursor": "_end_cursor",
+      "isDone": true,
+      "page": [
+        {
+          "abertura": "2026-10-27T14:50:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 1,
+            "itemSummary": "01 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112600000,
+            "totalCents": 900
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010623pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010623pedidos",
+            "revision": "c7611946f1dfec93f9a0956c00f93b6552ec9060828c11c77506fc42845326a5"
+          },
+          "numero": "000024",
+          "status": "aberto",
+          "total": 9,
+          "unit": "matriz"
+        },
+        {
+          "abertura": "2026-10-27T14:49:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 1,
+            "itemSummary": "01 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112540000,
+            "totalCents": 900
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010626pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010626pedidos",
+            "revision": "69b2ac21a70f1c286a6e7f75ddf351544b421bac4e4980e653581ac18a26514b"
+          },
+          "numero": "000023",
+          "status": "aberto",
+          "total": 9,
+          "unit": "matriz"
+        },
+        {
+          "abertura": "2026-10-27T14:48:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Consumidor final",
+            "itemCount": 2,
+            "itemSummary": "02 un. Misto Quente",
+            "productionForwarded": false,
+            "submittedAt": 1793112480000,
+            "totalCents": 1800
+          },
+          "cliente": "Consumidor final",
+          "draft": false,
+          "id": "0000000000000000000010629pedidos",
+          "journeyStage": "open",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010629pedidos",
+            "revision": "c7df690c103d3d54efe5b90027efe5ca8a97e4c6d95f5e8243e6150e754403ec"
+          },
+          "numero": "000022",
+          "status": "aberto",
+          "total": 18,
+          "unit": "matriz"
+        }
+      ],
+      "pageStatus": null,
+      "splitCursor": null
+    },
+    "history": {
+      "continueCursor": "_end_cursor",
+      "isDone": true,
+      "page": [
+        {
+          "abertura": "2026-10-27T14:51:00.000Z",
+          "cardSummary": {
+            "basketNumbers": [],
+            "customerName": "Aister",
+            "itemCount": 0,
+            "itemSummary": "Nenhum item",
+            "productionForwarded": false,
+            "submittedAt": 1793112660000,
+            "totalCents": 0
+          },
+          "cliente": "Aister",
+          "draft": true,
+          "id": "0000000000000000000010621pedidos",
+          "journeyStage": "draft",
+          "modalidade": "consumo_local",
+          "noticeToken": {
+            "key": "order:pdv:0000000000000000000010621pedidos",
+            "revision": "d071db5de071995ff9d663b920d5d3a9c2e8a2ac7c1515ce931b1b1435aaf2fe"
+          },
+          "numero": "000025",
+          "status": "aberto",
+          "total": 0,
+          "unit": "matriz"
+        }
+      ],
+      "pageStatus": null,
+      "splitCursor": null
+    }
+  },
+  "summary": {
+    "balcao": {
+      "aberto": 3,
+      "concluido": 0,
+      "emPreparo": 0,
+      "entregue": 0,
+      "limited": false,
+      "pronto": 0
+    },
+    "catalog": {
+      "aceito": 0,
+      "available": true,
+      "concluido": 0,
+      "emPreparo": 0,
+      "entrega": 0,
+      "limited": false,
+      "pronto": 0,
+      "recebido": 0
+    },
+    "mesas": {
+      "aberto": 0,
+      "concluido": 0,
+      "emPreparo": 0,
+      "entregue": 0,
+      "limited": false,
+      "pronto": 0
+    },
+    "presencial": {
+      "aberto": 3,
+      "concluido": 0,
+      "emPreparo": 0,
+      "entregue": 0,
+      "limited": false,
+      "pronto": 0
+    }
+  },
+  "notices": {
+    "queues": [
+      {
+        "available": true,
+        "count": 3,
+        "unread": true,
+        "value": "balcao"
+      },
+      {
+        "available": true,
+        "count": 0,
+        "unread": false,
+        "value": "mesa"
+      },
+      {
+        "available": true,
+        "count": 3,
+        "unread": true,
+        "value": "open"
+      },
+      {
+        "available": true,
+        "count": 0,
+        "unread": false,
+        "value": "preparing"
+      },
+      {
+        "available": true,
+        "count": 0,
+        "unread": false,
+        "value": "ready"
+      },
+      {
+        "available": true,
+        "count": 0,
+        "unread": false,
+        "value": "delivered"
+      },
+      {
+        "available": true,
+        "count": 0,
+        "unread": false,
+        "value": "served"
+      },
+      {
+        "available": true,
+        "count": null,
+        "unread": false,
+        "value": "completed"
+      },
+      {
+        "available": true,
+        "count": null,
+        "unread": false,
+        "value": "history"
+      }
+    ]
+  },
+  "draft": {
+    "abertura": "2026-10-27T14:51:00.000Z",
+    "cliente": "Aister",
+    "draft": true,
+    "id": "0000000000000000000010621pedidos",
+    "itens": [],
+    "modalidade": "consumo_local",
+    "numero": "000025",
+    "status": "aberto",
+    "total": 0,
+    "unit": "matriz"
+  },
+  "events": {
+    "continueCursor": "_end_cursor",
+    "isDone": true,
+    "page": [
+      {
+        "colaborador": "Equipe de teste",
+        "horario": "2026-10-27T14:51:00.000Z",
+        "id": "0000000000000010622eventosPedido",
+        "resumo": null,
+        "tela": null,
+        "tipo": "pedido_criado",
+        "valorAntes": null,
+        "valorDepois": null
+      }
+    ],
+    "pageStatus": null,
+    "splitCursor": null
+  },
+  "detailsById": {
+    "0000000000000000000010621pedidos": {
+      "abertura": "2026-10-27T14:51:00.000Z",
+      "cliente": "Aister",
+      "draft": true,
+      "id": "0000000000000000000010621pedidos",
+      "itens": [],
+      "modalidade": "consumo_local",
+      "numero": "000025",
+      "status": "aberto",
+      "total": 0,
+      "unit": "matriz"
+    },
+    "0000000000000000000010623pedidos": {
+      "abertura": "2026-10-27T14:50:00.000Z",
+      "cliente": "Consumidor final",
+      "draft": false,
+      "id": "0000000000000000000010623pedidos",
+      "itens": [
+        {
+          "id": "000000000000000010624itensPedido",
+          "nome": "Misto Quente",
+          "preco": 9,
+          "quantidade": 1,
+          "status": "aguardando",
+          "subtotal": 9
+        }
+      ],
+      "modalidade": "consumo_local",
+      "numero": "000024",
+      "status": "aberto",
+      "total": 9,
+      "unit": "matriz"
+    },
+    "0000000000000000000010626pedidos": {
+      "abertura": "2026-10-27T14:49:00.000Z",
+      "cliente": "Consumidor final",
+      "draft": false,
+      "id": "0000000000000000000010626pedidos",
+      "itens": [
+        {
+          "id": "000000000000000010627itensPedido",
+          "nome": "Misto Quente",
+          "preco": 9,
+          "quantidade": 1,
+          "status": "aguardando",
+          "subtotal": 9
+        }
+      ],
+      "modalidade": "consumo_local",
+      "numero": "000023",
+      "status": "aberto",
+      "total": 9,
+      "unit": "matriz"
+    },
+    "0000000000000000000010629pedidos": {
+      "abertura": "2026-10-27T14:48:00.000Z",
+      "cliente": "Consumidor final",
+      "draft": false,
+      "id": "0000000000000000000010629pedidos",
+      "itens": [
+        {
+          "id": "000000000000000010630itensPedido",
+          "nome": "Misto Quente",
+          "preco": 9,
+          "quantidade": 2,
+          "status": "aguardando",
+          "subtotal": 18
+        }
+      ],
+      "modalidade": "consumo_local",
+      "numero": "000022",
+      "status": "aberto",
+      "total": 18,
+      "unit": "matriz"
+    }
+  }
+}

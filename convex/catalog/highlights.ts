@@ -1,3 +1,5 @@
+import { requireManagerSession } from "../auth/sessionUtils";
+import { verifyPin } from "../auth/pins";
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type MutationCtx } from "../_generated/server";
 import { compareCatalogOrder } from "./helpers";
@@ -12,19 +14,26 @@ import {
   manualTagValidator,
 } from "./highlightsUtils";
 
-const managerArgs = { operatorId: v.string(), pinHash: v.string() };
+const managerArgs = {
+  credential: v.string(),
+  unit: v.string(),
+  operatorId: v.string(),
+  pinHash: v.string(),
+};
 async function requireManager(
   ctx: MutationCtx,
-  args: { operatorId: string; pinHash: string },
+  args: {
+    credential: string;
+    unit: string;
+    operatorId: string;
+    pinHash: string;
+  },
 ) {
-  const operator = await ctx.db
-    .query("operators")
-    .withIndex("by_operatorId", (q) => q.eq("operatorId", args.operatorId))
-    .unique();
+  const operator = await requireManagerSession(ctx, args.credential, args.unit);
   if (
-    !operator?.active ||
-    operator.role !== "gerente" ||
-    operator.pinHash !== args.pinHash
+    args.unit !== "matriz" ||
+    operator.operatorId !== args.operatorId ||
+    !(await verifyPin(args.pinHash, operator.pinHash))
   ) {
     throw new ConvexError("Confirme o PIN de um gerente ativo para salvar.");
   }

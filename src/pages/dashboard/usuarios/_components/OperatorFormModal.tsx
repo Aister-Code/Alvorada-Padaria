@@ -1,10 +1,12 @@
+import { isPinInput, maxPinDigits } from "@/convex/auth/pinFormat";
+import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
-import { toast } from "sonner";
+import { toast } from "@/components/providers/operationToast";
 import RoleSelect from "./RoleSelect.tsx";
 
 function hashPin(pin: string): string {
@@ -29,8 +31,13 @@ type Props = {
 };
 
 export default function OperatorFormModal({
-  open, onClose, mode, initial, sessionOperatorId, unit,
+  open,
+  onClose,
+  mode,
+  initial,
+  unit,
 }: Props) {
+  const { credential } = useOperatorAccess();
   const [name, setName] = useState(initial?.name ?? "");
   const [role, setRole] = useState(initial?.role ?? "caixa");
   const [phone, setPhone] = useState(initial?.phone ?? "");
@@ -54,7 +61,10 @@ export default function OperatorFormModal({
     }
   };
 
-  const canSave = name.trim().length >= 2 && role.length > 0 && (mode === "edit" || pin.length === 4);
+  const canSave =
+    name.trim().length >= 2 &&
+    role.length > 0 &&
+    (mode === "edit" || isPinInput(pin));
 
   const handleSave = async () => {
     if (!canSave) return;
@@ -62,17 +72,17 @@ export default function OperatorFormModal({
     try {
       if (mode === "create") {
         const res = await createOp({
-          sessionOperatorId,
+          credential: credential ?? "",
           unit,
           name,
           role,
           pinHash: hashPin(pin),
           phone: phone.trim() || undefined,
         });
-        toast.success(`Operador ${res.operatorId} criado. Faça o login com PIN ${pin}.`);
+        toast.success("Operador " + res.operatorId + " criado.");
       } else if (initial) {
         await updateOp({
-          sessionOperatorId,
+          credential: credential ?? "",
           unit,
           operatorId: initial.operatorId,
           name,
@@ -116,7 +126,10 @@ export default function OperatorFormModal({
               <h2 className="text-sm font-semibold tracking-wide">
                 {mode === "create" ? "Novo Operador" : "Editar Operador"}
               </h2>
-              <button onClick={onClose} className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors">
+              <button
+                onClick={onClose}
+                className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -170,11 +183,17 @@ export default function OperatorFormModal({
                   <input
                     type="password"
                     inputMode="numeric"
-                    maxLength={4}
+                    maxLength={maxPinDigits}
                     placeholder="••••"
                     value={pin}
                     autoComplete="off"
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    onChange={(e) =>
+                      setPin(
+                        e.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, maxPinDigits),
+                      )
+                    }
                     className="w-full h-11 px-4 rounded-xl bg-secondary border border-border text-foreground text-center text-xl tracking-[0.5em] placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
                   />
                   <p className="text-[10px] text-muted-foreground px-1">
@@ -189,7 +208,11 @@ export default function OperatorFormModal({
               onClick={handleSave}
               className="cursor-pointer w-full h-11 mt-6 rounded-xl bg-primary text-primary-foreground text-sm font-medium tracking-[0.15em] uppercase hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-35 disabled:cursor-not-allowed"
             >
-              {loading ? "Salvando..." : mode === "create" ? "Criar Operador" : "Salvar Alterações"}
+              {loading
+                ? "Salvando..."
+                : mode === "create"
+                  ? "Criar Operador"
+                  : "Salvar Alterações"}
             </button>
           </motion.div>
         </motion.div>

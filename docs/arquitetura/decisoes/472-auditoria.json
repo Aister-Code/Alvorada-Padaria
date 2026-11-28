@@ -1,0 +1,58 @@
+{
+  "task_id": "ficha-balcao-472",
+  "decision_ids": [
+    "DEC-CATALOGO-472",
+    "DEC-CATALOGO-452",
+    "DEC-CATALOGO-412",
+    "DEC-CATALOGO-340",
+    "DEC-CATALOGO-470",
+    "DEC-CATALOGO-471"
+  ],
+  "baseline": {
+    "entries": 2123,
+    "original_changes_preserved": true
+  },
+  "implementation": {
+    "canonical_components": true,
+    "items_on_first_expansion": true,
+    "single_menu": true,
+    "single_history_access": true,
+    "native_item_editor": true,
+    "native_review": true,
+    "drafts_preserved": true,
+    "backend_changes": false,
+    "real_order_writes": false
+  },
+  "validation": {
+    "status": "passed",
+    "passed": 218,
+    "failed": 0,
+    "suites": 7,
+    "typescript": "passed",
+    "eslint": "passed",
+    "guard_all": "passed",
+    "context_editor_regression_fixed": true,
+    "final_report": "tests-consolidated.json"
+  },
+  "mobile": {
+    "day_url": "https://padaria.local:5199/.codex/qa/472-mobile.html",
+    "night_url": "https://padaria.local:5199/.codex/qa/472-mobile.html?theme=night",
+    "data": "isolated convex-test memory",
+    "viewports": [
+      320,
+      360
+    ],
+    "scales": [
+      "normal",
+      "large"
+    ],
+    "items_visible_on_first_expansion": true,
+    "day_and_night_verified": true,
+    "single_menu_verified": true,
+    "native_pizza_edit_verified": true,
+    "native_review_verified": true,
+    "no_horizontal_overflow_at_320": true
+  },
+  "evidence_directory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-balcao-472",
+  "git_mutations": false
+}

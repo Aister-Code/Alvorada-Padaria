@@ -1,0 +1,18 @@
+# DEC-CATALOGO-372 — Recebimento destacado nos cards
+
+Implementação aprovada do botão Receber pedido na Grade recolhida/expandida e Lista, usando os componentes canônicos compartilhados. A ação ocupa toda a largura do rodapé, com ícone PackageCheck, alvo mínimo de 52 px e texto que pode quebrar sem corte. Na Grade, o chevron permanece independente, junto à quantidade de itens; o pedido aberto continua ocupando as duas colunas. Cards e ações fora do recebimento mantêm sua apresentação.
+
+Após recebimento atual confirmado, o rodapé mostra Recebido em verde e oferece Motoboy Saiu usando o mesmo handler de saída existente. Não há envio automático de saída. O detalhe não duplica essa ação quando já está no rodapé. O sucesso global canônico aparece somente depois da resposta de gravação; erro não produz confirmação. Duplo toque continua bloqueado.
+
+Cobertura: DispatchControl e DispatchRows compartilhados pelo atendimento/gerência e entregador, origens Cardápio e presencial/PDV. Preservados perfil, unidade, designação, pedido preparado/conferido, revisão, cancelamento e impedimento, com autorização definitiva no backend existente. Nenhum arquivo de produção de backend, usuário, PIN, função, permissão, schema, índice ou ambiente foi alterado. Nenhum pedido real foi modificado durante QA.
+
+Validações registradas em `C:/Users/aiste/.codex/visualizations/2026/10/03/01a10295-f249-7651-98a5-df29658498b8/qa372`:
+
+1. **69 testes de interface aprovados**, em cinco arquivos: recebimento antes de expandir, Grade/Lista dia/noite, sucesso somente após retorno, envio único, saída única, recusa de perfis não autorizados, indisponibilidade/impedimento, falha/retentativa, isolamento de sessão e preservação das filas/layout existentes.
+2. **28 testes de backend aprovados**, incluindo isolamento de unidade/designação, recusa de perfis, conferência obrigatória, invalidação após mudança e idempotência. Ajustada somente uma expectativa antiga de texto do histórico para Recebido pelo entregador, conforme DEC-CATALOGO-371. Verificação negativa de revogação preservada.
+3. **40 cenários visuais isolados**, usando os componentes reais com consultas/mutações fictícias: 320/390/1280 px, dia/noite, fonte maior, origens Cardápio e presencial/PDV, Grade/Lista e expansão em largura inteira. Sem overflow; botão em largura total e altura mínima verificados. Quatro cenários adicionais de confirmação verificam retorno verde após gravar, duplo toque protegido, saída única e demais pedidos preservados. As 40 cenas já incluem essas quatro confirmações.
+4. TypeScript, ESLint dos quatro arquivos de interface/testes alterados, Prettier dos cinco arquivos de código/testes alterados e build de produção executados com sucesso. A prova `legacy-format-proof.json` verifica que o teste de backend mantém a formatação e que sua única alteração lógica é o texto esperado do histórico. O build mantém o aviso existente de bundle maior que 1000 kB.
+5. Auditoria de escopo: arquivos alterados restritos ao contrato; nenhum protegido alterado, staging vazio, HEAD e branch preservados, código de produção de backend idêntico ao início. Complemento do contrato para expectativa legada realizado antes da edição, sem recapturar alterações funcionais como linha de base; entradas, hashes e data originais preservados.
+6. Guard obrigatório `npm run guard:all` aprovado; resultado disponível em `qa372/guard-status.json` e `qa372/guard.log`.
+
+Decisões: DEC-CATALOGO-372, com DEC-CATALOGO-371, DEC-CATALOGO-361 e DEC-CATALOGO-370 vigentes e demais autorizações preservadas. Cópias anteriores e evidências do mockup aprovado ficam no QA externo. Sem staging, commit, push, publicação HTTPS ou implantação de backend; o preview Vite utiliza o código local atualizado.

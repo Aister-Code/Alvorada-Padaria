@@ -1,0 +1,400 @@
+{
+  "task": "historico-parcial-510",
+  "at": "2026-10-31T01:05:25.485Z",
+  "decision_ids": [
+    "DEC-CATALOGO-510",
+    "DEC-CATALOGO-509",
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-507",
+    "DEC-CATALOGO-506"
+  ],
+  "baseline": "53e0f0944c18f99020410fd0656a7408bfa25535a4aeb66cf8621067bdf88ddc",
+  "changed": [
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "3c86613cc3796c17b6306569ade8188329fb11177b39f06387878a013791537f",
+      "after": "6b5b8f87d3ee7af86a349d496ecb642f5bd387af6272372674cf03799068e98b"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-510-fonte.md",
+      "before": null,
+      "after": "d070d6aa259d225f0374e5d3156e1c4c616b23560c4baf9351d150384464efc7"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/510-validacao.md",
+      "before": null,
+      "after": "aa44a5955a5b4f8300fdbc464e44c187b6e89b8029a760a4cda89dce7b221fc7"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/510-auditoria.json",
+      "before": null,
+      "after": "9995bb3bf47ce7ed2c9dd4846040114459579d1c067376397ce79c37851fc07c"
+    },
+    {
+      "file": "src/pages/operations/OperationalHistory.tsx",
+      "before": null,
+      "after": "81a0482ca6efd87e31853d7d66b054af6d0ef6c7cd7079010eb4d599c1522164"
+    },
+    {
+      "file": "src/pages/operations/OperationalHistory.test.tsx",
+      "before": null,
+      "after": "8008e7bba99612b911333804518e31867118c33f550ab36c0dd235dbaf7c6f0d"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.tsx",
+      "before": null,
+      "after": "5b556e2e5cc85ab027df90d179c6e3deef7e5d1abeeafc95a92c2d355d575285"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.test.tsx",
+      "before": null,
+      "after": "5311467423922c1d3332c5532d7f40fd3ef83d701408b492363e90347bf0b070"
+    },
+    {
+      "file": "src/pages/catalog/_components/InlineOrderSection.tsx",
+      "before": "679a19a4db61ec1b96df5ee05eaf3f870a9d11236ffa6b434507a9925037385b",
+      "after": "8fd7f4357d1babbf4a1d4f2d74ed73f81de6e98fd9720e9014892f2888399738"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.tsx",
+      "before": "12f449526dc5dccc51435e329563d6afedf50830b73e893e4668052f8b1f69c2",
+      "after": "29420de945ae5c1f70193bbceb656d57b8e6583ddda30e382c55ed6b706a1d85"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderStepTimeline.tsx",
+      "before": "f39c2b6f8ab0aac43cd3a8ea4cffdd8a894d8c3c10b05cef8b4f76f292f204bc",
+      "after": "953e6ebf041f6b88875ddb1ce04989b86ec57fe1c090ee39f59d8ffeef55f063"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderStepTimeline.test.tsx",
+      "before": "8b353f4a36cc37d610a8ba1a945fd3b193ba4ec0f0a8ed2708db45cac79e0f4c",
+      "after": "1617ba4833a0b127c3dfa839007385182d90e42151179dea0e4e9238fca3c8e1"
+    },
+    {
+      "file": "src/pages/operations/OperationalTimelines.tsx",
+      "before": "8a6498f50a80229f1db8112e4e142de8a0f79152db37bd9fc05c279e6e26f129",
+      "after": "996fa9c24ad0371aac4d5ef901b4eb14b18df6d9d711c3766b6dd4eb6ef1cc07"
+    },
+    {
+      "file": "src/pages/operations/operationalTimelines.test.tsx",
+      "before": "e10b1a69db321f9a4b4681e03f4b45e0b642db783fdd86bedc055182b12b308d",
+      "after": "3da3002cf81c3c5f2e6c42ca8aed4a8473eb5fea581d7847ee43ccc9d3d49563"
+    },
+    {
+      "file": "src/pages/operations/OrderHistoryPrelude.test.tsx",
+      "before": "e65a2c67fc13350a07254936ea2a844ee19842ab04b1d0adac6f7137efe29cc1",
+      "after": "e1443cbdaadbe88631468d5c2bff9fdc7b967784451dc4801919de4409bb2c04"
+    },
+    {
+      "file": "src/pages/operations/ProductionPrintHistory.tsx",
+      "before": "c3faa4b327312877551199d2f7fe71d221b116ca332f9ae9efaec6529b54ae74",
+      "after": "1bb5d2fb9e112db63bd6018110dc9f8101ebc46ac7f3716fd2e2bf21cf0e65c0"
+    },
+    {
+      "file": "src/pages/operations/ProductionPrintHistory.test.tsx",
+      "before": "9af3579582782a180508755bca8def21f7ca44ff1dcca0e46689946828810abc",
+      "after": "9d6c8fa04f5743a6bf712084229edf00ec5c8bfa4144d9f682fc66418397f40b"
+    },
+    {
+      "file": "src/pages/presencial/OrderActivityTimeline.tsx",
+      "before": "cf5d3b4a6e21591339a7a9bbc7102cc2c4580a9bd4d9a3d1aa9793ce11f3abff",
+      "after": "1a4769d5e8c78b07786710b4fe1a0a8c3cf4ca067f3198645dd6c6834b06048d"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.tsx",
+      "before": "2ad70548cfb5e9a02c729871ee11d71a0442bc046bf13187add029657db9136d",
+      "after": "f1ca35a33534b192b0e99a37f831398677b9e437a680f1c62241f2fefa67c69e"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.test.tsx",
+      "before": "d64563e06ced208493af8dd6c73cddd59bb1d3354f26e7e43de55e699694b8b7",
+      "after": "807052d3a3d78a7129317939bb2cdace0a1231f695ee4062a6fdbc4c7d4884da"
+    },
+    {
+      "file": "src/pages/operations/OperationalHistorySearch.tsx",
+      "before": "70931028fc2ddb9a5fe90a960e24737d8872cae6eec49aa1357a8d743cb95427",
+      "after": "a242b714ae2229a41f9ad0ba157e72ae3f2724bb251c4c819db697b9cf943686"
+    },
+    {
+      "file": "src/pages/operations/OrderItemExchange.test.tsx",
+      "before": "ff075d9c42f8ab13ae5c64ffd68380877d5759442f2545c0690837fbba8dbc3f",
+      "after": "4ae90d7e6bcaceee3d8ff8438c42b00a7168c35c64dc0c87476b5284776ee9f8"
+    },
+    {
+      "file": "src/pages/operations/BasketControl.tsx",
+      "before": "16b431dbd02c9725fdad023dfdff5549c40ea97f5cf0650eccb122727ff01f8a",
+      "after": "743bf0c777442031a4d2c334099244fa8b8f3c90676a81c775272ff55774ea69"
+    },
+    {
+      "file": "src/pages/operations/PaymentControl.tsx",
+      "before": "2a7ab4a4d5c972284fe7da48d3b795dc33f29a04d58f258396ef1e0857b6db69",
+      "after": "e889f81e2fa9def1f1b6487c2fac7506eb261bf64ac68d8db36a7f874fd56cff"
+    },
+    {
+      "file": "src/pages/operations/finance.test.tsx",
+      "before": "e13665d9c0614f9621d544f55a737b80729974c402593b67315cf7899a63a9f6",
+      "after": "580297e8dbfe5f74d8d8b46845af3dedd200b8a6e8de9c76f80a0092717d6b42"
+    },
+    {
+      "file": "src/pages/operations/FinanceQueue.tsx",
+      "before": "6d10457d4bfca507966086dce43cbeeddc2f096b691adbd537dd24b0e33300ac",
+      "after": "17cf2e83f04d59bc44904bcf596932683f555d8cbedd2de774302ea42550d5ca"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.tsx",
+      "before": "22a2d11c4995fa4e71823305a13b51f602100ffc05a2044ca1903890124937f1",
+      "after": "d9fa176e47b1f02cb6d0c603bb4ce66db4cf0391fb1be1df867ecf81a999d640"
+    },
+    {
+      "file": "src/pages/presencial/page.tsx",
+      "before": "b8d219bcaf885c0f377c15122a822e535524e493ba0217c5fa744b5f3949fdba",
+      "after": "1c4dc2f034030ff938aae52741e52fa663458a65aa3164f92363d64607b3ae6d"
+    },
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "before": "771183231b21c335917b04a01a6345f8db6c9fa2cfa49f8ce9ed8aa65b2befb7",
+      "after": "aaabdc74cac794fb3f090dda0cd185c766dee8df9a86be652ff9b920413874ed"
+    },
+    {
+      "file": "src/pages/encomendas/EncomendaDetails.tsx",
+      "before": "608fee28f76fa5f4b37f55ecc1abe9f88cc02fe26ffc1ab31a2644232d785984",
+      "after": "2f94a7ea7cb81060974168b6ae426f456848c768bd9f8d0885ad7e29b3b60f08"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderTracking.tsx",
+      "before": "113fc8339c075790be422f3c9f0d0db954a72e47850242418e7ce96ec561ef4a",
+      "after": "9944880d84cc5073db1ed3aba73b31062cde59fb107214673bdb098f5abdcceb"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderTracking.test.tsx",
+      "before": "10b4290ec83df8ab1cffe1f4d2fe0b056ded53ae8fbbe28a2db8601f6b02a55b",
+      "after": "86d9ef98047c2f533e51cf424bedec509eca06ededb17556fbc2d02c90eb5349"
+    },
+    {
+      "file": "src/pages/production/PresencialWorkPanel.tsx",
+      "before": "78f011e984bc05317b4defd506788fb7d66f5afa91060aa6888ea5902e745c0f",
+      "after": "493b1ab0372c92dbe10c3af02ad7a47ce6159d1e9b600a5c1d72b8d23f01bfb0"
+    },
+    {
+      "file": "src/pages/production/PresencialWorkPanel.test.tsx",
+      "before": "12f12582003ca5b6319c1f8edec951bbe949036ad07f96eb20e710c7750c8389",
+      "after": "196df9d5b13cc90d931fa393d4bf6dc164dccc77f8a0b90c0aaa88551d72d639"
+    },
+    {
+      "file": "src/pages/production/CatalogWorkPanel.tsx",
+      "before": "f5de93fdb132aa480ce700b05aeb1c0ccb1d85e02c84b400ea67652f6361a0fb",
+      "after": "a1eb0266c2e0f6bcc5a359dfca10ae9ad26fdbf4e42e8be5e7e5a31c43544aa9"
+    },
+    {
+      "file": "src/pages/production/CatalogWorkPanel.test.tsx",
+      "before": "0821f4a4d1041a9d29f65ff0cc8de27022ae2926145be9f4c5422ad0ac3f9f89",
+      "after": "a4ef9b3bdbe862793350e50ae10b69b9f6970ffc90c9a1b919f1ffde3d769f5e"
+    },
+    {
+      "file": "convex/venda/presencial.ts",
+      "before": "c4c868274880b559b2d61fb71d6b7f4a346844494792121f6f4eca616ba9b173",
+      "after": "1e5c6af6f51518f0e90032eef29e5d84912b0738af03266a9d63aac978d5fbfb"
+    },
+    {
+      "file": "convex/venda/presencial.test.ts",
+      "before": "367eeaea89064606bd2c09ad5040ffdcf888614cfebbe4fc355bade7c624bc8d",
+      "after": "9ef4c3d17974e212e150361fae7f836cb4609bb1187b1cff6d3ee54ccf42a0fa"
+    },
+    {
+      "file": "convex/encomendas/orders.ts",
+      "before": "ecf10d6ac2d8c19dca3dd390e6e0aeb4e22d6528196b678bac1c334ada17b8cc",
+      "after": "d72d6e4075a20365d5fa84a6682a237812271daefbe07df0a6729c2c91a9afa1"
+    },
+    {
+      "file": "convex/encomendas/orders.test.ts",
+      "before": "b9fe059b11df6af808928bac8fde4cc6b27177ab2930773a3f7ffd662efd7ce7",
+      "after": "b9fd56953a18424580789cfaced22984ac5c293afc634294a2bad8a1ce241cb5"
+    },
+    {
+      "file": "convex/operations/baskets.ts",
+      "before": "7efedbab209d9a4720d09e491a8535f2fdecc69fb4944104c3cdc30c242bb3a9",
+      "after": "adbd62b88c4c399a4036c74673ef10548dff9e26c00c472747669e04b5e26557"
+    },
+    {
+      "file": "convex/operations/baskets.test.ts",
+      "before": "a514af8322f1d268f7baf6e4618aac6cab685a1c440a951f6ca8d4d4874e1e65",
+      "after": "73b300eb041a3192eb27c028971a2c77082becbacadab4139a38c0acfb62ae66"
+    },
+    {
+      "file": "convex/catalog/tracking.ts",
+      "before": "d39e5932b97d4825ff50f651d79998831e1f07c09dcc4010b43b64aca27234f7",
+      "after": "05ed33180365e9558363ee13ff049ce9e47107be5acaff3ec982b9ba2c4c0358"
+    },
+    {
+      "file": "convex/catalog/tracking.test.ts",
+      "before": "e8afff53bccb591e377dae93c660178ca20d542aca534253e05275a6aecec00a",
+      "after": "68ecff1e869b7f8e882564d05834d23d19f8cc5744303c9967a4a3af49e5b9fb"
+    }
+  ],
+  "tests": [
+    {
+      "file": "src/pages/operations/OperationalHistory.test.tsx",
+      "pass": true,
+      "tests": 5,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.test.tsx",
+      "pass": true,
+      "tests": 11,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/InlineOrderSection.test.tsx",
+      "pass": true,
+      "tests": 19,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.test.tsx",
+      "pass": true,
+      "tests": 14,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderStepTimeline.test.tsx",
+      "pass": true,
+      "tests": 14,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/operationalTimelines.test.tsx",
+      "pass": true,
+      "tests": 14,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderHistoryPrelude.test.tsx",
+      "pass": true,
+      "tests": 3,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/ProductionPrintHistory.test.tsx",
+      "pass": true,
+      "tests": 5,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.test.tsx",
+      "pass": true,
+      "tests": 85,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderItemExchange.test.tsx",
+      "pass": true,
+      "tests": 7,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/baskets.test.tsx",
+      "pass": true,
+      "tests": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/finance.test.tsx",
+      "pass": true,
+      "tests": 54,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "pass": true,
+      "tests": 102,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "pass": true,
+      "tests": 53,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/encomendas/page.test.tsx",
+      "pass": true,
+      "tests": 9,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderTracking.test.tsx",
+      "pass": true,
+      "tests": 41,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/production/PresencialWorkPanel.test.tsx",
+      "pass": true,
+      "tests": 11,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/production/CatalogWorkPanel.test.tsx",
+      "pass": true,
+      "tests": 16,
+      "failed": 0
+    },
+    {
+      "file": "convex/venda/presencial.test.ts",
+      "pass": true,
+      "tests": 25,
+      "failed": 0
+    },
+    {
+      "file": "convex/encomendas/orders.test.ts",
+      "pass": true,
+      "tests": 17,
+      "failed": 0
+    },
+    {
+      "file": "convex/operations/baskets.test.ts",
+      "pass": true,
+      "tests": 12,
+      "failed": 0
+    },
+    {
+      "file": "convex/catalog/tracking.test.ts",
+      "pass": true,
+      "tests": 74,
+      "failed": 0
+    }
+  ],
+  "smoke": {
+    "environment": "isolated in-memory QA, port 5223",
+    "order": "000024",
+    "sequence": [
+      {
+        "action": "receive",
+        "amountCents": 5000,
+        "method": "pix"
+      },
+      {
+        "action": "receive_supplement",
+        "amountCents": 3000,
+        "method": "pix"
+      }
+    ],
+    "visibleOrder": [
+      "Pagamento complementar recebido · R$ 30,00",
+      "Pagamento recebido · R$ 50,00",
+      "Pedido aberto"
+    ],
+    "stage": "aberto",
+    "openCount": 3,
+    "preparingCount": 0,
+    "evidence": "qa-historico-510/mobile-history.png"
+  },
+  "constraints": {
+    "commercialPaymentsWritten": false,
+    "schemaChanged": false,
+    "generatedApiChanged": false,
+    "financialMutationChanged": false,
+    "gitCommitOrPush": false
+  }
+}

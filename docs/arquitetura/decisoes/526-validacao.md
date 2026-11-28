@@ -1,0 +1,14 @@
+# DEC526 — implementação e validação
+
+Decisão utilizada: **DEC-CATALOGO-526**, fonte aprovada em DEC-CATALOGO-526-fonte.md. Aplicação nos componentes compartilhados; lista completa marcada em 526-elegiveis.md.
+
+- O menu existente mantém 44 × 44 px. O contorno pertence ao border-box e o pulso laranja ocupa uma camada de 38 × 38 px com overflow contido. O status não acrescenta bolinha, coluna ou linha às fichas operacionais. Medidas DOM e screenshots em /C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-menu-status-526/.
+- A primeira ação abre o andamento com tempo prioritário, quantidade evidente, nome em largura disponível e etapa própria. Voltar retorna ao mesmo menu; fechar retorna à origem. Os estados observado foram verde (Encomendas), âmbar (solicitação nova/Delivery próximo do prazo), vermelho (Balcão em atraso) e neutro (Mesas sem prazo).
+- Sem prazo ou horário válido: Sem previsão, sem inventar atraso. Durações extensas usam dias/horas/minutos; os registros originais continuam no histórico. O consumo pelo QR usa a mesma comunicação, limitado ao próprio celular/consumo. Nenhum menu privado é exposto ao cliente.
+- **359 testes aprovados, zero falhas e zero pendências, em 11 arquivos.** Incluem cálculos de prazo, permissão de leitura, privacidade QR, entrega parcial, campos de quantidade, menus e fichas de Balcão/Mesas/recepção.
+- O teste protegido OrderTracking.test.tsx não foi editado. Seu transporte original rejeita a nova consulta pública operations/dineIn:clock, causando cinco falhas de infraestrutura de mock no ensaio bruto. Para verificar todas as suas asserções sem alterar o arquivo protegido, um adaptador externo em memória acrescenta somente essa consulta, respondendo Date.now(). Nenhuma asserção foi removida; a rodada final passou integralmente. Hash e adaptação exata em transport-adapter.json; ensaios brutos preservados.
+- Tipos: 13 fontes não teste do escopo com zero diagnósticos; 23 diagnósticos externos preexistentes de imports antigos de QA foram separados. Isto não representa aprovação do build global. ESLint aprovado nos fontes e testes permitidos; formatação restrita ao contrato.
+- guard:all aprovado no preflight; o fechamento repete integralmente os guards e conserva o resultado em guard-final.log. 3123 arquivos protegidos preservados pela baseline; staging vazio.
+- Backend local atualizado em http://127.0.0.1:3210 com codegen e alteração de dados desativados. Não houve impressão, pagamento, entrega, cadastro ou alteração de pedido real durante a verificação.
+- Atalho mantido em https://padaria.local:5173/?v=526-andamento. Sete recursos HTTPS responderam 200 com certificado validado; consulta local de andamento disponível e sem exposição a credencial inválida. A conectividade foi validada pelo computador na rede local; não houve controle do celular físico.
+- Sem staging, commit ou push. Arquivos sem relação permanecem protegidos.

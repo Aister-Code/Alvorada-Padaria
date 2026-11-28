@@ -1,0 +1,63 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-483",
+    "DEC-CATALOGO-482",
+    "DEC-CATALOGO-480",
+    "DEC-CATALOGO-444",
+    "DEC-CATALOGO-387",
+    "DEC-CATALOGO-378",
+    "DEC-CATALOGO-358"
+  ],
+  "scope": [
+    "Balcão",
+    "filas e comanda de Mesas",
+    "Delivery",
+    "Encomendas",
+    "Cardápio/Atendimento",
+    "Produção",
+    "Financeiro"
+  ],
+  "tests": {
+    "passed": 621,
+    "failed": 0,
+    "suites": 18,
+    "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-confirmacao-acoes-483/verified-tests.json"
+  },
+  "checks": [
+    {
+      "name": "prettier",
+      "code": 0
+    },
+    {
+      "name": "tsc",
+      "code": 0
+    },
+    {
+      "name": "eslint",
+      "code": 0
+    }
+  ],
+  "sync": {
+    "target": "http://127.0.0.1:3210",
+    "local": true,
+    "exitCode": 0,
+    "protectedPreserved": [
+      ".env.local",
+      "convex/schema.ts",
+      "convex/_generated/api.d.ts",
+      "convex/_generated/dataModel.d.ts",
+      "convex/_generated/server.d.ts",
+      "convex/_generated/server.js"
+    ],
+    "codegen": false,
+    "businessCommandsExecuted": 0,
+    "backups": [
+      "local-backup-before",
+      "local-backup-after"
+    ]
+  },
+  "preview": "https://padaria.local:5208/.codex/qa/483-preview.html",
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-confirmacao-acoes-483",
+  "realOrderWrites": 0,
+  "guard": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-confirmacao-acoes-483/guard-all.log"
+}

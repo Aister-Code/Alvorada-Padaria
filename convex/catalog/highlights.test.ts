@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
 import { api } from "../_generated/api";
+import { sessionDigest } from "../auth/sessionUtils";
 import schema from "../schema";
 import type { Id } from "../_generated/dataModel";
 import { initialMerchandising } from "./merchandisingUtils";
@@ -14,16 +15,31 @@ const modules = {
   "./catalog/merchandisingUtils.ts": () => import("./merchandisingUtils"),
   "./catalog/helpers.ts": () => import("./helpers"),
 };
-const manager = { operatorId: "manager", pinHash: "pin_1234" };
+const manager = {
+  operatorId: "manager",
+  pinHash: "pin_1234",
+  credential: "e".repeat(64),
+  unit: "matriz",
+};
 async function setup(role = "gerente", active = true) {
   const t = convexTest(schema, modules);
   const ids = await t.run(async (ctx) => {
     const operatorId = await ctx.db.insert("operators", {
-      ...manager,
+      operatorId: manager.operatorId,
+      pinHash: manager.pinHash,
       name: "Manager",
       role,
       active,
       units: ["matriz"],
+    });
+    await ctx.db.insert("operatorSessions", {
+      credentialHash: await sessionDigest(manager.credential),
+      operatorRef: operatorId,
+      baseRole: role,
+      units: ["matriz"],
+      authVersion: 0,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 12 * 60 * 60 * 1000,
     });
     const categoryId = await ctx.db.insert("categories", {
       name: "Lanches",
@@ -209,8 +225,21 @@ describe("DEC-CATALOGO-212: real sales epoch and manager permissions", () => {
       items: await ctx.db.query("itensPedido").collect(),
     }));
     vi.setSystemTime(new Date("2026-10-05T10:00:00Z"));
+    // A new day requires a new session; the previous twelve-hour period remains fixed.
+    await s.t.run(async (ctx) => {
+      await ctx.db.insert("operatorSessions", {
+        credentialHash: await sessionDigest("f".repeat(64)),
+        operatorRef: s.operatorId,
+        baseRole: "gerente",
+        units: ["matriz"],
+        authVersion: 0,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+      });
+    });
     await s.t.mutation(api.catalog.highlights.startCounting, {
       ...manager,
+      credential: "f".repeat(64),
       action: "restart",
     });
     const view = await s.t.query(api.catalog.highlights.get, {});

@@ -1,7 +1,17 @@
+import {
+  CatalogPinSettingsAccess,
+  type CatalogPinSettingsProps,
+} from "./CatalogPinSettingsAccess";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { ChevronDownIcon, ChevronUpIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ListOrdered,
+  Trash2Icon,
+} from "lucide-react";
+import { CatalogSettingsSection } from "./CatalogSettingsSection";
+import { toast } from "@/components/providers/operationToast";
 import { api } from "@/convex/_generated/api";
 import {
   getMerchandisingProductKey,
@@ -24,9 +34,22 @@ type PriorityField = "dayPriorityKeys" | "nightPriorityKeys";
 
 export default function CatalogMerchandisingSettings({
   operatorId,
+  collapsible,
 }: {
   operatorId: string;
+  collapsible?: boolean;
 }) {
+  return (
+    <CatalogPinSettingsAccess operatorId={operatorId}>
+      {(props) => <Settings {...props} collapsible={collapsible} />}
+    </CatalogPinSettingsAccess>
+  );
+}
+function Settings({
+  access,
+  isCurrent,
+  collapsible,
+}: CatalogPinSettingsProps & { collapsible?: boolean }) {
   const settings = useQuery(api.catalog.attendance.getMerchandising, {});
   const products = useQuery(api.catalog.list.listProducts, {});
   const categories = useQuery(api.catalog.categories.list, {});
@@ -63,20 +86,22 @@ export default function CatalogMerchandisingSettings({
     setSaving(true);
     try {
       const saved = await save({
-        operatorId,
+        ...access,
         pinHash: `pin_${pin}`,
         merchandising: draft,
       });
+      if (!isCurrent()) return;
       setDraft(saved);
       setPin("");
       setDirty(false);
       toast.success("Organização do cardápio atualizada");
     } catch (error) {
+      if (!isCurrent()) return;
       toast.error(
         error instanceof Error ? error.message : "Não foi possível salvar.",
       );
     } finally {
-      setSaving(false);
+      if (isCurrent()) setSaving(false);
     }
   };
 
@@ -98,13 +123,12 @@ export default function CatalogMerchandisingSettings({
   );
 
   return (
-    <section
-      className="rounded-xl border bg-card p-4"
-      aria-labelledby="catalog-merchandising-title"
+    <CatalogSettingsSection
+      id="catalog-merchandising"
+      title="Organização do cardápio"
+      icon={ListOrdered}
+      disclosure={collapsible ? "page" : undefined}
     >
-      <h2 id="catalog-merchandising-title" className="text-lg font-semibold">
-        Organização do cardápio
-      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Escolha os exemplos de dia e à noite. Padaria e Pizzas alternam entre as
         linhas conforme o período; os produtos continuam disponíveis.
@@ -270,6 +294,6 @@ export default function CatalogMerchandisingSettings({
           </Button>
         </form>
       )}
-    </section>
+    </CatalogSettingsSection>
   );
 }

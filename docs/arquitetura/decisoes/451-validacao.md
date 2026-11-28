@@ -1,0 +1,21 @@
+# DEC451 — Cadastro enxuto e avisos sob controle
+
+Decisão aplicada: DEC-CATALOGO-451. Preservadas DEC446, DEC447, DEC448 e DEC449. Proposta aprovada copiada sem alterações para `451-proposta-aprovada.html`.
+
+- Cadastro canônico mantém validações, gravação única, concorrência, CPF e exceção gerencial com motivo. Ajuda sob demanda preserva os campos preenchidos; erro de CPF fica associado ao campo. Endereço e opções começam recolhidos; zona rural usa o controle canônico dentro de Endereço. O CTA de gravação e o fechamento mantêm bloqueio enquanto salva.
+- Cliente e busca do PDV separados pelo mesmo filete suave de 1 px, com 12 px acima e 16 px abaixo, mantendo cliente selecionado, itens, valores e busca tolerante.
+- A leitura autorizada da Central expõe apenas o fato adicional de autorização financeira: alteração pendente de valor ou cancelamento sujeito à decisão. Texto, palavras-chave e prioridade genérica não criam urgência. Não há mudanças de schema, preços, permissões, decisões ou dados reais.
+- Um registro de apresentação compartilhado reúne as mesmas ocorrências autorizadas para os menus canônicos. Recolher muda somente a apresentação na sessão atual; não chama ciência, aprovação, arquivo, resolução nem exclusão. Vermelho, âmbar e verde possuem rótulo acessível e desaparecem quando a fonte deixa de conter o assunto. Não há contador novo no rodapé. O detalhe de saúde do sistema conserva seu acesso próprio.
+- Assuntos antigos permanecem nas filas e no menu. Solicitações de autorização podem aparecer de forma compacta; informações novas podem aparecer e ser recolhidas. Correções usam o agrupamento canônico, evitando repetir espelhos e acessos iguais. Ciência e fechamento de negócio continuam pertencendo aos handlers existentes.
+- Vibração, notificações do aparelho, som/silencioso, permissões e recuperação de consultas usam os mecanismos existentes. O alerta nativo é reservado às novas urgências financeiras factuais; não abre modais nem solicita permissão automaticamente.
+
+## Verificações e evidências
+
+Evidências externas em `C:/Users/aiste/AppData/Local/AlvoradaERP/qa451-implementation/`:
+
+- Testes de UI e integração: cadastro, seleção, erros e repetição de gravação, preservação de itens/total, ajuda de CPF, perfis, endereço opcional e teclado; recolhimento, consulta pelo menu, cores por situação, atualização factual, cancelamentos, devoluções e recuperação de falhas sem perda de contexto. Logs `tests-ui-final.log`, `tests-notices-final.log`, `tests-attention-final.log` e `tests-integration.log`; expectativas substituídas de apresentação anterior ficam identificadas no histórico de execução. A execução dos avisos confirmou 98 casos e identificou um rótulo acessível repetido na devolução; o rótulo foi corrigido e os componentes afetados foram revalidados na execução final de atenção.
+- Testes do backend em `tests-backend-final.log`: isolamento de destinatário/unidade, classificação financeira pelo valor factual, nenhuma autorização por leitura, pedido inalterado e regras existentes de clientes.
+- TypeScript, lint e formatação possuem logs finais próprios. `npm run guard:all` verifica decisões, escopo, proteção e primitivos canônicos no fechamento.
+- Preview `.codex/qa/451-mobile.html?frame=day` usa as telas reais com dados demonstrativos locais e bloqueio de escritas reais. Conferidos cadastro, fechamento da ajuda sem perder nome/telefone, recolhimento durante digitação, urgência reaberta pelo menu e transição vermelho → âmbar → verde ao resolver apenas as ocorrências de teste. Evidências `cadastro-dia.png`, `cadastro-noite.png` e `menu-noite.png`.
+- Funções sincronizadas somente com `http://127.0.0.1:3210`, sem codegen ou execução de mutações. `backend-sync-result.json` confirma resultado e preservação byte a byte de `.env.local`.
+- `before.json` registra o repositório antes da tarefa. A expansão do contrato limitou-se a dois testes de integração afetados: o contrato e a linha de base iniciais foram preservados externamente, com justificativa em `scope-revision.json`; a nova captura usa o comando oficial. O fechamento compara todos os arquivos com a situação original da tarefa, em `final-scope.json`, preservando HEAD, branch e staging vazio. Não houve commit nem push.

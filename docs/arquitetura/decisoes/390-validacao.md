@@ -1,0 +1,37 @@
+# Push de entregadores, vibração e pendência à gerência
+
+Data: 19/10/2026. Decisões usadas: **DEC-CATALOGO-390** e **DEC-CATALOGO-389**. Aprovação, prazo de cinco minutos e instrução de manter a comunicação externa em espera estão em [DEC-CATALOGO-390-fonte.md](DEC-CATALOGO-390-fonte.md).
+
+## Resultado implementado
+
+- Push operacional com inscrição explícita por aparelho, sessão, operador e unidade. O cadastro fica no menu do próprio perfil, em Notificações de entrega, somente para os perfis/funções já elegíveis. Nenhuma permissão de receber, designar, conferir, movimentar ou retornar etapas foi acrescentada.
+- A escolha em Prontos não avisa nem inicia prazo. O encaminhamento válido cria uma fila durável vinculada ao mesmo conteúdo/destinatário do recebimento físico. Há deduplicação, expiração de quinze minutos, até três tentativas, recuperação de ação interrompida e desativação de endpoints expirados. A resposta do provedor é registrada apenas como aceitação do transporte, sem fabricar recebimento ou saída.
+- Após **cinco minutos**, se ainda faltar recebimento atual, a gerência da unidade recebe uma pendência na Central Administrativa. O aviso interno funciona independentemente de HTTPS/push. Confirmar ciência não altera o pedido. O recebimento físico encerra a pendência; a saída continua uma ação independente.
+- Recebimento, troca do entregador, cancelamento, alteração da conferência, sessão expirada/revogada, desativação, mudança de papel/unidade/authVersion ou perda da função invalidam os avisos correspondentes. As unidades seguem a interseção canônica entre sessão e cadastro, inclusive curinga. A troca de usuário no aparelho desativa a associação anterior sem revogar permissões de outras sessões; requisições antigas não substituem a associação mais recente.
+- Mensagem bloqueada discreta, sem dados do cliente. O toque abre uma rota local protegida e revalida acesso/destinatário. Não há ações de recebimento/saída na tela bloqueada. Endpoints e chaves da inscrição não são expostos pelas consultas públicas; transporte restrito a serviços HTTPS conhecidos, com timeout e sem logs de segredos.
+- Worker e manifest próprios da operação, separados do cardápio, sem cache de pedidos ou credenciais. Convex pela mesma origem HTTPS pode ser configurado explicitamente como /__convex; HTTP e WebSocket usam o proxy preparado. O destino atual de desenvolvimento permanece preservado.
+
+## Vibração e comunicação em espera
+
+**Solicitar vibração inicia ligada.** A notificação usa silent=false e vibrate=[200,100,200] quando solicitada; a preferência pode ser desligada no aparelho. Isso é uma solicitação ao navegador: hardware, suporte do sistema, Foco/Não Perturbe e bateria podem silenciá-la. Não foi alterada configuração do celular nem alegado teste físico de vibração.
+
+Por determinação do usuário, o envio externo permanece desligado por padrão e não foram configurados domínio, hospedagem, túnel, certificado de confiança, regras de rede, permissões do aparelho ou chaves VAPID. A interface informa espera/necessidade de HTTPS, em vez de alegar ativação. Nenhum serviço hospedado foi reativado e nenhum push real foi enviado.
+
+O endereço LAN atual em HTTP não habilita push no celular. Foi preparada a orientação em [HTTPS-E-PUSH.md](../../operacao/HTTPS-E-PUSH.md), com alternativa de subdomínio de hospedagem gratuita, limites separados do backend e template Caddy para implantação futura. Não é necessário comprar domínio para avaliar um endereço fornecido pela hospedagem. Não há promessa de franquia ilimitada para banco, funções e tráfego. O template não foi executado, pois não há Caddy instalado nesta máquina.
+
+## Verificações
+
+- **447 casos avaliados: 443 aprovados e quatro falhas anteriores reproduzidas**, sem falhas novas na consolidação de 24 arquivos. Os seis arquivos do núcleo push/conexão somam 52 casos aprovados, incluindo 42 cenários novos. Cobrem cinco minutos, aviso antes/depois do recebimento, ciência sem movimentação, mudança de destinatário, cancelamento, sessão/unidade/curinga, troca de usuário, solicitação atrasada, reintentos, endpoint expirado, privacidade, vibração, HTTP inseguro, opt-in, permissão negada e UI dia/noite.
+- A regressão ampliada inclui despacho/conferência/finanças/jornada, sessões/segurança, Central Administrativa, menu, aviso global, navegação e contrato do cardápio. Um timeout de frontend durante build paralelo passou integralmente na reexecução de um worker; nenhum timeout foi aumentado nem asserção enfraquecida.
+- As quatro falhas do arquivo protegido src/pages/catalog/page.contract.test.tsx são de expectativas estáticas anteriores: largura do dock, link de WhatsApp, localização de fechamento e copy de edição. Foram reproduzidas com as fontes anteriores da tarefa carregadas somente em memória, e as fontes protegidas continuam idênticas à linha de base. Não foram corrigidas nem usadas para modificar o produto nesta tarefa. Provas em baseline-tests.json e preexisting-failures.json.
+- TypeScript do app/backend importado e verificação adicional dos novos testes/backend aprovados. ESLint dos 22 arquivos TS/TSX alterados sem erros/warnings; build aprovado, com o aviso anterior de tamanho de bundle. O envio Node foi testado com transporte simulado e nenhum destino externo real.
+- web-push 3.6.7 e tipos 3.6.4 fixados. pnpm-lock e package-lock atualizados. O npm recusou uma atualização ampla do lock por sua política de fetch remoto; essa proteção não foi desativada. As vinte novas entradas foram sincronizadas pelas versões instaladas e metadados de integridade do registro npm oficial, sem modificar entradas anteriores. npm ls --package-lock-only confirmou as duas dependências. Scripts de instalação permaneceram desabilitados.
+- Prévia com componentes reais e dados fictícios: configurações em dia/360 px e noite/320 px com zoom; aviso gerencial e ciência. Capturas config-dia-360.png, config-noite-320-zoom.png, pendencia-dia-360.png e pendencia-noite-320.png. Nenhum pedido real foi usado para QA.
+- Backup SQLite consistente de 94.359.552 bytes, integrity_check=ok e 14 operadores existentes. Dry run local aprovado com apenas três novas tabelas de notificações/índices, sem remover índices existentes, sem codegen ou mudanças de configuração privada. Ativação e preservação de dados são registradas nas provas finais abaixo.
+- Ativação local aprovada em http://127.0.0.1:3210. Verificação pelas APIs públicas reais nos perfis fictícios Gerente (005) e Entregador (012): pushEnabled=false, subscribed=false e defaultVibration=true; as duas sessões de QA foram encerradas. Nenhuma inscrição ou notificação real foi criada.
+- Pós-ativação: 14 operadores e 50 documentos operacionais idênticos ao backup; integrity_check=ok. Frontend mobile em http://192.168.1.134:5173/ respondeu HTTP 200. Configuração privada e arquivos gerados preservados; a chave privada VAPID não aparece no bundle cliente.
+- npm run guard:all aprovado: baseline, decisões/fontes ativas, escopo, arquivos protegidos, staging vazio, copy, catálogo e primitivos. Prévia temporária encerrada e viewport do navegador restaurado.
+
+Evidências externas: C:/Users/aiste/.codex/visualizations/2026/10/19/01a15491-b760-7ea3-ab60-179cfd07ee6a/qa390/ (verified-tests.json, lint.json, build.log, backend-test-types.log, scope-proof.json, guard.log, provas de lock e capturas) e activation390/ (backup, dry run, ativação e verificação de dados).
+
+Sem staging, commit, push ou publicação externa. Alterações anteriores preservadas conforme a linha de base.
