@@ -42,6 +42,7 @@ export const shiftTransfer = v.object({
   recipient: v.optional(basketActor),
   reference: v.optional(v.string()),
   confirmed: v.optional(basketFact),
+  soloShift: v.optional(v.literal(true)),
   tasks: v.optional(v.array(handoffTask)),
 });
 export const cashShiftFields = {

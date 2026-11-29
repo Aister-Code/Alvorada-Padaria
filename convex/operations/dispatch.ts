@@ -10,7 +10,7 @@ import {
   terminalSupportsPix,
 } from "./deliveryPaymentSettings";
 import { cashHandoffSnapshot, requireCashHandoff } from "./cashHandoffHelpers";
-import { recordSachetDeparture, sachetChecklist } from "./deliverySachets";
+import { recordSachetDeparture, sachetChecklist, sachetChecklistActions } from "./deliverySachets";
 import {
   closeDeliveryPushAlerts,
   enqueueDeliveryPush,
@@ -41,7 +41,7 @@ import { allowedTargets, snapshot, returnSnapshotFingerprint } from "./returns";
 import { orderNoticeToken } from "./queueNoticeModel";
 import { ConvexError, v } from "convex/values";
 import { effectiveReceipt, changeSource } from "./changesHelpers";
-import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
+import { hasOperationalRole, hasSoloShiftAuthorization, isManagerRole } from "../auth/rolePermissions";
 import { resolveOperatorSession } from "../auth/sessionUtils";
 import {
   contextualPermission,
@@ -436,6 +436,8 @@ export const detail = query({
         : [];
     return {
       ...orderSource,
+      ...(row?.assignedTo === actor._id && hasSoloShiftAuthorization(actor, args.unit)
+        ? { soloShiftCourier: true } : {}),
       selectedPayment: selectedPayment
         ? {
             method: selectedPayment.method,
@@ -461,14 +463,10 @@ export const detail = query({
                     prepared: sachets.check.prepared,
                     confirmed: sachets.check.confirmed ?? null,
                     adjustment: sachets.check.adjustment ?? null,
+                    ...(sachets.check.soloShift ? { soloShift: sachets.check.soloShift } : {}),
                   }
                 : null,
-              canPrepare:
-                actor._id !== row.assignedTo &&
-                hasOperationalRole(actor, ["gerente", "atendente"], args.unit),
-              canCheck:
-                actor._id === row.assignedTo &&
-                hasOperationalRole(actor, ["gerente", "delivery"], args.unit),
+              ...sachetChecklistActions(actor, row, sachets.check),
             },
           }
         : {}),

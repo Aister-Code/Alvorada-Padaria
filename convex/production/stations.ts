@@ -115,6 +115,7 @@ export const list = query({
           role: p.role,
           stations: row?.stations ?? [],
           functions: row?.functions ?? [],
+          ...(row?.soloShiftAuthorized ? { soloShiftAuthorized: true } : {}),
           shareCatalog: row?.shareCatalog ?? false,
           whatsappAttendance: row?.whatsappAttendance ?? false,
           removeOrderItems: row?.removeOrderItems ?? false,
@@ -130,6 +131,7 @@ export const save = mutation({
     operatorRef: v.id("operators"),
     stations: v.array(productionStation),
     functions: v.optional(v.array(functionRole)),
+    soloShiftAuthorized: v.optional(v.boolean()),
     functionSwitch: v.optional(v.boolean()),
     shareCatalog: v.optional(v.boolean()),
     whatsappAttendance: v.optional(v.boolean()),
@@ -156,6 +158,8 @@ export const save = mutation({
       (!target.units.includes(args.unit) && !target.units.includes("*"))
     )
       throw new ConvexError("client_forbidden");
+    if (args.soloShiftAuthorized !== undefined && isManagerRole(target.role))
+      throw new ConvexError("production_invalid");
     const requestedStations = allStations.filter((s) => args.stations.includes(s));
     const fingerprint = JSON.stringify([
       args.operatorRef,
@@ -165,6 +169,7 @@ export const save = mutation({
       args.shareCatalog,
       args.whatsappAttendance,
       ...(args.removeOrderItems === undefined ? [] : [args.removeOrderItems]),
+      ...(args.soloShiftAuthorized === undefined ? [] : [{ soloShiftAuthorized: args.soloShiftAuthorized }]),
     ]);
     const previous = await ctx.db
       .query("productionAssignmentEvents")
@@ -199,6 +204,7 @@ export const save = mutation({
         args.functions === undefined
           ? current?.functions
           : functionRoles.filter((f) => args.functions!.includes(f)),
+      soloShiftAuthorized: args.soloShiftAuthorized ?? current?.soloShiftAuthorized,
       shareCatalog: args.functionSwitch ? current?.shareCatalog : args.shareCatalog ?? current?.shareCatalog,
       whatsappAttendance:
         args.functionSwitch ? current?.whatsappAttendance : args.whatsappAttendance ?? current?.whatsappAttendance,
@@ -220,12 +226,14 @@ export const save = mutation({
       after: stations,
       permissionsBefore: JSON.stringify({
         functions: current?.functions ?? [],
+        soloShiftAuthorized: current?.soloShiftAuthorized ?? false,
         shareCatalog: current?.shareCatalog ?? false,
         whatsappAttendance: current?.whatsappAttendance ?? false,
         removeOrderItems: current?.removeOrderItems ?? false,
       }),
       permissionsAfter: JSON.stringify({
         functions: data.functions ?? [],
+        soloShiftAuthorized: data.soloShiftAuthorized ?? false,
         shareCatalog: data.shareCatalog ?? false,
         whatsappAttendance: data.whatsappAttendance ?? false,
         removeOrderItems: data.removeOrderItems ?? false,

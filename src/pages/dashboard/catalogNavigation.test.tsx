@@ -11,12 +11,19 @@ import { getFunctionName } from "convex/server";
 import { OperatorContext } from "@/auth/sessionCredential";
 import DashboardPage from "./page";
 import type { OrderDestination } from "./_lib/orderNavigation";
+import type { OperationalHomeWorkspace } from "./_components/OperationalHome";
+import { OperationalPageHeader } from "./_components/OperationalPageHeader";
+import { OperationalSectorContext } from "./_components/OperationalSectorSwitcher";
+import { OperationalAppearanceMenu } from "./_components/OperationalAppearanceMenu";
+import { getQuickSectors } from "./_lib/modules";
 const state = vi.hoisted(() => ({
   queries: vi.fn(),
   summary: undefined as unknown,
   channel: { share: false, attend: false, catalogUrl: "" },
+  mobile: false,
+  shiftOwner: undefined as string | undefined,
 }));
-vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
 vi.mock("convex/react", () => ({
   useMutation: () => vi.fn(),
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
@@ -24,6 +31,7 @@ vi.mock("convex/react", () => ({
     state.queries(name, args);
     if (args === "skip") return undefined;
     if (name === "dashboard/summary:orders") return state.summary;
+    if (name === "operations/cashShift:headerShiftOwner") return state.shiftOwner;
     if (name === "operations/manualChannels:read") return state.channel;
     if (name === "dashboard/managerSales:read") return { count: 38, soldCents: 128450, limited: false };
     if (name === "venda/mesas:tables")
@@ -73,6 +81,8 @@ beforeEach(() => {
   localStorage.clear();
   state.queries.mockClear();
   state.channel = { share: false, attend: false, catalogUrl: "" };
+  state.mobile = false;
+  state.shiftOwner = undefined;
   state.summary = {
     catalog: {
       recebido: 1,
@@ -118,9 +128,11 @@ function view(
   units = ["matriz"],
   navigate = vi.fn(),
   orders?: (destination: OrderDestination) => void,
+  workspace?: OperationalHomeWorkspace,
+  operatorId = "TEST-N432",
 ) {
   const operator = {
-    operatorId: "TEST-N432",
+    operatorId,
     name: "Operador fictício",
     role,
     units,
@@ -140,6 +152,7 @@ function view(
         onLogout={vi.fn()}
         onNavigate={navigate}
         onOpenOrders={orders}
+        workspace={workspace}
       />
     </OperatorContext.Provider>
   );
@@ -151,6 +164,65 @@ const systemMenu = () => screen.getByRole("dialog", { name: "Menu de operações
 const selectModule = (name: string) =>
   fireEvent.click(within(modules()).getByRole("button", { name }));
 describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
+  it("DEC-ERP-700 mantém perfil, rotina e os quatro atalhos aprovados no mesmo Início", () => {
+    state.mobile = true;
+    state.shiftOwner = "Lúcia";
+    const sectors = getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true);
+    const onSelect = vi.fn();
+    render(view("gerente", ["matriz"], vi.fn(), undefined, {
+      sectors, selected: "delivery", disabled: false, onSelect,
+      content: (
+        <OperationalSectorContext.Provider value={{ sectors, active: "delivery", select: onSelect, disabled: false, embedded: true }}>
+          <OperationalPageHeader home inlineHome title="Delivery"
+            queueControl={<button>Prontos · 1</button>}
+            navigationActions={<OperationalAppearanceMenu><button>Opção da rotina teste</button></OperationalAppearanceMenu>}
+          />
+          <article>Pedido 000007</article>
+        </OperationalSectorContext.Provider>
+      ),
+    }));
+    const header = within(screen.getByRole("banner"));
+    for (const name of ["Opções de Operador fictício", "Cardápio", "Menu"]) {
+      expect(header.getByRole("button", { name })).toBeTruthy();
+    }
+    expect(header.getByTitle("Matriz · Turno com Lúcia")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Prontos · 1" })).toBeTruthy();
+    expect(screen.getByRole("article").textContent).toBe("Pedido 000007");
+    expect(screen.queryByText("Resumo da operação")).toBeNull();
+    const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
+    expect(shortcuts.getAllByRole("button").map((button) => button.getAttribute("aria-label")))
+      .toEqual(["Pedidos", "Agenda", "Centro de Atenção", "Clientes"]);
+    expect(shortcuts.getByText("Atenção")).toBeTruthy();
+    expect(shortcuts.getByRole("list").classList.contains("grid-flow-col")).toBe(true);
+    fireEvent.click(header.getByRole("button", { name: "Menu" }));
+    expect(within(systemMenu()).getByRole("button", { name: "Opção da rotina teste" })).toBeTruthy();
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: "Gestão" }));
+    expect(within(systemMenu()).getByRole("button", { name: "Usuários e acessos" })).toBeTruthy();
+  });
+
+  it.each([
+    ["proprietaria", "OWNER", ["Pedidos", "Agenda", "Centro de Atenção", "Clientes"]],
+    ["atendente", "ATENDENTE", ["Pedidos", "Agenda", "Clientes"]],
+    ["caixa", "CAIXA", ["Pedidos", "Agenda", "Clientes"]],
+    ["caixa", "008", ["Início", "Agenda", "Clientes"]],
+    ["estoque", "ESTOQUE", ["Agenda"]],
+  ])("DEC-ERP-700 distribui somente os atalhos autorizados para %s (%s)", (role, operatorId, expected) => {
+    state.mobile = true;
+    const units = ["matriz"];
+    const sectors = getQuickSectors({ role, units }, "matriz", true);
+    const navigate = vi.fn();
+    render(view(role, units, navigate, undefined, {
+      sectors, selected: sectors[0].page, disabled: false, onSelect: vi.fn(),
+      content: <article>Rotina ativa</article>,
+    }, operatorId));
+    const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
+    expect(shortcuts.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(expected);
+    if (expected.includes("Clientes")) {
+      fireEvent.click(shortcuts.getByRole("button", { name: "Clientes" }));
+      expect(navigate).toHaveBeenCalledWith("clientes");
+    }
+  });
+
   it("DEC685 retira Produção do Início e do menu do gerente", () => {
     render(view());
     expect(screen.queryByRole("article", { name: "Produção" })).toBeNull();

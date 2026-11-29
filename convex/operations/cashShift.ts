@@ -2,7 +2,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { resolveOperatorSession } from "../auth/sessionUtils";
-import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
+import { hasOperationalRole, hasSoloShiftAuthorization, isManagerRole } from "../auth/rolePermissions";
 import { cashShiftLedgerOrigin, shiftDestination, differenceLineInput, differencePresets,
   handoffTaskInput, handoffTaskLimit, handoffTaskTitleLimit,
   manualCashAccount, manualCashLabels, manualCashOperation,
@@ -37,6 +37,11 @@ async function authorize(ctx: Ctx, args: Scope) {
 
 function actor(person: Doc<"operators">) {
   return { operatorId: person._id, name: person.name, role: person.role };
+}
+
+function canFinishSafeAlone(shift: Shift, actorId: Id<"operators">, authorized: boolean) {
+  return authorized && shift.owner.operatorId === actorId &&
+    shift.transfers.length === 1 && shift.transfers[0].destination === "safe";
 }
 
 function canReadShift(shift: Shift, person: Doc<"operators">) {
@@ -129,6 +134,9 @@ export const workspace = query({
     return {
       shift, previous, canOpen: !current, canClose: owner && current?.status === "open",
       canReceiveSafe: managed, viewerId: person._id,
+      soloShiftAuthorized: hasSoloShiftAuthorization(person, args.unit),
+      canConfirmSoloSafe: Boolean(current?.status === "closing" &&
+        canFinishSafeAlone(current, person._id, hasSoloShiftAuthorization(person, args.unit))),
       activeOwner: current?.owner.name ?? null, otherShiftOwner: otherShiftOwner(current, person._id), incoming,
       ...(received?.tasks?.length && source ? { receivedHandoff: { from: source.owner, tasks: received.tasks } } : {}),
       ledger: shift ? await displayedLedger(ctx, shift) : null,
@@ -505,6 +513,7 @@ export const change = mutation({
     shiftId: v.optional(v.id("cashShifts")),
     cashCents: v.optional(v.number()),
     destination: v.optional(shiftDestination),
+    soloClose: v.optional(v.boolean()),
     recipientId: v.optional(v.id("operators")),
     openingCents: v.optional(v.number()),
     reference: v.optional(v.string()),
@@ -517,11 +526,13 @@ export const change = mutation({
     const { action, destination, shiftId, cashCents, recipientId, openingCents } = args;
     const delegatedAction = action === "confirm" && destination === "handoff" ? "Aceitar repasse" : undefined;
     const { operator: person, recordDelegatedAction } = await authorizeSession(ctx, args, delegatedAction);
+    const soloAuthorized = hasSoloShiftAuthorization(person, args.unit);
     if (!/^[a-f0-9]{64}$/.test(args.operationId)) throw new ConvexError("cash_shift_invalid");
     const fingerprint = JSON.stringify([action, shiftId, cashCents, destination, recipientId, openingCents, args.reference,
       ...(args.differenceId !== undefined || args.expectedCents !== undefined || args.differenceLines !== undefined
         ? [args.differenceId, args.expectedCents, args.differenceLines] : []),
       ...(args.handoffTasks !== undefined ? [{ handoffTasks: args.handoffTasks }] : []),
+      ...(args.soloClose ? [{ soloClose: true }] : []),
     ]);
     const operation = await ctx.db.query("cashShiftOperations").withIndex("by_operation", q =>
       q.eq("unit", args.unit).eq("actorId", person._id).eq("operationId", args.operationId)).unique();
@@ -529,6 +540,8 @@ export const change = mutation({
       if (operation.fingerprint !== fingerprint) throw new ConvexError("cash_shift_conflict");
       return operation.shiftId;
     }
+    if (args.soloClose && (action !== "close" || destination !== "safe" || !soloAuthorized))
+      throw new ConvexError("client_forbidden");
     if (args.handoffTasks?.length && (action !== "close" || destination !== "handoff" || !cashCents))
       throw new ConvexError("cash_shift_handoff_tasks");
     const fact = { at: Date.now(), actor: actor(person) };
@@ -584,13 +597,16 @@ export const change = mutation({
         if (active.status !== "closing") throw new ConvexError("cash_shift_conflict");
         const transfer = active.transfers.find(item => item.destination === destination);
         if (!transfer || transfer.confirmed) throw new ConvexError("cash_shift_conflict");
+        const soloConfirm = transfer.destination === "safe" &&
+          canFinishSafeAlone(active, person._id, soloAuthorized);
         if (transfer.destination === "handoff") {
           if (person._id !== transfer.recipient?.operatorId) throw new ConvexError("client_forbidden");
-        } else if (transfer.destination !== "safe" || !isManagerRole(person.role)) {
+        } else if (transfer.destination !== "safe" || (!isManagerRole(person.role) && !soloConfirm)) {
           throw new ConvexError("client_forbidden");
         }
         if (amount(cashCents) !== transfer.amountCents) throw new ConvexError("cash_shift_mismatch");
-        const transfers = active.transfers.map(item => item === transfer ? { ...item, confirmed: fact } : item);
+        const transfers = active.transfers.map(item => item === transfer
+          ? { ...item, confirmed: fact, ...(soloConfirm ? { soloShift: true as const } : {}) } : item);
         const complete = transfers.every(item => item.confirmed);
         await ctx.db.patch(active._id, { transfers, status: complete ? "closed" : "closing", ...(complete ? { closed: fact } : {}) });
         const next = transfers.find(item => item.destination === "handoff");
@@ -611,7 +627,7 @@ export const change = mutation({
 
 async function prepareTransfers(
   ctx: MutationCtx,
-  args: { destination?: ShiftDestination; recipientId?: Id<"operators">; openingCents?: number; reference?: string;
+  args: { destination?: ShiftDestination; recipientId?: Id<"operators">; openingCents?: number; reference?: string; soloClose?: boolean;
     handoffTasks?: HandoffTaskInput[] },
   shift: Shift,
   counted: number,
@@ -619,7 +635,12 @@ async function prepareTransfers(
 ): Promise<Transfer[]> {
   if (!counted) return [];
   if (args.destination === "deposit") return [{ destination: "deposit", amountCents: counted, reference: reference(args.reference), confirmed: fact }];
-  if (args.destination === "safe") return [{ destination: "safe", amountCents: counted, reference: reference(args.reference) }];
+  if (args.destination === "safe") return [{
+    destination: "safe",
+    amountCents: counted,
+    reference: reference(args.reference),
+    ...(args.soloClose ? { confirmed: fact, soloShift: true as const } : {}),
+  }];
   if (args.destination !== "handoff") throw new ConvexError("cash_shift_invalid");
   const recipient = args.recipientId ? await ctx.db.get(args.recipientId) : null;
   const fund = amount(args.openingCents);

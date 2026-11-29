@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Popover } from "radix-ui";
 import { Menu, SunMoon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import {
 } from "./OperationalMenuSection";
 import { AuthorizationAlertSettings } from "./AuthorizationAlertSettings";
 import { OperationalReadingSurface } from "./OperationalReadingSurface";
+import { HomeMenuTargetContext, HomeSectionMenuContext } from "./OperationalHome";
 import {
   OperationalAttentionMenu,
   OperationalAttentionSignal,
@@ -35,6 +37,19 @@ export function OperationalAppearanceMenu({
   const appearance = useOperatorAppearance();
   const [open, setOpen] = useState(false);
   const attention = useOperationalAttentionLevel();
+  const embedded = useContext(HomeSectionMenuContext);
+  const target = useContext(HomeMenuTargetContext);
+  const content = (close: () => void, label: string) => (
+    <div onClick={(event) => {
+      if (event.target instanceof Element && event.target.closest(
+        "button:not(:disabled):not([aria-expanded]):not([aria-haspopup]):not([role='switch'])",
+      )) close();
+    }}>
+      {children && <OperationalMenuSection title={label}>{children}</OperationalMenuSection>}
+      {related}
+    </div>
+  );
+  if (embedded) return target && (children || related) ? createPortal(content(target.close, title), target.node) : null;
   if (!appearance && !children && !related && !attention) return null;
   const contextual = Boolean(context || children || related);
   const appearanceControls = appearance && (
@@ -71,24 +86,7 @@ export function OperationalAppearanceMenu({
           <OperationalReadingSurface>
             <OperationalMenuHeader title={title} context={context} onClose={() => setOpen(false)} />
             <div className="space-y-2 p-2">
-              {contextual && (
-                <div
-                  onClick={(event) => {
-                    if (
-                      event.target instanceof Element &&
-                      event.target.closest(
-                        "button:not(:disabled):not([aria-expanded]):not([aria-haspopup]):not([role='switch'])",
-                      )
-                    )
-                      setOpen(false);
-                  }}
-                >
-                  {children && (
-                    <OperationalMenuSection title="Nesta tela">{children}</OperationalMenuSection>
-                  )}
-                  {related}
-                </div>
-              )}
+              {contextual && content(() => setOpen(false), "Nesta tela")}
               <OperationalMenuSection title="Geral">
                 <GuideMenu unit={unit} />
                 <OperationalAttentionMenu onSelect={() => setOpen(false)} />

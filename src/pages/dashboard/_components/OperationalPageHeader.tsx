@@ -21,6 +21,8 @@ import {
   OperationalRequestTabs,
   operationalHeaderRowControlClassName,
 } from "./OperationalRequestNavigation";
+import { OperationalSectorContext, OperationalSectorSwitcher } from "./OperationalSectorSwitcher";
+import { HomeSectionMenuContext } from "./OperationalHome";
 
 const QueueViewHostContext = createContext<HTMLDivElement | null>(null);
 export const useOperationalHeaderViewHost = () =>
@@ -34,9 +36,11 @@ export const operationalHeaderMetaControlClassName =
 function SectorTitle({
   title,
   level: Title,
+  switchSector,
 }: {
   title: string;
   level: "h1" | "h2";
+  switchSector: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null),
     measure = useRef<HTMLSpanElement>(null);
@@ -45,7 +49,7 @@ function SectorTitle({
     let active = true;
     const fit = () => {
       if (!active || !heading.current || !measure.current) return;
-      const width = heading.current.getBoundingClientRect().width,
+      const width = heading.current.getBoundingClientRect().width - (switchSector ? 20 : 0),
         natural = measure.current.getBoundingClientRect().width;
       if (!(width > 0 && natural > 0)) return;
       const next = Math.min(1, width / natural);
@@ -65,7 +69,14 @@ function SectorTitle({
       observer?.disconnect();
       document.fonts?.removeEventListener("loadingdone", fit);
     };
-  }, [title]);
+  }, [title, switchSector]);
+  const label = (
+    <span className="block min-w-0 truncate" style={{
+      fontSize: `max(calc(14px * var(--catalog-text-scale, 1)), calc(1em * ${ratio}))`,
+    }}>
+      {title}
+    </span>
+  );
   return (
     <Title
       ref={heading}
@@ -82,14 +93,7 @@ function SectorTitle({
         data-measure-text={title}
         className="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap before:content-[attr(data-measure-text)]"
       />
-      <span
-        className="block truncate"
-        style={{
-          fontSize: `max(calc(14px * var(--catalog-text-scale, 1)), calc(1em * ${ratio}))`,
-        }}
-      >
-        {title}
-      </span>
+      {switchSector ? <OperationalSectorSwitcher title={title}>{label}</OperationalSectorSwitcher> : label}
     </Title>
   );
 }
@@ -116,6 +120,7 @@ export function OperationalPageHeader({
   identityLeading,
   headerFooter,
   headerDetails,
+  inlineHome = false,
 }: {
   title: string;
   onBack?: () => void;
@@ -139,12 +144,53 @@ export function OperationalPageHeader({
   identityLeading?: ReactNode;
   headerFooter?: ReactNode;
   headerDetails?: { identity: ReactNode; actions?: ReactNode };
+  inlineHome?: boolean;
 }) {
   const Title = level;
+  const sectorNavigation = useContext(OperationalSectorContext);
+  const sectorSurface = home ||
+    (!onBack && sectorNavigation?.active === "entregas") ||
+    (sectorNavigation?.active === "presencial" && backLabel !== "Voltar à pesquisa");
+  const switchSector = Boolean(sectorSurface &&
+    level === "h1" && !titleControl && (sectorNavigation?.sectors.length ?? 0) > 1);
+  const headingLabel = switchSector
+    ? <OperationalSectorSwitcher title={title}><span className="min-w-0 truncate">{title}</span></OperationalSectorSwitcher>
+    : title;
   const [queueViewHost, setQueueViewHost] = useState<HTMLDivElement | null>(
     null,
   );
   const compact = queueView || Boolean(titleControl) || Boolean(viewControl);
+  if (inlineHome && sectorNavigation?.embedded) {
+    const localBack = !home && onBack;
+    const toolbar = actions || viewControl || titleControl || headerDetails || localBack;
+    return (
+      <QueueViewHostContext.Provider value={queueViewHost}>
+        {(toolbar || queueControl || attentionControl || headerFooter) && (
+          <section aria-label={title} data-operational-home-routine-header
+            className="relative z-10 shrink-0 bg-[#515735] text-[#f7c6a8] [--operational-conversation-color:#86efac] dark:bg-[#3d4634]">
+            <div className="mx-auto grid w-full max-w-2xl gap-1 border-t border-white/20 px-2 py-2">
+              {queueControl}
+              {toolbar && (
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
+                  {localBack && <><HeaderSurfaceBackButton onBack={localBack} ariaLabel={backLabel} disabled={backDisabled} />
+                    <h2 className={catalogPanelTitleClassName}>{title}</h2></>}
+                  {titleControl}
+                  {headerDetails?.identity}
+                  {headerDetails?.actions}
+                  {actions}
+                  {viewControl}
+                </div>
+              )}
+              {titleControl && <div ref={setQueueViewHost} className="empty:hidden" />}
+              {attentionControl}
+              {headerFooter}
+            </div>
+          </section>
+        )}
+        <HomeSectionMenuContext.Provider value>{navigationActions}</HomeSectionMenuContext.Provider>
+      </QueueViewHostContext.Provider>
+    );
+  }
   if (queueControl) {
     return (
       <QueueViewHostContext.Provider value={null}>
@@ -170,10 +216,10 @@ export function OperationalPageHeader({
               )}
               {subtitle ? (
                 <div className="min-w-0 flex-1">
-                  <SectorTitle title={title} level={level} />
+                  <SectorTitle title={title} level={level} switchSector={switchSector} />
                   {subtitle}
                 </div>
-              ) : <SectorTitle title={title} level={level} />}
+              ) : <SectorTitle title={title} level={level} switchSector={switchSector} />}
             </div>
             <div
               data-operational-header-shortcuts
@@ -250,7 +296,7 @@ export function OperationalPageHeader({
                 : catalogPanelTitleClassName,
               titleControl
                 ? "flex min-w-0 flex-1 items-center break-normal"
-                : subtitle
+                : subtitle || switchSector
                   ? "min-w-0 flex-1 break-normal"
                   : "min-w-min flex-1 break-normal",
             )}
@@ -262,7 +308,7 @@ export function OperationalPageHeader({
                     titleControl ? "flex min-w-0 items-center" : "block"
                   }
                 >
-                  {titleControl ?? title}
+                  {titleControl ?? headingLabel}
                 </span>
                 <span className="mt-1 block min-w-0">{subtitle}</span>
               </span>
@@ -271,7 +317,7 @@ export function OperationalPageHeader({
                 {titleControl}
               </span>
             ) : (
-              title
+              headingLabel
             )}
           </Title>
           {unit && (

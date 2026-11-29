@@ -1,4 +1,5 @@
 import { useContext, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/providers/operationToast";
@@ -8,7 +9,8 @@ import { useOperatorAppearance } from "@/components/providers/operatorAppearance
 import DashboardMenu, { type DeliveryMenuPendencies } from "./DashboardMenu";
 import DashboardHelpPanel from "./DashboardHelpPanel";
 import { OperationalHelpSearch } from "./OperationalHelpSearch";
-import { operationalMenuRowClassName } from "./OperationalMenuSection";
+import { OperationalMenuSection, operationalMenuRowClassName } from "./OperationalMenuSection";
+import { HomeMenuTargetContext, HomeSectionMenuContext } from "./OperationalHome";
 import { StaffActions } from "./StaffActions";
 import {
   buildOperationalHealthInventory,
@@ -42,7 +44,19 @@ export function OperationalSectionNavigation({
   const navigation = useContext(OperationalNavigationContext);
   const [help, setHelp] = useState(false);
   const [helpSearchOpen, setHelpSearchOpen] = useState(false);
+  const embedded = useContext(HomeSectionMenuContext);
+  const target = useContext(HomeMenuTargetContext);
   if (!operator) return null;
+  if (embedded) {
+    return target ? createPortal(
+      <OperationalMenuSection title={menuTitle ?? "Nesta rotina"}>
+        {(conversations || actions) && <div className="flex flex-wrap items-center gap-1">{conversations}{actions}</div>}
+        {menuContent?.(target.close)}
+        {relatedMenuContent?.(target.close)}
+        {deliveryPendencies?.presentation === "menu" && deliveryPendencies.content(target.close)}
+      </OperationalMenuSection>, target.node,
+    ) : null;
+  }
   const showHelpSearchInMenu = helpSearchInMenu && Boolean(navigation);
   return (
     <>

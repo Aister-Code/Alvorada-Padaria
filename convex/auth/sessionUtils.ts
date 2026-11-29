@@ -147,6 +147,7 @@ export async function resolveOperatorSession(ctx: Context, credential: string, d
   const assignments = await ctx.db.query("productionAssignments").withIndex("by_operator", q => q.eq("operatorRef", operator._id)).collect();
   const functionsByUnit = assignments.filter((g) => g.operatorRef === operator._id && (units.includes(g.unit) || units.includes("*"))).map((g) => ({
     unit: g.unit, functions: g.functions ?? [], shareCatalog: g.shareCatalog ?? false, whatsappAttendance: g.whatsappAttendance ?? false,
+    ...(g.soloShiftAuthorized && !delegation ? { soloShiftAuthorized: true } : {}),
   }));
   return {
     session,

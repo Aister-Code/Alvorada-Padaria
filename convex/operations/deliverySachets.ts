@@ -1,7 +1,7 @@
 import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
-import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
+import { hasOperationalRole, hasSoloShiftAuthorization, isManagerRole } from "../auth/rolePermissions";
 import { resolveOperatorSession } from "../auth/sessionUtils";
 import { normalizeSearchText } from "../textSearch";
 import { currentReceipt } from "../catalog/requests";
@@ -137,6 +137,20 @@ export async function sachetChecklist(ctx: Ctx, dispatch: Doc<"orderDispatches">
   };
 }
 
+export function sachetChecklistActions(
+  actor: Awaited<ReturnType<typeof sessionActor>>,
+  dispatch: Doc<"orderDispatches">,
+  check: Doc<"deliverySachetChecks"> | null,
+) {
+  const assigned = dispatch.assignedTo === actor._id;
+  const soloShift = assigned && hasSoloShiftAuthorization(actor, dispatch.unit);
+  return {
+    canPrepare: (!assigned || soloShift) && hasOperationalRole(actor, ["gerente", "atendente"], dispatch.unit),
+    canCheck: assigned && hasOperationalRole(actor, ["gerente", "delivery"], dispatch.unit) &&
+      (check?.prepared.actor.operatorId !== actor._id || soloShift),
+  };
+}
+
 export async function recordSachetDeparture(ctx: MutationCtx, dispatch: Doc<"orderDispatches">, departed: Fact) {
   const checklist = await sachetChecklist(ctx, dispatch);
   if (!checklist) return;
@@ -159,6 +173,7 @@ export async function recordSachetDeparture(ctx: MutationCtx, dispatch: Doc<"ord
       prepared: check.prepared,
       confirmed,
       departed,
+      ...(check.soloShift ? { soloShift: check.soloShift } : {}),
     });
   }
 }
@@ -179,8 +194,9 @@ export const updateChecklist = mutation({
     if (!checklist || (checklist.prior?.version ?? 0) !== args.version)
       return fail("dispatch_sachets_conflict");
     const fact = factFor(actor);
+    const actions = sachetChecklistActions(actor, dispatch, checklist.check);
     if (args.action === "prepare") {
-      if (!hasOperationalRole(actor, ["gerente", "atendente"], args.unit) || actor._id === dispatch.assignedTo)
+      if (!actions.canPrepare)
         return fail("client_forbidden");
       const { counts, refused } = args;
       if (!counts || !refused || sachetKinds.some((kind) =>
@@ -201,14 +217,17 @@ export const updateChecklist = mutation({
       else await ctx.db.insert("deliverySachetChecks", { unit: args.unit, dispatchId: dispatch._id, ...fields });
       return;
     }
-    if (actor._id !== dispatch.assignedTo || !hasOperationalRole(actor, ["gerente", "delivery"], args.unit))
+    if (!actions.canCheck)
       return fail("client_forbidden");
     const check = checklist.check;
     if (!check || check.adjustment || check.confirmed || args.counts || args.refused)
       return fail("dispatch_sachets_conflict");
     await ctx.db.patch(check._id, {
       version: args.version + 1,
-      ...(args.action === "confirm" ? { confirmed: fact } : { adjustment: fact }),
+      ...(args.action === "confirm" ? {
+        confirmed: fact,
+        ...(check.prepared.actor.operatorId === actor._id ? { soloShift: true as const } : {}),
+      } : { adjustment: fact }),
     });
   },
 });

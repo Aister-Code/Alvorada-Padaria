@@ -57,6 +57,7 @@ export function DeliveryFinanceAction({
   blockPresentation = false,
   showEquipment = true,
   equipmentOnly = false,
+  soloShiftCourier = false,
 }: {
   scope: FinanceScope;
   order: BasketOrder;
@@ -71,6 +72,7 @@ export function DeliveryFinanceAction({
   blockPresentation?: boolean;
   showEquipment?: boolean;
   equipmentOnly?: boolean;
+  soloShiftCourier?: boolean;
 }) {
   const { operator } = useOperatorAccess();
   const card = useOrderCardControls();
@@ -233,7 +235,7 @@ export function DeliveryFinanceAction({
         </DeliveryActionButton>
       </>
     );
-  if (settlementCard && cashier && presenting)
+  if (settlementCard && cashier && presenting && !soloShiftCourier)
     return (
       <>
         {equipmentSummary}

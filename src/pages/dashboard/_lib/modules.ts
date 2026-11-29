@@ -9,6 +9,7 @@ import type { CashierHomeModule } from "@/convex/administration/pendingQueue";
 import type { AppPage } from "@/App";
 import {
   ReceiptText,
+  Receipt,
   UtensilsCrossed,
   Bike,
   Store,
@@ -18,6 +19,7 @@ import {
   Settings,
   Users,
   Banknote,
+  Wallet,
   ChefHat,
   type LucideIcon,
 } from "lucide-react";
@@ -177,6 +179,33 @@ export type WorkMode = Omit<NonNullable<Module["work"]>, "functions"> & {
   icon: LucideIcon;
 };
 export type WorkOperator = FunctionalOperator & { units?: string[] };
+
+const quickSectorPages = [
+  ["delivery", "delivery"],
+  ["acompanhamento", "presencial"],
+  ["caixa", "caixa"],
+  ["pdv", "venda"],
+  ["estoque", "estoque"],
+] as const satisfies readonly (readonly [ModuleId, AppPage])[];
+
+export type QuickSectorPage = (typeof quickSectorPages)[number][1] | "entregas" | "mesas";
+
+export function getQuickSectors(operator: WorkOperator, unit: string, catalogAvailable: boolean, soloShift = false) {
+  if (!operator.units?.some(value => value === unit || value === "*")) return [];
+  const modules = getModulesForRole(operator, { unit, production: false });
+  const sectors = quickSectorPages.flatMap<{ page: QuickSectorPage; label: string; icon: LucideIcon }>(([id, page]) => {
+    const module = modules.find(item => item.id === id);
+    if (!module || (id === "delivery" && operator.role !== "delivery" &&
+        (unit !== "matriz" || (operator.role === "atendente" && !catalogAvailable)))) return [];
+    const courierHome = id === "delivery" && operator.role === "delivery" && (!soloShift || !catalogAvailable);
+    const destination: QuickSectorPage = courierHome ? "entregas" : page;
+    return [{ page: destination, label: courierHome ? "Minhas entregas" : soloShift && page === "presencial" ? "Balcão" : module.label,
+      icon: id === "caixa" ? Wallet : id === "pdv" ? Receipt : module.icon }];
+  });
+  const tables = soloShift && modules.find(item => item.id === "mesas");
+  if (tables) sectors.splice(sectors.findIndex(sector => sector.page === "presencial") + 1, 0, { page: "mesas", label: tables.label, icon: tables.icon });
+  return sectors;
+}
 
 export function hasProductionFunction(operator: FunctionalOperator, unit: string) {
   const functions = operator.functionsByUnit?.find((grant) => grant.unit === unit)?.functions;

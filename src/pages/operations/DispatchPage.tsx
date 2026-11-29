@@ -388,7 +388,7 @@ function DispatchSurface({
           {courierHome && <div className="mx-auto max-w-2xl px-3 pb-3"><OperationalRequestTabs only="all" /></div>}
         </div>
         {courierHome ? (
-          <OperationalDock scale={appearance?.scale} primaryActions={[
+          <OperationalDock scale={appearance?.scale} compact="fixed" primaryActions={[
             { label: "Pedidos", icon: ClipboardList, active: true, onClick: () => {
               const enRoute = options.find((option) => option.value === "en_route")?.count;
               selectQueue(enRoute ? "en_route" : "assigned");

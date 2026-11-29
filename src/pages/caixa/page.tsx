@@ -16,6 +16,8 @@ import { hasOperationalRole } from "@/convex/auth/rolePermissions";
 import { storeDay } from "@/convex/operations/deliveryFilterContracts";
 import { CatalogReadingSurface } from "../catalog/page";
 import { OperationalPageHeader } from "../dashboard/_components/OperationalPageHeader";
+import { OperationalSectorContext } from "../dashboard/_components/OperationalSectorSwitcher";
+import { OperationalHomeRoutineGrid } from "../dashboard/_components/OperationalHome";
 import { TrackingBoundary } from "../catalog/_components/OrderTracking";
 import { Button } from "@/components/ui/button";
 import { FinanceQueue } from "../operations/FinanceQueue";
@@ -29,7 +31,7 @@ import { OrderChangesQueue } from "../operations/OrderChanges";
 import { AccountsPanel } from "../operations/AccountsPanel";
 import { ReceivableClientsPanel } from "../operations/ReceivableClientsPanel";
 import { AccountingReport } from "../operations/AccountingReport";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { motion } from "motion/react";
@@ -64,6 +66,7 @@ type Props = {
   initialHelpView?: import("@/auth/operationalNavigation").CashHelpSection;
   initialHelpUnit?: string;
   initialHandoff?: boolean;
+  initialReceivables?: boolean;
   operator: OperatorSession;
   onBack: () => void;
   onBusyChange?: (busy: boolean) => void;
@@ -136,10 +139,13 @@ type CashScope = { credential: string; unit: string };
 function LegacyCashPage({
   scope,
   onBack,
+  fromReceivables,
 }: {
   scope: CashScope;
   onBack: () => void;
+  fromReceivables: boolean;
 }) {
+  const embedded = useContext(OperationalSectorContext)?.embedded;
   const [pedidoSelecionado, setPedidoSelecionado] = useState<{
     id: Id<"pedidos">;
     numero: string;
@@ -200,7 +206,12 @@ function LegacyCashPage({
     <div
       className={`flex flex-col ${operationalLegacyViewportClassName} bg-background`}
     >
-      {/* Header */}
+      {embedded ? <OperationalPageHeader home={!fromReceivables} inlineHome title={fromReceivables ? "PDV / anteriores" : "Caixa"}
+        onBack={fromReceivables ? onBack : undefined} queueControl={!fromReceivables ? (
+        <OperationalHomeRoutineGrid label="Rotinas do Caixa" options={[
+          { label: "Recebimentos", icon: Banknote, count: pedidos?.length, selected: true, disabled: true, onClick: () => {} },
+        ]} />
+      ) : undefined} viewControl={<OrderQueueViewControl tone="surface" />} navigationActions={<OperationalAppearanceMenu />} /> :
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
         <HeaderSurfaceBackButton
           home
@@ -219,7 +230,7 @@ function LegacyCashPage({
         <div className="ml-auto">
           <OperationalAppearanceMenu />
         </div>
-      </header>
+      </header>}
 
       {/* Resumo do dia */}
       <div className="flex gap-3 px-4 py-3 border-b border-border shrink-0">
@@ -380,11 +391,11 @@ export default function CaixaPage(props: Props) {
     </CashWorkspaceContext.Provider>
   );
 }
-function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHelpView, initialHelpUnit, initialHandoff }: Props) {
+function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHelpView, initialHelpUnit, initialHandoff, initialReceivables }: Props) {
   const access = useOperatorAccess();
   const [refundBusy, setRefundBusy] = useState(false);
   const [view, setView] = useState<CashView>(
-    initialPaymentVisit?.view ?? initialHelpView ?? "shift",
+    initialPaymentVisit?.view ?? initialHelpView ?? (initialReceivables && !initialHandoff ? "receivable" : "shift"),
   );
   const [drawerPeriod, setDrawerPeriod] = useState<"day" | "shift">("day");
   const [receivingHandoff, setReceivingHandoff] = useState(false);
@@ -396,6 +407,17 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
   const allowedInUnit =
     (access.operator?.units.includes(refundUnit) || access.operator?.units.includes("*")) &&
     hasOperationalRole(access.operator, ["gerente", "caixa"], refundUnit);
+  const sector = useContext(OperationalSectorContext);
+  const onSummaryChange = sector?.onSummaryChange;
+  const viewLabel = [...clientViews, ...expeditionViews, ...drawerViews, ...priorityViews, ...otherViews]
+    .find(([value]) => value === view)?.[1];
+  const currentTabLabel = refundUnit !== "matriz" ? "PDV / anteriores" :
+    view === "shift" ? "Turno" : view === "receivable" ? "Recebimentos" : viewLabel;
+  useEffect(() => {
+    if (access.ready && allowedInUnit && !initialPaymentVisit && currentTabLabel) {
+      onSummaryChange?.("caixa", currentTabLabel);
+    }
+  }, [access.ready, allowedInUnit, initialPaymentVisit, currentTabLabel, onSummaryChange]);
   const workspace = useCashShiftWorkspace(
     access.ready && access.credential && allowedInUnit && (refundUnit === "matriz" || initialPaymentVisit) &&
       (view === "shift" || view === "statement")
@@ -417,6 +439,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
           <LegacyCashPage
             scope={{ credential: access.credential, unit }}
             onBack={view === "legacy" ? () => setView("receivable") : onBack}
+            fromReceivables={view === "legacy" && unit === "matriz"}
           />
         </TrackingBoundary>
       </CatalogReadingSurface>
@@ -432,7 +455,6 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
   const cashDay = storeDay(Date.now());
   const otherShiftOwner = workspace?.otherShiftOwner;
   const views = expedition ? expeditionViews : clientViews;
-  const viewLabel = [...views, ...drawerViews, ...priorityViews, ...otherViews].find(([value]) => value === view)?.[1];
   const showFormat = ["receivable", "comandas", "check", "completion", "finalized", "settlement"].includes(view);
   const menuRow = ([value, label, Icon]: CashMenuView) => (
     <Button
@@ -455,6 +477,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
       >
         <div inert={refundBusy || undefined}>
           <OperationalPageHeader
+            inlineHome={!initialPaymentVisit}
             home={!initialPaymentVisit}
             title="Caixa"
             subtitle={cashHeader ? <span className="block text-xs font-medium">
@@ -509,7 +532,15 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
                 </Button>
               ))}
             </div>}
-            queueControl={cashAccountView ? <nav aria-label="Plano e movimentações do Caixa" className="grid w-full grid-cols-3 gap-1.5">
+            queueControl={drawerView && (!sector?.embedded || initialPaymentVisit || focusedHandoff) ? undefined : <>
+              {sector?.embedded && !initialPaymentVisit && !focusedHandoff && (
+                <OperationalHomeRoutineGrid label="Rotinas do Caixa" options={[
+                  { label: "Recebimentos", icon: Banknote, selected: !drawerView,
+                    onClick: () => setView("receivable") },
+                  { label: "Turno", icon: Wallet, selected: drawerView, onClick: () => setView("shift") },
+                ]} />
+              )}
+              {cashAccountView ? <nav aria-label="Plano e movimentações do Caixa" className="grid w-full grid-cols-3 gap-1.5">
                 {cashAccountViews.map(([value, label]) => <Button key={value} type="button" variant="outline"
                   aria-pressed={view === value} onClick={() => setView(value)}
                   className="min-h-11 min-w-0 whitespace-normal border-white/30 bg-transparent px-1.5 text-xs text-current hover:bg-white/10 hover:text-current aria-pressed:bg-[#f7c6a8] aria-pressed:text-[#303720] dark:bg-transparent dark:text-current">
@@ -530,7 +561,8 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
                   </Button>
                 ))}
               </nav>
-            }
+              }
+            </>}
           />
         </div>
         {!drawerView && <nav

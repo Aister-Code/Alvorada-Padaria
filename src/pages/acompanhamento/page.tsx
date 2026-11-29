@@ -1,10 +1,13 @@
 import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
 import { operationalLegacyViewportClassName } from "@/pages/dashboard/_components/OperationalViewport";
+import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
+import { OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
 import { HeaderSurfaceBackButton } from "@/pages/catalog/_components/HeaderSurfaceBackButton";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { hasOperationalRole } from "@/convex/auth/rolePermissions";
 import { TrackingBoundary } from "../catalog/_components/OrderTracking";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { motion } from "motion/react";
@@ -52,6 +55,7 @@ function AuthorizedAcompanhamentoPage({
   onBack,
   initialAba = "pedidos",
 }: Props) {
+  const embedded = useContext(OperationalSectorContext)?.embedded;
   const [aba, setAba] = useState<Aba>(initialAba);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [pedidoSelecionadoId, setPedidoSelecionadoId] =
@@ -127,8 +131,13 @@ function AuthorizedAcompanhamentoPage({
 
   return (
     <div className={`flex flex-col ${operationalLegacyViewportClassName} bg-background`}>
-      {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
+      {embedded ? <OperationalPageHeader home inlineHome title="Delivery" queueControl={
+        <OperationalHomeRoutineGrid label="Rotinas do Delivery" options={[
+          { label: "Todos os Pedidos", icon: ClipboardList, selected: aba === "pedidos", onClick: () => setAba("pedidos") },
+          { label: "Fila de Entrega", icon: Bike, count: deliveryBadge, selected: aba === "delivery", onClick: () => setAba("delivery") },
+        ]} />
+      } navigationActions={<OperationalAppearanceMenu />} /> : <>
+        <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur sticky top-0 z-10">
         <HeaderSurfaceBackButton home onBack={onBack} ariaLabel="Voltar ao Centro de Operações" />
         <div className="flex-1 min-w-0">
           <h1 className="text-base font-bold text-foreground">
@@ -175,6 +184,7 @@ function AuthorizedAcompanhamentoPage({
           )}
         </button>
       </div>
+      </>}
 
       {/* Conteúdo das abas */}
       {aba === "pedidos" ? (

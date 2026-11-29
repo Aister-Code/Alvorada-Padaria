@@ -48,6 +48,23 @@ async function fixture() {
   return { t, cashier, next, manager, courier, shiftId, write };
 }
 
+it("DEC-ERP-701 conserva a aprovação externa no cofre para o titular sem autorização", async () => {
+  const { t, cashier, manager, shiftId, write } = await fixture();
+  const close = { action: "close" as const, shiftId, destination: "safe" as const, cashCents: 10000, reference: "LC-701" };
+  await expect(write(cashier, { ...close, soloClose: true })).rejects.toThrow("client_forbidden");
+  await write(cashier, close);
+  await expect(t.query(workspace, cashier.scope)).resolves.toMatchObject({
+    canOpen: false, canConfirmSoloSafe: false, shift: { status: "closing" },
+  });
+  const confirm = { action: "confirm" as const, shiftId, destination: "safe" as const, cashCents: 10000 };
+  await expect(write(cashier, confirm)).rejects.toThrow("client_forbidden");
+  await write(manager, confirm);
+  const { shift } = await t.query(workspace, cashier.scope);
+  expect(shift?.status).toBe("closed");
+  expect(shift?.transfers[0]).toMatchObject({ confirmed: { actor: manager.actor } });
+  expect(shift?.transfers[0].soloShift).toBeUndefined();
+});
+
 it("DEC676 retorna só o nome do responsável para quem pode consultar o Caixa da unidade", async () => {
   const { t, cashier, next, manager, courier, shiftId } = await fixture();
   expect(await t.query(headerShiftOwner, next.scope)).toBe("Lúcia");

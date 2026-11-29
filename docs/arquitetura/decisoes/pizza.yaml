@@ -9527,6 +9527,20 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
     statement: "Em Minhas entregas, contar em Acerto os pedidos únicos tratáveis na aba, incluindo os que aguardam retorno. Entregues mostra 3 e Acerto mostra 7 no cenário aprovado. Na mudança de etapa ao voltar à loja, confirmar o retorno no aviso central com OK e X após confirmação do servidor. Cobrir toque duplo e repetição da mesma operação após perda da resposta."
 
+  - id: DEC-ERP-700
+    status: approved_later
+    title: Entrada direta e troca rápida de setores
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+    statement: "Abrir as rotinas dos setores autorizados no próprio Início móvel, com o cabeçalho de perfil, unidade e turno. Distribuir os atalhos autorizados do rodapé em uma linha: Pedidos, Agenda, Atenção e Clientes para Dono e Gerente, com os conjuntos de Atendente, Caixa e Entregador definidos na fonte. A recepção abre em Delivery e Recebidos na primeira entrada. Retomar a aba e a ficha durante a mesma sessão."
+
+  - id: DEC-ERP-701
+    status: approved_later
+    title: Operação Enxuta e fechamento individual do turno
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
+    statement: "Autorizar Operação Enxuta por unidade. Permitir que o entregador designado e autorizado prepare e confira seus sachês com auditoria. Permitir ao titular autorizado fechar com envio ao cofre e registrar a confirmação na mesma operação. Manter a exigência de outro responsável no repasse. Mostrar o selo e atalhos operacionais no Início e no seletor."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

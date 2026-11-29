@@ -25,7 +25,16 @@ export function isManagerRole(
 }
 
 // Use only for business operations; this does not grant provider administration.
-type FunctionalActor = { role: string; functionsByUnit?: { unit: string; functions: string[] }[] };
+type FunctionalActor = {
+  role: string;
+  functionsByUnit?: { unit: string; functions: string[]; soloShiftAuthorized?: boolean }[];
+};
+
+export function hasSoloShiftAuthorization(actor: FunctionalActor | null | undefined, unit: string) {
+  return Boolean(actor && unit && unit !== "*" &&
+    (isManagerRole(actor.role) || actor.functionsByUnit?.some(grant =>
+      grant.unit === unit && grant.soloShiftAuthorized === true)));
+}
 export function hasOperationalRole<T extends string>(role: string | undefined, allowed: readonly T[], unit?: string): role is T | OwnerRole;
 export function hasOperationalRole<T extends string>(role: FunctionalActor | null | undefined, allowed: readonly T[], unit?: string): boolean;
 export function hasOperationalRole<T extends string>(

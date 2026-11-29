@@ -36,13 +36,15 @@ import {
 } from "@/convex/auth/rolePermissions";
 import { OperationalItemCard } from "../catalog/_components/OperationalItemCard";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
+import { OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalStageFooter } from "@/pages/dashboard/_components/OperationalStageFooter";
 import { OperationalQueuePicker } from "../dashboard/_components/OperationalQueuePicker";
 import {
   useOperationalQueueNotices,
   useQueueRowsViewed,
 } from "../dashboard/_lib/useOperationalQueueNotices";
-import { useId, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { FolderOpen, Map, ReceiptText, Settings2, UtensilsCrossed } from "lucide-react";
 import { operationalMenuRowClassName } from "../dashboard/_components/OperationalMenuSection";
 import { DineInAdministration } from "../operations/DineInAdministration";
@@ -197,6 +199,9 @@ function Presencial({
 }) {
   const visit = useOrderSearchVisit();
   const [view, setView] = useState<View>(initialView);
+  const sector = useContext(OperationalSectorContext);
+  const onSummaryChange = sector?.onSummaryChange;
+  const embedded = sector?.embedded && !visit;
   const [sorts, setSorts] = useState<Partial<Record<View, BasicOrderQueueOrder>>>({});
   const orderBy = view !== "mesa" && view !== "history" ? sorts[view] ?? "arrival" : undefined;
   const [section, setSection] = useState(initialSection);
@@ -256,6 +261,10 @@ function Presencial({
     ["completed", "Concluídos"],
     ["history", "Histórico"],
   ] as const;
+  const currentTabLabel = tabs.find(([key]) => key === view)?.[1];
+  useEffect(() => {
+    if (!visit && currentTabLabel) onSummaryChange?.("presencial", currentTabLabel);
+  }, [visit, currentTabLabel, onSummaryChange]);
   const notices = useOperationalQueueNotices({
     ...scope,
     context: "presencial",
@@ -399,6 +408,7 @@ function Presencial({
             className={`flex ${operationalViewportClassName} flex-col overflow-hidden bg-background text-foreground`}
           >
             <OperationalPageHeader
+              inlineHome={!visit}
               requestTabs
               home={
                 !visit &&
@@ -418,7 +428,7 @@ function Presencial({
                   )}
                   actions={
                     <>
-                      {!accountTitle && (
+                      {!accountTitle && !embedded && (
                         <OperationalOrderSearchToggle
                           open={searchOpen}
                           controls={searchId}
@@ -431,6 +441,13 @@ function Presencial({
                   }
                   menuContent={(close) => (
                     <>
+                      {!accountTitle && embedded && (
+                        <OperationalOrderSearchToggle open={searchOpen} controls={searchId} onToggle={() => {
+                          close();
+                          if (searchOpen) closeSearch();
+                          else setSearchOpen(true);
+                        }} />
+                      )}
                       {stageSection === "mesa" && (
                           <Button
                             type="button"
@@ -548,7 +565,15 @@ function Presencial({
                 />
               }
               queueControl={
-                accountTitle ? undefined : (
+                accountTitle ? undefined : (<>
+                  {embedded && (
+                    <OperationalHomeRoutineGrid label="Rotinas do Presencial" options={[
+                      { label: "Balcão", icon: ReceiptText, count: queueOptions.find(option => option.value === "balcao")?.count,
+                        selected: view === "balcao" || section === "balcao", onClick: () => chooseQueue("balcao") },
+                      { label: "Mesas", icon: UtensilsCrossed, selected: view === "mesa" || section === "mesa",
+                        onClick: () => chooseQueue("mesa") },
+                    ]} />
+                  )}
                   <OperationalQueuePicker
                     title={contextTitle}
                     presentation="inline"
@@ -588,7 +613,7 @@ function Presencial({
                       },
                     ]}
                   />
-                )
+                </>)
               }
               onBack={
                 visit?.onBack ??

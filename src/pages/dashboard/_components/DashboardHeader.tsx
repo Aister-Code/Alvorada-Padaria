@@ -26,19 +26,20 @@ import { DelegationPicker } from "./OperatorDelegation";
 import { OperationalDialog } from "./OperationalDialog";
 import { CollaboratorArea } from "./CollaboratorArea";
 import { OperationalHelpSearch } from "./OperationalHelpSearch";
-import { WorkModeContext, WorkModeRows } from "./WorkModeSwitcher";
+import { SoloShiftBadge, WorkModeContext, WorkModeRows } from "./WorkModeSwitcher";
 import { AdministrativeReadBoundary } from "./AdministrativeReadBoundary";
+import { operationalMenuRowClassName } from "./OperationalMenuSection";
 
 type CashHeaderScope = { credential: string; unit: string };
 const shiftOwnerRef = makeFunctionReference<"query", CashHeaderScope, string | null>("operations/cashShift:headerShiftOwner");
 const profileContextClassName = "block truncate text-[length:var(--catalog-text-sm)] font-medium leading-tight text-[#f7c6a8]/80";
 
-function HomeShiftContext({ scope, unitLabel, fallback }: { scope: CashHeaderScope; unitLabel: string; fallback: ReactNode }) {
+function HomeShiftContext({ scope, unitLabel, fallback, keepUnit = false }: { scope: CashHeaderScope; unitLabel: string; fallback: ReactNode; keepUnit?: boolean }) {
   const owner = useQuery(shiftOwnerRef, scope);
   if (!owner) return fallback;
   return (
-    <span title={`${unitLabel} · Turno com ${owner}`} className={profileContextClassName}>
-      <span className="max-[379px]:hidden">{unitLabel} · </span>
+    <span title={`${unitLabel} · Turno com ${owner}`} className={cn(profileContextClassName, keepUnit && "whitespace-normal")}>
+      <span className={keepUnit ? undefined : "max-[379px]:hidden"}>{unitLabel} · </span>
       <strong className="font-semibold text-[#f7c6a8]">Turno com {owner}</strong>
     </span>
   );
@@ -59,6 +60,7 @@ type Props = {
   hasAttention?: boolean;
   attentionCount?: number | null;
   compactMargins?: boolean;
+  inlineWorkspace?: boolean;
   hideRequestTabs?: boolean;
   menuContent?: (close: () => void) => ReactNode;
 };
@@ -72,6 +74,7 @@ export default function DashboardHeader({
   onLogout,
   onOpenAttention,
   compactMargins = false,
+  inlineWorkspace = false,
   hideRequestTabs = false,
   menuContent,
 }: Props) {
@@ -94,34 +97,36 @@ export default function DashboardHeader({
   const candidates = useQuery(operatorDelegationApi.candidates,
     scope && delegation && !delegation.active && isManagerRole(role) ? scope : "skip");
   const units = [...new Set([unit, ...(access?.operator?.units.filter((value) => value !== "*") ?? [])])];
+  const onMenuAction = (label: string) => {
+    if (label === "Meu perfil" && access?.credential) setAreaOpen(true);
+    else if (label === "Trocar unidade" && delegation && !delegation.active) setUnitsOpen(true);
+    else toast.info(label + " - em breve");
+  };
   return (
     <OperationalReadingSurface scale={interfaceScale}>
       <header
         className={cn(
           "sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#444a2f] bg-[#515735] py-2.5 text-[#f7c6a8] dark:border-[#444a2f] dark:bg-[#3d4634]",
-          compactMargins ? "px-[7.8px] md:px-[7.8px]" : "px-4 md:px-6",
+          inlineWorkspace || compactMargins ? "px-[7.8px] md:px-[7.8px]" : "px-4 md:px-6",
         )}
       >
+        {inlineWorkspace && <h1 className="sr-only">Início</h1>}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <AlvoradaLogo variant="icon" size="md" surface="olive" className="max-[340px]:w-8" />
           <DashboardMenu
             variant="profile"
-            profileContent={work ? (close) => <WorkModeRows close={close} /> : undefined}
+            profileContent={work || inlineWorkspace ? (close) => <>
+              {inlineWorkspace && access?.credential && <Button type="button" variant="ghost" className={operationalMenuRowClassName}
+                onClick={() => { close(); setAreaOpen(true); }}>Meu perfil</Button>}
+              {work && <WorkModeRows close={close} />}
+            </> : undefined}
             hideSwitchUnit={Boolean(delegation?.active)}
             onSwitchCollaborator={candidates?.length ? () => setPickerOpen(true) : undefined}
             interfaceScale={interfaceScale}
             onInterfaceScaleChange={onInterfaceScaleChange}
             onHelp={() => setShowHelp(true)}
             onLogout={onLogout}
-            onFutureAction={(label) => {
-              if (label === "Meu perfil" && access?.credential) {
-                setAreaOpen(true);
-              } else if (label === "Trocar unidade" && delegation && !delegation.active) {
-                setUnitsOpen(true);
-              } else {
-                toast.info(label + " - em breve");
-              }
-            }}
+            onFutureAction={onMenuAction}
             trigger={
               <Button
                 type="button"
@@ -144,9 +149,10 @@ export default function DashboardHeader({
                   </span>
                   {shiftScope ? (
                     <AdministrativeReadBoundary scopeKey={JSON.stringify([shiftScope.credential, unit, "home-cash-shift"])} fallback={profileContext}>
-                      <HomeShiftContext scope={shiftScope} unitLabel={unitLabel} fallback={profileContext} />
+                      <HomeShiftContext scope={shiftScope} unitLabel={unitLabel} fallback={profileContext} keepUnit={inlineWorkspace} />
                     </AdministrativeReadBoundary>
                   ) : profileContext}
+                  {work?.quickAccess && <SoloShiftBadge />}
                 </span>
               </Button>
             }
@@ -161,10 +167,11 @@ export default function DashboardHeader({
           <OperationalHelpSearch unit={unit} />
           <DashboardMenu
             variant="system"
+            hideSwitchUnit={!delegation || Boolean(delegation.active)}
             onOpenHistory={menuContent ? undefined : onOpenAttention}
             contextualContent={menuContent}
-            menuTitle={menuContent ? "Pedidos" : undefined}
-            menuContext={menuContent ? "Visão geral" : undefined}
+            menuTitle={inlineWorkspace ? "Início" : menuContent ? "Pedidos" : undefined}
+            menuContext={inlineWorkspace ? unitLabel : menuContent ? "Visão geral" : undefined}
             healthItems={healthItems}
             interfaceScale={interfaceScale}
             onInterfaceScaleChange={onInterfaceScaleChange}

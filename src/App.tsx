@@ -1,10 +1,13 @@
 import { OperationalNavigationContext, type CashHelpSection } from "./auth/operationalNavigation";
 import { ReceivingSettings, type ReceivingSection } from "./pages/dashboard/_components/ReceivingSettings";
 import { OperationalPageHeader } from "./pages/dashboard/_components/OperationalPageHeader";
+import type { OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { PaymentsReport } from "./pages/operations/OrderPaymentDetails";
 import { CorrectionOrderDestination } from "./pages/operations/CorrectionOrderDestination";
 import {
   hasOperationalRole,
+  hasSoloShiftAuthorization,
   isManagerRole,
   operationalRoles,
 } from "@/convex/auth/rolePermissions";
@@ -17,6 +20,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import {
+  Activity,
   useCallback,
   Component,
   useContext,
@@ -64,7 +68,8 @@ import { AdministrativeArrivalProvider } from "./pages/dashboard/_components/Adm
 import { OrderCancellationNotice } from "./pages/dashboard/_components/OrderCancellationNotice";
 import { OperationalRequestsProvider } from "./pages/dashboard/_components/OperationalRequestsFooter";
 import { WorkModeAuthorizations, WorkModeBar, WorkModeContext } from "./pages/dashboard/_components/WorkModeSwitcher";
-import { getWorkModes, type WorkMode } from "./pages/dashboard/_lib/modules";
+import { OperationalSectorContext, type SectorSummaries } from "./pages/dashboard/_components/OperationalSectorSwitcher";
+import { getQuickSectors, getWorkModes, type QuickSectorPage, type WorkMode } from "./pages/dashboard/_lib/modules";
 import {
   OperationalViewport,
   OperationalPortalScope,
@@ -191,6 +196,22 @@ export type AppPage =
   | "presencial"
   | "mesas"
   | "whatsapp";
+
+type AppNavigation = {
+  credential: string | null;
+  page: AppPage;
+  workMode?: WorkMode["id"];
+  selection?: PriceSelection;
+  returnPage?: "estoque";
+  orders?: OrderDestination;
+  visitRevision?: number;
+  cashFromSector?: boolean;
+  encomendaStage?: EncomendaStage;
+  agenda?: boolean;
+  receiving?: { unit: string; section?: ReceivingSection };
+  cashHelp?: { unit: string; section?: CashHelpSection; receiveHandoff?: boolean; revision: number };
+};
+
 // Production is a separate authorized operational mode; legacy orders remain intact.
 const requestSectors: Partial<Record<AppPage, string>> = {
   delivery: "Delivery",
@@ -218,6 +239,7 @@ function CatalogRoute() {
 
 function AppRoutes() {
   const location = useLocation();
+  const mobile = useIsMobile();
   useEffect(() => {
     const catalog =
       location.pathname === "/catalogo" || location.pathname === "/cardapio";
@@ -236,18 +258,8 @@ function AppRoutes() {
   const access = useOperatorAccess();
   const { operator, ready, login, logout, credential } = access;
   const delegation = useContext(OperatorDelegationContext);
-  const [navigation, setNavigation] = useState<{
-    credential: string | null;
-    page: AppPage;
-    workMode?: WorkMode["id"];
-    selection?: PriceSelection;
-    returnPage?: "estoque";
-    orders?: OrderDestination;
-    encomendaStage?: EncomendaStage;
-    agenda?: boolean;
-    receiving?: { unit: string; section?: ReceivingSection };
-    cashHelp?: { unit: string; section?: CashHelpSection; receiveHandoff?: boolean; revision: number };
-  }>({ credential, page: "dashboard" });
+  const [navigation, setNavigation] = useState<AppNavigation>({ credential, page: "dashboard" });
+  const destinationRevision = useRef(0);
   const [workAuthorization, setWorkAuthorization] = useState<{ credential: string; unit: string } | null>(null);
   const [administrativeCredential, setAdministrativeCredential] = useState<
     string | null
@@ -281,6 +293,7 @@ function AppRoutes() {
     credential && administrativeCredential === credential,
   );
   const workUnit = operator?.units.find((value) => value !== "*") ?? "matriz";
+  const soloShift = ready && Boolean(credential && !delegation?.active && hasSoloShiftAuthorization(operator, workUnit));
   const workModes = useMemo(() => ready && credential && operator && !delegation?.active
     ? getWorkModes(operator, workUnit)
     : [], [ready, credential, operator, delegation?.active, workUnit]);
@@ -291,23 +304,72 @@ function AppRoutes() {
     if (ready && ownNavigation?.workMode && !workMode)
       setNavigation((current) => current === ownNavigation ? { credential, page: "dashboard" } : current);
   }, [ready, ownNavigation, workMode, credential]);
-  const courierHome = operator?.role === "delivery" &&
+  const courierWorkspace = operator?.role === "delivery" && (!soloShift || !canReceiveCatalog(operator));
+  const courierHome = courierWorkspace &&
     (!currentNavigation || currentNavigation.page === "dashboard" || currentNavigation.page === "entregas") &&
     !currentNavigation?.agenda;
-  const currentPage = courierHome ? "entregas" : currentNavigation?.page ?? "dashboard";
+  const requestedPage = courierHome ? "entregas" : currentNavigation?.page ?? "dashboard";
+  const quickSectors = ready && credential && operator && !delegation?.active
+    ? getQuickSectors(operator, workUnit, canReceiveCatalog(operator), soloShift) : [];
+  const quickSectorForPage = (page: AppPage) =>
+    page === "mesas" && !quickSectors.some(sector => sector.page === "mesas") ? "presencial" : page;
+  const sessionScope = JSON.stringify([
+    credential, operator?.operatorId, operator?.role, workUnit, operator?.units,
+    operator?.functionsByUnit, Boolean(delegation?.active),
+  ]);
+  const [summarySession, setSummarySession] = useState<{ scope: string; summaries: SectorSummaries }>();
+  const sectorSummaries = summarySession?.scope === sessionScope ? summarySession.summaries : undefined;
+  const rememberSectorSummary = useCallback((page: QuickSectorPage, text: string) => {
+    setSummarySession(previous => {
+      const summaries = previous?.scope === sessionScope ? previous.summaries : undefined;
+      return summaries?.[page] === text ? previous : { scope: sessionScope, summaries: { ...summaries, [page]: text } };
+    });
+  }, [sessionScope]);
+  const [sectorSession, setSectorSession] = useState<{
+    scope: string;
+    visits: Partial<Record<QuickSectorPage, AppNavigation>>;
+    last?: QuickSectorPage;
+  }>({ scope: sessionScope, visits: {} });
+  let sectorVisits = sectorSession.scope === sessionScope ? sectorSession.visits : {};
+  const lastSector = sectorSession.scope === sessionScope ? sectorSession.last : undefined;
+  const hubEnabled = mobile && !courierWorkspace && quickSectors.length > 0;
+  const homeRequested = hubEnabled && requestedPage === "dashboard" && !currentNavigation?.agenda;
+  const initialSector = quickSectors.find(({ page }) => page === lastSector)?.page ??
+    quickSectors.find(({ page }) => page === "delivery" && canReceiveCatalog(operator))?.page ??
+    quickSectors.find(({ page }) => page === "caixa" && operator?.role === "caixa")?.page ?? quickSectors[0]?.page;
+  const initialHome = useMemo<AppNavigation>(() => ({
+    credential, page: initialSector ?? "dashboard", cashFromSector: initialSector === "caixa",
+  }), [credential, initialSector]);
+  const courierNavigation = useMemo<AppNavigation>(() => ({ credential, page: "entregas" }), [credential]);
+  const sectorNavigation = courierHome && currentNavigation?.page !== "entregas" ? courierNavigation :
+    homeRequested && initialSector ? sectorVisits[initialSector] ?? initialHome : currentNavigation;
+  const currentPage = homeRequested ? sectorNavigation?.page ?? requestedPage : requestedPage;
+  const activeSector = quickSectors.find(({ page }) => page === quickSectorForPage(currentPage))?.page;
+  const inlineHome = hubEnabled && Boolean(activeSector);
+  if (activeSector && sectorNavigation && (sectorVisits[activeSector] !== sectorNavigation || lastSector !== activeSector)) {
+    sectorVisits = { ...sectorVisits, [activeSector]: sectorNavigation };
+    setSectorSession({ scope: sessionScope, visits: sectorVisits, last: activeSector });
+  } else if (sectorSession.scope !== sessionScope) {
+    setSectorSession({ scope: sessionScope, visits: {} });
+  }
+  const rememberedSector = (page: AppPage) => {
+    const sector = quickSectors.find(item => item.page === quickSectorForPage(page));
+    const lastVisit = sector && sectorVisits[sector.page];
+    return lastVisit?.page === page ? lastVisit : undefined;
+  };
   const requestSector = requestSectors[currentPage];
   const requestUnits = operator?.units.filter((unit) => unit !== "*") ?? [];
   if (operator?.units.includes("*") && !requestUnits.includes("matriz"))
     requestUnits.push("matriz");
-  const hasRequestFooter = Boolean(
+  const hasRequestAccess = Boolean(
     ready &&
     credential &&
     operator &&
     (operationalRoles as readonly string[]).includes(operator.role) &&
     requestUnits.length &&
-    location.pathname === "/" &&
-    (requestSector || currentPage === "dashboard"),
+    location.pathname === "/",
   );
+  const hasRequestFooter = hasRequestAccess && Boolean(requestSector || currentPage === "dashboard");
   const [cashBusyState, setCashBusyState] = useState({
     owner: "",
     value: false,
@@ -316,7 +378,7 @@ function AppRoutes() {
   const currentCashOwner = useRef(activeCashOwner);
   currentCashOwner.current = activeCashOwner;
   const cashBusy =
-    (currentPage === "caixa" || (currentPage === "venda" && Boolean(workMode))) &&
+    (currentPage === "caixa" || currentPage === "venda") &&
     cashBusyState.owner === activeCashOwner &&
     cashBusyState.value;
   const cashBusyGuard = useRef(cashBusy);
@@ -363,7 +425,11 @@ function AppRoutes() {
     if (cashBusyGuard.current) return;
     const workModeId = workMode &&
       (workMode.page === page || workMode.alternate?.page === page) ? workMode.id : undefined;
-    setNavigation({ credential, page, selection, returnPage, workMode: workModeId });
+    const previous = !selection && !returnPage ? rememberedSector(page) : undefined;
+    setNavigation({ ...previous, credential, page, workMode: workModeId,
+      ...(selection && { selection, visitRevision: ++destinationRevision.current }),
+      ...(returnPage && { returnPage }),
+    });
   };
   const openReceivingSettings = (unit: string, section?: ReceivingSection) => {
     if (cashBusyGuard.current || !isManagerRole(operator?.role) || !requestUnits.includes(unit)) return;
@@ -372,15 +438,15 @@ function AppRoutes() {
   const openCashSection = (unit: string, section: CashHelpSection | "handoff") => {
     if (cashBusyGuard.current || !requestUnits.includes(unit) ||
         !hasOperationalRole(operator, ["gerente", "caixa"], unit)) return;
-    setNavigation((previous) => ({
+    setNavigation({
       credential, page: "caixa",
       workMode: unit === workUnit && workMode?.alternate?.page === "caixa" ? workMode.id : undefined,
       cashHelp: {
         unit,
         ...(section === "handoff" ? { receiveHandoff: true } : { section }),
-        revision: (previous.cashHelp?.revision ?? 0) + 1,
+        revision: ++destinationRevision.current,
       },
-    }));
+    });
   };
   const canManageWork = Boolean(operator && isManagerRole(operator.role) && workModes.length);
   const workDisabled = cashBusy || decisionBusy || administrativeOpen || Boolean(correctedOrder);
@@ -389,13 +455,27 @@ function AppRoutes() {
     const destination = workModes.find((mode) => mode.id === id);
     const page = alternate ? destination?.alternate?.page : destination?.page;
     if (!destination || !page) return;
-    setNavigation({ credential, page, workMode: page === "dashboard" ? undefined : id });
+    setNavigation({ ...rememberedSector(page), credential, page, workMode: page === "dashboard" ? undefined : id });
+  };
+  const selectSector = (page: QuickSectorPage) => {
+    if (workDisabled || cashBusyGuard.current || !quickSectors.some(sector => sector.page === page)) return;
+    const previous = sectorVisits[page];
+    setNavigation(previous &&
+      (!previous.workMode || workModes.some(mode => mode.id === previous.workMode))
+      ? previous : { credential, page, cashFromSector: page === "caixa" });
   };
   const showWorkAuthorization = canManageWork && workAuthorization?.credential === credential &&
     workAuthorization?.unit === workUnit && location.pathname === "/";
-  const workContext = credential && operator && (workModes.length > 1 || canManageWork) ? {
+  const quickAccess = soloShift ? {
+    sectors: quickSectors.filter(sector => sector.page !== "estoque"),
+    selected: activeSector,
+    disabled: workDisabled,
+    onSelect: selectSector,
+  } : undefined;
+  const workContext = credential && operator && (workModes.length > 1 || canManageWork || soloShift) ? {
     credential, name: operator.name, unit: workUnit, modes: workModes,
     active: workMode, page: currentPage, canManage: canManageWork, disabled: workDisabled,
+    quickAccess,
     select: switchWork,
     openAuthorizations: () => {
       if (canManageWork && !workDisabled && !cashBusyGuard.current)
@@ -410,6 +490,264 @@ function AppRoutes() {
   const routeAccess = workMode && operator?.units.includes("*") && !operator.units.includes(workUnit)
     ? { ...access, operator: { ...operator, units: [workUnit, ...operator.units] } }
     : access;
+
+  const renderPage = (currentPage: AppPage, navigation: AppNavigation, workspace?: OperationalHomeWorkspace) => {
+    const sector = requestSectors[currentPage];
+    const needsRequests = hasRequestAccess && credential && (sector || currentPage === "dashboard");
+    return (
+      <OperationalRequestsProvider
+        scope={needsRequests ? {
+          credential,
+          units: requestUnits,
+          sector,
+          manager: isManagerRole(operator?.role),
+          disabled: workDisabled,
+          onOpen: openAdministrative,
+          onOpenAgenda: () => {
+            if (!cashBusyGuard.current) setNavigation({ credential, page: "dashboard", agenda: true });
+          },
+        } : null}
+      >
+        {!ready ? null : operator ? (
+          currentPage === "recebimentos" && credential && navigation.receiving &&
+          isManagerRole(operator.role) && requestUnits.includes(navigation.receiving.unit) ? (
+            <ReceivingSettings key={`${navigation.receiving.unit}:${navigation.receiving.section}`}
+              scope={{ credential, unit: navigation.receiving.unit }}
+              initialSection={navigation.receiving.section}
+              onBack={() => navigate("dashboard")}
+              openReport={() => openCashSection(navigation.receiving!.unit, "reports")} />
+          ) : currentPage === "financeiro" && credential && requestUnits.length &&
+          hasOperationalRole(operator, ["financeiro", "gerente", "caixa"], requestUnits[0]) ? (
+            <div className="flex min-h-0 flex-1 flex-col bg-background">
+              <OperationalPageHeader title="Conciliação e repasses" unit={requestUnits[0]} onBack={() => navigate("dashboard")} />
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <PaymentsReport scope={{ credential, unit: requestUnits[0] }} allowedUnits={requestUnits} />
+              </div>
+            </div>
+          ) : currentPage === "usuarios" && isManagerRole(operator.role) ? (
+            <UsuariosPage
+              key={operator.operatorId}
+              operator={operator}
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "clientes" ? (
+            <ClientesPage
+              key={operator.operatorId}
+              operator={operator}
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "presencial" ||
+            currentPage === "mesas" ? (
+            <PresencialPage
+              key={navigation.visitRevision}
+              initialView={
+                currentPage === "mesas" ? "mesa" : "balcao"
+              }
+              initialStage={
+                navigation.orders?.origin === "presencial"
+                  ? navigation.orders.stage
+                  : undefined
+              }
+              initialSection={
+                navigation.orders?.origin === "presencial"
+                  ? navigation.orders.section
+                  : undefined
+              }
+              onBack={() => navigate("dashboard")}
+              onStartSale={() => navigate("venda")}
+            />
+          ) : currentPage === "encomendas" ? (
+            <EncomendasPage
+              initialStage={navigation.encomendaStage}
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "entregas" ? (
+            <DispatchPage
+              mode="delivery"
+              courierHome={courierHome}
+              onOpenAgenda={courierHome ? () =>
+                setNavigation({ credential, page: "dashboard", agenda: true }) : undefined}
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "delivery" &&
+            hasOperationalRole(
+              operator,
+              ["delivery"],
+              operator.units.find((u) => u !== "*") ?? "matriz",
+            ) &&
+            !canReceiveCatalog(operator) ? (
+            <DispatchPage onBack={() => navigate("dashboard")} />
+          ) : currentPage === "delivery" &&
+            canReceiveCatalog(operator) ? (
+            <CatalogReceptionPage
+              key={navigation.visitRevision}
+              initialStage={
+                navigation.orders?.origin === "catalog"
+                  ? navigation.orders.stage
+                  : undefined
+              }
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "estoque" ? (
+            <EstoquePage
+              onBack={() => navigate("dashboard")}
+              homePrices={hubEnabled ? <PriceListPage inlineHome onBack={() => navigate("estoque")} onStartSale={(selection) => navigate("venda", selection)} /> : undefined}
+              onOpenPrices={() =>
+                navigate("precos", undefined, "estoque")
+              }
+            />
+          ) : currentPage === "precos" ||
+            currentPage === "catalogo" ? (
+            <PriceListPage
+              onBack={() =>
+                navigate(navigation.returnPage ?? "dashboard")
+              }
+              backLabel={
+                navigation.returnPage === "estoque"
+                  ? "Voltar ao Estoque"
+                  : undefined
+              }
+              onStartSale={(selection) =>
+                navigate("venda", selection)
+              }
+            />
+          ) : currentPage === "separacao" ? (
+            <BasketReceivingPage
+              onBack={() => navigate("dashboard")}
+            />
+          ) : currentPage === "producao" ? (
+            <ProductionPage onBack={() => navigate("dashboard")} />
+          ) : currentPage === "venda" ? (
+            <VendaPage
+              key={`${operator.operatorId}:${navigation.visitRevision ?? ""}`}
+              operator={operator}
+              initialSelection={navigation.selection}
+              onBack={() => navigate("dashboard")}
+              onBusyChange={handleWorkBusyChange}
+            />
+          ) : currentPage === "acompanhamento" ||
+            currentPage === "delivery" ? (
+            <AcompanhamentoPage
+              key={operator.operatorId}
+              operator={operator}
+              onBack={() => navigate("dashboard")}
+              initialAba={
+                currentPage === "delivery" ? "delivery" : "pedidos"
+              }
+            />
+          ) : currentPage === "caixa" ? (
+            <CaixaPage
+              key={operator.operatorId + (navigation.cashHelp?.revision ?? "")}
+              initialHelpView={navigation.cashHelp?.section}
+              initialHelpUnit={navigation.cashHelp?.unit}
+              initialHandoff={navigation.cashHelp?.receiveHandoff}
+              initialReceivables={navigation.cashFromSector && workUnit === "matriz"}
+              operator={operator}
+              onBack={() => navigate("dashboard")}
+              onBusyChange={(value) => {
+                if (currentCashOwner.current === activeCashOwner)
+                  setCashBusyState({
+                    owner: activeCashOwner,
+                    value,
+                  });
+              }}
+            />
+          ) : currentPage === "whatsapp" ? (
+            <WhatsAppReceptionPage
+              key={operator.operatorId}
+              operator={operator}
+              onBack={() => navigate("dashboard")}
+              onLogout={handleLogout}
+              onStartOrder={() => navigate("venda")}
+            />
+          ) : (
+            <DashboardPage
+              key={operator.operatorId + String(navigation.agenda)}
+              operator={operator}
+              onLogout={handleLogout}
+              workspace={workspace}
+              quickAccess={workspace ? undefined : quickAccess}
+              onNavigate={navigate}
+              onOpenReceivingSettings={openReceivingSettings}
+              initialAgendaOpen={navigation.agenda}
+              onCloseInitialAgenda={operator.role === "delivery" && navigation.agenda
+                ? () => navigate("entregas") : undefined}
+              onOpenAdministrative={() => openAdministrative()}
+              onOpenCancellations={() =>
+                openAdministrative("cancellations", "matriz")
+              }
+              onOpenMyCancellations={() =>
+                openAdministrative("cancellation-mine", "matriz")
+              }
+              onOpenRefunds={() =>
+                openAdministrative("refunds", "matriz")
+              }
+              onReceiveCashHandoff={(unit) => openCashSection(unit, "handoff")}
+              onOpenOrders={(orders) =>
+                setNavigation({
+                  credential,
+                  page:
+                    orders.origin === "catalog"
+                      ? "delivery"
+                      : "presencial",
+                  orders,
+                  visitRevision: ++destinationRevision.current,
+                })
+              }
+              onOpenEncomendas={(encomendaStage) =>
+                setNavigation({
+                  credential,
+                  page: "encomendas",
+                  encomendaStage,
+                })
+              }
+            />
+          )
+        ) : (
+          <LoginPage onOperatorLogin={handleLogin} />
+        )}
+      </OperationalRequestsProvider>
+    );
+  };
+
+  const operationalSectors = (
+    <>
+      {quickSectors.map(sector => {
+        const visit = sectorVisits[sector.page];
+        if (!visit) return null;
+        const active = sector.page === activeSector;
+        return (
+          <Activity key={JSON.stringify([sessionScope, sector.page])} mode={active ? "visible" : "hidden"}>
+            <OperationalSectorContext.Provider value={active ? {
+              sectors: quickSectors, active: sector.page, disabled: workDisabled, select: selectSector,
+              summaries: sectorSummaries,
+              onSummaryChange: rememberSectorSummary,
+              embedded: inlineHome,
+            } : null}>
+              {renderPage(visit.page, visit)}
+            </OperationalSectorContext.Provider>
+          </Activity>
+        );
+      })}
+    </>
+  );
+  const renderWorkspace = () => (
+    <>
+      {hubEnabled ? (
+        <Activity mode={inlineHome ? "visible" : "hidden"}>
+          {renderPage("dashboard", { credential, page: "dashboard" }, {
+            sectors: quickSectors, selected: activeSector, disabled: workDisabled,
+            onSelect: selectSector, content: operationalSectors,
+          })}
+        </Activity>
+      ) : operationalSectors}
+      {!activeSector && (
+        <div key={currentPage} className="contents">
+          {renderPage(currentPage, currentNavigation ?? { credential, page: currentPage })}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <AdministrativeArrivalProvider
@@ -437,7 +775,7 @@ function AppRoutes() {
         <OperationalViewport
           notice={
             <>
-              {workMode && location.pathname === "/" && (
+              {workMode && !inlineHome && location.pathname === "/" && (
                 <OperationalRequestsProvider scope={workPending}>
                   <WorkModeBar showPending={Boolean(workPending)}
                     onReceive={currentPage === "venda" && workMode.id === "caixa"
@@ -479,223 +817,11 @@ function AppRoutes() {
         >
           <OperationalGuideProvider scopeKey={`${credential}:${currentPage}:${workUnit}`} unit={workMode ? workUnit : undefined}>
           <div inert={administrativeOpen || undefined}>
-            <OperationalRequestsProvider
-              key={currentPage}
-              scope={
-                hasRequestFooter && credential
-                  ? {
-                      credential,
-                      units: requestUnits,
-                      sector: requestSector,
-                      manager: isManagerRole(operator?.role),
-                      disabled:
-                        decisionBusy ||
-                        cashBusy ||
-                        administrativeOpen ||
-                        Boolean(correctedOrder),
-                      onOpen: openAdministrative,
-                      onOpenAgenda: () => { if (!cashBusyGuard.current) setNavigation({credential,page:"dashboard",agenda:true}); },
-                    }
-                  : null
-              }
-            >
-              <OperatorContext.Provider value={routeAccess}>
+            <OperatorContext.Provider value={routeAccess}>
               <Routes>
                 <Route
                   path="/"
-                  element={
-                    !ready ? null : operator ? (
-                      currentPage === "recebimentos" && credential && navigation.receiving &&
-                      isManagerRole(operator.role) && requestUnits.includes(navigation.receiving.unit) ? (
-                        <ReceivingSettings key={`${navigation.receiving.unit}:${navigation.receiving.section}`}
-                          scope={{ credential, unit: navigation.receiving.unit }}
-                          initialSection={navigation.receiving.section}
-                          onBack={() => navigate("dashboard")}
-                          openReport={() => openCashSection(navigation.receiving!.unit, "reports")} />
-                      ) : currentPage === "financeiro" && credential && requestUnits.length &&
-                      hasOperationalRole(operator, ["financeiro", "gerente", "caixa"], requestUnits[0]) ? (
-                        <div className="flex min-h-0 flex-1 flex-col bg-background">
-                          <OperationalPageHeader title="Conciliação e repasses" unit={requestUnits[0]} onBack={() => navigate("dashboard")} />
-                          <div className="min-h-0 flex-1 overflow-y-auto">
-                            <PaymentsReport scope={{ credential, unit: requestUnits[0] }} allowedUnits={requestUnits} />
-                          </div>
-                        </div>
-                      ) : currentPage === "usuarios" && isManagerRole(operator.role) ? (
-                        <UsuariosPage
-                          key={operator.operatorId}
-                          operator={operator}
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "clientes" ? (
-                        <ClientesPage
-                          key={operator.operatorId}
-                          operator={operator}
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "presencial" ||
-                        currentPage === "mesas" ? (
-                        <PresencialPage
-                          initialView={
-                            currentPage === "mesas" ? "mesa" : "balcao"
-                          }
-                          initialStage={
-                            navigation.orders?.origin === "presencial"
-                              ? navigation.orders.stage
-                              : undefined
-                          }
-                          initialSection={
-                            navigation.orders?.origin === "presencial"
-                              ? navigation.orders.section
-                              : undefined
-                          }
-                          onBack={() => navigate("dashboard")}
-                          onStartSale={() => navigate("venda")}
-                        />
-                      ) : currentPage === "encomendas" ? (
-                        <EncomendasPage
-                          initialStage={navigation.encomendaStage}
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "entregas" ? (
-                        <DispatchPage
-                          mode="delivery"
-                          courierHome={courierHome}
-                          onOpenAgenda={courierHome ? () =>
-                            setNavigation({ credential, page: "dashboard", agenda: true }) : undefined}
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "delivery" &&
-                        hasOperationalRole(
-                          operator,
-                          ["delivery"],
-                          operator.units.find((u) => u !== "*") ?? "matriz",
-                        ) &&
-                        !canReceiveCatalog(operator) ? (
-                        <DispatchPage onBack={() => navigate("dashboard")} />
-                      ) : currentPage === "delivery" &&
-                        canReceiveCatalog(operator) ? (
-                        <CatalogReceptionPage
-                          initialStage={
-                            navigation.orders?.origin === "catalog"
-                              ? navigation.orders.stage
-                              : undefined
-                          }
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "estoque" ? (
-                        <EstoquePage
-                          onBack={() => navigate("dashboard")}
-                          onOpenPrices={() =>
-                            navigate("precos", undefined, "estoque")
-                          }
-                        />
-                      ) : currentPage === "precos" ||
-                        currentPage === "catalogo" ? (
-                        <PriceListPage
-                          onBack={() =>
-                            navigate(navigation.returnPage ?? "dashboard")
-                          }
-                          backLabel={
-                            navigation.returnPage === "estoque"
-                              ? "Voltar ao Estoque"
-                              : undefined
-                          }
-                          onStartSale={(selection) =>
-                            navigate("venda", selection)
-                          }
-                        />
-                      ) : currentPage === "separacao" ? (
-                        <BasketReceivingPage
-                          onBack={() => navigate("dashboard")}
-                        />
-                      ) : currentPage === "producao" ? (
-                        <ProductionPage onBack={() => navigate("dashboard")} />
-                      ) : currentPage === "venda" ? (
-                        <VendaPage
-                          key={operator.operatorId}
-                          operator={operator}
-                          initialSelection={navigation.selection}
-                          onBack={() => navigate("dashboard")}
-                          onBusyChange={workMode ? handleWorkBusyChange : undefined}
-                        />
-                      ) : currentPage === "acompanhamento" ||
-                        currentPage === "delivery" ? (
-                        <AcompanhamentoPage
-                          key={operator.operatorId}
-                          operator={operator}
-                          onBack={() => navigate("dashboard")}
-                          initialAba={
-                            currentPage === "delivery" ? "delivery" : "pedidos"
-                          }
-                        />
-                      ) : currentPage === "caixa" ? (
-                        <CaixaPage
-                          key={operator.operatorId + (navigation.cashHelp?.revision ?? "")}
-                          initialHelpView={navigation.cashHelp?.section}
-                          initialHelpUnit={navigation.cashHelp?.unit}
-                          initialHandoff={navigation.cashHelp?.receiveHandoff}
-                          operator={operator}
-                          onBack={() => navigate("dashboard")}
-                          onBusyChange={(value) => {
-                            if (currentCashOwner.current === activeCashOwner)
-                              setCashBusyState({
-                                owner: activeCashOwner,
-                                value,
-                              });
-                          }}
-                        />
-                      ) : currentPage === "whatsapp" ? (
-                        <WhatsAppReceptionPage
-                          key={operator.operatorId}
-                          operator={operator}
-                          onBack={() => navigate("dashboard")}
-                          onLogout={handleLogout}
-                          onStartOrder={() => navigate("venda")}
-                        />
-                      ) : (
-                        <DashboardPage
-                          key={operator.operatorId + String(navigation.agenda)}
-                          operator={operator}
-                          onLogout={handleLogout}
-                          onNavigate={navigate}
-                          onOpenReceivingSettings={openReceivingSettings}
-                          initialAgendaOpen={navigation.agenda}
-                          onCloseInitialAgenda={operator.role === "delivery" && navigation.agenda
-                            ? () => navigate("entregas") : undefined}
-                          onOpenAdministrative={() => openAdministrative()}
-                          onOpenCancellations={() =>
-                            openAdministrative("cancellations", "matriz")
-                          }
-                          onOpenMyCancellations={() =>
-                            openAdministrative("cancellation-mine", "matriz")
-                          }
-                          onOpenRefunds={() =>
-                            openAdministrative("refunds", "matriz")
-                          }
-                          onReceiveCashHandoff={(unit) => openCashSection(unit, "handoff")}
-                          onOpenOrders={(orders) =>
-                            setNavigation({
-                              credential,
-                              page:
-                                orders.origin === "catalog"
-                                  ? "delivery"
-                                  : "presencial",
-                              orders,
-                            })
-                          }
-                          onOpenEncomendas={(encomendaStage) =>
-                            setNavigation({
-                              credential,
-                              page: "encomendas",
-                              encomendaStage,
-                            })
-                          }
-                        />
-                      )
-                    ) : (
-                      <LoginPage onOperatorLogin={handleLogin} />
-                    )
-                  }
+                  element={renderWorkspace()}
                 />
                 <Route path="/auth/callback" element={<AuthCallback />} />
                 <Route
@@ -707,8 +833,7 @@ function AppRoutes() {
                 <Route path="/catalogo" element={<CatalogRoute />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
-              </OperatorContext.Provider>
-            </OperationalRequestsProvider>
+            </OperatorContext.Provider>
           </div>
           {showWorkAuthorization && <WorkModeAuthorizations close={() => setWorkAuthorization(null)} />}
           {correctedOrder?.credential === credential && credential && (

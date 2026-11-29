@@ -12,11 +12,11 @@ import {
 import { createPortal } from "react-dom";
 
 export const operationalViewportClassName =
-  "h-[max(0px,calc(100dvh-var(--operational-notice-height,0px)))]";
+  "h-[var(--operational-embedded-height,max(0px,calc(100dvh-var(--operational-notice-height,0px))))]";
 export const operationalStableViewportClassName =
   "h-[max(0px,calc(100svh-var(--operational-notice-height,0px)))]";
 export const operationalLegacyViewportClassName =
-  "h-[max(0px,calc(100vh-var(--operational-notice-height,0px)))]";
+  "h-[var(--operational-embedded-height,max(0px,calc(100vh-var(--operational-notice-height,0px))))]";
 
 const PersistentNoticeContext = createContext<{
   notice: ReactNode;

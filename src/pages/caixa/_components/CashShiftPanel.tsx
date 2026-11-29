@@ -453,6 +453,7 @@ export function CashShiftPanel({
     }
     void save({
       action: "close", shiftId: result._id, cashCents: countedCents, destination,
+      ...(destination === "safe" && countedCents > 0 && data.soloShiftAuthorized ? { soloClose: true } : {}),
       ...(countDifference !== 0 && matchingReview?.approved ? { differenceId: matchingReview.id } : {}),
       ...(isHandoff ? { recipientId: recipient as Id<"operators">, openingCents: nextFund } : {}),
       ...(tasks.length ? { handoffTasks: tasks } : {}),
@@ -684,6 +685,9 @@ export function CashShiftPanel({
                 </label>)}
               </fieldset>
               {destination === "handoff" && <>
+                <p className="rounded-xl border bg-card p-2 text-sm">
+                  Operando sozinho? Utilize “Fechar Turno com Envio ao Cofre” em vez de Repasse.
+                </p>
                 <label className={field}>Próximo operador<select data-pending-shift-recipient data-pending-shift-message="Selecione o próximo operador." className={control} value={recipient} onChange={event => setRecipient(event.target.value)} required>
                   <option value="">Selecione</option>
                   {people?.map(person => <option key={person.id} value={person.id}>{person.name} · {person.code}</option>)}
@@ -737,7 +741,8 @@ export function CashShiftPanel({
               <Button type="button" variant="outline" className="min-h-11" onClick={() => go("count")}><ArrowLeft aria-hidden="true" />Voltar à contagem</Button>
               <Button type="submit" data-operational-guide-step={30} variant="contextualSelected" className="min-h-11 flex-1" disabled={busy} aria-disabled={!canProceed ||
                 (countedCents !== null && countedCents > 0 && destination === "handoff" && !validFund) || undefined}>
-                {countedCents === 0 ? "Encerrar sem numerário" : destination === "deposit" ? "Registrar comprovante" : destination === "handoff" ? "Registrar repasse" : "Registrar envio ao cofre"}
+                {countedCents === 0 ? "Encerrar sem numerário" : destination === "deposit" ? "Registrar comprovante" : destination === "handoff" ? "Registrar repasse" :
+                  data.soloShiftAuthorized ? "Fechar Turno com Envio ao Cofre" : "Registrar envio ao cofre"}
               </Button>
             </div>
           </form>
@@ -772,7 +777,8 @@ export function CashShiftPanel({
                 const handoff = item.destination === "handoff";
                 const title = handoff && item.recipient ? "Repasse para " + firstName(item.recipient.name) : transferNames[item.destination];
                 const status = item.confirmed ? handoff ? "Recebido" : "Confirmado" : handoff ? "Aguardando aceite" : "Aguardando confirmação";
-                const canConfirm = !item.confirmed && (handoff ? item.recipient?.operatorId === data.viewerId : item.destination === "safe" && data.canReceiveSafe);
+                const canConfirm = !item.confirmed && (handoff ? item.recipient?.operatorId === data.viewerId :
+                  item.destination === "safe" && (data.canReceiveSafe || (data.canConfirmSoloSafe && shift.owner.operatorId === data.viewerId)));
                 return <div key={item.destination} className="grid min-w-0">
                   <details className="group/transfer min-w-0">
                     <summary aria-label={`${title}, ${status}, ${money(item.amountCents)}`}
@@ -791,6 +797,7 @@ export function CashShiftPanel({
                       {index === 0 && <p>Origem · {shift.owner.name} · {date.format(countedAt)}</p>}
                       {item.reference && <p>{item.destination === "safe" ? "Lacre ou recibo · " : ""}{item.reference}</p>}
                       {item.confirmed && <p>{handoff ? "Recebido por" : "Confirmado por"} {item.confirmed.actor.name} · {date.format(item.confirmed.at)}</p>}
+                  {item.soloShift && <p className="text-sm text-muted-foreground">Confirmado em Operação Enxuta</p>}
                     </div>
                   </details>
                   {handoff && transfer !== item && item.tasks && item.tasks.length > 0 && <div className="px-0.5 pb-2">

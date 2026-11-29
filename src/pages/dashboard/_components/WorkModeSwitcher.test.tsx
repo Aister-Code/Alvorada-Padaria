@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { getWorkModes } from "../_lib/modules";
+import { getQuickSectors, getWorkModes } from "../_lib/modules";
 import { WorkModeBar, WorkModeContext, WorkModeRows } from "./WorkModeSwitcher";
 
 const reads = vi.hoisted(() => vi.fn());
@@ -55,4 +55,22 @@ it("DEC673 preserva nome e unidade na função ativa e oferece os lançamentos d
   expect(screen.queryByRole("button", { name: "Gerenciar autorizações" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Lançamentos do Caixa" }));
   expect(scope.select).toHaveBeenCalledWith("caixa", true);
+});
+
+it("DEC-ERP-701 mostra o selo e abre Mesas diretamente pelo seletor superior", () => {
+  const quickAccess = {
+    sectors: getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true, true),
+    selected: "presencial" as const,
+    onSelect: vi.fn(),
+    disabled: false,
+  };
+  render(<WorkModeContext.Provider value={{ ...scope, active: modes.find(({ id }) => id === "caixa"), quickAccess }}>
+    <WorkModeBar showPending={false} />
+  </WorkModeContext.Provider>);
+  const trigger = screen.getByRole("button", { name: /Trocar função.*Ruth/ });
+  expect(trigger.textContent).toContain("Multitarefa Ativa");
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("button", { name: "Mesas" }));
+  expect(quickAccess.onSelect).toHaveBeenCalledWith("mesas");
+  expect(scope.select).not.toHaveBeenCalled();
 });

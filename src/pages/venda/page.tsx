@@ -21,11 +21,11 @@ import {
 import { OperationalSaleEntry } from "../catalog/_components/OperationalSaleEntry";
 import { OperationalSaleLineDialog } from "../catalog/_components/OperationalSaleReceipt";
 import type { BagInput } from "@/convex/catalog/bagContracts";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api.js";
-import { Plus, Bike, ChevronDown, Wallet } from "lucide-react";
+import { Plus, Bike, ChevronDown, ReceiptText, Wallet } from "lucide-react";
 import CustomerPicker from "@/pages/clientes/CustomerPicker";
 import { customerSearchSeparatorClassName } from "@/pages/clientes/CustomerRegistrationInfo";
 import { toast } from "@/components/providers/operationToast";
@@ -40,6 +40,8 @@ import Carrinho, { type CartItem } from "./_components/Carrinho.tsx";
 import { Button } from "@/components/ui/button";
 import { CatalogReadingSurface } from "@/pages/catalog/page";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
+import { OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
 import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
 import { catalogReadingTextClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
@@ -90,6 +92,7 @@ function AuthorizedVendaPage({
   backLabel,
 }: Props) {
   const { credential } = useOperatorAccess();
+  const embedded = useContext(OperationalSectorContext)?.embedded && !initialOrder;
   const http = useClientRequests();
   const catalogFeedback = useCatalogOperationFeedback();
   const saveErrorToken = useRef<number | undefined>(undefined);
@@ -761,6 +764,7 @@ function AuthorizedVendaPage({
       >
         {/* Header */}
         <OperationalPageHeader
+          inlineHome={!initialOrder}
           home={!initialOrder}
           backDisabled={working || Boolean(retry)}
           title={pedidoAberto?.modalidade === "delivery" ? "Delivery" : "PDV"}
@@ -771,6 +775,13 @@ function AuthorizedVendaPage({
             if (!working && !retry) onBack();
           }}
           unit={unit}
+          queueControl={embedded ? (
+            <OperationalHomeRoutineGrid label="Rotinas do PDV" options={[
+              { label: "Novo pedido", icon: ReceiptText, selected: true,
+                disabled: Boolean(pedidoAberto || loading || retry),
+                onClick: () => { if (!quickOpening.current) setShowModal(true); } },
+            ]} />
+          ) : undefined}
           navigationActions={
             <OperationalAppearanceMenu
               title="Opções do PDV"

@@ -8,6 +8,7 @@ import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
 import { api } from "@/convex/_generated/api";
+import { isManagerRole } from "@/convex/auth/rolePermissions";
 import type { FunctionReturnType } from "convex/server";
 import {
   allStations,
@@ -112,6 +113,7 @@ function Assignment({
     shareCatalog: boolean;
     whatsappAttendance: boolean;
     removeOrderItems: boolean;
+    soloShiftAuthorized: boolean;
   } | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -126,6 +128,7 @@ function Assignment({
     shareCatalog: person.shareCatalog,
     whatsappAttendance: person.whatsappAttendance,
     removeOrderItems: person.removeOrderItems ?? false,
+    soloShiftAuthorized: isManagerRole(person.role) || person.soloShiftAuthorized === true,
   };
   const conflict = draft !== null && draft.version !== person.version;
   async function save() {
@@ -142,6 +145,8 @@ function Assignment({
         operatorRef: person.id,
         stations: draft.stations,
         functions: draft.functions,
+        ...(!isManagerRole(person.role) && draft.soloShiftAuthorized !== Boolean(person.soloShiftAuthorized)
+          ? { soloShiftAuthorized: draft.soloShiftAuthorized } : {}),
         ...(functionSwitch ? { functionSwitch } : {
           shareCatalog: draft.shareCatalog,
           whatsappAttendance: draft.whatsappAttendance,
@@ -195,6 +200,16 @@ function Assignment({
           </button>
         ))}
       </div>
+      <button type="button" role="checkbox" aria-checked={snapshot.soloShiftAuthorized}
+        disabled={busy || conflict || isManagerRole(person.role)}
+        className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-left font-semibold"
+        onClick={() => setDraft({ ...snapshot, soloShiftAuthorized: !snapshot.soloShiftAuthorized })}>
+        <CatalogChoiceMarker active={snapshot.soloShiftAuthorized} disabled={busy || conflict || isManagerRole(person.role)} />
+        Operação Enxuta / Turno Sozinho
+      </button>
+      {snapshot.soloShiftAuthorized && !isManagerRole(person.role) && (
+        <p className="px-2 text-sm text-muted-foreground">Os atalhos seguem as funções e os postos autorizados nesta unidade.</p>
+      )}
       {!functionSwitch && <>
       <h4 className="mt-3 font-bold">Postos de produção e conferência</h4>
       <div className="mt-2 grid grid-cols-2 gap-2">

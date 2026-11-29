@@ -15,8 +15,9 @@ import { agendaRange, type AgendaView } from "../_lib/agenda";
 import type { InterfaceScale } from "./InterfaceScalePopover";
 import { AdministrativeReadBoundary } from "./AdministrativeReadBoundary";
 import { CashierHomeShortcut } from "./CashierHomeModules";
+import { operationalMenuRowClassName } from "./OperationalMenuSection";
 
-type MessagesPresentation = "signal" | "contents" | "shortcut";
+type MessagesPresentation = "signal" | "contents" | "shortcut" | "icon";
 
 export function MainOperationalOverview({
   credential,
@@ -35,6 +36,8 @@ export function MainOperationalOverview({
           <p role="status">Mensagens indisponíveis no momento.</p>
         ) : presentation === "shortcut" ? (
           <CashierHomeShortcut label="Mensagens" icon={MessageCircle} disabled />
+        ) : presentation === "icon" ? (
+          <MessagesHeaderShortcut disabled />
         ) : (
           <MessagesSignal disabled />
         )
@@ -46,7 +49,7 @@ export function MainOperationalOverview({
       />
     </AdministrativeReadBoundary>
   );
-  if (presentation === "shortcut") return messages;
+  if (presentation === "shortcut" || presentation === "icon") return messages;
   return (
     <section
       aria-label="Avisos do atendimento"
@@ -55,6 +58,14 @@ export function MainOperationalOverview({
     >
       {messages}
     </section>
+  );
+}
+function MessagesHeaderShortcut({ disabled, onClick }: { disabled: boolean; onClick?: () => void }) {
+  return (
+    <Button type="button" variant="ghost" size="icon" aria-label="Conversas" disabled={disabled}
+      className="size-11 shrink-0 rounded-full text-[#9ce9b8] hover:bg-white/10 hover:text-[#9ce9b8]" onClick={onClick}>
+      <MessageCircle aria-hidden="true" className="size-5" />
+    </Button>
   );
 }
 function MessagesSignal({
@@ -132,6 +143,8 @@ function MessagesSummary({
           disabled={!data?.available}
           onClick={() => setOpen(true)}
         />
+      ) : presentation === "icon" ? (
+        <MessagesHeaderShortcut disabled={!data?.available} onClick={() => setOpen(true)} />
       ) : (
         <MessagesSignal
           disabled={!data?.available}
@@ -159,6 +172,7 @@ export function DashboardNavigationDock({
   view,
   scale,
   inline,
+  compact,
 }: {
   actions: OperationalAction[];
   credential: string;
@@ -167,6 +181,7 @@ export function DashboardNavigationDock({
   view: AgendaView;
   scale: InterfaceScale;
   inline?: boolean;
+  compact?: "inline";
 }) {
   const orders = useQuery(orderModuleSnapshot, { credential, unit });
   const range = agendaRange(view);
@@ -210,5 +225,22 @@ export function DashboardNavigationDock({
       },
     };
   });
-  return <OperationalDock primaryActions={withCounters} scale={scale} inline={inline} />;
+  return <OperationalDock primaryActions={withCounters} scale={scale} inline={inline} compact={compact} />;
+}
+
+export function DashboardMenuActions({ actions, close }: { actions: OperationalAction[]; close: () => void }) {
+  return actions.map(({ label, icon: Icon, counter, onClick }) => (
+    <Button key={label} type="button" variant="ghost" aria-label={label} className={operationalMenuRowClassName}
+      aria-description={counter?.count != null ? `${counter.count} ${counter.description}${counter.newCount > 0 ? `, ${counter.newCount} novos` : ""}` : undefined}
+      onClick={() => { close(); onClick?.(); }}>
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1">{label}</span>
+      {counter?.count != null && (
+        <span className="shrink-0 rounded-md bg-muted px-1.5 font-bold tabular-nums" aria-hidden="true">
+          {counter.count}{counter.limited && "+"}
+          {counter.newCount > 0 && <span className="ml-1 text-primary">+{counter.newCount}</span>}
+        </span>
+      )}
+    </Button>
+  ));
 }

@@ -6,6 +6,7 @@ import type { AttentionPriority } from "./DashboardHeader";
 import type { InterfaceScale } from "./InterfaceScalePopover";
 export type OperationalAction = {
   label: string;
+  shortLabel?: string;
   icon: LucideIcon;
   onClick?: () => void;
   badge?: { count: number; priority: AttentionPriority };
@@ -47,15 +48,19 @@ export function OperationalActionBadge({
 }
 function DockActionButton({
   label,
+  shortLabel,
   icon: Icon,
   onClick,
   active,
   counter,
   inline = false,
-}: OperationalAction & { inline?: boolean }) {
+  compact = false,
+}: OperationalAction & { inline?: boolean; compact?: boolean }) {
   const description = useId();
   const eligible = label === "Pedidos" || label === "Agenda";
   const visible = eligible ? counter : undefined;
+  const compactCounter = compact && visible &&
+    ((visible.count ?? 0) > 0 || visible.newCount > 0) ? visible : undefined;
   return (
     <button
       type="button"
@@ -65,17 +70,37 @@ function DockActionButton({
       onClick={onClick ?? (() => toast.info(`${label} - em breve`))}
       className={cn(
         "relative flex shrink-0 items-center gap-2 rounded-[10px] focus-visible:ring-2 focus-visible:ring-primary/30",
-        inline
+        compact
+          ? "min-h-[58px] w-full min-w-0 flex-col justify-center gap-0.5 px-0.5 py-1"
+          : inline
           ? "min-h-11 px-2.5 py-1.5 text-left hover:bg-[#eeefe4] dark:hover:bg-[#373d2d]"
           : "min-h-[74px] min-w-[52px] flex-1 flex-col justify-center px-1 py-2",
-        active
+        active && compact
+          ? "bg-[#e8ecd9] dark:bg-[#404a32]"
+          : active
           ? "text-[#b63922] dark:text-[#ffa38b]"
           : "text-[#24261f] dark:text-[#f1f3ec]",
       )}
     >
-      <span className="relative">
-        <Icon aria-hidden="true" className={cn("stroke-[1.75]", inline ? "size-[18px]" : "size-6")} />
-        {visible && !inline && (
+      <span className={cn("relative", compact && "grid h-6 place-items-center")}>
+        <Icon aria-hidden="true" className={cn("stroke-[1.75]", compactCounter
+          ? "mt-2 size-[17px]"
+          : compact ? "size-[21px]" : inline ? "size-[18px]" : "size-6")} />
+        {compactCounter && (
+          <span aria-hidden="true" className="absolute -top-1.5 left-1/2 flex -translate-x-1/2 gap-0.5 whitespace-nowrap text-[11px] font-bold leading-[13px] tabular-nums">
+            {compactCounter.count !== undefined && (
+              <span className="rounded-md bg-[#e9ecdd] px-[3px] text-[#515735] dark:bg-[#353a38] dark:text-[#e0e5df]">
+                {compactCounter.count}{compactCounter.limited ? "+" : ""}
+              </span>
+            )}
+            {compactCounter.newCount > 0 && (
+              <span className="rounded-md bg-[#f3e6cc] px-[3px] text-[#58401c] dark:bg-[#5b482b] dark:text-[#ffdf9c]">
+                +{compactCounter.newCount}
+              </span>
+            )}
+          </span>
+        )}
+        {visible && !inline && !compact && (
           <span
             aria-hidden="true"
             className="absolute -right-3 -top-2 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#e9ecdd] px-1 text-[11px] font-bold leading-[18px] text-[#515735] dark:bg-[#353a38] dark:text-[#e0e5df]"
@@ -85,7 +110,7 @@ function DockActionButton({
               : `${visible.count}${visible.limited ? "+" : ""}`}
           </span>
         )}
-        {visible && visible.newCount > 0 && !inline && (
+        {visible && visible.newCount > 0 && !inline && !compact && (
           <span
             aria-hidden="true"
             className="absolute -left-4 -top-2 flex min-h-[18px] min-w-[22px] items-center justify-center rounded-full bg-[#e7f0f5] px-1 text-[11px] font-bold leading-[18px] text-[#226983] motion-safe:animate-pulse dark:bg-[#25383f] dark:text-[#91cde5]"
@@ -94,11 +119,13 @@ function DockActionButton({
           </span>
         )}
       </span>
-      <span className={cn("relative font-semibold leading-tight", inline
+      <span className={cn("relative font-semibold leading-tight", compact
+        ? "whitespace-nowrap text-[length:var(--catalog-text-sm,13px)]"
+        : inline
         ? "text-[length:var(--catalog-text-sm,13px)]"
         : "whitespace-nowrap text-[length:calc(11px*var(--catalog-text-scale,1))]")}>
-        {label}
-        {active && !inline && (
+        {compact ? shortLabel ?? label : label}
+        {active && !inline && !compact && (
           <span
             aria-hidden="true"
             className="absolute -bottom-[6px] left-1/4 h-[3px] w-1/2 rounded-full bg-current"
@@ -128,19 +155,21 @@ export default function OperationalDock({
   primaryActions,
   scale = "normal",
   inline = false,
+  compact,
 }: {
   primaryActions: OperationalAction[];
   scale?: InterfaceScale;
   inline?: boolean;
+  compact?: "inline" | "fixed";
 }) {
   const navRef = useRef<HTMLElement>(null);
   const [reservedHeight, setReservedHeight] = useState(91);
   useLayoutEffect(() => {
-    if (inline) return;
+    if (inline || compact === "inline") return;
     const update = () => {
       if (navRef.current)
         setReservedHeight(
-          Math.max(82, navRef.current.getBoundingClientRect().height),
+          Math.max(compact ? 68 : 82, navRef.current.getBoundingClientRect().height),
         );
     };
     update();
@@ -152,7 +181,29 @@ export default function OperationalDock({
       observer?.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [inline]);
+  }, [inline, compact]);
+  if (compact) {
+    const dock = (
+      <nav
+        ref={navRef}
+        aria-label="Atalhos do rodapé"
+        data-scale={scale}
+        className={cn(
+          "border-t border-[#e4e2d8] bg-[#fffefa] px-1 pt-1 dark:border-[#43483a] dark:bg-[#202622]",
+          compact === "fixed" && "fixed inset-x-0 bottom-0 z-30 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
+        )}
+      >
+        <ul className="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
+          {primaryActions.map((action) => (
+            <li key={action.label} className="min-w-0"><DockActionButton {...action} compact /></li>
+          ))}
+        </ul>
+      </nav>
+    );
+    return compact === "fixed"
+      ? <div className="shrink-0" style={{ height: reservedHeight }}>{dock}</div>
+      : dock;
+  }
   if (inline) {
     return (
       <nav aria-label="Módulos gerais" data-scale={scale} className="flex flex-wrap gap-x-1 gap-y-0.5 border-t border-[#e4e2d8] pt-1.5 dark:border-[#43483a]">

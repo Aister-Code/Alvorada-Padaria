@@ -176,13 +176,14 @@ export function SachetDepartureChecklist({
       {sachets.canPrepare && check && !preparing && (
         <Button type="button" variant="outline" disabled={disabled || busy} onClick={() => setEditing(true)}>Corrigir separação</Button>
       )}
-      {sachets.canCheck && check && !check.confirmed && !check.adjustment && (
+      {sachets.canCheck && !preparing && check && !check.confirmed && !check.adjustment && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" disabled={disabled || busy} onClick={() => void update("confirm")}>Confirmar sachês</Button>
           <Button type="button" variant="outline" disabled={disabled || busy} onClick={() => void update("adjust")}>Pedir ajuste</Button>
         </div>
       )}
       {check?.confirmed && <p className="text-sm text-muted-foreground">Conferido por {check.confirmed.actor.name} · Baixa ao registrar a saída</p>}
+      {check?.soloShift && <p className="text-sm text-muted-foreground">Conferido em Operação Enxuta</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </section>
   );

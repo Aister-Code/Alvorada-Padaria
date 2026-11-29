@@ -626,7 +626,9 @@ it("DEC608/699 abre Minhas entregas em rota e mantém os totais de Entregues e A
   fireEvent.click(settlement);
   expect(settlement.getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByText("Aguardando volta à loja")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
+  const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
+  expect(shortcuts.getAllByRole("button").map((button) => button.textContent)).toEqual(["Pedidos", "Agenda"]);
+  fireEvent.click(shortcuts.getByRole("button", { name: "Agenda" }));
   expect(agenda).toHaveBeenCalledOnce();
 });
 

@@ -10,7 +10,7 @@ import {
   isManagerRole,
   hasOperationalRole,
 } from "@/convex/auth/rolePermissions";
-import { useState, type ComponentProps } from "react";
+import { Activity, useState, type ComponentProps } from "react";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
@@ -42,6 +42,7 @@ import {
 } from "./_components/ManagerPendingPanel";
 import AttentionCenterPanel from "./_components/AttentionCenterPanel";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
+import { HomeMenuTargetContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
 import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
 import { agendaRange, readAgendaView } from "./_lib/agenda";
 import OperationalDock, {
@@ -77,6 +78,7 @@ import { ClientReceivableLookup } from "../operations/ClientReceivableLookup";
 import { clientReceivableScope } from "../operations/clientFinanceReferences";
 import {
   DashboardNavigationDock,
+  DashboardMenuActions,
   MainOperationalOverview,
 } from "./_components/MainOperationalOverview";
 import {
@@ -85,6 +87,7 @@ import {
 } from "./_components/DashboardModuleMenu";
 import { OperationalDialog } from "./_components/OperationalDialog";
 import { CommissionManagement } from "./_components/CommissionManagement";
+import { OperationalRequestRows } from "./_components/OperationalRequestNavigation";
 import CustomerEditor from "../clientes/CustomerEditor";
 
 type OperatorSession = {
@@ -107,6 +110,8 @@ type Props = {
   onLogout: () => void;
   onOpenOrders?: (destination: OrderDestination) => void;
   onOpenEncomendas?: (stage?: EncomendaStage) => void;
+  workspace?: OperationalHomeWorkspace;
+  quickAccess?: OperationalSectorAccess;
   onNavigate: (
     page:
       | "dashboard"
@@ -116,6 +121,7 @@ type Props = {
       | "acompanhamento"
       | "caixa"
       | "delivery"
+      | "entregas"
       | "producao"
       | "separacao"
       | "catalogo"
@@ -191,6 +197,8 @@ export default function DashboardPage({
   onOpenReceivingSettings,
   onOpenOrders,
   onOpenEncomendas,
+  workspace,
+  quickAccess,
   onOpenAdministrative,
   onOpenCancellations,
   onOpenMyCancellations,
@@ -199,6 +207,7 @@ export default function DashboardPage({
   initialAgendaOpen = false,
   onCloseInitialAgenda,
 }: Props) {
+  const [homeMenuTarget, setHomeMenuTarget] = useState<HomeMenuTarget | null>(null);
   const [attendanceSettingsOpen, setAttendanceSettingsOpen] = useState(false);
   const [newClientOpen, setNewClientOpen] = useState(false);
   const [receivablesOpen, setReceivablesOpen] = useState(false);
@@ -352,17 +361,19 @@ export default function DashboardPage({
     setAttentionInitialKey("refunds");
     setAttentionOpen(true);
   });
+  const hasOrderShortcut = !workspace || cashierHome || isManager ||
+    workspace.sectors.some(({ page }) => page === "delivery" || page === "presencial");
   const primaryDockActions: OperationalAction[] = [
-    {
+    ...(hasOrderShortcut ? [{
       label: cashierHome ? "Início" : "Pedidos",
       icon: cashierHome ? House : NotebookPen,
       active: !isManager,
       onClick: () => {
         setActiveWidgetView(null);
-        if (isManager) setOrdersOpen(true);
+        if (isManager || (workspace && !cashierHome)) setOrdersOpen(true);
       },
-    },
-    ...(!isManager && hasModule("pdv")
+    }] : []),
+    ...(!workspace && !isManager && hasModule("pdv")
       ? [
           {
             label: "PDV",
@@ -371,7 +382,7 @@ export default function DashboardPage({
           },
         ]
       : []),
-    ...(!isManager && hasModule("caixa")
+    ...(!workspace && !isManager && hasModule("caixa")
       ? [{ label: "Caixa", icon: Wallet, onClick: () => onNavigate("caixa") }]
       : []),
     {
@@ -382,12 +393,16 @@ export default function DashboardPage({
       },
     },
     ...(isManager ? [
-      { label: "Centro de Atenção", icon: Bell, onClick: openAdministrative },
-      ...(hasModule("clientes") ? [{ label: "Clientes", icon: Users, onClick: () => onNavigate("clientes") }] : []),
+      { label: "Centro de Atenção", shortLabel: "Atenção", icon: Bell, onClick: openAdministrative },
+    ] : []),
+    ...(hasModule("clientes") && (workspace || isManager)
+      ? [{ label: "Clientes", icon: Users, onClick: () => onNavigate("clientes") }]
+      : []),
+    ...(!workspace && isManager ? [
       ...(hasModule("usuarios") ? [{ label: "Usuários e acessos", icon: Users, onClick: () => onNavigate("usuarios") }] : []),
       { label: "Gestão", icon: Settings, onClick: () => setManagementOpen(true) },
     ] : []),
-    ...(!isManager && hasModule("estoque")
+    ...(!workspace && !isManager && hasModule("estoque")
       ? [
           {
             label: "Estoque",
@@ -396,7 +411,7 @@ export default function DashboardPage({
           },
         ]
       : []),
-    ...(!isManager && hasModule("clientes")
+    ...(!workspace && !isManager && hasModule("clientes")
       ? [
           {
             label: "Clientes",
@@ -422,6 +437,16 @@ export default function DashboardPage({
             if (route) onNavigate(route);
           },
         }));
+  const homeMenuActions: OperationalAction[] = [
+    ...(handoff && onReceiveCashHandoff ? [{ label: "Receber turno do Caixa", icon: Wallet, onClick: () => onReceiveCashHandoff(unit) }] : []),
+    ...bodyOrderActions.filter(({ id }) => !workspace?.sectors.some(({ page }) => page === moduleRoutes[id])),
+    ...(isManager && credential && hasModule("caixa")
+      ? [{ label: "Vendas de hoje", icon: Wallet, onClick: () => setActiveWidgetView("sales") }] : []),
+    ...(!isManager && credential && (cashierHome || unit === "matriz")
+      ? [{ label: "Meus cancelamentos", icon: ClipboardList, onClick: openMyCancellations }] : []),
+    ...(!isManager && credential && canOpenRefunds
+      ? [{ label: "Devoluções", icon: Undo2, onClick: openRefunds }] : []),
+  ];
   const managerMenuGroups: DashboardMenuGroup[] = [
     ...(isManager
       ? [
@@ -682,7 +707,7 @@ export default function DashboardPage({
         }
       />
     ) : null;
-  if (activeWidgetView === "journey")
+  if (activeWidgetView === "journey" && !workspace)
     return (
       <OperationalReadingSurface scale={interfaceScale}>
         <div
@@ -704,7 +729,7 @@ export default function DashboardPage({
       </OperationalReadingSurface>
     );
   const navigationFallback = (
-    <OperationalDock primaryActions={primaryDockActions} scale={interfaceScale} inline={isManager} />
+    <OperationalDock primaryActions={primaryDockActions} scale={interfaceScale} inline={isManager && !workspace} compact={workspace ? "inline" : undefined} />
   );
   const navigationDock = credential ? (
     <AdministrativeReadBoundary
@@ -718,17 +743,21 @@ export default function DashboardPage({
         unit={unit}
         view={view}
         scale={interfaceScale}
-        inline={isManager}
+        inline={isManager && !workspace}
+        compact={workspace ? "inline" : undefined}
       />
     </AdministrativeReadBoundary>
   ) : navigationFallback;
 
+  const Body = workspace ? "div" : "main";
+  const openHomeRoutine = Boolean(workspace) && !showSales && activeWidgetView !== "journey";
   return (
     <OperationalReadingSurface scale={interfaceScale}>
       <div
         className={cn(
           `flex ${operationalStableViewportClassName} flex-col overflow-hidden text-[#24261f] dark:text-[#f1f3ec]`,
-          isManager ? "bg-[#f7f5ee] dark:bg-[#1e2119]" : "bg-[#f9faf6] dark:bg-[#161a18]",
+          workspace ? "bg-[#f8f7f1] dark:bg-[#22261e]" :
+            isManager ? "bg-[#f7f5ee] dark:bg-[#1e2119]" : "bg-[#f9faf6] dark:bg-[#161a18]",
           interfaceScaleClasses[interfaceScale],
         )}
       >
@@ -746,9 +775,17 @@ export default function DashboardPage({
           onOpenAgenda={() => setActiveWidgetView("journey")}
           onOpenAttention={openAdministrative}
           compactMargins={isManager}
-          hideRequestTabs={cashierHome}
+          inlineWorkspace={Boolean(workspace)}
+          hideRequestTabs={cashierHome || Boolean(workspace)}
           menuContent={
-            isManager || operator.role === "financeiro"
+            workspace ? (close) => (
+              <>
+                <OperationalHomeMenuSlot close={close} onTarget={setHomeMenuTarget} />
+                <DashboardMenuActions actions={homeMenuActions} close={close} />
+                {!isManager && <OperationalRequestRows sector="Início" />}
+                <DashboardModuleMenu groups={managerMenuGroups} onClose={close} />
+              </>
+            ) : isManager || operator.role === "financeiro"
               ? (close) => (
                   <DashboardModuleMenu
                     groups={managerMenuGroups}
@@ -758,8 +795,25 @@ export default function DashboardPage({
               : undefined
           }
         />
-        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {showSales && credential ? (
+        {workspace ? <OperationalHomeSectorTabs embedded sectors={workspace.sectors} selected={openHomeRoutine ? workspace.selected : undefined}
+          disabled={workspace.disabled} onSelect={(sector) => { setActiveWidgetView(null); workspace.onSelect(sector); }} /> :
+          quickAccess && quickAccess.sectors.length > 0 && <OperationalHomeSectorTabs {...quickAccess} />}
+        <Body className={cn("min-h-0 flex-1 overscroll-contain", openHomeRoutine ? "overflow-hidden" : "overflow-y-auto")}>
+          {workspace && (
+            <Activity mode={openHomeRoutine ? "visible" : "hidden"}>
+              <HomeMenuTargetContext.Provider value={homeMenuTarget}>
+                <div id="operational-home-routine" className="h-full min-h-0 [--operational-embedded-height:100cqh] [container-type:size]">
+                  {workspace.content}
+                </div>
+              </HomeMenuTargetContext.Provider>
+            </Activity>
+          )}
+          {workspace && activeWidgetView === "journey" ? (
+            <section aria-label="Agenda" className="mx-auto max-w-3xl space-y-2 p-3">
+              <HeaderSurfaceBackButton onBack={() => setActiveWidgetView(null)} ariaLabel="Voltar ao Centro de Operações" />
+              {agenda}
+            </section>
+          ) : showSales && credential ? (
             <div className="mx-auto max-w-3xl space-y-3 p-3 md:p-4">
               <HeaderSurfaceBackButton
                 onBack={() => setActiveWidgetView(null)}
@@ -778,7 +832,7 @@ export default function DashboardPage({
                 />
               </AdministrativeReadBoundary>
             </div>
-          ) : (
+          ) : workspace ? null : (
             <div className="mx-auto max-w-5xl space-y-4 p-3 md:p-4">
               {!isManager && (
                 <div>
@@ -793,17 +847,17 @@ export default function DashboardPage({
                 </div>
               )}
               {cashierHome && (
-                <CashierHomeModules
-                  unit={unit}
-                  sectionLabel={"Módulos " + cashierPossessive}
-                  orderActions={bodyOrderActions}
-                  onOpenCash={hasModule("caixa") ? () => onNavigate("caixa") : undefined}
-                  cashHandoff={handoff && onReceiveCashHandoff ? {
-                    source: cashierName(handoff.shift.owner.name),
-                    amountCents: handoff.transfer.amountCents,
-                    onReceive: () => onReceiveCashHandoff(unit),
-                  } : undefined}
-                />
+                  <CashierHomeModules
+                    unit={unit}
+                    sectionLabel={"Módulos " + cashierPossessive}
+                    orderActions={bodyOrderActions}
+                    onOpenCash={hasModule("caixa") ? () => onNavigate("caixa") : undefined}
+                    cashHandoff={handoff && onReceiveCashHandoff ? {
+                      source: cashierName(handoff.shift.owner.name),
+                      amountCents: handoff.transfer.amountCents,
+                      onReceive: () => onReceiveCashHandoff(unit),
+                    } : undefined}
+                  />
               )}
               {cashierHome && credential && (
                 <section
@@ -819,15 +873,15 @@ export default function DashboardPage({
               )}
               {isManager && (
                 <>
-                  <ManagerDashboard
-                    unit={unit}
-                    scope={credential ? { credential, unit } : undefined}
-                    summary={resumo}
-                    hasModule={hasModule}
-                    onNavigate={onNavigate}
-                    onOpenOrders={openOrders}
-                    onOpenSales={() => setActiveWidgetView("sales")}
-                  />
+                    <ManagerDashboard
+                      unit={unit}
+                      scope={credential ? { credential, unit } : undefined}
+                      summary={resumo}
+                      hasModule={hasModule}
+                      onNavigate={onNavigate}
+                      onOpenOrders={openOrders}
+                      onOpenSales={() => setActiveWidgetView("sales")}
+                    />
                   {navigationDock}
                 </>
               )}
@@ -903,8 +957,9 @@ export default function DashboardPage({
               )}
             </div>
           )}
-        </main>
-        {!isManager && <motion.div
+        </Body>
+        {workspace && <footer inert={workspace.disabled || undefined} className="mx-auto w-full max-w-2xl shrink-0 px-2.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">{navigationDock}</footer>}
+        {!workspace && !isManager && <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
@@ -912,20 +967,26 @@ export default function DashboardPage({
         >
           {navigationDock}
         </motion.div>}
-        {isManager && ordersOpen && (
+        {(isManager || workspace && !cashierHome) && ordersOpen && (
           <OperationalDialog open title="Pedidos" onClose={() => setOrdersOpen(false)}>
-            <ManagerSummary
+            {isManager ? <ManagerSummary
               result={resumo}
               overview={credential ? <MainOperationalOverview credential={credential} unit={unit} presentation="contents" /> : undefined}
               encomendas={credential && onOpenEncomendas ? (props) => (
                 <AdministrativeReadBoundary scopeKey={JSON.stringify([credential, unit, "encomendas-summary"])}>
-                  <EncomendaSummary {...props} credential={credential} unit={unit} onOpen={onOpenEncomendas} />
+                  <EncomendaSummary {...props} credential={credential} unit={unit} onOpen={(stage) => {
+                    if (workspace) setOrdersOpen(false);
+                    onOpenEncomendas(stage);
+                  }} />
                 </AdministrativeReadBoundary>
               ) : undefined}
               conversationScope={credential ? { credential, unit } : undefined}
-              onOpenTables={() => onNavigate("mesas")}
-              onOpenOrders={openOrders}
-            />
+              onOpenTables={() => { if (workspace) setOrdersOpen(false); onNavigate("mesas"); }}
+              onOpenOrders={(destination) => { if (workspace) setOrdersOpen(false); openOrders(destination); }}
+            /> : workspace && <DashboardMenuActions close={() => setOrdersOpen(false)} actions={
+              workspace.sectors.flatMap(({ page, label, icon }) =>
+                page === "delivery" || page === "presencial" ? [{ label, icon, onClick: () => workspace.onSelect(page) }] : [])
+            } />}
           </OperationalDialog>
         )}
         {isManager && managementOpen && (

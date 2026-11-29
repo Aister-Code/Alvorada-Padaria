@@ -14,6 +14,7 @@ export const sachetCheckFields = {
   refused: v.object({ mayonnaise: v.boolean(), ketchup: v.boolean() }),
   prepared: basketFact,
   confirmed: v.optional(basketFact),
+  soloShift: v.optional(v.literal(true)),
   adjustment: v.optional(basketFact),
 };
 export const sachetMovementFields = {
@@ -26,5 +27,6 @@ export const sachetMovementFields = {
   itemKey: v.optional(v.string()),
   prepared: basketFact,
   confirmed: basketFact,
+  soloShift: v.optional(v.literal(true)),
   departed: basketFact,
 };

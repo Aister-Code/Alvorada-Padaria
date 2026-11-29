@@ -1,5 +1,5 @@
 import { OrderQueueTransitionBoundary, useOrderQueueTransition } from "../operations/OrderQueueTransition";
-import { useContext, useId } from "react";
+import { useContext, useEffect, useId } from "react";
 import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -20,6 +20,7 @@ import {
   ReceptionQueuePresentation,
 } from "../catalog/_components/OrderQueueLayout";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
 import { OperationalStageFooter } from "@/pages/dashboard/_components/OperationalStageFooter";
 import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
 import {
@@ -133,6 +134,7 @@ function Reception({
   const queueVisible = useContext(OrderSearchVisibilityContext);
   const { operator } = useOperatorAccess();
   const navigation = useContext(OperationalNavigationContext);
+  const onSummaryChange = useContext(OperationalSectorContext)?.onSummaryChange;
   const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
   const [terminalsOpen, setTerminalsOpen] = useState(false);
   const [otherQueuesOpen, setOtherQueuesOpen] = useState(false);
@@ -270,6 +272,12 @@ function Reception({
       ],
     },
   ];
+  const currentQueue = groups.flatMap(group => group.options).find(option => option.value === tab);
+  const currentQueueSummary = currentQueue && (currentQueue.count == null
+    ? currentQueue.label : `${currentQueue.label} · ${currentQueue.count}`);
+  useEffect(() => {
+    if (!visit && currentQueueSummary) onSummaryChange?.("delivery", currentQueueSummary);
+  }, [visit, currentQueueSummary, onSummaryChange]);
   const conversationFor = (value: string, header = false) => {
     const option = groups
       .flatMap((group) => group.options)
@@ -334,6 +342,7 @@ function Reception({
       <DeliveryPreparationTransfers>
           <ReceptionQueuePresentation enabled={tab !== "separacao"} mobilePreparing={mobile && tab === "preparing"} mobileReady={mobile && tab === "ready"}>
             <OperationalPageHeader
+              inlineHome={!visit}
               showHelpSearch={false}
               home={!visit}
               title={sectorTitle}
@@ -356,11 +365,7 @@ function Reception({
                       }} />
                     ),
                   }}
-                  menuContext={
-                    groups
-                      .flatMap((group) => group.options)
-                      .find((option) => option.value === tab)?.label
-                  }
+                  menuContext={currentQueue?.label}
                   conversations={conversationFor(tab, true)}
                   actions={mobile ? undefined : searchToggle}
                   menuContent={(close) => (

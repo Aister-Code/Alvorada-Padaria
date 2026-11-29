@@ -1064,6 +1064,7 @@ export default defineSchema({
     operatorRef: v.id("operators"),
     stations: v.array(productionStation),
     functions: v.optional(v.array(functionRole)),
+    soloShiftAuthorized: v.optional(v.boolean()),
     shareCatalog: v.optional(v.boolean()),
     whatsappAttendance: v.optional(v.boolean()),
     removeOrderItems: v.optional(v.boolean()),

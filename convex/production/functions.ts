@@ -24,6 +24,7 @@ export const functionNames: Record<FunctionRole, string> = {
 export type UnitFunctions = {
   unit: string;
   functions: FunctionRole[];
+  soloShiftAuthorized?: boolean;
   shareCatalog: boolean;
   whatsappAttendance: boolean;
 };

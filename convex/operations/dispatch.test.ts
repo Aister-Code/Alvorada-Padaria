@@ -22,6 +22,10 @@ const modules = {
   "./operators/manage.ts": () => import("../operators/manage"),
   "./operations/dispatch.ts": () => import("./dispatch"),
   "./operations/deliverySachets.ts": () => import("./deliverySachets"),
+  "./operations/cashShift.ts": () => import("./cashShift"),
+  "./operations/paperPreparation.ts": () => import("./paperPreparation"),
+  "./production/stations.ts": () => import("../production/stations"),
+  "./catalog/preparation.ts": () => import("../catalog/preparation"),
   "./operations/deliveryCorrections.ts": () => import("./deliveryCorrections"),
   "./operations/commissions.ts": () => import("./commissions"),
   "./operations/finance.ts": () => import("./finance"),
@@ -153,6 +157,244 @@ async function fixture({ withTerminal = true } = {}) {
     assign,
   };
 }
+
+async function submitCatalogDelivery(f: Awaited<ReturnType<typeof fixture>>, solo = false) {
+  const credential = nonce(40);
+  await f.t.run(async (ctx) => {
+    const categoryId = await ctx.db.insert("categories", {
+      name: "Lanches",
+      slug: "lanches",
+      icon: "food",
+      active: true,
+      order: 1,
+    });
+    await ctx.db.insert("products", {
+      categoryId,
+      name: "Misto Quente",
+      documentKey: "dispatch-misto",
+      ...(solo ? { subcategory: "Tradicionais" } : {}),
+      price: 9,
+      basePrice: 9,
+      priceStatus: "confirmado",
+      active: true,
+      featured: false,
+    });
+  });
+  await f.t.mutation(api.catalog.customerContexts.open, {
+    credential,
+    initialData: {
+      contact: { name: "Cliente fictício", phone: "69999990000" },
+      addresses: [
+        {
+          id: "home",
+          logradouro: "Rua fictícia",
+          numero: "12",
+          bairro: "Centro",
+          complemento: "",
+          referencia: "",
+        },
+      ],
+      selectedAddressId: "home",
+    },
+  });
+  const context = (await f.t.query(api.catalog.customerContexts.read, {
+    credential,
+  }))!;
+  const items = [
+    {
+      itemKey: "misto",
+      productKey: "dispatch-misto",
+      quantity: 1,
+      optionKey: null,
+      legacySizeIndex: null,
+      complements: [],
+      upgradeKey: null,
+      note: "",
+      expectedUnitCents: 900,
+      pizza: null,
+    },
+  ];
+  const preview = (await f.t.query(api.catalog.bag.preview, {
+    credential,
+    items,
+  }))!;
+  const bag = await f.t.mutation(api.catalog.bag.quote, {
+    credential,
+    requestId: nonce(41),
+    expectedContextVersion: context.version,
+    items,
+    confirm: true,
+    expectedConditionsHash: preview.conditionsHash,
+  });
+  const destination = (await f.t.query(api.catalog.delivery.preview, {
+    credential,
+    fulfillment: "delivery",
+    addressId: "home",
+  }))!;
+  const delivery = await f.t.mutation(api.catalog.delivery.quote, {
+    credential,
+    requestId: nonce(42),
+    expectedContextVersion: context.version,
+    fulfillment: "delivery",
+    addressId: "home",
+    confirm: true,
+    expectedRatesVersion: destination.ratesVersion,
+    expectedAmountCents: destination.amountCents,
+  });
+  const submitted = await f.t.mutation(api.catalog.requests.submit, {
+    credential,
+    operationId: nonce(43),
+    expectedContextVersion: context.version,
+    bagQuoteId: bag.quoteId,
+    deliveryQuoteId: delivery.quoteId,
+    expectedTotalCents: bag.subtotalCents! + delivery.amountCents,
+    payment: solo ? { method: "cash", cashChange: "exact", cashTenderCents: null } :
+      { method: "pix", cashChange: null, cashTenderCents: null },
+  });
+  const order = { kind: "catalog" as const, requestId: submitted.requestId };
+  return { credential, submitted, order };
+}
+
+it("DEC-ERP-701 conduz o pedido, sachês, acerto e cofre pela mesma sessão autorizada", async () => {
+  const f = await fixture({ withTerminal: false });
+  const operator = await f.operator("Caixa solo", "caixa", 701, ["matriz", "filial-1"]);
+  const owner = await f.operator("Dono para autorizações", "proprietario", 702, ["matriz", "filial-1"]);
+  const { credential, unit } = operator.scope;
+  const scope = { credential, unit };
+  const admin = { credential: owner.scope.credential, unit };
+  const grantArgs: Pick<DispatchFunctionArgs<typeof api.production.stations.save>, "operatorRef" | "stations" | "functions"> = {
+    operatorRef: operator.id, stations: ["tradicionais", "separacao"],
+    functions: ["atendente", "producao", "separacao", "delivery"],
+  };
+  await expect(f.t.mutation(api.production.stations.save, {
+    ...scope, ...grantArgs, soloShiftAuthorized: true, expectedVersion: 0, requestId: nonce(7010),
+  })).rejects.toThrow();
+  await f.t.mutation(api.production.stations.save, {
+    ...admin, ...grantArgs, expectedVersion: 0, requestId: nonce(7011),
+  });
+  await f.t.mutation(api.production.stations.save, {
+    ...admin, ...grantArgs, unit: "filial-1", soloShiftAuthorized: true, expectedVersion: 0, requestId: nonce(7012),
+  });
+  const shift = api.operations.cashShift;
+  const shiftId = await f.t.mutation(shift.change, { ...scope, action: "open", cashCents: 1000, operationId: nonce(7013) });
+  const close = { ...scope, shiftId, action: "close" as const, destination: "safe" as const, soloClose: true, reference: "Lacre 701" };
+  await expect(f.t.mutation(shift.change, { ...close, cashCents: 1000, operationId: nonce(7014) })).rejects.toThrow("client_forbidden");
+  expect((await f.t.query(shift.workspace, scope)).soloShiftAuthorized).toBe(false);
+
+  await f.t.mutation(api.operations.deliverySachets.saveSettings, {
+    ...admin, settings: { mayonnaise: { perSnack: 1, costTenThousandths: 1200 }, ketchup: { perSnack: 0, costTenThousandths: 0 } },
+  });
+  const { order, submitted } = await submitCatalogDelivery(f, true);
+  const orderScope = { ...scope, order };
+  const route = { ...orderScope, mode: "delivery" as const };
+  const atendimento = { ...orderScope, mode: "atendimento" as const };
+  const accepted = await f.t.mutation(api.catalog.attendanceOrders.accept, {
+    ...scope, mode: "atendimento", requestId: submitted.requestId, expectedVersion: 1,
+  });
+  let operation = 7020;
+  const next = () => nonce(++operation);
+  const terminal = api.operations.terminals.change;
+  const { id: terminalId } = await f.t.mutation(terminal, {
+    ...admin, action: "save", identity: { name: "Maquineta 701", terminalNumber: "701", brand: "Sipag", active: true },
+    expectedVersion: 0, operationId: next(),
+  });
+  const paperStep = async (
+    action: DispatchFunctionArgs<typeof api.operations.paperPreparation.change>["action"],
+    checkItem = false,
+  ) => {
+    const paper = (await f.t.query(api.operations.paperPreparation.detail, orderScope))!;
+    return f.t.mutation(api.operations.paperPreparation.change, {
+      ...orderScope, action, expectedVersion: paper.version, signature: paper.signature, operationId: next(),
+      ...(checkItem ? { key: paper.items[0].key, checked: true } : {}),
+    });
+  };
+  await paperStep("check", true);
+  await paperStep("send");
+  expect((await f.t.run(ctx => ctx.db.get(accepted.orderId)))?.workItems?.[0]?.state).toBe("complete");
+  await paperStep("claim");
+  await paperStep("receive", true);
+  await f.t.mutation(api.operations.dispatch.change, {
+    ...atendimento, action: "assign", courierId: operator.id, expectedVersion: 0, operationId: next(),
+  });
+  await paperStep("release");
+  const detail = () => f.t.query(api.operations.dispatch.detail, atendimento);
+  expect((await detail()).sachets).toMatchObject({ canPrepare: false, canCheck: true });
+  const prepare = {
+    ...orderScope, action: "prepare" as const, dispatchVersion: 1, version: 0,
+    counts: { mayonnaise: 1, ketchup: 0 }, refused: { mayonnaise: false, ketchup: false },
+  };
+  const sachets = api.operations.deliverySachets.updateChecklist;
+  await expect(f.t.mutation(sachets, prepare)).rejects.toThrow("client_forbidden");
+
+  await f.t.mutation(api.production.stations.save, {
+    ...admin, ...grantArgs, soloShiftAuthorized: true, expectedVersion: 1, requestId: nonce(7015),
+  });
+  expect(await detail()).toMatchObject({ soloShiftCourier: true, sachets: { canPrepare: true, canCheck: true } });
+  await f.t.mutation(sachets, prepare);
+  const confirmSachets = { ...orderScope, action: "confirm" as const, dispatchVersion: 1, version: 1 };
+  await f.t.mutation(api.production.stations.save, {
+    ...admin, ...grantArgs, soloShiftAuthorized: false, expectedVersion: 2, requestId: nonce(7016),
+  });
+  await expect(f.t.mutation(sachets, confirmSachets)).rejects.toThrow("client_forbidden");
+  await f.t.mutation(api.production.stations.save, {
+    ...admin, ...grantArgs, soloShiftAuthorized: true, expectedVersion: 3, requestId: nonce(7017),
+  });
+  await f.t.mutation(sachets, confirmSachets);
+  await f.t.mutation(terminal, {
+    ...scope, terminalId, action: "issue", courierId: operator.id, expectedVersion: 1, operationId: next(),
+  });
+  await f.t.mutation(terminal, { ...scope, terminalId, action: "accept", expectedVersion: 2, operationId: next() });
+  const dispatch = api.operations.dispatch.change;
+  await f.t.mutation(dispatch, { ...route, action: "depart", expectedVersion: 1, operationId: next() });
+  await f.t.mutation(api.operations.finance.change, {
+    ...route, action: "receive", expectedVersion: 0, operationId: next(),
+    payment: { method: "cash", tenderCents: submitted.totalCents, changeCents: 0 },
+  });
+  await f.t.mutation(dispatch, { ...route, action: "deliver", expectedVersion: 2, operationId: next(), paidConfirmation: true });
+  await f.t.mutation(dispatch, { ...route, action: "return_store", expectedVersion: 3, operationId: next() });
+  await f.t.mutation(terminal, {
+    ...scope, terminalId, action: "request_return", settlementOrder: order, expectedVersion: 3, operationId: next(),
+  });
+  await f.t.mutation(terminal, {
+    ...scope, terminalId, action: "return", settlementOrder: order, expectedVersion: 4, operationId: next(),
+  });
+  const finance = api.operations.finance;
+  const cashOrder = { ...orderScope, mode: "caixa" as const };
+  const beforePresent = await f.t.query(finance.detail, cashOrder);
+  await f.t.mutation(finance.change, {
+    ...route, action: "present", expectedVersion: beforePresent.record!.version,
+    operationId: next(), cashCents: submitted.totalCents,
+  });
+  const beforeCheck = await f.t.query(finance.detail, cashOrder);
+  await f.t.mutation(finance.change, {
+    ...cashOrder, action: "check", expectedVersion: beforeCheck.record!.version,
+    operationId: next(), cashCents: submitted.totalCents,
+  });
+  const expectedCents = 1000 + submitted.totalCents;
+  await expect(f.t.mutation(shift.change, {
+    ...scope, action: "close", destination: "handoff", shiftId, cashCents: expectedCents,
+    openingCents: 1000, recipientId: operator.id, reference: "Repasse", operationId: next(),
+  })).rejects.toThrow("cash_shift_recipient");
+  await expect(f.t.mutation(shift.change, {
+    ...close, ...admin, cashCents: expectedCents, operationId: next(),
+  })).rejects.toThrow("client_forbidden");
+  const request = { ...close, cashCents: expectedCents, operationId: next() };
+  await expect(f.t.mutation(shift.change, request)).resolves.toBe(shiftId);
+  await expect(f.t.mutation(shift.change, request)).resolves.toBe(shiftId);
+  await expect(f.t.query(shift.workspace, scope)).resolves.toMatchObject({
+    canOpen: true, shift: { status: "closed", transfers: [{ destination: "safe", soloShift: true,
+      amountCents: expectedCents, confirmed: { actor: { operatorId: operator.id } } }] },
+  });
+  const { record } = await f.t.query(finance.detail, cashOrder);
+  expect(record).toMatchObject({ state: "finalized",
+    presented: { fact: { actor: { operatorId: operator.id } } },
+    checked: { fact: { actor: { operatorId: operator.id } } },
+  });
+  expect(await f.t.run(ctx => ctx.db.query("deliverySachetMovements").collect())).toMatchObject([{
+    soloShift: true, quantityDelta: -1, prepared: { actor: { operatorId: operator.id } },
+    confirmed: { actor: { operatorId: operator.id } },
+  }]);
+});
 
 it("DEC594 bloqueia confirmação sem saldo quitado ou relato e mostra a falha no Acerto", async () => {
   const f = await fixture();
@@ -1065,98 +1307,8 @@ describe("DEC-CATALOGO-270: entrega autenticada independente de pagamento e cest
     ).toEqual([]);
   });
   it("liga à solicitação real do Cardápio e publica somente saída/entrega ao próprio cliente", async () => {
-    const f = await fixture(),
-      credential = nonce(40);
-    await f.t.run(async (ctx) => {
-      const categoryId = await ctx.db.insert("categories", {
-        name: "Lanches",
-        slug: "lanches",
-        icon: "food",
-        active: true,
-        order: 1,
-      });
-      await ctx.db.insert("products", {
-        categoryId,
-        name: "Misto Quente",
-        documentKey: "dispatch-misto",
-        price: 9,
-        basePrice: 9,
-        priceStatus: "confirmado",
-        active: true,
-        featured: false,
-      });
-    });
-    await f.t.mutation(api.catalog.customerContexts.open, {
-      credential,
-      initialData: {
-        contact: { name: "Cliente fictício", phone: "69999990000" },
-        addresses: [
-          {
-            id: "home",
-            logradouro: "Rua fictícia",
-            numero: "12",
-            bairro: "Centro",
-            complemento: "",
-            referencia: "",
-          },
-        ],
-        selectedAddressId: "home",
-      },
-    });
-    const context = (await f.t.query(api.catalog.customerContexts.read, {
-      credential,
-    }))!;
-    const items = [
-      {
-        itemKey: "misto",
-        productKey: "dispatch-misto",
-        quantity: 1,
-        optionKey: null,
-        legacySizeIndex: null,
-        complements: [],
-        upgradeKey: null,
-        note: "",
-        expectedUnitCents: 900,
-        pizza: null,
-      },
-    ];
-    const preview = (await f.t.query(api.catalog.bag.preview, {
-      credential,
-      items,
-    }))!;
-    const bag = await f.t.mutation(api.catalog.bag.quote, {
-      credential,
-      requestId: nonce(41),
-      expectedContextVersion: context.version,
-      items,
-      confirm: true,
-      expectedConditionsHash: preview.conditionsHash,
-    });
-    const destination = (await f.t.query(api.catalog.delivery.preview, {
-      credential,
-      fulfillment: "delivery",
-      addressId: "home",
-    }))!;
-    const delivery = await f.t.mutation(api.catalog.delivery.quote, {
-      credential,
-      requestId: nonce(42),
-      expectedContextVersion: context.version,
-      fulfillment: "delivery",
-      addressId: "home",
-      confirm: true,
-      expectedRatesVersion: destination.ratesVersion,
-      expectedAmountCents: destination.amountCents,
-    });
-    const submitted = await f.t.mutation(api.catalog.requests.submit, {
-      credential,
-      operationId: nonce(43),
-      expectedContextVersion: context.version,
-      bagQuoteId: bag.quoteId,
-      deliveryQuoteId: delivery.quoteId,
-      expectedTotalCents: bag.subtotalCents! + delivery.amountCents,
-      payment: { method: "pix", cashChange: null, cashTenderCents: null },
-    });
-    const order = { kind: "catalog" as const, requestId: submitted.requestId };
+    const f = await fixture();
+    const { order, submitted, credential } = await submitCatalogDelivery(f);
     const accepted = await f.t.mutation(api.catalog.attendanceOrders.accept, {
       ...f.attendant.scope,
       mode: "atendimento",

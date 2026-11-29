@@ -39,24 +39,18 @@ function ModuleCard({
   icon: Icon,
   accent,
   action,
+  actionInHeading = false,
   children,
 }: {
   title: string;
   icon: LucideIcon;
   accent?: boolean;
   action?: { label: string; onClick: () => void };
+  actionInHeading?: boolean;
   children?: ReactNode;
 }) {
-  return (
-    <article
-      aria-label={title}
-      className={cn(
-        "flex min-w-0 flex-col gap-2.5 rounded-[13px] border border-[#e4e2d8] bg-[#fffdf8] px-3 pb-2 pt-3 dark:border-[#43483a] dark:bg-[#2a2e24]",
-        accent &&
-          "border-t-[3px] border-t-[#a14330] pt-2.5 dark:border-t-[#ed9c82]",
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
+  const identity = (
+    <>
         <span
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#eeefe4] text-[#515735] dark:bg-[#373d2d] dark:text-[#d8dfc0]",
@@ -66,12 +60,31 @@ function ModuleCard({
         >
           <Icon aria-hidden="true" className="size-[18px]" />
         </span>
-        <h2 className={cn("min-w-0 break-words font-bold", catalogPanelTitleClassName)}>
+        <span className={cn("min-w-0 break-words font-bold", catalogPanelTitleClassName)}>
           {title}
-        </h2>
-      </div>
+        </span>
+    </>
+  );
+  return (
+    <article
+      aria-label={title}
+      className={cn(
+        "flex min-w-0 flex-col gap-2.5 rounded-[13px] border border-[#e4e2d8] bg-[#fffdf8] px-3 pb-2 pt-3 dark:border-[#43483a] dark:bg-[#2a2e24]",
+        accent &&
+          "border-t-[3px] border-t-[#a14330] pt-2.5 dark:border-t-[#ed9c82]",
+      )}
+    >
+      <h2>
+        {action && actionInHeading ? (
+          <Button type="button" variant="ghost" aria-label={action.label} onClick={action.onClick}
+            className="h-auto min-h-11 w-full justify-start gap-2.5 whitespace-normal px-0 py-0 text-left hover:bg-transparent hover:text-inherit">
+            {identity}
+            <ArrowRight aria-hidden="true" className="ml-auto size-4 shrink-0 text-[#923a24] dark:text-[#f5b8a1]" />
+          </Button>
+        ) : <span className="flex min-w-0 items-center gap-2.5">{identity}</span>}
+      </h2>
       {children}
-      {action && (
+      {action && !actionInHeading && (
         <Button
           type="button"
           variant="ghost"
@@ -229,6 +242,7 @@ export function ManagerDashboard({
             title="Delivery"
             icon={Bike}
             accent
+            actionInHeading
             action={
               deliveryAvailable
                 ? {

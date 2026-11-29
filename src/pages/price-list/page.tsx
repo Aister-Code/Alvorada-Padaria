@@ -37,8 +37,10 @@ export default function PriceListPage({
   onBack,
   onStartSale,
   backLabel = "Voltar ao Centro de Operações",
+  inlineHome = false,
 }: {
   backLabel?: string;
+  inlineHome?: boolean;
   onBack: () => void;
   onStartSale: (selection?: PriceSelection) => void;
 }) {
@@ -61,6 +63,7 @@ export default function PriceListPage({
         key={access.credential}
         onBack={onBack}
         backLabel={backLabel}
+        inlineHome={inlineHome}
         onStartSale={onStartSale}
       />
     </CatalogReadingSurface>
@@ -71,9 +74,11 @@ function Prices({
   onBack,
   onStartSale,
   backLabel,
+  inlineHome,
 }: {
   onBack: () => void;
   backLabel: string;
+  inlineHome: boolean;
   onStartSale: (selection?: PriceSelection) => void;
 }) {
   const access = useOperatorAccess();
@@ -110,12 +115,14 @@ function Prices({
         (situation === "active" ? product.active : !product.active)) &&
       searchText(product.name).includes(searchText(search.trim())),
   );
+  const Surface = inlineHome ? "div" : "main";
   return (
-    <main
+    <Surface
       className={`flex ${operationalViewportClassName} flex-col overflow-hidden bg-[#fbfaf7] text-[#171717] dark:bg-background dark:text-foreground`}
     >
       <OperationalPageHeader
         home
+        inlineHome={inlineHome}
         title="Lista de preços"
         onBack={onBack}
         backLabel={backLabel}
@@ -281,6 +288,6 @@ function Prices({
           )}
         </div>
       </div>
-    </main>
+    </Surface>
   );
 }

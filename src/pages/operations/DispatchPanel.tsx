@@ -1046,6 +1046,7 @@ function Control({
       returnedDispatch={dispatch?.storeReturn ? dispatch : undefined}
       settlementEquipment={equipmentInFinance ? settlementEquipment : undefined}
       linkedOrderAction={linkedOrderAction}
+      soloShiftCourier={data.soloShiftCourier}
     />
   );
   const canChooseCourier =

@@ -17,6 +17,7 @@ import {
 } from "./OperationalMenuSection";
 import { OperationalRequestsIcon } from "./OperationalRequestNavigation";
 import { OperationalReadingSurface } from "./OperationalReadingSurface";
+import type { OperationalSectorAccess } from "./OperationalHome";
 
 type WorkSwitch = {
   credential: string;
@@ -29,9 +30,14 @@ type WorkSwitch = {
   disabled: boolean;
   select: (mode: WorkMode["id"], alternate?: boolean) => void;
   openAuthorizations: () => void;
+  quickAccess?: OperationalSectorAccess;
 };
 
 export const WorkModeContext = createContext<WorkSwitch | null>(null);
+
+export function SoloShiftBadge() {
+  return <span className="inline-block max-w-full rounded-full bg-[#ebefd8] px-1.5 text-[10px] font-semibold leading-4 whitespace-normal text-[#3b4526]">Multitarefa Ativa</span>;
+}
 
 export function WorkModeRows({ close }: { close: () => void }) {
   const work = useContext(WorkModeContext);
@@ -47,8 +53,23 @@ export function WorkModeRows({ close }: { close: () => void }) {
   }, [credential, unit, modes]);
   const summaries = useQueries(requests);
   if (!work) return null;
+  const quickAccess = work.quickAccess;
 
   return (
+    <>
+    {quickAccess && quickAccess.sectors.length > 0 && (
+      <OperationalMenuSection title="Acesso rápido">
+        {quickAccess.sectors.map(({ page, label, icon: Icon }) => (
+          <Button key={page} type="button" variant="ghost" disabled={work.disabled}
+            aria-current={quickAccess.selected === page ? "page" : undefined}
+            className={operationalMenuRowClassName}
+            onClick={() => { quickAccess.onSelect(page); close(); }}>
+            <Icon aria-hidden="true" className="size-5 shrink-0" />
+            {label}
+          </Button>
+        ))}
+      </OperationalMenuSection>
+    )}
     <OperationalMenuSection title="Trocar função">
       {work.modes.map(({ id, label, description, icon: Icon, page, alternate }) => {
         const current = work.active?.id === id || (!work.active && page === "dashboard");
@@ -88,6 +109,7 @@ export function WorkModeRows({ close }: { close: () => void }) {
         </Button>
       )}
     </OperationalMenuSection>
+    </>
   );
 }
 
@@ -106,6 +128,7 @@ export function WorkModeBar({ showPending, onReceive }: { showPending: boolean; 
                 <span className="min-w-0">
                   <strong className="block truncate text-sm">{work.name}</strong>
                   <span className="block truncate text-xs">{work.active.label} · {operationalUnitLabel(work.unit)}</span>
+                  {work.quickAccess && <SoloShiftBadge />}
                 </span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
               </Button>

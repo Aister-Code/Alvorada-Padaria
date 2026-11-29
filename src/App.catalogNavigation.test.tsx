@@ -7,8 +7,11 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { OperationalRequestTabs } from "./pages/dashboard/_components/OperationalRequestNavigation";
+import { OperationalSectorContext, OperationalSectorSwitcher } from "./pages/dashboard/_components/OperationalSectorSwitcher";
+import { OperationalHomeSectorTabs, type OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
+import type { CatalogStage, OrderDestination } from "./pages/dashboard/_lib/orderNavigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, { AdministrativeLayer } from "./App";
 import { OperatorDelegationContext } from "./auth/sessionCredential";
@@ -34,6 +37,7 @@ vi.mock("./pages/chat/NativeChatAlerts", () => ({
 const state = vi.hoisted(() => ({
   credential: "a".repeat(64),
   ready: true,
+  mobile: false,
   cancellations: undefined as { count: number } | undefined,
   operator: {
     operatorId: "010",
@@ -45,8 +49,10 @@ const state = vi.hoisted(() => ({
     name: string;
     role: string;
     units: string[];
+    functionsByUnit?: import("@/convex/production/functions").UnitFunctions[];
   } | null,
 }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
 vi.mock("convex/react", () => ({
   useQueries: () => { const count=state.cancellations?.count??0; const data={actorId:'fixture',canSeeSector:true,openCount:count,urgentCount:count,page:[],hasMore:false};return {count:data,list:data}; },
   usePaginatedQuery: () => ({ results: [], status: "Exhausted", loadMore: vi.fn() }),
@@ -129,10 +135,20 @@ vi.mock("./pages/dashboard/page.tsx", () => ({
   default: ({
     onNavigate,
     onOpenMyCancellations,
+    onOpenOrders,
+    workspace,
   }: {
     onNavigate: (page: string) => void;
     onOpenMyCancellations?: () => void;
-  }) => (
+    onOpenOrders: (destination: OrderDestination) => void;
+    workspace?: OperationalHomeWorkspace;
+  }) => workspace ? (
+    <>
+      <header>Perfil no Início</header>
+      <OperationalHomeSectorTabs {...workspace} />
+      <div id="operational-home-routine">{workspace.content}</div>
+    </>
+  ) : (
     <>
       <p>Painel teste</p>
       <OperationalRequestTabs only="urgent" />
@@ -140,6 +156,7 @@ vi.mock("./pages/dashboard/page.tsx", () => ({
       <button onClick={() => onNavigate("delivery")}>
         Abrir Delivery teste
       </button>
+      <button onClick={() => onOpenOrders({ origin: "catalog", stage: "ready" })}>Abrir Prontos teste</button>
       <button onClick={() => onNavigate("whatsapp")}>
         Abrir Atendimento teste
       </button>
@@ -156,19 +173,33 @@ vi.mock("./pages/dashboard/page.tsx", () => ({
   ),
 }));
 vi.mock("./pages/catalog-reception/page", () => ({
-  default: ({ onBack }: { onBack: () => void }) => (
-    <>
-      <p>Recepção teste</p>
-      <input aria-label="Rascunho do pedido teste" defaultValue="" />
-      <button onClick={onBack}>Voltar teste</button>
-    </>
-  ),
+  default: function CatalogReceptionMock({ onBack, initialStage }: { onBack: () => void; initialStage?: CatalogStage }) {
+    const [stage, setStage] = useState(initialStage === "ready" ? "Prontos" : "Recebidos");
+    const [expanded, setExpanded] = useState(false);
+    const reportSummary = useContext(OperationalSectorContext)?.onSummaryChange;
+    useEffect(() => {
+      reportSummary?.("delivery", stage === "Prontos" ? "Prontos · 1" : "Recebidos · 0");
+    }, [reportSummary, stage]);
+    return (
+      <>
+        <OperationalSectorSwitcher title="Delivery">Delivery</OperationalSectorSwitcher>
+        <p>Recepção teste</p>
+        <input aria-label="Rascunho do pedido teste" defaultValue="" />
+        <button aria-pressed={stage === "Recebidos"} onClick={() => setStage("Recebidos")}>Recebidos</button>
+        <button aria-pressed={stage === "Prontos"} onClick={() => setStage("Prontos")}>Prontos</button>
+        {stage === "Prontos" && (
+          <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>Pedido 000007</button>
+        )}
+        <button onClick={onBack}>Voltar teste</button>
+      </>
+    );
+  },
 }));
 vi.mock("./pages/whatsapp/page.tsx", () => ({
   default: () => <p>Atendimento legado teste</p>,
 }));
 vi.mock("./pages/presencial/page", () => ({
-  default: ({
+  default: function PresencialMock({
     onBack,
     onStartSale,
     initialView,
@@ -176,13 +207,17 @@ vi.mock("./pages/presencial/page", () => ({
     onBack: () => void;
     onStartSale: () => void;
     initialView: string;
-  }) => (
-    <>
+  }) {
+    const [tab, setTab] = useState(initialView === "mesa" ? "Mesas" : "Balcão");
+    const reportSummary = useContext(OperationalSectorContext)?.onSummaryChange;
+    useEffect(() => { reportSummary?.("presencial", tab); }, [reportSummary, tab]);
+    return <>
       <p>Presencial teste · {initialView}</p>
+      <button aria-pressed={tab === "Mesas"} onClick={() => setTab("Mesas")}>Mesas teste</button>
       <button onClick={onBack}>Voltar Presencial teste</button>
       <button onClick={onStartSale}>Abrir Venda existente teste</button>
-    </>
-  ),
+    </>;
+  },
 }));
 vi.mock("./pages/catalog/page.tsx", () => ({
   HeaderSurfaceCloseButton: ({ onClose }: { onClose: () => void }) => (
@@ -259,7 +294,19 @@ vi.mock("./pages/admin/page.tsx", () => ({ default: () => null }));
 vi.mock("./pages/acompanhamento/page.tsx", () => ({
   default: () => <p>Delivery legado teste</p>,
 }));
-vi.mock("./pages/caixa/page.tsx", () => ({ default: () => null }));
+vi.mock("./pages/caixa/page.tsx", () => ({
+  default: function CashMock({ initialReceivables, onBack }: { initialReceivables?: boolean; onBack: () => void }) {
+    const [tab, setTab] = useState(initialReceivables ? "Recebimentos" : "Turno");
+    const reportSummary = useContext(OperationalSectorContext)?.onSummaryChange;
+    useEffect(() => { reportSummary?.("caixa", tab); }, [reportSummary, tab]);
+    return <>
+      <OperationalSectorSwitcher title="Caixa">Caixa</OperationalSectorSwitcher>
+      <button aria-pressed={tab === "Recebimentos"}>Recebimentos teste</button>
+      <button aria-pressed={tab === "Turno"} onClick={() => setTab("Turno")}>Turno teste</button>
+      <button onClick={onBack}>Voltar Caixa teste</button>
+    </>;
+  },
+}));
 vi.mock("./pages/clientes/page", () => ({ default: () => null }));
 vi.mock("./pages/production/page", () => ({ default: () => null }));
 vi.mock("./pages/operations/DispatchPage", () => ({
@@ -275,6 +322,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/");
   state.credential = "a".repeat(64);
   state.ready = true;
+  state.mobile = false;
   state.cancellations = undefined;
   state.operator = {
     operatorId: "010",
@@ -284,6 +332,120 @@ beforeEach(() => {
   };
 });
 afterEach(cleanup);
+
+describe("DEC-ERP-700 — navegação entre setores", () => {
+  it("troca as rotinas dentro do Início móvel e conserva a aba e a ficha aberta", () => {
+    state.mobile = true;
+    render(<App />);
+    const header = screen.getByRole("banner");
+    const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+    expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Recebidos", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Prontos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pedido 000007" }));
+
+    fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
+    expect(screen.queryByRole("button", { name: "Pedido 000007" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Recebimentos teste", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Turno teste" }));
+    fireEvent.click(sectors.getByRole("button", { name: "Mesas" }));
+    expect(screen.getByText("Presencial teste · mesa")).toBeTruthy();
+    fireEvent.click(sectors.getByRole("button", { name: "Delivery" }));
+    expect(screen.getByRole("banner")).toBe(header);
+    expect(screen.getByRole("button", { name: "Prontos", pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pedido 000007", expanded: true })).toBeTruthy();
+
+    fireEvent.click(sectors.getByRole("button", { name: "Mesas" }));
+    expect(screen.getByRole("button", { name: "Mesas teste", pressed: true })).toBeTruthy();
+    fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
+    expect(screen.getByRole("button", { name: "Turno teste", pressed: true })).toBeTruthy();
+  });
+
+  it("mostra no Início móvel apenas os setores que o atendente pode usar", () => {
+    state.mobile = true;
+    state.operator = { ...state.operator!, role: "atendente" };
+    render(<App />);
+    const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+    expect(sectors.queryByRole("button", { name: "Caixa" })).toBeNull();
+    expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
+    expect(sectors.getByRole("button", { name: "Presencial" })).toBeTruthy();
+  });
+
+  it("abre Recebidos diretamente e retoma Prontos com a ficha 000007 aberta", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery teste" }));
+    expect(screen.getByRole("button", { name: "Recebidos", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Prontos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pedido 000007" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Delivery · Trocar setor" }));
+    const sectors = within(screen.getByRole("dialog", { name: "Setores" }));
+    fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
+    expect(screen.queryByRole("button", { name: "Pedido 000007" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Caixa · Trocar setor" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Setores" })).getByRole("button", { name: "Delivery" }));
+    expect(screen.getByRole("button", { name: "Prontos", pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pedido 000007", expanded: true })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Voltar teste" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery teste" }));
+    expect(screen.getByRole("button", { name: "Pedido 000007", expanded: true })).toBeTruthy();
+  });
+
+  it("limita os setores autorizados e descarta a ficha ao trocar de sessão", () => {
+    state.operator = { ...state.operator!, role: "atendente" };
+    const { rerender } = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery teste" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delivery · Trocar setor" }));
+    const sectors = within(screen.getByRole("dialog", { name: "Setores" }));
+    expect(sectors.queryByRole("button", { name: "Caixa" })).toBeNull();
+    expect(sectors.getByRole("button", { name: "Presencial" })).toBeTruthy();
+    fireEvent.click(sectors.getByRole("button", { name: "Fechar painel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prontos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pedido 000007" }));
+
+    state.credential = "b".repeat(64);
+    rerender(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery teste" }));
+    expect(screen.getByRole("button", { name: "Recebidos", pressed: true })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pedido 000007" })).toBeNull();
+  });
+
+  it("abre a aba indicada por um atalho explícito do Início", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Prontos teste" }));
+    expect(screen.getByRole("button", { name: "Prontos", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Recebidos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar teste" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Prontos teste" }));
+    expect(screen.getByRole("button", { name: "Prontos", pressed: true })).toBeTruthy();
+  });
+
+});
+
+it("DEC-ERP-701 dá acesso direto às rotinas autorizadas do mesmo operador", () => {
+  state.mobile = true;
+  state.operator = {
+    ...state.operator!, role: "caixa",
+    functionsByUnit: [{
+      unit: "matriz", functions: ["atendente", "delivery"], soloShiftAuthorized: true,
+      shareCatalog: false, whatsappAttendance: false,
+    }],
+  };
+  render(<App />);
+  const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+  for (const [shortcut, content] of [
+    ["Delivery", /Recepção teste/], ["Balcão", /Presencial teste · balcao/],
+    ["Mesas", /Presencial teste · mesa/], ["PDV", /Venda teste/], ["Caixa", /Recebimentos teste/],
+  ] as const) {
+    const button = sectors.getByRole("button", { name: shortcut });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    if (shortcut === "Caixa") expect(screen.getByRole("button", { name: content, pressed: true })).toBeTruthy();
+    else expect(screen.getByText(content)).toBeTruthy();
+  }
+  expect(screen.queryByText("Login teste")).toBeNull();
+});
 
 it("DEC675 mostra a mesma faixa compacta na Home e no Caixa em sessão delegada", () => {
   state.operator = { operatorId: "008", name: "Caixa 01", role: "caixa", units: ["matriz"] };

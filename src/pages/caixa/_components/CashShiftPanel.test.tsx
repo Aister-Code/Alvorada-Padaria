@@ -198,6 +198,27 @@ it.each(["9300", "10700"])("exibe só Revisar ajuste na contagem com diferença 
   expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
 });
 
+it("DEC-ERP-701 envia o fechamento individual ao cofre pela própria ficha do turno", async () => {
+  transport.read.mockImplementation(name => name === "operations/cashShift:workspace" ? {
+    shift: { _id: shiftId, owner: actor, opened: fact, status: "open", transfers: [] },
+    ledger: { ...ledger, expectedCents: 10000, balanceCents: 10000 },
+    canClose: true, viewerId: actor.operatorId, soloShiftAuthorized: true,
+  } : []);
+  transport.write.mockResolvedValue(shiftId);
+  render(<CashShiftPanel scope={scope} period="shift" />);
+  fireEvent.click(screen.getByRole("button", { name: "Trocar turno" }));
+  fireEvent.change(screen.getByLabelText("Dinheiro contado (R$)"), { target: { value: "10000" } });
+  fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  expect(screen.getByText(/Operando sozinho\?/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: "Enviar ao cofre" }));
+  fireEvent.change(screen.getByLabelText("Lacre ou recibo do cofre"), { target: { value: "Lacre 701" } });
+  fireEvent.click(screen.getByRole("button", { name: "Fechar Turno com Envio ao Cofre" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledOnce());
+  expect(transport.write).toHaveBeenCalledWith(expect.objectContaining({
+    action: "close", destination: "safe", shiftId, cashCents: 10000, reference: "Lacre 701", soloClose: true,
+  }));
+});
+
 it("DEC683 registra repasse, pendências e excedente sem sair dos lançamentos", async () => {
   const workspace = {
     shift: { _id: shiftId, owner: actor, opened: fact, status: "open", transfers: [] },

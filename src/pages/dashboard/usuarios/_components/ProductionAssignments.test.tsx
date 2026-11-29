@@ -28,6 +28,7 @@ let person: {
   role: string;
   stations: ("tradicionais" | "separacao")[];
   functions: ("atendente" | "caixa")[];
+  soloShiftAuthorized?: boolean;
   shareCatalog: boolean;
   whatsappAttendance: boolean;
   version: number;
@@ -50,6 +51,17 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("atribuição de postos pelo gerente", () => {
+  it.each([false, true])("DEC-ERP-701 salva a autorização da unidade a partir de %s", async (current) => {
+    person = { ...person, soloShiftAuthorized: current };
+    render(<ProductionAssignments unit="matriz" />);
+    const toggle = screen.getByRole("checkbox", { name: "Operação Enxuta / Turno Sozinho" });
+    expect(toggle.getAttribute("aria-checked")).toBe(String(current));
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(transport.write).toHaveBeenCalledWith(
+      "production/stations:save", expect.objectContaining({ unit: "matriz", operatorRef: "person", soloShiftAuthorized: !current }),
+    ));
+  });
   it("seleciona funções acumuladas com marcador canônico e salva vínculo explícito", async () => {
     render(<ProductionAssignments unit="matriz" />);
     fireEvent.click(screen.getByRole("checkbox", { name: "Tradicionais" }));

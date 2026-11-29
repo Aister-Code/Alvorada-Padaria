@@ -1,19 +1,63 @@
 schema_version: 1
-task_id: erp-699-lote-0-acerto-retorno
-summary: Confirmar a contagem e a confirmação de retorno aprovadas no Lote 0 da Matriz.
+task_id: erp-701-operacao-enxuta
+summary: Entregar a Operação Enxuta por unidade e o rodapé compacto do Início móvel e de Minhas entregas.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-699
-  - DEC-CATALOGO-381
-  - DEC-CATALOGO-608
-  - DEC-CATALOGO-630
-  - DEC-CATALOGO-690
+  - DEC-ERP-701
+  - DEC-ERP-700
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
+  - convex/schema.ts
+  - convex/auth/rolePermissions.ts
+  - convex/auth/sessionUtils.ts
+  - convex/production/functions.ts
+  - convex/production/stations.ts
+  - convex/operations/cashShift.ts
+  - convex/operations/cashShiftContracts.ts
+  - convex/operations/cashShift.test.ts
+  - convex/operations/deliverySachets.ts
+  - convex/operations/deliverySachetsContracts.ts
+  - convex/operations/dispatch.ts
+  - convex/operations/dispatch.test.ts
+  - convex/operations/soloShift.test.ts
+  - src/App.tsx
+  - src/App.catalogNavigation.test.tsx
+  - src/hooks/use-mobile.ts
+  - src/pages/acompanhamento/page.tsx
+  - src/pages/caixa/page.tsx
+  - src/pages/catalog-reception/page.tsx
+  - src/pages/estoque/page.tsx
+  - src/pages/presencial/page.tsx
+  - src/pages/price-list/page.tsx
+  - src/pages/venda/page.tsx
+  - src/pages/dashboard/_components/WorkModeSwitcher.tsx
+  - src/pages/dashboard/_components/WorkModeSwitcher.test.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
+  - src/pages/dashboard/_lib/modules.ts
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/_components/DashboardHeader.tsx
+  - src/pages/dashboard/_components/OperationalHome.tsx
+  - src/pages/dashboard/_components/MainOperationalOverview.tsx
+  - src/pages/dashboard/_components/ManagerDashboard.tsx
+  - src/pages/dashboard/_components/OperationalAppearanceMenu.tsx
+  - src/pages/dashboard/_components/OperationalDock.tsx
+  - src/pages/dashboard/_components/OperationalPageHeader.tsx
+  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
+  - src/pages/dashboard/_components/OperationalSectorSwitcher.tsx
+  - src/pages/dashboard/_components/OperationalViewport.tsx
+  - src/pages/dashboard/usuarios/_components/ProductionAssignments.tsx
+  - src/pages/dashboard/usuarios/_components/ProductionAssignments.test.tsx
+  - src/pages/caixa/_components/CashShiftPanel.tsx
+  - src/pages/caixa/_components/CashShiftPanel.test.tsx
+  - src/pages/operations/DispatchPanel.tsx
+  - src/pages/operations/DispatchPage.tsx
   - src/pages/operations/dispatch.test.tsx
+  - src/pages/operations/DeliveryFinanceAction.tsx
+  - src/pages/operations/DeliverySachets.tsx
 protected_files:
   - AGENTS.md
   - .env.local
@@ -21,7 +65,9 @@ protected_files:
   - .convex/**
   - convex.json
   - convex/_generated/**
-  - convex/auth/**
+  - convex/auth/delegation*
+  - convex/auth/operators.ts
+  - convex/auth/pin*
   - src/auth/**
   - src/pages/dashboard/_components/OperationalDialog.tsx
   - src/pages/operations/ReasonMedia.tsx
@@ -30,8 +76,8 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-699-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-381-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-630-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-690-fonte.md
-  - C:/Users/aiste/.codex/visualizations/2026/11/27/01a21d6d-ad62-7d61-8130-d618555bf6ee/lote-0-acerto-e-retorno.html
+  - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - dist-ssr/visualize/rodape-home-em-uma-linha.html
+  - convex/operations/cashShift.ts
+  - convex/operations/deliverySachets.ts
