@@ -52,6 +52,8 @@ function subscribe(listener: () => void) {
 type Appearance = {
   scale: InterfaceScale;
   setScale: (scale: InterfaceScale) => void;
+  showPageGuide: boolean;
+  setPageGuide: (visible: boolean) => void;
 };
 const AppearanceContext = createContext<Appearance | null>(null);
 export const useOperatorAppearance = () => useContext(AppearanceContext);
@@ -68,6 +70,13 @@ export function OperatorAppearanceProvider({
     () => readScale(id),
     () => "normal" as const,
   );
+  const showPageGuide = useSyncExternalStore(subscribe, () => {
+    try {
+      return JSON.parse(localStorage.getItem(operatorPreferencesKey(id)) ?? "{}")?.showPageGuide !== false;
+    } catch {
+      return true;
+    }
+  }, () => true);
   const publicCatalog = ["/cardapio", "/catalogo"].includes(
     pathname.replace(/\/+$/, ""),
   );
@@ -75,6 +84,9 @@ export function OperatorAppearanceProvider({
     ? null
     : {
         scale,
+        showPageGuide,
+        setPageGuide: (visible: boolean) =>
+          writeOperatorPreferences(id, { showPageGuide: visible }),
         setScale: (next: InterfaceScale) =>
           writeOperatorPreferences(id, { interfaceScale: next }),
       };

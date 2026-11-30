@@ -1,7 +1,7 @@
 import { OperationalNavigationContext, type CashHelpSection } from "./auth/operationalNavigation";
 import { ReceivingSettings, type ReceivingSection } from "./pages/dashboard/_components/ReceivingSettings";
 import { OperationalPageHeader } from "./pages/dashboard/_components/OperationalPageHeader";
-import type { OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
+import type { HomeOption, OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PaymentsReport } from "./pages/operations/OrderPaymentDetails";
 import { CorrectionOrderDestination } from "./pages/operations/CorrectionOrderDestination";
@@ -206,6 +206,8 @@ type AppNavigation = {
   orders?: OrderDestination;
   visitRevision?: number;
   cashFromSector?: boolean;
+  stockSachets?: boolean;
+  newSaleRequest?: number;
   encomendaStage?: EncomendaStage;
   agenda?: boolean;
   receiving?: { unit: string; section?: ReceivingSection };
@@ -310,7 +312,7 @@ function AppRoutes() {
     !currentNavigation?.agenda;
   const requestedPage = courierHome ? "entregas" : currentNavigation?.page ?? "dashboard";
   const quickSectors = ready && credential && operator && !delegation?.active
-    ? getQuickSectors(operator, workUnit, canReceiveCatalog(operator), soloShift) : [];
+    ? getQuickSectors(operator, workUnit, canReceiveCatalog(operator), soloShift, mobile && !courierWorkspace) : [];
   const quickSectorForPage = (page: AppPage) =>
     page === "mesas" && !quickSectors.some(sector => sector.page === "mesas") ? "presencial" : page;
   const sessionScope = JSON.stringify([
@@ -435,6 +437,10 @@ function AppRoutes() {
     if (cashBusyGuard.current || !isManagerRole(operator?.role) || !requestUnits.includes(unit)) return;
     setNavigation({ credential, page: "recebimentos", receiving: { unit, section } });
   };
+  const openStockSachets = () => {
+    if (cashBusyGuard.current || !isManagerRole(operator?.role)) return;
+    setNavigation({ credential, page: "estoque", stockSachets: true, visitRevision: ++destinationRevision.current });
+  };
   const openCashSection = (unit: string, section: CashHelpSection | "handoff") => {
     if (cashBusyGuard.current || !requestUnits.includes(unit) ||
         !hasOperationalRole(operator, ["gerente", "caixa"], unit)) return;
@@ -463,6 +469,21 @@ function AppRoutes() {
     setNavigation(previous &&
       (!previous.workMode || workModes.some(mode => mode.id === previous.workMode))
       ? previous : { credential, page, cashFromSector: page === "caixa" });
+  };
+  const openHomeOption = (page: QuickSectorPage, option: HomeOption) => {
+    if (workDisabled || cashBusyGuard.current || !quickSectors.some(sector => sector.page === page)) return;
+    if (page === "presencial" || page === "mesas") {
+      if (option !== "all" && option !== "preparing" && option !== "ready") return;
+      const section = page === "mesas" ? "mesa" : "balcao";
+      setNavigation({
+        credential, page, visitRevision: ++destinationRevision.current,
+        orders: option === "all" ? undefined : { origin: "presencial", stage: option, section },
+      });
+    } else if (page === "caixa" && (option === "receivable" || option === "shift")) {
+      setNavigation({ credential, page, cashFromSector: option === "receivable", visitRevision: ++destinationRevision.current });
+    } else if (page === "venda" && option === "new") {
+      setNavigation({ ...sectorVisits[page], credential, page, newSaleRequest: ++destinationRevision.current });
+    }
   };
   const showWorkAuthorization = canManageWork && workAuthorization?.credential === credential &&
     workAuthorization?.unit === workUnit && location.pathname === "/";
@@ -590,6 +611,8 @@ function AppRoutes() {
             />
           ) : currentPage === "estoque" ? (
             <EstoquePage
+              key={navigation.visitRevision}
+              initialSachets={navigation.stockSachets}
               onBack={() => navigate("dashboard")}
               homePrices={hubEnabled ? <PriceListPage inlineHome onBack={() => navigate("estoque")} onStartSale={(selection) => navigate("venda", selection)} /> : undefined}
               onOpenPrices={() =>
@@ -622,6 +645,7 @@ function AppRoutes() {
               key={`${operator.operatorId}:${navigation.visitRevision ?? ""}`}
               operator={operator}
               initialSelection={navigation.selection}
+              homeNewSaleRequest={navigation.newSaleRequest}
               onBack={() => navigate("dashboard")}
               onBusyChange={handleWorkBusyChange}
             />
@@ -637,7 +661,7 @@ function AppRoutes() {
             />
           ) : currentPage === "caixa" ? (
             <CaixaPage
-              key={operator.operatorId + (navigation.cashHelp?.revision ?? "")}
+              key={operator.operatorId + (navigation.cashHelp?.revision ?? navigation.visitRevision ?? "")}
               initialHelpView={navigation.cashHelp?.section}
               initialHelpUnit={navigation.cashHelp?.unit}
               initialHandoff={navigation.cashHelp?.receiveHandoff}
@@ -669,6 +693,7 @@ function AppRoutes() {
               quickAccess={workspace ? undefined : quickAccess}
               onNavigate={navigate}
               onOpenReceivingSettings={openReceivingSettings}
+              onOpenStockSachets={openStockSachets}
               initialAgendaOpen={navigation.agenda}
               onCloseInitialAgenda={operator.role === "delivery" && navigation.agenda
                 ? () => navigate("entregas") : undefined}
@@ -710,13 +735,11 @@ function AppRoutes() {
     );
   };
 
-  const operationalSectors = (
-    <>
-      {quickSectors.map(sector => {
+  const operationalPanels = Object.fromEntries(quickSectors.map(sector => {
         const visit = sectorVisits[sector.page];
-        if (!visit) return null;
+        if (!visit) return [sector.page, null];
         const active = sector.page === activeSector;
-        return (
+        return [sector.page, (
           <Activity key={JSON.stringify([sessionScope, sector.page])} mode={active ? "visible" : "hidden"}>
             <OperationalSectorContext.Provider value={active ? {
               sectors: quickSectors, active: sector.page, disabled: workDisabled, select: selectSector,
@@ -727,20 +750,19 @@ function AppRoutes() {
               {renderPage(visit.page, visit)}
             </OperationalSectorContext.Provider>
           </Activity>
-        );
-      })}
-    </>
-  );
+        )];
+      })) as NonNullable<OperationalHomeWorkspace["panels"]>;
   const renderWorkspace = () => (
     <>
       {hubEnabled ? (
         <Activity mode={inlineHome ? "visible" : "hidden"}>
           {renderPage("dashboard", { credential, page: "dashboard" }, {
             sectors: quickSectors, selected: activeSector, disabled: workDisabled,
-            onSelect: selectSector, content: operationalSectors,
+            onSelect: selectSector, panels: operationalPanels, onOpenOption: openHomeOption,
+            summaries: sectorSummaries,
           })}
         </Activity>
-      ) : operationalSectors}
+      ) : Object.values(operationalPanels)}
       {!activeSector && (
         <div key={currentPage} className="contents">
           {renderPage(currentPage, currentNavigation ?? { credential, page: currentPage })}

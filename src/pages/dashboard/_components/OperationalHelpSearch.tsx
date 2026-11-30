@@ -11,10 +11,11 @@ import { hasProductionFunction } from "../_lib/modules";
 import { OperationalDialog } from "./OperationalDialog";
 import { operationalHelpEntries, searchOperationalHelp, type HelpEntry } from "./operationalHelpEntries";
 
-export function OperationalHelpSearch({ unit, showLabel = false, fromMenu }: {
+export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral" }: {
   unit?: string;
   showLabel?: boolean;
   fromMenu?: { open: boolean; onClose: () => void };
+  title?: string;
 }) {
   const access = useContext(OperatorContext);
   const navigation = useContext(OperationalNavigationContext);
@@ -71,7 +72,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu }: {
       <CircleHelp aria-hidden="true" className="size-5" />
       {showLabel && "Busca geral"}
     </Button>}
-    <OperationalDialog open={fromMenu?.open ?? open} title="Busca geral" onClose={close}>
+    <OperationalDialog open={fromMenu?.open ?? open} title={title} onClose={close}>
       <form className="space-y-3" onSubmit={search}>
         <label className="block space-y-1">Nome ou descrição da opção
           <Input type="search" autoFocus className="focus:border-ring focus:ring-[3px] focus:ring-ring/50"

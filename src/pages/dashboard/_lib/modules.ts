@@ -190,19 +190,19 @@ const quickSectorPages = [
 
 export type QuickSectorPage = (typeof quickSectorPages)[number][1] | "entregas" | "mesas";
 
-export function getQuickSectors(operator: WorkOperator, unit: string, catalogAvailable: boolean, soloShift = false) {
+export function getQuickSectors(operator: WorkOperator, unit: string, catalogAvailable: boolean, soloShift = false, mobileHome = false) {
   if (!operator.units?.some(value => value === unit || value === "*")) return [];
   const modules = getModulesForRole(operator, { unit, production: false });
   const sectors = quickSectorPages.flatMap<{ page: QuickSectorPage; label: string; icon: LucideIcon }>(([id, page]) => {
     const module = modules.find(item => item.id === id);
-    if (!module || (id === "delivery" && operator.role !== "delivery" &&
+    if (!module || (mobileHome && id === "estoque") || (id === "delivery" && operator.role !== "delivery" &&
         (unit !== "matriz" || (operator.role === "atendente" && !catalogAvailable)))) return [];
     const courierHome = id === "delivery" && operator.role === "delivery" && (!soloShift || !catalogAvailable);
     const destination: QuickSectorPage = courierHome ? "entregas" : page;
-    return [{ page: destination, label: courierHome ? "Minhas entregas" : soloShift && page === "presencial" ? "Balcão" : module.label,
+    return [{ page: destination, label: courierHome ? "Minhas entregas" : (soloShift || mobileHome) && page === "presencial" ? "Balcão" : module.label,
       icon: id === "caixa" ? Wallet : id === "pdv" ? Receipt : module.icon }];
   });
-  const tables = soloShift && modules.find(item => item.id === "mesas");
+  const tables = (soloShift || mobileHome) && modules.find(item => item.id === "mesas");
   if (tables) sectors.splice(sectors.findIndex(sector => sector.page === "presencial") + 1, 0, { page: "mesas", label: tables.label, icon: tables.icon });
   return sectors;
 }

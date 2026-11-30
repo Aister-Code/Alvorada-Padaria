@@ -1,10 +1,11 @@
 schema_version: 1
-task_id: erp-701-operacao-enxuta
-summary: Entregar a Operação Enxuta por unidade e o rodapé compacto do Início móvel e de Minhas entregas.
+task_id: erp-700-home-operacional-aprovada
+summary: "Aplicar ao Início móvel os cartões de setor, filas, contagens reativas, Guia da Página e a navegação da prévia aprovada."
 propostas_novas: false
 decision_ids:
   - DEC-ERP-701
   - DEC-ERP-700
+  - DEC-CATALOGO-695
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
@@ -23,10 +24,12 @@ allowed_files:
   - convex/operations/deliverySachetsContracts.ts
   - convex/operations/dispatch.ts
   - convex/operations/dispatch.test.ts
+  - convex/operations/queueNotices.ts
   - convex/operations/soloShift.test.ts
   - src/App.tsx
   - src/App.catalogNavigation.test.tsx
   - src/hooks/use-mobile.ts
+  - src/components/providers/operatorAppearance.tsx
   - src/pages/acompanhamento/page.tsx
   - src/pages/caixa/page.tsx
   - src/pages/catalog-reception/page.tsx
@@ -41,6 +44,13 @@ allowed_files:
   - src/pages/dashboard/page.tsx
   - src/pages/dashboard/_components/DashboardHeader.tsx
   - src/pages/dashboard/_components/OperationalHome.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.css
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/OperationalQueuePicker.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+  - src/pages/dashboard/_components/DashboardMenu.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
   - src/pages/dashboard/_components/MainOperationalOverview.tsx
   - src/pages/dashboard/_components/ManagerDashboard.tsx
   - src/pages/dashboard/_components/OperationalAppearanceMenu.tsx
@@ -55,6 +65,7 @@ allowed_files:
   - src/pages/caixa/_components/CashShiftPanel.test.tsx
   - src/pages/operations/DispatchPanel.tsx
   - src/pages/operations/DispatchPage.tsx
+  - src/pages/operations/GeneralHistorySearch.tsx
   - src/pages/operations/dispatch.test.tsx
   - src/pages/operations/DeliveryFinanceAction.tsx
   - src/pages/operations/DeliverySachets.tsx
@@ -79,5 +90,7 @@ references:
   - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
   - dist-ssr/visualize/rodape-home-em-uma-linha.html
+  - dist-ssr/visualize/home-opcoes-em-uma-linha.html
+  - docs/arquitetura/decisoes/DEC-CATALOGO-695-fonte.md
   - convex/operations/cashShift.ts
   - convex/operations/deliverySachets.ts

@@ -37,7 +37,9 @@ import {
 import { OperationalItemCard } from "../catalog/_components/OperationalItemCard";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
-import { OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
+import { createPortal } from "react-dom";
+import { ListFilter } from "lucide-react";
+import { HomeSearchTargetContext, HomeSectorCardsContext, OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalStageFooter } from "@/pages/dashboard/_components/OperationalStageFooter";
 import { OperationalQueuePicker } from "../dashboard/_components/OperationalQueuePicker";
 import {
@@ -200,6 +202,8 @@ function Presencial({
   const visit = useOrderSearchVisit();
   const [view, setView] = useState<View>(initialView);
   const sector = useContext(OperationalSectorContext);
+  const homeCards = useContext(HomeSectorCardsContext) && sector?.embedded && !visit;
+  const headerSearchTarget = useContext(HomeSearchTargetContext);
   const onSummaryChange = sector?.onSummaryChange;
   const embedded = sector?.embedded && !visit;
   const [sorts, setSorts] = useState<Partial<Record<View, BasicOrderQueueOrder>>>({});
@@ -212,6 +216,7 @@ function Presencial({
   const [selectedTableTitle, setSelectedTableTitle] = useState("");
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [otherQueuesOpen, setOtherQueuesOpen] = useState(false);
   const searchId = useId();
   const queueLayout = useOrderQueueLayout();
   const servedLayout = useOrderQueueLayout(tableQueueViewStorageKey, "list");
@@ -263,8 +268,8 @@ function Presencial({
   ] as const;
   const currentTabLabel = tabs.find(([key]) => key === view)?.[1];
   useEffect(() => {
-    if (!visit && currentTabLabel) onSummaryChange?.("presencial", currentTabLabel);
-  }, [visit, currentTabLabel, onSummaryChange]);
+    if (!visit && currentTabLabel) onSummaryChange?.(sector?.active === "mesas" ? "mesas" : "presencial", currentTabLabel);
+  }, [visit, currentTabLabel, onSummaryChange, sector?.active]);
   const notices = useOperationalQueueNotices({
     ...scope,
     context: "presencial",
@@ -441,7 +446,13 @@ function Presencial({
                   }
                   menuContent={(close) => (
                     <>
-                      {!accountTitle && embedded && (
+                      {homeCards && !accountTitle && (
+                        <Button type="button" variant="ghost" className={operationalMenuRowClassName}
+                          onClick={() => { close(); setOtherQueuesOpen(true); }}>
+                          <ListFilter aria-hidden="true" /> Outras filas
+                        </Button>
+                      )}
+                      {!accountTitle && embedded && !headerSearchTarget && (
                         <OperationalOrderSearchToggle open={searchOpen} controls={searchId} onToggle={() => {
                           close();
                           if (searchOpen) closeSearch();
@@ -566,7 +577,7 @@ function Presencial({
               }
               queueControl={
                 accountTitle ? undefined : (<>
-                  {embedded && (
+                  {embedded && !homeCards && (
                     <OperationalHomeRoutineGrid label="Rotinas do Presencial" options={[
                       { label: "Balcão", icon: ReceiptText, count: queueOptions.find(option => option.value === "balcao")?.count,
                         selected: view === "balcao" || section === "balcao", onClick: () => chooseQueue("balcao") },
@@ -577,6 +588,7 @@ function Presencial({
                   <OperationalQueuePicker
                     title={contextTitle}
                     presentation="inline"
+                    openFromMenu={homeCards ? { open: otherQueuesOpen, onOpenChange: setOtherQueuesOpen } : undefined}
                     value={view}
                     selectedLabel={
                       filtered
@@ -656,6 +668,12 @@ function Presencial({
             )}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6">
               <div className="mx-auto w-full max-w-2xl space-y-3 pt-2">
+                {homeCards && headerSearchTarget && !accountTitle && createPortal(
+                  <OperationalOrderSearchToggle open={searchOpen} controls={searchId}
+                    className="text-current hover:bg-white/10 hover:text-current"
+                    onToggle={() => searchOpen ? closeSearch() : setSearchOpen(true)} />,
+                  headerSearchTarget,
+                )}
                 {searchOpen && !accountTitle && (
                   <OperationalOrderSearch
                     id={searchId}

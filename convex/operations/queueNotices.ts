@@ -10,7 +10,7 @@ import { resolveOperatorSession } from "../auth/sessionUtils";
 import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
 import { assignedStations } from "../production/stations";
 import { deliveryFilters } from "./deliveryFilterContracts";
-import { queueNoticeToken, type QueueNoticeToken } from "./queueNoticeModel";
+import { noticeToken, queueNoticeToken, type QueueNoticeToken } from "./queueNoticeModel";
 
 const scopeFields = {
   credential: v.string(),
@@ -264,6 +264,7 @@ export const snapshot = query({
         count: v.union(v.number(), v.null()),
         unread: v.boolean(),
         available: v.boolean(),
+        revision: v.optional(v.string()),
       }),
     ),
   }),
@@ -276,6 +277,10 @@ export const snapshot = query({
           value: entry.value,
           available: entry.available,
           count: entry.archive || !entry.available ? null : entry.tokens.length,
+          revision: entry.available && !entry.archive
+            ? (await noticeToken(entry.value, entry.tokens
+              .map(({ key, revision }) => `${key}:${revision}`).sort())).revision
+            : undefined,
           unread:
             entry.available &&
             (

@@ -41,7 +41,7 @@ import { Button } from "@/components/ui/button";
 import { CatalogReadingSurface } from "@/pages/catalog/page";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
-import { OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
+import { HomeSectorCardsContext, OperationalHomeRoutineGrid } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
 import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
 import { catalogReadingTextClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
@@ -79,6 +79,7 @@ type Props = {
   reviewOnOpen?: boolean;
   backLabel?: string;
   onBusyChange?: (busy: boolean) => void;
+  homeNewSaleRequest?: number;
 };
 
 function AuthorizedVendaPage({
@@ -90,9 +91,12 @@ function AuthorizedVendaPage({
   onBusyChange,
   reviewOnOpen = false,
   backLabel,
+  homeNewSaleRequest,
 }: Props) {
   const { credential } = useOperatorAccess();
-  const embedded = useContext(OperationalSectorContext)?.embedded && !initialOrder;
+  const sector = useContext(OperationalSectorContext);
+  const embedded = sector?.embedded && !initialOrder;
+  const homeCards = useContext(HomeSectorCardsContext);
   const http = useClientRequests();
   const catalogFeedback = useCatalogOperationFeedback();
   const saveErrorToken = useRef<number | undefined>(undefined);
@@ -142,6 +146,12 @@ function AuthorizedVendaPage({
       ? { pedidoId: pedidoAberto.pedidoId, credential, unit }
       : "skip",
   );
+  useEffect(() => {
+    if (!embedded || !sector?.onSummaryChange) return;
+    if (pedidoAberto && pedidoDetalhe === undefined) return;
+    const status = pedidoDetalhe?.pedido.status;
+    sector.onSummaryChange("venda", status === "aberto" || status === "reaberto" ? "Pedido em andamento" : "Novo pedido");
+  }, [embedded, pedidoAberto, pedidoDetalhe, sector]);
 
   const atualizarDadosDelivery = useMutation(
     api.venda.delivery.atualizarDadosDelivery,
@@ -316,6 +326,12 @@ function AuthorizedVendaPage({
   const [reviewEditing, setReviewEditing] = useState<CartReview | null>(null);
   const [working, setWorking] = useState(false),
     [retry, setRetry] = useState(false);
+  const handledHomeRequest = useRef<number>(undefined);
+  useEffect(() => {
+    if (homeNewSaleRequest === undefined || handledHomeRequest.current === homeNewSaleRequest) return;
+    handledHomeRequest.current = homeNewSaleRequest;
+    if (!pedidoAberto && !loading && !retry && !quickOpening.current) setShowModal(true);
+  }, [homeNewSaleRequest, pedidoAberto, loading, retry]);
   const flight = useRef(false);
   const pending = useRef<{
     run: () => Promise<unknown>;
@@ -775,7 +791,7 @@ function AuthorizedVendaPage({
             if (!working && !retry) onBack();
           }}
           unit={unit}
-          queueControl={embedded ? (
+          queueControl={embedded && !homeCards ? (
             <OperationalHomeRoutineGrid label="Rotinas do PDV" options={[
               { label: "Novo pedido", icon: ReceiptText, selected: true,
                 disabled: Boolean(pedidoAberto || loading || retry),

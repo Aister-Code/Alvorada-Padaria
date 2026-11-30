@@ -15,6 +15,7 @@ import {
 import { AuthorizationAlertSettings } from "./AuthorizationAlertSettings";
 import { OperationalReadingSurface } from "./OperationalReadingSurface";
 import { HomeMenuTargetContext, HomeSectionMenuContext } from "./OperationalHome";
+import { PageGuidePreference } from "./OperationalPageGuide";
 import {
   OperationalAttentionMenu,
   OperationalAttentionSignal,
@@ -100,9 +101,13 @@ export function OperationalAppearanceMenu({
                     </OperationalMenuGroup>
                   )}
                   <AuthorizationAlertSettings guide={false} />
+                  <PageGuidePreference />
                 </OperationalMenuSection>
               ) : (
-                <AuthorizationAlertSettings />
+                <>
+                  <OperationalMenuSection title="Preferências"><PageGuidePreference /></OperationalMenuSection>
+                  <AuthorizationAlertSettings />
+                </>
               )}
             </div>
           </OperationalReadingSurface>

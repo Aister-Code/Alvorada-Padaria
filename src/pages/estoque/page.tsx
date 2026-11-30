@@ -16,15 +16,17 @@ export default function EstoquePage({
   onBack,
   onOpenPrices,
   homePrices,
+  initialSachets = false,
 }: {
   onBack: () => void;
   onOpenPrices: () => void;
   homePrices?: ReactNode;
+  initialSachets?: boolean;
 }) {
   const access = useOperatorAccess();
   const embedded = Boolean(useContext(OperationalSectorContext)?.embedded && homePrices);
   const [selectedUnit, setSelectedUnit] = useState("");
-  const [sachetsOpen, setSachetsOpen] = useState(false);
+  const [sachetsOpen, setSachetsOpen] = useState(initialSachets);
   if (!access.ready) return <p role="status">Carregando...</p>;
   if (
     !access.credential ||

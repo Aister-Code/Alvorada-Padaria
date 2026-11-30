@@ -1,6 +1,7 @@
 import { OrderQueueTransitionBoundary, useOrderQueueTransition } from "../operations/OrderQueueTransition";
 import { useContext, useEffect, useId } from "react";
 import { ListFilter } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
@@ -20,6 +21,7 @@ import {
   ReceptionQueuePresentation,
 } from "../catalog/_components/OrderQueueLayout";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
+import { HomeRoutineVisibleContext, HomeSearchTargetContext, HomeSectorCardsContext } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
 import { OperationalStageFooter } from "@/pages/dashboard/_components/OperationalStageFooter";
 import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
@@ -132,9 +134,13 @@ function Reception({
   const visit = useOrderSearchVisit();
   const searchSession = useContext(OrderSearchContext);
   const queueVisible = useContext(OrderSearchVisibilityContext);
+  const homeRoutineVisible = useContext(HomeRoutineVisibleContext);
+  const sector = useContext(OperationalSectorContext);
+  const homeCards = useContext(HomeSectorCardsContext) && sector?.active === "delivery" && !visit;
+  const headerSearchTarget = useContext(HomeSearchTargetContext);
   const { operator } = useOperatorAccess();
   const navigation = useContext(OperationalNavigationContext);
-  const onSummaryChange = useContext(OperationalSectorContext)?.onSummaryChange;
+  const onSummaryChange = sector?.onSummaryChange;
   const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
   const [terminalsOpen, setTerminalsOpen] = useState(false);
   const [otherQueuesOpen, setOtherQueuesOpen] = useState(false);
@@ -323,7 +329,8 @@ function Reception({
         if (headerSearchOpen && inlineSearch) searchSession?.close();
         setHeaderSearchOpen(!headerSearchOpen);
       }}
-      className={mobile ? `${operationalStageGridActionClassName} [&_svg]:size-6!` : undefined}
+      className={homeCards ? "text-current hover:bg-white/10 hover:text-current" :
+        mobile ? `${operationalStageGridActionClassName} [&_svg]:size-6!` : undefined}
     />
   );
   return (
@@ -340,6 +347,7 @@ function Reception({
       onNavigate={selectQueue}
     >
       <DeliveryPreparationTransfers>
+          {homeCards && headerSearchTarget && createPortal(searchToggle, headerSearchTarget)}
           <ReceptionQueuePresentation enabled={tab !== "separacao"} mobilePreparing={mobile && tab === "preparing"} mobileReady={mobile && tab === "ready"}>
             <OperationalPageHeader
               inlineHome={!visit}
@@ -426,7 +434,8 @@ function Reception({
                         value={tab}
                         onChange={selectQueue}
                         pendenciesAction={trigger}
-                        searchAction={searchToggle}
+                        searchAction={homeCards && headerSearchTarget ? null : searchToggle}
+                        home={homeCards}
                       />
                     )}
                   </OtherSectorPendenciesPanel>
@@ -459,7 +468,7 @@ function Reception({
                 id={headerSearchId}
                 onClose={() => setHeaderSearchOpen(false)}
               >
-              <OrderSearchVisibilityContext.Provider value={queueVisible && !searchTerm}>
+              <OrderSearchVisibilityContext.Provider value={queueVisible && homeRoutineVisible && !searchTerm}>
               <ReceivedQueueClock active={tab === "received"} mobileSummary={mobile}>
               <DeliveryOrderFooterScope.Provider value={stages.some(([stage]) => stage === tab)}>
               <DeliveryStageCardScope.Provider value={mobile && tab === "delivery"}>

@@ -22,7 +22,8 @@ import {
   operationalHeaderRowControlClassName,
 } from "./OperationalRequestNavigation";
 import { OperationalSectorContext, OperationalSectorSwitcher } from "./OperationalSectorSwitcher";
-import { HomeSectionMenuContext } from "./OperationalHome";
+import { HomeSectionMenuContext, HomeSectorCardsContext } from "./OperationalHome";
+import { OperationalPageGuide } from "./OperationalPageGuide";
 
 const QueueViewHostContext = createContext<HTMLDivElement | null>(null);
 export const useOperationalHeaderViewHost = () =>
@@ -148,6 +149,7 @@ export function OperationalPageHeader({
 }) {
   const Title = level;
   const sectorNavigation = useContext(OperationalSectorContext);
+  const homeCards = useContext(HomeSectorCardsContext);
   const sectorSurface = home ||
     (!onBack && sectorNavigation?.active === "entregas") ||
     (sectorNavigation?.active === "presencial" && backLabel !== "Voltar à pesquisa");
@@ -167,8 +169,10 @@ export function OperationalPageHeader({
       <QueueViewHostContext.Provider value={queueViewHost}>
         {(toolbar || queueControl || attentionControl || headerFooter) && (
           <section aria-label={title} data-operational-home-routine-header
-            className="relative z-10 shrink-0 bg-[#515735] text-[#f7c6a8] [--operational-conversation-color:#86efac] dark:bg-[#3d4634]">
-            <div className="mx-auto grid w-full max-w-2xl gap-1 border-t border-white/20 px-2 py-2">
+            className={cn("relative z-10 shrink-0", homeCards
+              ? "bg-[var(--home-card)] text-[var(--home-text)]"
+              : "bg-[#515735] text-[#f7c6a8] [--operational-conversation-color:#86efac] dark:bg-[#3d4634]")}>
+            <div className={cn("mx-auto grid w-full max-w-2xl gap-1", !homeCards && "border-t border-white/20 px-2 py-2")}>
               {queueControl}
               {toolbar && (
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
@@ -226,6 +230,7 @@ export function OperationalPageHeader({
               className="flex shrink-0 items-center [&_svg]:size-6!"
             >
               {actions}
+              <OperationalPageGuide title={title} />
               {showHelpSearch && <OperationalHelpSearch unit={unit} />}
               {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
             </div>
@@ -327,6 +332,7 @@ export function OperationalPageHeader({
           )}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 [&_svg]:size-6!">
             {actions}
+            <OperationalPageGuide title={title} />
             {showHelpSearch && <OperationalHelpSearch unit={unit} />}
             {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
           </div>

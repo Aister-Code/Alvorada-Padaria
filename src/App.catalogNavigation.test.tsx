@@ -10,7 +10,8 @@ import {
 import { useContext, useEffect, useState } from "react";
 import { OperationalRequestTabs } from "./pages/dashboard/_components/OperationalRequestNavigation";
 import { OperationalSectorContext, OperationalSectorSwitcher } from "./pages/dashboard/_components/OperationalSectorSwitcher";
-import { OperationalHomeSectorTabs, type OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
+import type { OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
+import { OperationalHomeCards } from "./pages/dashboard/_components/OperationalHomeCards";
 import type { CatalogStage, OrderDestination } from "./pages/dashboard/_lib/orderNavigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, { AdministrativeLayer } from "./App";
@@ -145,8 +146,7 @@ vi.mock("./pages/dashboard/page.tsx", () => ({
   }) => workspace ? (
     <>
       <header>Perfil no Início</header>
-      <OperationalHomeSectorTabs {...workspace} />
-      <div id="operational-home-routine">{workspace.content}</div>
+      <OperationalHomeCards workspace={workspace} scope={null} deliveryCollapsed={false} toggleDelivery={vi.fn()} />
     </>
   ) : (
     <>
@@ -338,10 +338,11 @@ describe("DEC-ERP-700 — navegação entre setores", () => {
     state.mobile = true;
     render(<App />);
     const header = screen.getByRole("banner");
-    const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+    const sectors = within(document.querySelector<HTMLElement>("[data-home-sector-cards]")!);
     expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Recebidos", pressed: true })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Prontos" }));
+    const delivery = within(screen.getByRole("region", { name: "Delivery" }));
+    fireEvent.click(delivery.getByRole("button", { name: "Prontos" }));
     fireEvent.click(screen.getByRole("button", { name: "Pedido 000007" }));
 
     fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
@@ -365,10 +366,11 @@ describe("DEC-ERP-700 — navegação entre setores", () => {
     state.mobile = true;
     state.operator = { ...state.operator!, role: "atendente" };
     render(<App />);
-    const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+    const sectors = within(document.querySelector<HTMLElement>("[data-home-sector-cards]")!);
     expect(sectors.queryByRole("button", { name: "Caixa" })).toBeNull();
     expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
-    expect(sectors.getByRole("button", { name: "Presencial" })).toBeTruthy();
+    expect(sectors.getByRole("button", { name: "Balcão" })).toBeTruthy();
+    expect(sectors.queryByRole("button", { name: "Estoque" })).toBeNull();
   });
 
   it("abre Recebidos diretamente e retoma Prontos com a ficha 000007 aberta", () => {
@@ -433,7 +435,7 @@ it("DEC-ERP-701 dá acesso direto às rotinas autorizadas do mesmo operador", ()
     }],
   };
   render(<App />);
-  const sectors = within(screen.getByRole("navigation", { name: "Setores do Início" }));
+  const sectors = within(document.querySelector<HTMLElement>("[data-home-sector-cards]")!);
   for (const [shortcut, content] of [
     ["Delivery", /Recepção teste/], ["Balcão", /Presencial teste · balcao/],
     ["Mesas", /Presencial teste · mesa/], ["PDV", /Venda teste/], ["Caixa", /Recebimentos teste/],

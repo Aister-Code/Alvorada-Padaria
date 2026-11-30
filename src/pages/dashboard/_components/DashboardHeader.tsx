@@ -11,7 +11,7 @@ import { OperationalReadingSurface } from "./OperationalReadingSurface";
 import { catalogReadingTextClassName } from "@/pages/catalog/_components/CatalogChoicePrimitives";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/providers/operationToast";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { OperationalRequestTabs } from "./OperationalRequestNavigation";
@@ -29,6 +29,8 @@ import { OperationalHelpSearch } from "./OperationalHelpSearch";
 import { SoloShiftBadge, WorkModeContext, WorkModeRows } from "./WorkModeSwitcher";
 import { AdministrativeReadBoundary } from "./AdministrativeReadBoundary";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
+import { OperationalPageGuide } from "./OperationalPageGuide";
+import { GeneralHistorySearch } from "@/pages/operations/GeneralHistorySearch";
 
 type CashHeaderScope = { credential: string; unit: string };
 const shiftOwnerRef = makeFunctionReference<"query", CashHeaderScope, string | null>("operations/cashShift:headerShiftOwner");
@@ -63,6 +65,7 @@ type Props = {
   inlineWorkspace?: boolean;
   hideRequestTabs?: boolean;
   menuContent?: (close: () => void) => ReactNode;
+  homeCards?: { sector?: string; searchTarget: (node: HTMLDivElement | null) => void; onSearch: () => void };
 };
 export default function DashboardHeader({
   operatorName,
@@ -77,8 +80,10 @@ export default function DashboardHeader({
   inlineWorkspace = false,
   hideRequestTabs = false,
   menuContent,
+  homeCards,
 }: Props) {
   const [showHelp, setShowHelp] = useState(false);
+  const [helpSearchOpen, setHelpSearchOpen] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [unitsOpen, setUnitsOpen] = useState(false);
@@ -112,7 +117,7 @@ export default function DashboardHeader({
       >
         {inlineWorkspace && <h1 className="sr-only">Início</h1>}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <AlvoradaLogo variant="icon" size="md" surface="olive" className="max-[340px]:w-8" />
+          <AlvoradaLogo variant="icon" size={homeCards ? "sm" : "md"} surface="olive" className="max-[340px]:w-8" />
           <DashboardMenu
             variant="profile"
             profileContent={work || inlineWorkspace ? (close) => <>
@@ -164,12 +169,22 @@ export default function DashboardHeader({
             catalogOnly
             catalogViewHref={isManagerRole(role) && unit === "matriz" ? "/cardapio" : undefined}
           />
-          <OperationalHelpSearch unit={unit} />
+          {homeCards ? <>
+            <OperationalPageGuide title="Início" sector={homeCards.sector} />
+            <div ref={homeCards.searchTarget} data-home-order-search className="empty:hidden" onClickCapture={homeCards.onSearch} />
+            {scope && <div data-home-search-fallback className="empty:hidden"><GeneralHistorySearch scope={scope} shortcut /></div>}
+          </> : <OperationalHelpSearch unit={unit} />}
           <DashboardMenu
             variant="system"
             hideSwitchUnit={!delegation || Boolean(delegation.active)}
             onOpenHistory={menuContent ? undefined : onOpenAttention}
             contextualContent={menuContent}
+            supportContent={homeCards ? (close) => (
+              <Button variant="ghost" type="button" className={operationalMenuRowClassName}
+                onClick={() => { close(); setHelpSearchOpen(true); }}>
+                <Search aria-hidden="true" /> Buscar opções do sistema
+              </Button>
+            ) : undefined}
             menuTitle={inlineWorkspace ? "Início" : menuContent ? "Pedidos" : undefined}
             menuContext={inlineWorkspace ? unitLabel : menuContent ? "Visão geral" : undefined}
             healthItems={healthItems}
@@ -211,6 +226,8 @@ export default function DashboardHeader({
         interfaceScale={interfaceScale}
         onClose={() => setShowHelp(false)}
       />
+      {homeCards && <OperationalHelpSearch unit={unit} title="Buscar opções do sistema"
+        fromMenu={{ open: helpSearchOpen, onClose: () => setHelpSearchOpen(false) }} />}
       {areaOpen && access?.credential && (
         <CollaboratorArea
           scope={{ credential: access.credential, unit }}

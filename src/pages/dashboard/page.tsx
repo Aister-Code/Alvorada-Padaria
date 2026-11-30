@@ -42,7 +42,8 @@ import {
 } from "./_components/ManagerPendingPanel";
 import AttentionCenterPanel from "./_components/AttentionCenterPanel";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
-import { HomeMenuTargetContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
+import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
+import { OperationalHomeCards } from "./_components/OperationalHomeCards";
 import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
 import { agendaRange, readAgendaView } from "./_lib/agenda";
 import OperationalDock, {
@@ -99,6 +100,7 @@ type OperatorSession = {
 
 type Props = {
   onOpenReceivingSettings?: (unit: string) => void;
+  onOpenStockSachets?: () => void;
   onOpenAdministrative?: () => void;
   onOpenCancellations?: () => void;
   onOpenMyCancellations?: () => void;
@@ -195,6 +197,7 @@ export default function DashboardPage({
   onLogout,
   onNavigate,
   onOpenReceivingSettings,
+  onOpenStockSachets,
   onOpenOrders,
   onOpenEncomendas,
   workspace,
@@ -208,6 +211,8 @@ export default function DashboardPage({
   onCloseInitialAgenda,
 }: Props) {
   const [homeMenuTarget, setHomeMenuTarget] = useState<HomeMenuTarget | null>(null);
+  const [homeSearchTarget, setHomeSearchTarget] = useState<HTMLDivElement | null>(null);
+  const [deliveryCollapsed, setDeliveryCollapsed] = useState(false);
   const [attendanceSettingsOpen, setAttendanceSettingsOpen] = useState(false);
   const [newClientOpen, setNewClientOpen] = useState(false);
   const [receivablesOpen, setReceivablesOpen] = useState(false);
@@ -531,6 +536,8 @@ export default function DashboardPage({
             label: "Estoque" as const,
             actions: [
               { label: "Lista de preços", onClick: () => onNavigate("precos") },
+              ...(workspace?.panels && isManager && onOpenStockSachets
+                ? [{ label: "Cadastro de sachês", onClick: onOpenStockSachets }] : []),
             ],
           },
         ]
@@ -751,6 +758,7 @@ export default function DashboardPage({
 
   const Body = workspace ? "div" : "main";
   const openHomeRoutine = Boolean(workspace) && !showSales && activeWidgetView !== "journey";
+  const homeCards = Boolean(workspace?.panels);
   return (
     <OperationalReadingSurface scale={interfaceScale}>
       <div
@@ -776,6 +784,11 @@ export default function DashboardPage({
           onOpenAttention={openAdministrative}
           compactMargins={isManager}
           inlineWorkspace={Boolean(workspace)}
+          homeCards={homeCards ? {
+            sector: openHomeRoutine ? workspace?.sectors.find(({ page }) => page === workspace.selected)?.label : undefined,
+            searchTarget: setHomeSearchTarget,
+            onSearch: () => setDeliveryCollapsed(false),
+          } : undefined}
           hideRequestTabs={cashierHome || Boolean(workspace)}
           menuContent={
             workspace ? (close) => (
@@ -795,16 +808,25 @@ export default function DashboardPage({
               : undefined
           }
         />
-        {workspace ? <OperationalHomeSectorTabs embedded sectors={workspace.sectors} selected={openHomeRoutine ? workspace.selected : undefined}
+        {workspace && !homeCards ? <OperationalHomeSectorTabs embedded sectors={workspace.sectors} selected={openHomeRoutine ? workspace.selected : undefined}
           disabled={workspace.disabled} onSelect={(sector) => { setActiveWidgetView(null); workspace.onSelect(sector); }} /> :
-          quickAccess && quickAccess.sectors.length > 0 && <OperationalHomeSectorTabs {...quickAccess} />}
-        <Body className={cn("min-h-0 flex-1 overscroll-contain", openHomeRoutine ? "overflow-hidden" : "overflow-y-auto")}>
+          !workspace && quickAccess && quickAccess.sectors.length > 0 && <OperationalHomeSectorTabs {...quickAccess} />}
+        <Body className={cn("min-h-0 flex-1 overscroll-contain", openHomeRoutine && !homeCards ? "overflow-hidden" : "overflow-y-auto")}>
           {workspace && (
             <Activity mode={openHomeRoutine ? "visible" : "hidden"}>
               <HomeMenuTargetContext.Provider value={homeMenuTarget}>
-                <div id="operational-home-routine" className="h-full min-h-0 [--operational-embedded-height:100cqh] [container-type:size]">
+                {homeCards ? <HomeSectorCardsContext.Provider value={true}>
+                  <HomeSearchTargetContext.Provider value={openHomeRoutine ? homeSearchTarget : null}>
+                    <OperationalHomeCards key={JSON.stringify([credential, unit])} scope={credential ? { credential, unit } : null}
+                      deliveryReception={catalogAvailable}
+                      workspace={{ ...workspace,
+                        onSelect: (sector) => { setDeliveryCollapsed(false); workspace.onSelect(sector); },
+                      }}
+                      deliveryCollapsed={deliveryCollapsed} toggleDelivery={() => setDeliveryCollapsed((value) => !value)} />
+                  </HomeSearchTargetContext.Provider>
+                </HomeSectorCardsContext.Provider> : <div id="operational-home-routine" className="h-full min-h-0 [--operational-embedded-height:100cqh] [container-type:size]">
                   {workspace.content}
-                </div>
+                </div>}
               </HomeMenuTargetContext.Provider>
             </Activity>
           )}

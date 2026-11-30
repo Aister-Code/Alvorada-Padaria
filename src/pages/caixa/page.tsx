@@ -17,7 +17,7 @@ import { storeDay } from "@/convex/operations/deliveryFilterContracts";
 import { CatalogReadingSurface } from "../catalog/page";
 import { OperationalPageHeader } from "../dashboard/_components/OperationalPageHeader";
 import { OperationalSectorContext } from "../dashboard/_components/OperationalSectorSwitcher";
-import { OperationalHomeRoutineGrid } from "../dashboard/_components/OperationalHome";
+import { HomeSectorCardsContext, OperationalHomeRoutineGrid } from "../dashboard/_components/OperationalHome";
 import { TrackingBoundary } from "../catalog/_components/OrderTracking";
 import { Button } from "@/components/ui/button";
 import { FinanceQueue } from "../operations/FinanceQueue";
@@ -146,6 +146,7 @@ function LegacyCashPage({
   fromReceivables: boolean;
 }) {
   const embedded = useContext(OperationalSectorContext)?.embedded;
+  const homeCards = useContext(HomeSectorCardsContext);
   const [pedidoSelecionado, setPedidoSelecionado] = useState<{
     id: Id<"pedidos">;
     numero: string;
@@ -207,7 +208,7 @@ function LegacyCashPage({
       className={`flex flex-col ${operationalLegacyViewportClassName} bg-background`}
     >
       {embedded ? <OperationalPageHeader home={!fromReceivables} inlineHome title={fromReceivables ? "PDV / anteriores" : "Caixa"}
-        onBack={fromReceivables ? onBack : undefined} queueControl={!fromReceivables ? (
+        onBack={fromReceivables ? onBack : undefined} queueControl={!fromReceivables && !homeCards ? (
         <OperationalHomeRoutineGrid label="Rotinas do Caixa" options={[
           { label: "Recebimentos", icon: Banknote, count: pedidos?.length, selected: true, disabled: true, onClick: () => {} },
         ]} />
@@ -408,6 +409,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
     (access.operator?.units.includes(refundUnit) || access.operator?.units.includes("*")) &&
     hasOperationalRole(access.operator, ["gerente", "caixa"], refundUnit);
   const sector = useContext(OperationalSectorContext);
+  const homeCards = useContext(HomeSectorCardsContext);
   const onSummaryChange = sector?.onSummaryChange;
   const viewLabel = [...clientViews, ...expeditionViews, ...drawerViews, ...priorityViews, ...otherViews]
     .find(([value]) => value === view)?.[1];
@@ -533,7 +535,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
               ))}
             </div>}
             queueControl={drawerView && (!sector?.embedded || initialPaymentVisit || focusedHandoff) ? undefined : <>
-              {sector?.embedded && !initialPaymentVisit && !focusedHandoff && (
+              {sector?.embedded && !homeCards && !initialPaymentVisit && !focusedHandoff && (
                 <OperationalHomeRoutineGrid label="Rotinas do Caixa" options={[
                   { label: "Recebimentos", icon: Banknote, selected: !drawerView,
                     onClick: () => setView("receivable") },

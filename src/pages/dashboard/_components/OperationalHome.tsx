@@ -12,7 +12,13 @@ export type OperationalSectorAccess = {
   disabled: boolean;
   onSelect: (sector: QuickSectorPage) => void;
 };
-export type OperationalHomeWorkspace = OperationalSectorAccess & { content: ReactNode };
+export type HomeOption = "all" | "preparing" | "ready" | "receivable" | "shift" | "new";
+export type OperationalHomeWorkspace = OperationalSectorAccess & {
+  content?: ReactNode;
+  panels?: Partial<Record<QuickSectorPage, ReactNode>>;
+  summaries?: Partial<Record<QuickSectorPage, string>>;
+  onOpenOption?: (sector: QuickSectorPage, option: HomeOption) => void;
+};
 
 export type HomeMenuTarget = { node: HTMLDivElement; close: () => void };
 
@@ -20,6 +26,12 @@ export type HomeMenuTarget = { node: HTMLDivElement; close: () => void };
 export const HomeMenuTargetContext = createContext<HomeMenuTarget | null>(null);
 // eslint-disable-next-line react-refresh/only-export-components -- Opt-in for the header actions of the embedded sector only.
 export const HomeSectionMenuContext = createContext(false);
+// eslint-disable-next-line react-refresh/only-export-components -- Use the current operation's search in the Home header.
+export const HomeSearchTargetContext = createContext<HTMLElement | null>(null);
+// eslint-disable-next-line react-refresh/only-export-components -- Embedded pages can share the Home's routine selectors.
+export const HomeSectorCardsContext = createContext(false);
+// eslint-disable-next-line react-refresh/only-export-components -- Recolher a ficha não registra leitura das filas ocultas.
+export const HomeRoutineVisibleContext = createContext(true);
 
 export function OperationalHomeMenuSlot({ close, onTarget }: {
   close: () => void;

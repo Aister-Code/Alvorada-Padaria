@@ -1,6 +1,7 @@
 import { AppearanceControls } from "./AppearanceControls";
 import { DeliveryPushSettings } from "@/pages/operations/DeliveryPushSettings";
 import { GuideMenu } from "@/pages/operations/OperationalGuide";
+import { PageGuidePreference } from "./OperationalPageGuide";
 import { AuthorizationAlertSettings } from "./AuthorizationAlertSettings";
 import {
   OperationalMenuSection,
@@ -455,6 +456,7 @@ export default function DashboardMenu({
                   {!contextualMenu && contextualSection}
                   {contextualMenu ? (
                     <OperationalMenuSection title="Preferências">
+                      <PageGuidePreference />
                       {interfaceScale && onInterfaceScaleChange && (
                         <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
                           <AppearanceControls
@@ -466,7 +468,10 @@ export default function DashboardMenu({
                       <AuthorizationAlertSettings guide={false} />
                     </OperationalMenuSection>
                   ) : (
-                    <AuthorizationAlertSettings />
+                    <>
+                      <OperationalMenuSection title="Preferências"><PageGuidePreference /></OperationalMenuSection>
+                      <AuthorizationAlertSettings />
+                    </>
                   )}
                 </>
               )}

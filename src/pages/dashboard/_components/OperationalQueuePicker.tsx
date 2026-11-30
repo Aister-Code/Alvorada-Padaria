@@ -40,29 +40,37 @@ export function OperationalStageGrid({
   onChange,
   pendenciesAction,
   searchAction,
+  home = false,
 }: {
   options: OperationalQueueGroup["options"];
   value: string;
   onChange: (value: string) => void;
   pendenciesAction: ReactNode;
   searchAction: ReactNode;
+  home?: boolean;
 }) {
   const controls = options.map((option) => (
     <Button
       key={option.value}
       type="button"
       variant="ghost"
+      aria-label={home ? option.label : undefined}
+      aria-description={home ? [
+        option.count != null ? `${option.count} ${option.count === 1 ? "pedido" : "pedidos"}` : undefined,
+        option.pendingCount ? `${option.pendingCount} ${option.pendingCount === 1 ? "pendência" : "pendências"}` : undefined,
+        option.unread ? "Atualizações não consultadas" : undefined,
+      ].filter(Boolean).join(", ") || undefined : undefined}
       aria-pressed={value === option.value}
       onClick={() => onChange(option.value)}
-      className={cn(operationalHeaderRowControlClassName,
+      className={home ? "group home-sector-option" : cn(operationalHeaderRowControlClassName,
         "group min-h-[53px] flex-col gap-px whitespace-normal rounded-[8px] border border-white/30 bg-[#586041] px-1 text-center text-[#fff4e7] hover:bg-white/15 hover:text-[#fff4e7] aria-pressed:border-transparent aria-pressed:bg-[#f9c5a8] aria-pressed:text-[#30261e] dark:bg-[#3c462f] dark:aria-pressed:bg-[#edaa8a]")}
     >
-      <span className="max-w-full break-words">{option.label}</span>{" "}
-      <span className="flex max-w-full flex-wrap items-center justify-center gap-x-[3px]">
+      {!home && <span className="max-w-full break-words">{option.label}</span>}{" "}
+      <span className={home ? "home-sector-count" : "flex max-w-full flex-wrap items-center justify-center gap-x-[3px]"}>
         <strong aria-hidden={option.count === undefined} data-delivery-stage-count className="text-2xl font-extrabold leading-[26px] tabular-nums">
           {option.count ?? "—"}
         </strong>
-        {Boolean(option.pendingCount) && <StagePendingCount count={option.pendingCount!} inHeader />}
+        {Boolean(option.pendingCount) && <StagePendingCount count={option.pendingCount!} inHeader={!home} />}
         {option.count === undefined && <span className="sr-only"> Contagem carregando</span>}
         {option.unread && option.pendingCount === undefined && (
           <>
@@ -71,8 +79,13 @@ export function OperationalStageGrid({
           </>
         )}
       </span>
+      {home && <span className="home-sector-label">{option.label}</span>}
     </Button>
   ));
+  if (home) return <>
+    <nav aria-label="Etapas do Delivery" className="home-sector-options">{controls}</nav>
+    {pendenciesAction && <div className="home-sector-pendencies flex justify-end px-2 pb-1">{pendenciesAction}</div>}
+  </>;
   return (
     <nav aria-label="Etapas do Delivery" className="grid grid-cols-[repeat(3,minmax(0,1fr))_2.75rem] gap-[5px]">
       {controls.slice(0, 3)}
