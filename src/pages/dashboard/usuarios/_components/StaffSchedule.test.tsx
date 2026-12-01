@@ -16,7 +16,11 @@ vi.mock("convex/react", () => ({
     state.reads(getFunctionName(ref), args);
     return {
       hours: defaultCourierShiftHours, version: 3, today: "2026-11-30",
-      entries: [{ ...after[0], date: "2026-11-30", shift: "night", source: "staff" }],
+      entries: [
+        { ...after[0], date: "2026-11-30", shift: "night", source: "staff" },
+        { ...after[0], date: "2026-11-30", shift: "night", source: "staff", function: "producao" },
+        { ...after[0], date: "2026-12-01", shift: "night", source: "staff" },
+      ],
       changes: [{ id: "audit1", date: "2026-11-30", shift: "night", source: "staff", before, after, actor: "Lúcia", at }],
     };
   },
@@ -77,4 +81,50 @@ it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o c
     ...scope, date: "2026-11-30", shift: "night", source: "staff", addId: "p1", removeId: "p2",
     expectedRevision: JSON.stringify(["audit1", 3]),
   });
+});
+
+it("DEC-ERP-706 expande dois dias da Semana sem navegar e mantém os estados dos turnos independentes", async () => {
+  render(<StaffSchedule scope={scope} directory={directory} />);
+  const week = screen.getByRole("button", { name: "Semana" });
+  fireEvent.click(week);
+  const monday = screen.getByRole("button", { name: /30\/11.*1 pessoa/ });
+  const tuesday = screen.getByRole("button", { name: /01\/12.*1 pessoa/ });
+  const details = (button: HTMLElement) => within(document.getElementById(button.getAttribute("aria-controls")!)!);
+  expect(monday.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(tuesday);
+  expect(tuesday.getAttribute("aria-expanded")).toBe("true");
+  expect(week.getAttribute("aria-pressed")).toBe("true");
+  const mondayNight = details(monday).getByRole("button", { name: /Noite.*1 pessoa/ });
+  const tuesdayNight = details(tuesday).getByRole("button", { name: /Noite.*1 pessoa/ });
+  fireEvent.click(mondayNight);
+  expect(details(mondayNight).getAllByRole("article")).toHaveLength(1);
+  expect(details(mondayNight).getByText(/Apoio no preparo/)).toBeTruthy();
+  expect(tuesdayNight.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(tuesdayNight);
+  fireEvent.click(monday);
+  expect(monday.getAttribute("aria-expanded")).toBe("false");
+  expect(details(tuesdayNight).getByRole("article", { name: "Operador 01" })).toBeTruthy();
+  fireEvent.click(monday);
+  expect(details(monday).getByRole("button", { name: /Noite.*1 pessoa/ }).getAttribute("aria-expanded")).toBe("true");
+
+  fireEvent.click(details(tuesdayNight).getByRole("button", { name: "Ações de Operador 01" }));
+  fireEvent.click(details(tuesdayNight).getByRole("button", { name: "Remover" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Remover da escala" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Remover função" }));
+  await waitFor(() => expect(state.writes).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    date: "2026-12-01", shift: "night", removeId: "p2",
+  })));
+});
+
+it("DEC-ERP-706 recolhe as fichas no Dia e mantém o total e o atalho de auditoria", () => {
+  render(<StaffSchedule scope={scope} directory={directory} />);
+  const night = screen.getByRole("button", { name: /Noite.*1 pessoa/ });
+  expect(night.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(night);
+  expect(night.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("article", { name: "Operador 01" })).toBeNull();
+  expect(screen.getByRole("button", { name: /Noite.*1 pessoa/ })).toBe(night);
+  expect(screen.getByRole("button", { name: "Abrir alterações de Noite em 30/11" })).toBeTruthy();
+  fireEvent.click(night);
+  expect(screen.getByRole("article", { name: "Operador 01" })).toBeTruthy();
 });
