@@ -1,14 +1,16 @@
 schema_version: 1
 task_id: catalogo-711-menu-delivery-maquinetas
-summary: Simplificar o menu Delivery e acompanhar a custódia das maquinetas.
+summary: Salvar as abas aprovadas dos turnos de entregadores e corrigir a abertura do menu Delivery.
 propostas_novas: false
 decision_ids:
+  - DEC-CATALOGO-691
   - DEC-CATALOGO-711
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
   - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
   - convex/operations/terminals.ts
@@ -25,6 +27,7 @@ allowed_files:
   - src/pages/operations/TerminalPanel.test.tsx
   - src/pages/operations/CourierPeriodsControl.tsx
   - src/pages/operations/CourierPeriodsControl.test.tsx
+  - src/pages/operations/CourierRecurringPeriods.tsx
   - src/pages/operations/DispatchPanel.tsx
 protected_files:
   - .env*
@@ -36,13 +39,12 @@ protected_files:
   - convex/agenda/**
   - src/auth/**
   - src/pages/chat/**
-  - src/pages/operations/CourierRecurringPeriods.tsx
-  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - AGENTS.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
   - dist-ssr/visualize/menu-delivery-e-maquinetas.html
   - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
@@ -50,9 +52,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologa o acompanhamento da custódia e as duas confirmações do retorno.
-guide_review: updated
+checklist_review_note: Inclui a validação da abertura do menu quando a leitura do contador falha.
+guide_review: no_impact
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Documenta o menu Delivery e o fluxo de Maquinetas no Guia, Lista Geral, áudio e Busca.
+guide_review_note: A correção recupera o acesso já documentado no Guia, Lista Geral, áudio e Busca. Os rótulos, o caminho de acesso e as permissões seguem a DEC-CATALOGO-711.

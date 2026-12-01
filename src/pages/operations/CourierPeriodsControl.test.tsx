@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
@@ -15,6 +16,8 @@ const state = vi.hoisted(() => ({
   read: vi.fn(),
   write: vi.fn(),
   show: vi.fn(),
+  schedules: [] as Array<{ _id: string; frequency: "weekly"; days: number[]; courierIds: string[]; startsOn: string }>,
+  periods: [] as Array<{ _id: string; courierId: string; name: string; startAt: number; endAt: number; cancelled?: boolean }>,
   nonce: 0,
 }));
 vi.mock("@/auth/sessionCredential", () => ({
@@ -26,7 +29,9 @@ vi.mock("convex/react", () => ({
     state.read(name, args);
     if (name.endsWith(":shiftHours"))
       return { hours: defaultCourierShiftHours, version: 2 };
-    if (name.endsWith(":schedules")) return { rows: [], version: 3 };
+    if (name.endsWith(":schedules")) return { rows: state.schedules, version: 3 };
+    if (name.endsWith(":scheduleDate")) return null;
+    if (name.endsWith(":list")) return { page: state.periods, isDone: true, continueCursor: "" };
     return name.endsWith(":available")
       ? { configured: true, version: 3, people: [] }
       : name.endsWith(":couriers")
@@ -50,28 +55,126 @@ vi.mock("@/components/providers/catalogOperationFeedback", () => ({
 beforeEach(() => {
   state.role = "gerente";
   state.nonce = 0;
+  state.schedules = [];
+  state.periods = [];
   state.read.mockClear();
   state.write.mockReset().mockResolvedValue({ version: 4 });
   state.show.mockClear();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+it("DEC702 abre o período futuro preenchido e salva as alterações no mesmo período", async () => {
+  vi.setSystemTime(new Date("2026-11-30T17:00:00-04:00"));
+  state.periods = [{
+    _id: "periodo-futuro", courierId: "a", name: "Ana",
+    startAt: Date.parse("2026-11-30T18:00:00-04:00"),
+    endAt: Date.parse("2026-12-01T00:00:00-04:00"),
+  }];
+  render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} presentation="menu" />);
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
+  fireEvent.click(screen.getByRole("button", { name: "Editar período" }));
+  const editor = within(screen.getByRole("group", { name: "Editar período" }));
+  expect(editor.getByLabelText<HTMLSelectElement>("Entregador").value).toBe("a");
+  expect(editor.getByLabelText<HTMLInputElement>("Início").value).toBe("2026-11-30T18:00");
+  expect(editor.getByLabelText<HTMLInputElement>("Fim").value).toBe("2026-12-01T00:00");
+  fireEvent.change(editor.getByLabelText("Entregador"), { target: { value: "b" } });
+  fireEvent.change(editor.getByLabelText("Início"), { target: { value: "2026-11-30T19:00" } });
+  fireEvent.change(editor.getByLabelText("Fim"), { target: { value: "2026-12-01T01:00" } });
+  fireEvent.click(editor.getByRole("button", { name: "Salvar alterações" }));
+  await waitFor(() => expect(state.show).toHaveBeenCalledWith({ kind: "success", message: "Período atualizado." }));
+  expect(state.write).toHaveBeenCalledExactlyOnceWith({
+    credential: "session", unit: "matriz", editId: "periodo-futuro", courierId: "b",
+    startAt: Date.parse("2026-11-30T19:00:00-04:00"), endAt: Date.parse("2026-12-01T01:00:00-04:00"),
+    expectedVersion: 3, operationId: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  expect(screen.queryByRole("group", { name: "Editar período" })).toBeNull();
+});
+
+it("DEC702 só permite alterar o fim do período em andamento e preserva a precisão do início", async () => {
+  vi.setSystemTime(new Date("2026-11-30T20:00:00-04:00"));
+  const startAt = Date.parse("2026-11-30T19:00:21-04:00");
+  state.periods = [
+    { _id: "periodo-atual", courierId: "a", name: "Ana", startAt, endAt: Date.parse("2026-12-01T00:00:00-04:00") },
+    { _id: "periodo-encerrado", courierId: "b", name: "Bruno", startAt: startAt - 3600000, endAt: startAt },
+    { _id: "periodo-removido", courierId: "b", name: "Bruno", startAt, endAt: startAt + 15000000, cancelled: true },
+  ];
+  render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
+  fireEvent.click(screen.getByRole("button", { name: "Editar período" }));
+  const editor = within(screen.getByRole("group", { name: "Editar período" }));
+  expect(editor.getByLabelText<HTMLSelectElement>("Entregador").disabled).toBe(true);
+  expect(editor.getByLabelText<HTMLInputElement>("Início").readOnly).toBe(true);
+  fireEvent.change(editor.getByLabelText("Fim"), { target: { value: "2026-12-01T01:00" } });
+  fireEvent.click(editor.getByRole("button", { name: "Salvar alterações" }));
+  await waitFor(() => expect(state.write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    editId: "periodo-atual", courierId: "a", startAt, endAt: Date.parse("2026-12-01T01:00:00-04:00"),
+  })));
+});
 it("DEC691 registra uma equipe semanal e aponta a configuração de expediente na diária", async () => {
-  state.write.mockResolvedValue("escala-teste");
+  state.write.mockImplementation(async () => {
+    state.schedules = [{
+      _id: "escala-teste", frequency: "weekly", days: [1, 2, 3, 4, 5, 6],
+      courierIds: ["a", "b"], startsOn: "2026-11-30",
+    }];
+    return "escala-teste";
+  });
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
   fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
   fireEvent.change(screen.getByLabelText("Frequência"), { target: { value: "weekly" } });
   fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Bruno" }));
-  fireEvent.click(screen.getByRole("button", { name: "Dom" }));
+  fireEvent.change(screen.getByLabelText("A partir de"), { target: { value: "2026-11-30" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Domingo" }));
   fireEvent.click(screen.getByRole("button", { name: "Salvar escala" }));
   await waitFor(() => expect(state.write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
     frequency: "weekly", days: [1, 2, 3, 4, 5, 6], courierIds: ["a", "b"], expectedVersion: 3,
     timing: { kind: "fixed", shift: "night", hours: { start: "18:00", end: "00:00" } },
   })));
   expect(await screen.findByText("Escala salva.")).toBeTruthy();
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Exceções e acerto" }), { button: 0 });
+  const exceptions = within(screen.getByRole("tabpanel", { name: "Exceções e acerto" }));
+  expect(exceptions.getByLabelText<HTMLSelectElement>("Escala para exceção ou acerto").value).toBe("escala-teste");
+  expect(exceptions.getByLabelText<HTMLInputElement>("Data do período").value).toBe("2026-11-30");
+  expect(screen.queryByRole("button", { name: "Salvar escala" })).toBeNull();
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Nova escala" }), { button: 0 });
   fireEvent.change(screen.getByLabelText("Frequência"), { target: { value: "daily" } });
-  expect(screen.getByText("Cadastre o expediente da unidade em Configurar horários.")).toBeTruthy();
+  expect(screen.getByText("Cadastre o expediente da unidade na aba Horários.")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Salvar escala" }).hasAttribute("disabled")).toBe(true);
+});
+
+it("DEC691 marca e limpa a semana em um toque, com seleção parcial preservada entre abas", () => {
+  render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} presentation="menu" />);
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
+  fireEvent.change(screen.getByLabelText("Frequência"), { target: { value: "weekly" } });
+  const all = screen.getByRole("checkbox", { name: "Toda a semana" });
+  const sunday = screen.getByRole("checkbox", { name: "Domingo" });
+  const save = screen.getByRole("button", { name: "Salvar escala" });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
+  expect(all.getAttribute("aria-checked")).toBe("true");
+  expect(sunday.getAttribute("aria-checked")).toBe("true");
+  expect(save.closest("footer")).toBeTruthy();
+
+  fireEvent.click(sunday);
+  expect(all.getAttribute("aria-checked")).toBe("mixed");
+  expect(screen.getByText("6 de 7")).toBeTruthy();
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Horários" }), { button: 0 });
+  expect(screen.getByRole("tabpanel", { name: "Horários" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Salvar escala" })).toBeNull();
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Nova escala" }), { button: 0 });
+  expect(all.getAttribute("aria-checked")).toBe("mixed");
+
+  fireEvent.click(all);
+  expect(all.getAttribute("aria-checked")).toBe("true");
+  expect(sunday.getAttribute("aria-checked")).toBe("true");
+  expect(save.hasAttribute("disabled")).toBe(false);
+  fireEvent.click(all);
+  expect(all.getAttribute("aria-checked")).toBe("false");
+  expect(sunday.getAttribute("aria-checked")).toBe("false");
+  expect(save.hasAttribute("disabled")).toBe(true);
+  expect(state.write).not.toHaveBeenCalled();
 });
 it("DEC566 salva duas pessoas no mesmo turno em uma única operação", async () => {
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
@@ -108,13 +211,10 @@ it("DEC565 preenche a Noite até o dia seguinte e registra a faixa escolhida", a
 it("DEC565 permite editar e salvar os horários da unidade sem criar um período", async () => {
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
   fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
-  fireEvent.click(screen.getByRole("button", { name: "Configurar horários" }));
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Horários" }), { button: 0 });
   fireEvent.change(screen.getByLabelText("Noite · Fim"), { target: { value: "01:30" } });
   fireEvent.click(screen.getByRole("button", { name: "Salvar horários" }));
-  await waitFor(() => expect(state.show).toHaveBeenCalledWith({
-    kind: "success",
-    message: "Horários salvos.",
-  }));
+  expect(await screen.findByText("Horários salvos.")).toBeTruthy();
   expect(state.write).toHaveBeenCalledExactlyOnceWith({
     credential: "session",
     unit: "matriz",

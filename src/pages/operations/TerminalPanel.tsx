@@ -10,6 +10,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import type { TerminalAction } from "@/convex/operations/terminalsContracts";
 import { Button } from "@/components/ui/button";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
 import { OperationalMenuGroup, operationalMenuRowClassName } from "../dashboard/_components/OperationalMenuSection";
 import {
@@ -177,22 +178,33 @@ export function TerminalWorkspaceControl(props:
   | { presentation: "menu"; scope?: Scope; onOpen: () => void }
   | { presentation: "dialog"; scope: Scope; onClose: () => void; onOpenReturn?: () => void }
 ) {
-  const inUse = useQuery(api.operations.terminals.usage, props.presentation === "menu" ? props.scope ?? "skip" : "skip");
   if (props.presentation === "menu") {
     return (
       <Button type="button" variant="ghost" className={operationalMenuRowClassName} onClick={props.onOpen}>
         <CreditCard aria-hidden="true" /> Maquinetas
-        {typeof inUse === "number" && inUse > 0 && (
-          <span className="ml-auto whitespace-nowrap text-sm font-semibold">· {inUse} em uso</span>
+        {props.scope && (
+          <OperationalActionReadBoundary key={props.scope.unit} fallback={null}>
+            <TerminalUsageBadge scope={props.scope} />
+          </OperationalActionReadBoundary>
         )}
       </Button>
     );
   }
   return (
     <OperationalDialog open title="Maquinetas" onClose={props.onClose}>
-      <TerminalPanel scope={props.scope} onOpenReturn={props.onOpenReturn} />
+      <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as maquinetas. Feche e abra o painel para tentar novamente.</p>}>
+        <TerminalPanel scope={props.scope} onOpenReturn={props.onOpenReturn} />
+      </OperationalActionReadBoundary>
     </OperationalDialog>
   );
+}
+
+function TerminalUsageBadge({ scope }: { scope: Scope }) {
+  const data = useQuery(api.operations.terminals.list, scope);
+  const inUse = data?.rows.filter((row) => row.holderId).length ?? 0;
+  return inUse > 0 ? (
+    <span className="ml-auto whitespace-nowrap text-sm font-semibold">· {inUse} em uso</span>
+  ) : null;
 }
 
 function TerminalHolderAction({ scope, row }: { scope: Scope; row: Row }) {

@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import { Minus } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import {
@@ -9,41 +10,53 @@ import {
 } from "@/convex/operations/courierShiftHours";
 import { hasOccurrence, proportionalPeriodCents, scheduledWindow } from "@/convex/operations/courierScheduleRules";
 import { Button } from "@/components/ui/button";
-import { CatalogChoiceMarker, catalogChoiceRowClassName } from "../catalog/_components/CatalogChoicePrimitives";
+import {
+  CatalogChoiceMarker, catalogChoiceRowClassName, catalogConferenceCheckedClassName,
+} from "../catalog/_components/CatalogChoicePrimitives";
 import { catalogContactFieldClassName as field } from "../catalog/_components/CatalogContactFields";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
 import { clientRequestId, useClientRequests } from "../clientes/clientRequests";
 import {
-  courierSchedules, courierScheduleDate, saveCourierSchedule, saveCourierScheduleDate,
+  courierScheduleDate, saveCourierSchedule, saveCourierScheduleDate,
   todayForCourierPeriod, type CourierPeriodApi,
 } from "./courierPeriodApi";
 
 type Scope = { credential: string; unit: string };
 type Person = { id: Id<"operators">; name: string };
-type Schedule = CourierPeriodApi["schedules"]["_returnType"]["rows"][number];
+type Schedules = CourierPeriodApi["schedules"]["_returnType"];
+type Schedule = Schedules["rows"][number];
+export type CourierScheduleSelection = { scheduleId: Schedule["_id"] | null; date: string };
 type Occurrence = NonNullable<CourierPeriodApi["scheduleDate"]["_returnType"]>;
 type Adjustment = NonNullable<CourierPeriodApi["saveScheduleDate"]["_args"]["adjustment"]>;
 type AdjustmentMode = Adjustment["kind"] | "replace";
-const weekdays = [[1, "Seg"], [2, "Ter"], [3, "Qua"], [4, "Qui"], [5, "Sex"], [6, "Sáb"], [0, "Dom"]] as const;
+const weekdays = [
+  [1, "Seg", "Segunda-feira"], [2, "Ter", "Terça-feira"], [3, "Qua", "Quarta-feira"],
+  [4, "Qui", "Quinta-feira"], [5, "Sex", "Sexta-feira"], [6, "Sáb", "Sábado"], [0, "Dom", "Domingo"],
+] as const;
 
 function toggle<T>(list: T[], value: T) {
   return list.includes(value) ? list.filter(item => item !== value) : [...list, value];
 }
 
-function PeoplePicker({ title, people, selected, choose }: {
+function PeoplePicker({ title, people, selected, choose, compact = false }: {
   title: string; people: Person[]; selected: Id<"operators">[]; choose: (id: Id<"operators">) => void;
+  compact?: boolean;
 }) {
   return (
     <fieldset className="min-w-0 space-y-1">
       <legend className="font-semibold">{title}</legend>
-      {people.length ? people.map(person => (
-        <button key={person.id} type="button" role="checkbox" aria-checked={selected.includes(person.id)}
-          className={`flex w-full items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
-          onClick={() => choose(person.id)}>
-          <CatalogChoiceMarker active={selected.includes(person.id)} />
-          {person.name}
-        </button>
-      )) : <p>Nenhum entregador habilitado.</p>}
+      {people.length ? (
+        <div className={compact ? "grid grid-cols-2 gap-x-2" : undefined}>
+          {people.map(person => (
+            <button key={person.id} type="button" role="checkbox" aria-checked={selected.includes(person.id)}
+              className={`flex w-full min-w-0 items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
+              onClick={() => choose(person.id)}>
+              <CatalogChoiceMarker active={selected.includes(person.id)} />
+              <span className="min-w-0 break-words">{person.name}</span>
+            </button>
+          ))}
+        </div>
+      ) : <p>Nenhum entregador habilitado.</p>}
     </fieldset>
   );
 }
@@ -54,10 +67,10 @@ function saveError(error: unknown) {
     : "Não foi possível salvar. Confira o período, os entregadores e os horários.";
 }
 
-export function CourierRecurringPeriods({ scope, frequency, hours }: {
-  scope: Scope; frequency: "daily" | "weekly"; hours?: CourierShiftHours;
+export function CourierRecurringPeriods({ scope, frequency, frequencyField, hours, version, onSaved }: {
+  scope: Scope; frequency: "daily" | "weekly"; frequencyField: ReactNode; hours?: CourierShiftHours;
+  version?: number; onSaved: (selection: CourierScheduleSelection) => void;
 }) {
-  const data = useQuery(courierSchedules, scope);
   const people = useQuery(api.operations.dispatch.couriers, { ...scope, mode: "atendimento" });
   const http = useClientRequests();
   const [shift, setShift] = useState<CourierShift | "business" | "custom">(frequency === "daily" ? "business" : "night");
@@ -66,19 +79,17 @@ export function CourierRecurringPeriods({ scope, frequency, hours }: {
   const [startsOn, setStartsOn] = useState(todayForCourierPeriod);
   const [endsOn, setEndsOn] = useState("");
   const [selected, setSelected] = useState<Id<"operators">[]>([]);
-  const [opened, setOpened] = useState<Id<"deliveryCourierSchedules"> | null>(null);
-  const [exceptionDate, setExceptionDate] = useState(todayForCourierPeriod);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const flight = useRef(false);
   const retry = useRef<{ payload: string; id: string } | undefined>(undefined);
   const time = shift === "custom" ? custom : hours?.[shift];
-  const valid = !!data && !!time && validCourierHours(time) && !!selected.length &&
+  const valid = version !== undefined && !!time && validCourierHours(time) && !!selected.length &&
     !!startsOn && (!endsOn || endsOn >= startsOn) && (frequency === "daily" || !!days.length);
 
   async function save() {
-    if (!data || !time || !valid || flight.current) return;
+    if (version === undefined || !time || !valid || flight.current) return;
     const input = {
       ...scope, frequency, days, startsOn, endsOn: endsOn || undefined, courierIds: selected,
       timing: shift === "business" ? { kind: "business" as const }
@@ -92,10 +103,9 @@ export function CourierRecurringPeriods({ scope, frequency, hours }: {
     setStatus("");
     try {
       const id = await http.mutation(saveCourierSchedule, {
-        ...input, expectedVersion: data.version, operationId: retry.current.id,
+        ...input, expectedVersion: version, operationId: retry.current.id,
       });
-      setOpened(id);
-      setExceptionDate(startsOn);
+      onSaved({ scheduleId: id, date: startsOn });
       setStatus("Escala salva.");
     } catch (cause) {
       setError(saveError(cause));
@@ -105,22 +115,23 @@ export function CourierRecurringPeriods({ scope, frequency, hours }: {
     }
   }
 
-  const active = data?.rows.find(row => row._id === opened);
-  const activeDate = useQuery(courierScheduleDate, active && hasOccurrence(active, exceptionDate)
-    ? { ...scope, scheduleId: active._id, date: exceptionDate } : "skip");
-  const name = (id: Id<"operators">) => people?.find(person => person.id === id)?.name ?? "Entregador";
+  const wholeWeek = days.length === weekdays.length;
+  const partialWeek = days.length > 0 && !wholeWeek;
   return (
     <div className="space-y-3">
-      <fieldset disabled={busy} className="min-w-0 space-y-3">
-        <label className="block min-w-0 font-semibold">
-          Horário
-          <select className={`mt-1 w-full ${field}`} value={shift}
-            onChange={event => setShift(event.target.value as typeof shift)}>
-            {frequency === "weekly" && courierShifts.map(value => <option key={value} value={value}>{courierShiftNames[value]}</option>)}
-            <option value="business">Expediente completo</option>
-            {frequency === "weekly" && <option value="custom">Personalizado</option>}
-          </select>
-        </label>
+      <fieldset disabled={busy} className="min-w-0 space-y-3" onChange={() => setStatus("")}>
+        <div className="grid grid-cols-2 gap-2">
+          {frequencyField}
+          <label className="block min-w-0 font-semibold">
+            Horário
+            <select className={`mt-1 w-full ${field}`} value={shift}
+              onChange={event => setShift(event.target.value as typeof shift)}>
+              {frequency === "weekly" && courierShifts.map(value => <option key={value} value={value}>{courierShiftNames[value]}</option>)}
+              <option value="business">Expediente completo</option>
+              {frequency === "weekly" && <option value="custom">Personalizado</option>}
+            </select>
+          </label>
+        </div>
         {shift === "custom" ? (
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="min-w-0">Início <input className={`w-full ${field}`} type="time" value={custom.start}
@@ -129,59 +140,116 @@ export function CourierRecurringPeriods({ scope, frequency, hours }: {
               onChange={event => setCustom({ ...custom, end: event.target.value })} /></label>
           </div>
         ) : time ? <p>{time.start} às {time.end}{time.end < time.start && " · termina no dia seguinte"}</p>
-          : shift === "business" && <p>Cadastre o expediente da unidade em Configurar horários.</p>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="min-w-0">A partir de <input className={`w-full ${field}`} type="date" value={startsOn}
+          : shift === "business" && <p>Cadastre o expediente da unidade na aba Horários.</p>}
+        <div className="grid grid-cols-2 gap-2">
+          <label className="min-w-0">A partir de <input className={`mt-1 min-w-0 ${field} px-2`} type="date" value={startsOn}
             onChange={event => setStartsOn(event.target.value)} /></label>
-          <label className="min-w-0">Até (opcional) <input className={`w-full ${field}`} type="date" min={startsOn} value={endsOn}
+          <label className="min-w-0">Até (opcional) <input className={`mt-1 min-w-0 ${field} px-2`} type="date" min={startsOn} value={endsOn}
             onChange={event => setEndsOn(event.target.value)} /></label>
         </div>
         {frequency === "weekly" && (
           <fieldset className="min-w-0">
             <legend className="font-semibold">Dias da semana</legend>
-            <div className="flex flex-wrap gap-1">
-              {weekdays.map(([day, label]) => <Button key={day} type="button" variant="outline"
-                className="min-h-11" aria-pressed={days.includes(day)}
-                onClick={() => setDays(toggle(days, day))}>{label}</Button>)}
+            <button type="button" role="checkbox" aria-checked={partialWeek ? "mixed" : wholeWeek}
+              className={`flex w-full items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
+              onClick={() => {
+                setStatus("");
+                setDays(current => current.length === weekdays.length ? [] : weekdays.map(([day]) => day));
+              }}>
+              <span className="relative shrink-0">
+                <CatalogChoiceMarker active={wholeWeek} emphasis={partialWeek} />
+                {partialWeek && <Minus aria-hidden="true" className="absolute inset-1 size-3 text-primary" />}
+              </span>
+              Toda a semana
+              <span aria-hidden="true" className="ml-auto text-sm font-medium tabular-nums text-muted-foreground">
+                {days.length} de {weekdays.length}
+              </span>
+            </button>
+            <div className="grid grid-cols-4 gap-1">
+              {weekdays.map(([day, label, fullName]) => {
+                const checked = days.includes(day);
+                return (
+                  <button key={day} type="button" role="checkbox" aria-label={fullName} aria-checked={checked}
+                    className={`flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-1 text-sm font-semibold ${
+                      checked ? catalogConferenceCheckedClassName : "bg-muted/30"
+                    }`}
+                    onClick={() => {
+                      setStatus("");
+                      setDays(current => toggle(current, day));
+                    }}>
+                    <CatalogChoiceMarker active={checked} />
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
         )}
-        <PeoplePicker title="Entregadores do turno" people={people ?? []} selected={selected}
-          choose={id => setSelected(toggle(selected, id))} />
-        <Button type="button" disabled={!valid || busy} onClick={() => void save()}>Salvar escala</Button>
+        <PeoplePicker compact title="Entregadores do turno" people={people ?? []} selected={selected}
+          choose={id => {
+            setStatus("");
+            setSelected(current => toggle(current, id));
+          }} />
+      </fieldset>
+      <footer className="space-y-2 border-t border-border bg-muted/30 pt-3">
+        <p className="text-sm text-muted-foreground">
+          {frequency === "weekly" && `${days.length} ${days.length === 1 ? "dia" : "dias"} · `}
+          {selected.length} {selected.length === 1 ? "entregador" : "entregadores"}
+        </p>
         {error && <p role="alert">{error}</p>}
         {status && <p role="status">{status}</p>}
-      </fieldset>
-      {data?.rows.length ? (
-        <div className="space-y-2 border-t border-border pt-3">
-          <label className="block min-w-0 font-semibold">Escala para exceção ou acerto
-            <select className={`mt-1 w-full ${field}`} value={opened ?? ""}
-              onChange={event => {
-                const row = data.rows.find(item => item._id === event.target.value);
-                setOpened(row?._id ?? null);
-                if (row) setExceptionDate(todayForCourierPeriod() < row.startsOn ? row.startsOn : todayForCourierPeriod());
-              }}>
-              <option value="">Selecionar</option>
-              {data.rows.map(row => <option key={row._id} value={row._id}>
-                {row.frequency === "daily" ? "Diária" : "Semanal"} · {row.courierIds.map(name).join(", ")} · {row.startsOn}
-              </option>)}
-            </select>
+        <Button type="button" variant="orderPrimary" className="w-full" disabled={!valid || busy} onClick={() => void save()}>
+          {busy ? "Salvando…" : "Salvar escala"}
+        </Button>
+      </footer>
+    </div>
+  );
+}
+
+export function CourierScheduleExceptions({ scope, schedules, selection, onSelectionChange }: {
+  scope: Scope; schedules?: Schedules; selection: CourierScheduleSelection;
+  onSelectionChange: (selection: CourierScheduleSelection) => void;
+}) {
+  const people = useQuery(api.operations.dispatch.couriers, { ...scope, mode: "atendimento" });
+  const { scheduleId, date } = selection;
+  const active = schedules?.rows.find(row => row._id === scheduleId);
+  const occurs = !!active && hasOccurrence(active, date);
+  const activeDate = useQuery(courierScheduleDate, active && occurs
+    ? { ...scope, scheduleId: active._id, date } : "skip");
+  const name = (id: Id<"operators">) => people?.find(person => person.id === id)?.name ?? "Entregador";
+  if (!schedules) return <p role="status">Carregando escalas…</p>;
+  if (!schedules.rows.length) return <p>Nenhuma escala cadastrada.</p>;
+  return (
+    <div className="space-y-2">
+      <label className="block min-w-0 font-semibold">Escala para exceção ou acerto
+        <select className={`mt-1 w-full ${field}`} value={active?._id ?? ""}
+          onChange={event => {
+            const row = schedules.rows.find(item => item._id === event.target.value);
+            const today = todayForCourierPeriod();
+            onSelectionChange({
+              scheduleId: row?._id ?? null,
+              date: row && today < row.startsOn ? row.startsOn : today,
+            });
+          }}>
+          <option value="">Selecionar</option>
+          {schedules.rows.map(row => <option key={row._id} value={row._id}>
+            {row.frequency === "daily" ? "Diária" : "Semanal"} · {row.courierIds.map(name).join(", ")} · {row.startsOn}
+          </option>)}
+        </select>
+      </label>
+      {active && (
+        <>
+          <label className="block min-w-0 font-semibold">Data do período
+            <input className={`mt-1 w-full ${field}`} type="date" min={active.startsOn} max={active.endsOn}
+              value={date} onChange={event => onSelectionChange({ ...selection, date: event.target.value })} />
           </label>
-          {active && (
-            <>
-              <label className="block min-w-0 font-semibold">Data do período
-                <input className={`mt-1 w-full ${field}`} type="date" min={active.startsOn} max={active.endsOn}
-                  value={exceptionDate} onChange={event => setExceptionDate(event.target.value)} />
-              </label>
-              {!hasOccurrence(active, exceptionDate) || activeDate === null
-                ? <p>Essa escala não tem período na data escolhida.</p>
-                : !activeDate ? <p role="status">Carregando período…</p>
-                : <ScheduleDateEditor key={`${active._id}:${exceptionDate}`} {...{ scope, schedule: active,
-                  date: exceptionDate, occurrence: activeDate, version: data.version, people: people ?? [] }} />}
-            </>
-          )}
-        </div>
-      ) : null}
+          {!occurs || activeDate === null
+            ? <p>Essa escala não tem período na data escolhida.</p>
+            : !activeDate ? <p role="status">Carregando período…</p>
+            : <ScheduleDateEditor key={`${active._id}:${date}`} {...{ scope, schedule: active,
+              date, occurrence: activeDate, version: schedules.version, people: people ?? [] }} />}
+        </>
+      )}
     </div>
   );
 }

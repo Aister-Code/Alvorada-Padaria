@@ -303,19 +303,6 @@ async function dispatchProtocol(ctx: Context, unit: string, reference: Doc<"orde
   return request?.unit === unit ? String(request.protocolNumber).padStart(6, "0") : null;
 }
 
-export const usage = query({
-  args: scope,
-  handler: async (ctx, args) => {
-    const { actor, cashier } = await terminalAccess(ctx, args);
-    const rows = await ctx.db.query("paymentTerminals").withIndex("by_holder", (q) =>
-      cashier
-        ? q.eq("unit", args.unit).gt("holderId", undefined)
-        : q.eq("unit", args.unit).eq("holderId", actor._id),
-    ).collect();
-    return rows.length;
-  },
-});
-
 export const list = query({
   args: scope,
   handler: async (ctx, args) => {

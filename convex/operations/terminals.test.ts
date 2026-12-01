@@ -72,8 +72,9 @@ describe("DEC-CATALOGO-276: responsabilidade física independente do pedido", ()
   it("DEC-CATALOGO-711 acompanha a custódia e o pedido da saída até a próxima retirada", async () => {
     const f = await fixture();
     const { id: terminalId } = await f.create();
-    const readUsage = (person = f.cashier) => f.t.query(api.operations.terminals.usage, person.scope);
-    const readRow = async () => (await f.t.query(api.operations.terminals.list, f.cashier.scope)).rows[0];
+    const read = async (person = f.cashier) => (await f.t.query(api.operations.terminals.list, person.scope)).rows;
+    const readUsage = async (person = f.cashier) => (await read(person)).filter((row) => row.holderId).length;
+    const readRow = async () => (await read())[0];
     const change = (person: typeof f.cashier, action: "issue" | "accept" | "request_return" | "return", expectedVersion: number, courierId?: typeof f.courier.id) =>
       f.t.mutation(api.operations.terminals.change, {
         ...person.scope, terminalId, action, expectedVersion, operationId: f.next(), ...(courierId ? { courierId } : {}),

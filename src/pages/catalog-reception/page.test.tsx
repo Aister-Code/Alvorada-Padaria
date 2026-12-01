@@ -623,7 +623,7 @@ async function configure(f: Awaited<ReturnType<typeof fixture>>) {
     )
       return { page: [], isDone: true, continueCursor: "" };
     if (name === "operations/dispatch:couriers") return [];
-    if (name === "operations/terminals:usage") return 0;
+    if (name === "operations/terminals:list") return undefined;
     if (name === "operations/finance:counts")
       return {
         assigned: 0,
@@ -1120,6 +1120,39 @@ it.each(["gerente", "atendente"])("DEC-ERP-700 mantém as pendências em um úni
     fireEvent.click(action!);
     const list = within(screen.getByRole("dialog", { name: "Pendências de outros setores" }));
     expect(list.getByRole("button", { name: /Água Mineral/ })).toBeTruthy();
+  } finally {
+    menuTarget.remove();
+  }
+});
+
+it("DEC-CATALOGO-711 mantém o menu mobile e as etapas abertos quando a leitura de maquinetas falha", () => {
+  mobile.active = true;
+  transport.read.mockImplementation((name) => {
+    if (name === "operations/terminals:list") throw new Error("Leitura de maquinetas indisponível");
+    return undefined;
+  });
+  const menuTarget = document.createElement("div");
+  const close = vi.fn();
+  document.body.append(menuTarget);
+  try {
+    render(<HomeSectorCardsContext.Provider value={true}>
+      <HomeMenuTargetContext.Provider value={{ node: menuTarget, close }}>
+        <OperationalSectorContext.Provider value={{ active: "delivery", sectors: [], disabled: false, embedded: true, select: vi.fn() }}>
+          {view("gerente")}
+        </OperationalSectorContext.Provider>
+      </HomeMenuTargetContext.Provider>
+    </HomeSectorCardsContext.Provider>);
+    const stages = screen.getByRole("navigation", { name: "Etapas do Delivery" });
+    const menu = within(menuTarget);
+    expect(menu.getByRole("button", { name: "Conversas e WhatsApp" })).toBeTruthy();
+    expect(menu.getByRole("button", { name: "Outras filas" })).toBeTruthy();
+    expect(menu.getByRole("button", { name: "Turnos e horas dos entregadores" })).toBeTruthy();
+    fireEvent.click(menu.getByRole("button", { name: "Maquinetas" }));
+    expect(close).toHaveBeenCalledOnce();
+    const terminals = within(screen.getByRole("dialog", { name: "Maquinetas" }));
+    expect(terminals.getByRole("alert").textContent).toContain("Não foi possível consultar as maquinetas.");
+    fireEvent.click(terminals.getByRole("button", { name: "Fechar painel" }));
+    expect(screen.getByRole("navigation", { name: "Etapas do Delivery" })).toBe(stages);
   } finally {
     menuTarget.remove();
   }
@@ -2557,9 +2590,9 @@ describe("DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente", () => {
     const f = await fixture();
     await configure(f);
     const read = transport.read.getMockImplementation()!;
+    const terminalData = () => ({ rows: [{ holderId: "ana" }, { holderId: "rui" }, {}] });
     transport.read.mockImplementation((name, args) =>
-      name === "operations/terminals:list" ? undefined
-        : name === "operations/terminals:usage" ? 2 : read(name, args),
+      name === "operations/terminals:list" ? terminalData() : read(name, args),
     );
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     try {
@@ -2576,6 +2609,9 @@ describe("DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente", () => {
       expect(screen.getByRole("button", { name: "Conversas e WhatsApp" }).textContent)
         .toBe("Conversas e WhatsApp");
       expect(screen.queryByRole("button", { name: "Grade de duas colunas" })).toBeNull();
+      transport.read.mockImplementation((name, args) =>
+        name === "operations/terminals:list" ? undefined : read(name, args),
+      );
       fireEvent.click(screen.getByRole("button", { name: /Maquinetas.*2 em uso/ }));
       const terminals = within(screen.getByRole("dialog", { name: "Maquinetas" }));
       expect(terminals.getByText("Carregando maquinetas...")).toBeTruthy();

@@ -36,6 +36,8 @@ O acréscimo inicial é de 2 minutos por pedido pendente, com limite total de 12
 
 Abra o **Menu · Delivery** com a preferência antiga de Grade gravada no aparelho. Confira as fichas em lista, o rótulo **Conversas e WhatsApp** inclusive com zero mensagens e o acesso a **Turnos e horas dos entregadores** com perfil autorizado.
 
+Em homologação, simule falha na leitura de maquinetas. O contador fica oculto, e **Conversas e WhatsApp**, **Outras filas** e os demais atalhos autorizados continuam acessíveis. Ao abrir **Maquinetas**, a mensagem orienta fechar e reabrir o painel. Com a leitura restabelecida, confira o contador novamente.
+
 Em um pedido de teste, vincule uma maquineta à saída e confira o contador do menu, o responsável e os pedidos vinculados. Registre a volta da rota em **Acerto**. Após a solicitação do entregador, confirme o recebimento físico da maquineta com o perfil do Caixa. Confira o estado **Na loja** e registre a nova retirada para outro entregador.
 
 ## Notebook do Caixa

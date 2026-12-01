@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { Bike } from "lucide-react";
+import { Tabs } from "radix-ui";
 import type { Id } from "@/convex/_generated/dataModel";
 import { api } from "@/convex/_generated/api";
 import {
@@ -26,11 +27,14 @@ import {
 } from "../catalog/_components/CatalogChoicePrimitives";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
 import { useClientRequests, clientRequestId } from "../clientes/clientRequests";
-import { CourierRecurringPeriods } from "./CourierRecurringPeriods";
+import {
+  CourierRecurringPeriods, CourierScheduleExceptions, type CourierScheduleSelection,
+} from "./CourierRecurringPeriods";
 
 import {
   courierAvailable,
   courierActiveWindow,
+  courierSchedules,
   periodList,
   periodSave,
   shiftHoursRead,
@@ -44,6 +48,8 @@ import {
 } from "./courierPeriodApi";
 type Scope = { credential: string; unit: string };
 type ActiveWindow = NonNullable<Api["activeWindow"]["_returnType"]>;
+type Period = Api["list"]["_returnType"]["page"][number];
+type PeriodEdit = { id: Period["_id"]; version: number };
 export function CourierPeriodsControl({
   scope: { credential, unit },
   presentation = "inline",
@@ -72,29 +78,45 @@ export function CourierPeriodsControl({
     </InlineOrderSection>
   );
 }
+const periodTabClassName = "min-h-11 min-w-0 rounded-lg border border-transparent px-1 py-1 text-sm font-semibold leading-tight text-muted-foreground data-[state=active]:border-border data-[state=active]:bg-[#fffdfa] data-[state=active]:text-foreground dark:data-[state=active]:bg-card";
+
 function PeriodWorkspace({ scope }: { scope: Scope }) {
   const [frequency, setFrequency] = useState<"once" | "daily" | "weekly">("once");
-  const [configOpen, setConfigOpen] = useState(false);
-  const settings = useQuery(shiftHoursRead, frequency !== "once" ? scope : "skip");
-  return (
-    <div className="space-y-3">
-      <label className="block font-semibold">
+  const [tab, setTab] = useState("new");
+  const [selection, setSelection] = useState<CourierScheduleSelection>({
+    scheduleId: null, date: todayForCourierPeriod(),
+  });
+  const settings = useQuery(shiftHoursRead, scope);
+  const schedules = useQuery(courierSchedules, frequency !== "once" || tab === "exceptions" ? scope : "skip");
+  const frequencyField = (
+      <label className="block min-w-0 font-semibold">
         Frequência
         <select className={`mt-1 w-full ${catalogContactFieldClassName}`} value={frequency}
           onChange={event => setFrequency(event.target.value as typeof frequency)}>
           <option value="once">Uma vez</option><option value="daily">Diária</option><option value="weekly">Semanal</option>
         </select>
       </label>
-      {frequency === "once" ? <PeriodForm scope={scope} /> : (
-        <>
-          <CourierRecurringPeriods key={frequency} scope={scope} frequency={frequency} hours={settings?.hours} />
-          <InlineOrderSection title="Configurar horários" open={configOpen} onOpenChange={setConfigOpen}>
-            {configOpen && settings && <ShiftHoursForm scope={scope} settings={settings}
-              onSaved={() => setConfigOpen(false)} />}
-          </InlineOrderSection>
-        </>
-      )}
-    </div>
+  );
+  return (
+    <Tabs.Root value={tab} onValueChange={setTab} className="min-w-0 space-y-3">
+      <Tabs.List aria-label="Configuração de entregadores" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted p-1">
+        <Tabs.Trigger value="new" className={periodTabClassName}>Nova escala</Tabs.Trigger>
+        <Tabs.Trigger value="exceptions" className={periodTabClassName}>Exceções e acerto</Tabs.Trigger>
+        <Tabs.Trigger value="hours" className={periodTabClassName}>Horários</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="new" forceMount hidden={tab !== "new"} className="min-w-0 space-y-3">
+        {frequency === "once" ? <>{frequencyField}<PeriodForm scope={scope} /></> : (
+          <CourierRecurringPeriods key={frequency} {...{ scope, frequency, frequencyField }}
+            hours={settings?.hours} version={schedules?.version} onSaved={setSelection} />
+        )}
+      </Tabs.Content>
+      <Tabs.Content value="exceptions" className="min-w-0">
+        <CourierScheduleExceptions {...{ scope, schedules, selection }} onSelectionChange={setSelection} />
+      </Tabs.Content>
+      <Tabs.Content value="hours" className="min-w-0">
+        {settings ? <ShiftHoursForm scope={scope} settings={settings} /> : <p role="status">Carregando horários…</p>}
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
 export function AddCouriersToShift({
@@ -142,11 +164,11 @@ function PeriodForm({
   const [couriers, setCouriers] = useState<Id<"operators">[]>([]),
     [shift, setShift] = useState<CourierShift | "">(initialWindow?.shift ?? ""),
     [day, setDay] = useState(() => initialStart.slice(0, 10) || todayForCourierPeriod()),
-    [configOpen, setConfigOpen] = useState(false),
     [start, setStart] = useState(initialStart),
     [end, setEnd] = useState(() => initialWindow ? courierPeriodInputValue(initialWindow.endAt) : ""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [editing, setEditing] = useState<PeriodEdit | null>(null);
   const pending = useRef<{ intent: string; args: Api["save"]["_args"] } | null>(
       null,
     ),
@@ -331,27 +353,22 @@ function PeriodForm({
           {error}
         </p>
       )}
-      {!onSaved && <InlineOrderSection
-        title="Configurar horários"
-        open={configOpen}
-        onOpenChange={setConfigOpen}
-      >
-        {configOpen && (
-          shiftSettings ? (
-            <ShiftHoursForm
-              scope={scope}
-              settings={shiftSettings}
-              onSaved={() => {
-                setConfigOpen(false);
-                feedback.show({ kind: "success", message: "Horários salvos." });
-              }}
-            />
-          ) : <p role="status">Carregando horários…</p>
-        )}
-      </InlineOrderSection>}
       {!onSaved && <PeriodsPage
         scope={scope}
-        busy={busy}
+        busy={busy || !current}
+        now={Date.now()}
+        editing={editing}
+        people={choices}
+        onEdit={(row) => {
+          if (!current) return;
+          feedback.clear();
+          setEditing({ id: row._id, version: current.version });
+        }}
+        onCloseEdit={() => setEditing(null)}
+        onSavedEdit={(id) => {
+          setEditing(active => active?.id === id ? null : active);
+          feedback.show({ kind: "success", message: "Período atualizado." });
+        }}
         onCancel={(row) => void save(row)}
       />}
     </div>
@@ -361,16 +378,15 @@ function PeriodForm({
 function ShiftHoursForm({
   scope,
   settings,
-  onSaved,
 }: {
   scope: Scope;
   settings: Api["shiftHours"]["_returnType"];
-  onSaved: () => void;
 }) {
   const http = useClientRequests();
   const [draft, setDraft] = useState<typeof settings | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
   const locked = useRef(false);
   const edit = draft ?? settings;
   const valid = validCourierShiftHours(edit.hours);
@@ -383,6 +399,7 @@ function ShiftHoursForm({
       hours: { ...edit.hours, [shift]: { start: hours.start ?? "", end: hours.end ?? "" } },
     });
     setError("");
+    setStatus("");
   }
 
   async function save() {
@@ -390,13 +407,15 @@ function ShiftHoursForm({
     locked.current = true;
     setBusy(true);
     setError("");
+    setStatus("");
     try {
       await http.mutation(shiftHoursSave, {
         ...scope,
         hours: edit.hours,
         expectedVersion: edit.version,
       });
-      onSaved();
+      setDraft(null);
+      setStatus("Horários salvos.");
     } catch (e) {
       if (e instanceof ConvexError && e.data === "dispatch_conflict") {
         setDraft(null);
@@ -434,6 +453,7 @@ function ShiftHoursForm({
       )})}
       {!valid && <p>Preencha horários de início e fim diferentes para cada período.</p>}
       {error && <p role="alert">{error}</p>}
+      {status && <p role="status">{status}</p>}
       <Button type="button" disabled={!changed || !valid || busy} onClick={() => void save()}>
         {busy ? "Salvando…" : "Salvar horários"}
       </Button>
@@ -441,17 +461,114 @@ function ShiftHoursForm({
   );
 }
 
-function PeriodsPage({
-  scope,
-  busy,
-  onCancel,
-  cursor = null,
-}: {
+type PeriodsPageProps = {
   scope: Scope;
   busy: boolean;
-  onCancel: (row: Api["list"]["_returnType"]["page"][number]) => void;
+  now: number;
+  editing: PeriodEdit | null;
+  people: { id: Id<"operators">; name: string }[];
+  onEdit: (row: Period) => void;
+  onCloseEdit: () => void;
+  onSavedEdit: (id: Period["_id"]) => void;
+  onCancel: (row: Period) => void;
   cursor?: string | null;
+};
+
+function PeriodEditForm({ scope, row, now, version, people, onClose, onSaved }: {
+  scope: Scope;
+  row: Period;
+  now: number;
+  version: number;
+  people: PeriodsPageProps["people"];
+  onClose: () => void;
+  onSaved: () => void;
 }) {
+  const http = useClientRequests();
+  const [original] = useState(row);
+  const [courier, setCourier] = useState(original.courierId);
+  const [start, setStart] = useState(() => courierPeriodInputValue(original.startAt));
+  const [end, setEnd] = useState(() => courierPeriodInputValue(original.endAt));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const locked = useRef(false);
+  const retry = useRef<{ intent: string; id: string } | null>(null);
+  const open = !row.cancelled && original.endAt > now;
+  const started = original.startAt <= now;
+  const courierId = started ? original.courierId : courier;
+  const originalStart = courierPeriodInputValue(original.startAt);
+  const startAt = started || start === originalStart ? original.startAt : Date.parse(`${start}:00-04:00`);
+  const endAt = end === courierPeriodInputValue(original.endAt) ? original.endAt : Date.parse(`${end}:00-04:00`);
+  const changed = courierId !== original.courierId || startAt !== original.startAt || endAt !== original.endAt;
+  const valid = Boolean(
+    open && (started || (people.some(person => person.id === courierId) && startAt >= now)) &&
+    endAt > now && endAt > startAt && changed,
+  );
+
+  async function save() {
+    if (!valid || locked.current) return;
+    const intent = JSON.stringify([courierId, startAt, endAt]);
+    if (retry.current?.intent !== intent) retry.current = { intent, id: clientRequestId() };
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await http.mutation(periodSave, {
+        ...scope, editId: original._id, courierId, startAt, endAt,
+        expectedVersion: version, operationId: retry.current.id,
+      });
+      onSaved();
+    } catch (cause) {
+      setError(cause instanceof ConvexError && cause.data === "dispatch_conflict"
+        ? "O período mudou. Feche a edição e abra o período novamente."
+        : "Não foi possível salvar a edição. Confira os horários e tente novamente.");
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <fieldset disabled={busy} className="mt-2 min-w-0 space-y-2 border-t border-border pt-2">
+      <legend className="font-semibold">Editar período</legend>
+      {!open && <p>Este período não está mais aberto para edição.</p>}
+      {open && started && <p>Período em andamento. Você pode ajustar o fim.</p>}
+      <label className="block min-w-0 font-semibold">
+        Entregador
+        <select className={`mt-1 ${catalogContactFieldClassName}`} value={courierId} disabled={started || !open}
+          onChange={event => setCourier(event.target.value as Id<"operators">)}>
+          {!people.some(person => person.id === original.courierId) &&
+            <option value={original.courierId} disabled={!started}>{original.name}</option>}
+          {people.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+        </select>
+      </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block min-w-0 font-semibold">
+          Início
+          <input type="datetime-local" className={`mt-1 min-w-0 ${catalogContactFieldClassName}`}
+            value={started ? originalStart : start} readOnly={started || !open}
+            onChange={event => setStart(event.target.value)} />
+        </label>
+        <label className="block min-w-0 font-semibold">
+          Fim
+          <input type="datetime-local" className={`mt-1 min-w-0 ${catalogContactFieldClassName}`}
+            value={end} readOnly={!open} onChange={event => setEnd(event.target.value)} />
+        </label>
+      </div>
+      {open && end && (endAt <= now || endAt <= startAt) && <p>Informe um fim futuro, depois do início.</p>}
+      {open && !started && start && startAt < now && <p>Informe um início a partir de agora.</p>}
+      {error && <p role="alert">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="orderPrimary" disabled={!valid || busy} onClick={() => void save()}>
+          {busy ? "Salvando…" : "Salvar alterações"}
+        </Button>
+        <Button type="button" variant="orderOutline" onClick={onClose}>Cancelar edição</Button>
+      </div>
+    </fieldset>
+  );
+}
+
+function PeriodsPage(props: PeriodsPageProps) {
+  const { scope, busy, now, editing, people, onEdit, onCloseEdit, onSavedEdit, onCancel, cursor = null } = props;
   const data = useQuery(periodList, {
       ...scope,
       paginationOpts: { numItems: 10, cursor },
@@ -467,28 +584,26 @@ function PeriodsPage({
             <p>
               {courierPeriodTime(row.startAt)} → {courierPeriodTime(row.endAt)}
             </p>
-            {row.cancelled ? (
+            {editing?.id === row._id ? (
+              <PeriodEditForm key={row._id} {...{ scope, row, now, people }}
+                version={editing.version} onClose={onCloseEdit} onSaved={() => onSavedEdit(row._id)} />
+            ) : row.cancelled ? (
               <p>Removido</p>
             ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => onCancel(row)}
-              >
-                Remover período
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {row.endAt > now && (
+                  <Button type="button" variant="orderOutline" disabled={busy}
+                    onClick={() => onEdit(row)}>Editar período</Button>
+                )}
+                <Button type="button" variant="orderOutline" disabled={busy}
+                  onClick={() => onCancel(row)}>Remover período</Button>
+              </div>
             )}
           </li>
         ))}
       </ul>
       {more ? (
-        <PeriodsPage
-          scope={scope}
-          busy={busy}
-          onCancel={onCancel}
-          cursor={more}
-        />
+        <PeriodsPage {...props} cursor={more} />
       ) : !data.isDone ? (
         <Button variant="outline" onClick={() => setMore(data.continueCursor)}>
           Mais períodos

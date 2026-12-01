@@ -74,11 +74,15 @@ afterEach(cleanup);
 describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
   it("DEC-CATALOGO-711 mostra o contador em uso e omite o zero", () => {
     const onOpen = vi.fn();
-    transport.read.mockReturnValue(2);
+    transport.read.mockReturnValue({
+      ...base,
+      rows: [device, { ...device, holderId: "ana" }, { ...device, holderId: "rui" }],
+    });
     const { rerender } = render(<TerminalWorkspaceControl presentation="menu" scope={scope} onOpen={onOpen} />);
     fireEvent.click(screen.getByRole("button", { name: /Maquinetas.*2 em uso/ }));
     expect(onOpen).toHaveBeenCalledOnce();
-    transport.read.mockReturnValue(0);
+    expect(transport.read).toHaveBeenCalledWith("operations/terminals:list", scope);
+    transport.read.mockReturnValue(base);
     rerender(<TerminalWorkspaceControl presentation="menu" scope={scope} onOpen={onOpen} />);
     expect(screen.getByRole("button", { name: "Maquinetas" })).toBeTruthy();
   });
