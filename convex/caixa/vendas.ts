@@ -8,6 +8,7 @@ import { resolveOperatorSession } from "../auth/sessionUtils";
 import { hasOperationalRole } from "../auth/rolePermissions";
 import { assertDrawerAvailable } from "../operations/cashShiftLedger";
 import { postLegacySaleAccounting } from "../operations/accountingHelpers";
+import { recordSaleConfirmation } from "../operations/saleConfirmation";
 import {
   operationalCardProjection,
   orderMatchesSearch,
@@ -144,6 +145,9 @@ export const fecharVenda = mutation({
       timestamp: agora,
     });
     await postLegacySaleAccounting(ctx, vendaId);
+    await recordSaleConfirmation(ctx, {
+      unit: args.unit, pedidoId: args.pedidoId, vendaId, at: Date.parse(agora),
+    });
     return { vendaId, numero };
   },
 });

@@ -34,6 +34,7 @@ type Props = {
   recoveryControl?: ReactNode;
   initialOverride?: { quantity: number; note: string };
   initialInput?: BagInput;
+  onDraftChange?: (draft: { quantity: number; note: string }, originVersion: string) => void;
   onSave: (input: BagInput, revision: string) => Promise<void>;
   onClose: () => void;
   onRemove?: () => void;
@@ -91,6 +92,7 @@ function EditorForm({
   returnFocus,
   initialOverride,
   initialInput,
+  onDraftChange,
 }: Props & {
   draft: Draft;
   products: FunctionReturnType<typeof api.catalog.list.listProducts>;
@@ -232,6 +234,7 @@ function EditorForm({
                 flavors={flavors}
                 initialSelection={initial as PizzaCartSelection}
                 footerHelpControl={footerHelp}
+                onDraftFieldsChange={(fields) => onDraftChange?.(fields, draft.revision)}
                 editBackLabel="Voltar para a sacola"
                 editHeaderActions={removeControl}
                 onSave={collect}
@@ -245,6 +248,7 @@ function EditorForm({
                 isEditing
                 initialSelection={initial as ProductCartSelection}
                 footerHelpControl={footerHelp}
+                onDraftFieldsChange={(fields) => onDraftChange?.(fields, draft.revision)}
                 editBackLabel="Voltar para a sacola"
                 editHeaderActions={removeControl}
                 onSave={collect}

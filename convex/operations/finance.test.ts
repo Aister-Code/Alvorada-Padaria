@@ -1216,6 +1216,7 @@ describe("DEC-CATALOGO-274: recebimento, Caixa e atendimento independentes", () 
   });
   it("pagamento no Caixa pode preceder o serviço e ocorrência reabre atendimento sem apagar venda", async () => {
     const f = await fixture();
+    const confirmations = () => f.t.run((ctx) => ctx.db.query("saleConfirmations").collect());
     await f.t.run((ctx) =>
       ctx.db.patch(f.ref.pedidoId, { modalidadeAtendimento: "balcao" }),
     );
@@ -1225,12 +1226,20 @@ describe("DEC-CATALOGO-274: recebimento, Caixa e atendimento independentes", () 
       { mode: "caixa", payment: { method: "pix" } },
       f.manager,
     );
+    expect(await confirmations()).toHaveLength(0);
     await finance(f, "check", { mode: "caixa", cashCents: 0 }, f.manager);
     let record = await f.t.query(api.operations.finance.detail, {
       ...f.manager.scope,
       order: f.ref,
     });
     expect(record.record?.state).toBe("settled");
+    const confirmed = await confirmations();
+    expect(confirmed).toHaveLength(1);
+    expect(confirmed[0]).toMatchObject({ unit: f.manager.scope.unit, pedidoId: f.ref.pedidoId });
+    await expect(f.t.mutation(api.caixa.vendas.fecharVenda, {
+      ...f.manager.scope, pedidoId: f.ref.pedidoId, formaPagamento: "pix",
+    })).rejects.toThrow();
+    expect(await confirmations()).toEqual(confirmed);
     await finance(f, "serve", {}, f.attendant);
     record = await f.t.query(api.operations.finance.detail, {
       ...f.manager.scope,

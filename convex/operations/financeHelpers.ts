@@ -13,6 +13,7 @@ import type { Doc } from "../_generated/dataModel";
 import { effectiveReceipt } from "./changesHelpers";
 import { netReceived, settlementRequired, totalFunds } from "./financeContracts";
 import { postAccounting } from "./accountingHelpers";
+import { recordSaleConfirmation } from "./saleConfirmation";
 import { latestDeliveryPix, pendingDeliveryPix } from "./deliveryPixContracts";
 import { paymentBreakdown, paymentSetMethod } from "./paymentPlan";
 import {
@@ -350,6 +351,7 @@ export async function postOrderSale(
       operadorId: operatorId, operadorNomeSnapshot: name, timestamp,
       payload: JSON.stringify({ vendaId: legacySaleId, totalLiquido: source.totalCents / 100, decision: "DEC-CATALOGO-274" }),
     });
+    await recordSaleConfirmation(ctx, { unit, pedidoId, vendaId: legacySaleId, at: fact.at });
   }
   const saleId = await ctx.db.insert("orderFinancialSales", {
     unit, order, orderKey: record.orderKey, totalCents: source.totalCents,

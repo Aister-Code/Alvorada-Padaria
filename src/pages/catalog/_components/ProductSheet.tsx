@@ -205,6 +205,8 @@ type Props = {
   product: Product | null;
   isEditing?: boolean;
   initialSelection?: ProductCartSelection | null;
+  initialDraftFields?: { quantity: number; note: string };
+  onDraftFieldsChange?: (fields: { quantity: number; note: string }) => void;
   helpControl?: ReactNode;
   footerHelpControl?: ReactNode;
   editBackLabel?: string;
@@ -298,6 +300,8 @@ export default function ProductSheet({
   product,
   isEditing = false,
   initialSelection,
+  initialDraftFields,
+  onDraftFieldsChange,
   helpControl,
   footerHelpControl,
   editBackLabel = "Voltar para a sacola",
@@ -329,7 +333,7 @@ export default function ProductSheet({
 
   useEffect(() => {
     if (!product) return;
-    setQty(initialSelection?.quantity ?? 1);
+    setQty(initialDraftFields?.quantity ?? initialSelection?.quantity ?? 1);
     setWeightValid(true);
     setSizeIdx(initialSelection?.sizeIdx ?? 0);
     setSelectedOptionKey(initialSelection?.selectedOptionKey ?? null);
@@ -338,8 +342,8 @@ export default function ProductSheet({
     setSelectedSecondFlavorKey(
       initialSelection?.selectedSecondFlavorKey ?? null,
     );
-    setObservation(initialSelection?.observation ?? "");
-  }, [initialSelection, product]);
+    setObservation(initialDraftFields?.note ?? initialSelection?.observation ?? "");
+  }, [initialDraftFields, initialSelection, product]);
 
   const isOpen = product !== null;
   const remoteConfiguration = useQuery(
@@ -974,7 +978,11 @@ export default function ProductSheet({
                     placeholder="Algum detalhe para este item?"
                     rows={2}
                     value={observation}
-                    onChange={(event) => setObservation(event.target.value)}
+                    onChange={(event) => {
+                      const note = event.target.value;
+                      setObservation(note);
+                      onDraftFieldsChange?.({ quantity: qty, note });
+                    }}
                   />
                 </div>
               </div>
@@ -990,7 +998,10 @@ export default function ProductSheet({
                       name={product.name}
                       quantity={qty}
                       saleUnit={product.saleUnit}
-                      onChange={setQty}
+                      onChange={(quantity) => {
+                        setQty(quantity);
+                        onDraftFieldsChange?.({ quantity, note: observation });
+                      }}
                       onValidityChange={setWeightValid}
                     />
                   }

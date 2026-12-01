@@ -383,6 +383,30 @@ describe("DEC-CATALOGO-282 — Caixa legado autenticado", () => {
       "cartao_credito",
     ]);
   });
+  it("DEC-ERP-707 publica um único evento com os itens ativos mesmo no fechamento concorrente", async () => {
+    const f = await fixture();
+    const item = await f.t.run(async (ctx) => {
+      const categoryId = await ctx.db.insert("categories", {
+        name: "Padaria", slug: "padaria", icon: "food", active: true, order: 1,
+      });
+      const productId = await ctx.db.insert("products", { name: "Pão", categoryId, price: 20, active: true, featured: false });
+      const row = {
+        pedidoId: f.matriz, unit: "matriz", produtoId: productId, nomeProdutoSnapshot: "Pão",
+        categoriaProdutoSnapshot: "Padaria", precoProdutoSnapshot: 20, quantidade: 2.5,
+        subtotal: 50, statusProducao: "pronto", statusEntidade: "ativo", dataAdicionado: now,
+      };
+      const itemId = await ctx.db.insert("itensPedido", row);
+      await ctx.db.insert("itensPedido", { ...row, statusEntidade: "inativo" });
+      return { itemId, productId, quantity: 2.5 };
+    });
+    const results = await Promise.allSettled([f.write(), f.write()]);
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    const snapshot = await f.snapshot();
+    expect(snapshot.sales).toHaveLength(1);
+    const events = await f.t.run((ctx) => ctx.db.query("saleConfirmations").collect());
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ unit: "matriz", pedidoId: f.matriz, vendaId: snapshot.sales[0]._id, items: [item] });
+  });
   it("não modifica as restrições antigas de estado nem retorna vendas de outro dia", async () => {
     const f = await fixture();
     const pedidoId = await f.order("matriz", { status: "em_preparo" });

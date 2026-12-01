@@ -31,6 +31,13 @@ import { operationalSaveErrorMessage } from "./operationalFeedback";
 import { withApprovedCatalogImages } from "./catalogProductImages";
 import { PizzaTwoFlavorsEntryCard } from "../page";
 
+export type SaleEntryDraft = {
+  productId: string;
+  quantity: string;
+  mode: "single" | "double";
+  fields?: { quantity: number; note: string };
+};
+
 export function OperationalSaleEntry({
   disabled = false,
   onInclude,
@@ -39,6 +46,8 @@ export function OperationalSaleEntry({
   isActive,
   focusKey,
   onPendingChange,
+  initialDraft,
+  onDraftChange,
   autoFocus = false,
 }: {
   disabled?: boolean;
@@ -48,6 +57,8 @@ export function OperationalSaleEntry({
   isActive?: () => boolean;
   focusKey?: string;
   onPendingChange?: (pending: boolean) => void;
+  initialDraft?: SaleEntryDraft;
+  onDraftChange?: (draft: SaleEntryDraft | null) => void;
   autoFocus?: boolean;
 }) {
   const products = useQuery(api.catalog.list.listProducts);
@@ -65,6 +76,20 @@ export function OperationalSaleEntry({
   const [unitPrice, setUnitPrice] = useState<number | undefined>(undefined);
   const [configuring, setConfiguring] = useState(false),
     [busy, setBusy] = useState(false);
+  const [restoredFields, setRestoredFields] = useState<SaleEntryDraft["fields"]>();
+  const entryStarted = useRef(false);
+  useEffect(() => {
+    if (!initialDraft || entryStarted.current) return;
+    const product = catalog.find(({ _id }) => _id === initialDraft.productId);
+    if (!product) return;
+    entryStarted.current = true;
+    setSelected(product);
+    setSearch(operationalProductDisplayName(product));
+    setQuantity(initialDraft.quantity);
+    setPizzaMode(initialDraft.mode);
+    setRestoredFields(initialDraft.fields);
+    if (initialDraft.mode === "double") setConfiguring(true);
+  }, [catalog, initialDraft]);
   const configuration = useQuery(
     api.catalog.customizations.getProductConfiguration,
     selected ? { productId: selected._id } : "skip",
@@ -122,6 +147,10 @@ export function OperationalSaleEntry({
     () => withPizzaKind(buildPizzaFlavorChoices(catalog)),
     [catalog],
   );
+  const productSelection = useMemo(
+    () => selected ? operationalInitialSelection(selected, initialSelection) : undefined,
+    [selected, initialSelection],
+  );
   const rawText = search.trim().toLocaleLowerCase("pt-BR");
   const text = normalizeSearchText(search);
   const lostChoice = (product: ReturnType<typeof operationalProduct>) =>
@@ -165,6 +194,9 @@ export function OperationalSaleEntry({
   function startDoublePizza() {
     if (disabled || busy || flight.current || !doublePizzaBase) return;
     queued.current = [];
+    entryStarted.current = true;
+    setRestoredFields(undefined);
+    onDraftChange?.({ productId: doublePizzaBase._id, quantity: "01", mode: "double" });
     setPizzaMode("double");
     setSelected(doublePizzaBase);
     setQuantity("01");
@@ -175,6 +207,9 @@ export function OperationalSaleEntry({
   function choose(product: ReturnType<typeof operationalProduct>) {
     if (disabled || flight.current || !product.sellable || lostChoice(product))
       return;
+    entryStarted.current = true;
+    setRestoredFields(undefined);
+    onDraftChange?.({ productId: product._id, quantity: "01", mode: "single" });
     setSelected(product);
     setPizzaMode("single");
     setSearch(operationalProductDisplayName(product));
@@ -190,6 +225,7 @@ export function OperationalSaleEntry({
       queued.current = [];
       void launch(items);
     } else {
+      onDraftChange?.(null);
       setConfiguring(false);
       setSelected(null);
       setStaged(null);
@@ -197,6 +233,9 @@ export function OperationalSaleEntry({
     }
   }
   const parsed = parseOperationalQuantity(quantity, selected?.saleUnit);
+  function draftFields(fields: NonNullable<SaleEntryDraft["fields"]>) {
+    if (selected) onDraftChange?.({ productId: selected._id, quantity, mode: pizzaMode, fields });
+  }
   let subtotal: number | undefined;
   if (unitPrice !== undefined && Number.isFinite(parsed)) {
     try {
@@ -221,6 +260,7 @@ export function OperationalSaleEntry({
     setBusy(true);
     try {
       await onInclude(items);
+      onDraftChange?.(null);
       setConfiguring(false);
       setSelected(null);
       setStaged(null);
@@ -326,7 +366,10 @@ export function OperationalSaleEntry({
                 compact
                 inputRef={quantityRef}
                 value={quantity}
-                onChange={setQuantity}
+                onChange={(quantity) => {
+                  setQuantity(quantity);
+                  onDraftChange?.({ productId: selected._id, quantity, mode: pizzaMode });
+                }}
                 saleUnit={selected?.saleUnit}
                 disabled={disabled || busy}
               />
@@ -433,6 +476,8 @@ export function OperationalSaleEntry({
                       : (flavors.find((p) => p._id === selected._id) ?? null)
                   }
                   flavors={flavors}
+                  initialDraftFields={restoredFields}
+                  onDraftFieldsChange={draftFields}
                   footerHelpControl={footerHelp}
                   onAdd={(product, q = 1) => {
                     if (!flight.current)
@@ -444,10 +489,9 @@ export function OperationalSaleEntry({
               ) : (
                 <ProductSheet
                   product={selected}
-                  initialSelection={operationalInitialSelection(
-                    selected,
-                    initialSelection,
-                  )}
+                  initialDraftFields={restoredFields}
+                  onDraftFieldsChange={draftFields}
+                  initialSelection={productSelection}
                   footerHelpControl={footerHelp}
                   onAdd={(product, q = 1) => {
                     if (!flight.current)

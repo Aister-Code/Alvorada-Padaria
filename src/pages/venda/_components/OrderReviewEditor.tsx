@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import type { FunctionArgs } from "convex/server";
@@ -14,6 +14,7 @@ import { useCatalogOperationFeedback } from "@/components/providers/catalogOpera
 import { OperationalDialog } from "@/pages/dashboard/_components/OperationalDialog";
 import { OperationalItemEditor } from "@/pages/catalog/_components/OperationalItemEditor";
 import { OperationalSaleLineDialog } from "@/pages/catalog/_components/OperationalSaleReceipt";
+import { parseOperationalQuantity } from "@/pages/catalog/_components/OperationalQuantityField";
 import { withApprovedCatalogImages } from "@/pages/catalog/_components/catalogProductImages";
 import { operationalProduct } from "@/pages/catalog/_components/operationalProducts";
 import { operationalSaveErrorMessage } from "@/pages/catalog/_components/operationalFeedback";
@@ -30,6 +31,11 @@ type DraftLine = {
   input?: BagInput;
   removed?: boolean;
 };
+export type ReviewEditorDraft = {
+  lines: DraftLine[];
+  forms: Record<string, { quantity: string; note: string }>;
+  editing: CartItem["_id"] | null;
+};
 
 export function OrderReviewEditor({
   review,
@@ -37,6 +43,8 @@ export function OrderReviewEditor({
   unit,
   busy = false,
   recovery,
+  initialDraft,
+  onDraftChange,
   onSave,
   onClose,
 }: {
@@ -45,16 +53,24 @@ export function OrderReviewEditor({
   unit: string;
   busy?: boolean;
   recovery?: ReactNode;
+  initialDraft?: ReviewEditorDraft;
+  onDraftChange?: (draft: ReviewEditorDraft) => void;
   onSave: (changes: ReviewEdits) => Promise<void>;
   onClose: () => void;
 }) {
   const http = useClientRequests();
   const feedback = useCatalogOperationFeedback();
   const [lines, setLines] = useState<DraftLine[]>(() =>
-    review.itens.map((item) => ({ original: item, item })),
+    initialDraft?.lines ?? review.itens.map((item) => ({ original: item, item })),
   );
   const single = review.itens.length === 1;
-  const [editing, setEditing] = useState(single ? review.itens[0]._id : null);
+  const [editing, setEditing] = useState(initialDraft ? initialDraft.editing : single ? review.itens[0]._id : null);
+  const [forms, setForms] = useState<ReviewEditorDraft["forms"]>(initialDraft?.forms ?? {});
+  const edited = useRef(false);
+  const saveDraft = useEffectEvent(() => {
+    if (edited.current) onDraftChange?.({ lines, forms, editing });
+  });
+  useEffect(() => { saveDraft(); }, [lines, forms, editing]);
   const [staging, setStaging] = useState(false);
   const [invalid, setInvalid] = useState<Set<string>>(() => new Set());
   const flight = useRef(false);
@@ -71,12 +87,15 @@ export function OrderReviewEditor({
   );
   const active = lines.filter((line) => !line.removed);
   const selected = lines.find((line) => line.item._id === editing);
+  const latestForms = useRef(forms);
+  latestForms.current = forms;
   const initialOverride = useMemo(
     () =>
       selected
         ? {
-            quantity: selected.item.quantidade,
+            quantity: Number(latestForms.current[selected.item._id]?.quantity) || selected.item.quantidade,
             note:
+              latestForms.current[selected.item._id]?.note ??
               selected.item.observacaoItem ??
               selected.item.configurationSnapshot?.note ??
               "",
@@ -96,6 +115,7 @@ export function OrderReviewEditor({
     else setEditing(null);
   }
   function patchLine(item: CartItem, quantity: number, note: string) {
+    edited.current = true;
     setLines((current) =>
       current.map((line) =>
         line.item._id === item._id
@@ -110,6 +130,10 @@ export function OrderReviewEditor({
           : line,
       ),
     );
+  }
+  function updateForm(itemId: string, fields: { quantity: string; note: string }) {
+    edited.current = true;
+    setForms((current) => ({ ...current, [itemId]: fields }));
   }
   async function saveItem(
     quantity: number,
@@ -158,6 +182,12 @@ export function OrderReviewEditor({
           ),
         );
       } else patchLine(selected.item, quantity, note);
+      edited.current = true;
+      setForms((current) => {
+        const next = { ...current };
+        delete next[selected.item._id];
+        return next;
+      });
       clearError();
       setEditing(null);
     } catch (failure) {
@@ -175,21 +205,22 @@ export function OrderReviewEditor({
     if (locked || flight.current || invalid.size || !active.length) return;
     flight.current = true;
     try {
-      const changes = lines
-        .filter(
-          (line) =>
-            line.removed ||
-            stableCartValue(line.item) !== stableCartValue(line.original),
-        )
-        .map((line) => ({
-          itemId: line.item._id,
-          quantity: line.removed ? 0 : line.item.quantidade,
-          note:
-            line.item.observacaoItem ??
-            line.item.configurationSnapshot?.note ??
-            "",
-          ...(!line.removed && line.input ? { input: line.input } : {}),
-        }));
+      const changes: ReviewEdits = [];
+      for (const line of lines) {
+        const form = forms[line.item._id];
+        if (!form && !line.removed && stableCartValue(line.item) === stableCartValue(line.original)) continue;
+        const quantity = line.removed ? 0 : form ? parseOperationalQuantity(form.quantity,
+          line.item.configurationSnapshot?.saleUnit ?? line.item.catalogSnapshot?.saleUnit) : line.item.quantidade;
+        if (!Number.isFinite(quantity)) {
+          setEditing(line.item._id);
+          return;
+        }
+        const note = form?.note ?? line.item.observacaoItem ?? line.item.configurationSnapshot?.note ?? "";
+        changes.push({
+          itemId: line.item._id, quantity, note,
+          ...(!line.removed && line.input ? { input: { ...line.input, quantity, note } } : {}),
+        });
+      }
       await onSave(changes);
     } catch {
       // The caller owns persistence feedback and its identical-request retry.
@@ -207,6 +238,7 @@ export function OrderReviewEditor({
         itemId={selected.item._id}
         initialInput={selected.input}
         initialOverride={initialOverride}
+        onDraftChange={({ quantity, note }) => updateForm(selected.item._id, { quantity: String(quantity), note })}
         busy={locked}
         feedbackOwner="caller"
         recoveryControl={recovery}
@@ -220,6 +252,8 @@ export function OrderReviewEditor({
         key={selected.item._id}
         feedbackOwner="caller"
         disabled={locked}
+        initialDraft={forms[selected.item._id]}
+        onDraftChange={(fields) => updateForm(selected.item._id, fields)}
         line={{
           key: selected.item._id,
           name: selected.item.nomeProdutoSnapshot,
@@ -298,6 +332,7 @@ export function OrderReviewEditor({
           })
         }
         onRemove={(item) => {
+          edited.current = true;
           setLines((current) =>
             current.map((line) =>
               line.item._id === item._id ? { ...line, removed: true } : line,

@@ -108,6 +108,8 @@ type Props = {
   fallbackConfiguration?: ProductCustomization | null;
   heroImageUrl?: string;
   initialSelection?: PizzaCartSelection | null;
+  initialDraftFields?: { quantity: number; note: string };
+  onDraftFieldsChange?: (fields: { quantity: number; note: string }) => void;
   helpControl?: ReactNode;
   footerHelpControl?: ReactNode;
   editBackLabel?: string;
@@ -362,6 +364,8 @@ export default function PizzaBuilder({
   fallbackConfiguration,
   heroImageUrl,
   initialSelection,
+  initialDraftFields,
+  onDraftFieldsChange,
   helpControl,
   footerHelpControl,
   editBackLabel = "Voltar para a sacola",
@@ -386,6 +390,14 @@ export default function PizzaBuilder({
   const [borderKey, setBorderKey] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [observation, setObservation] = useState("");
+  function changeObservation(note: string) {
+    setObservation(note);
+    onDraftFieldsChange?.({ quantity, note });
+  }
+  function changeQuantity(quantity: number) {
+    setQuantity(quantity);
+    onDraftFieldsChange?.({ quantity, note: observation });
+  }
   const [removedIngredients, setRemovedIngredients] = useState<
     Record<"flavor1" | "flavor2", string[]>
   >({ flavor1: [], flavor2: [] });
@@ -914,8 +926,8 @@ export default function PizzaBuilder({
         ? initialSelection.borderKey
         : null,
     );
-    setQuantity(initialSelection?.quantity ?? 1);
-    setObservation(initialSelection?.observation ?? "");
+    setQuantity(initialDraftFields?.quantity ?? initialSelection?.quantity ?? 1);
+    setObservation(initialDraftFields?.note ?? initialSelection?.observation ?? "");
     setRemovedIngredients(
       initialSelection?.removedIngredients ?? { flavor1: [], flavor2: [] },
     );
@@ -952,7 +964,7 @@ export default function PizzaBuilder({
             ? "observation"
             : "flavor1",
     );
-  }, [initialFlavor, initialSelection, mode, open]);
+  }, [initialDraftFields, initialFlavor, initialSelection, mode, open]);
 
   useEffect(() => {
     if (open) return;
@@ -2127,7 +2139,7 @@ export default function PizzaBuilder({
                         onToggleRemoval={(ingredient) =>
                           toggleRemovedIngredient("flavor1", ingredient)
                         }
-                        onObservationChange={setObservation}
+                        onObservationChange={changeObservation}
                         onEditSection={setOpenGlobalEditor}
                         onConcludeEditSection={() => setOpenGlobalEditor(null)}
                       />
@@ -2335,7 +2347,7 @@ export default function PizzaBuilder({
                             : changeComplementQuantity
                         }
                         onToggleRemoval={toggleRemovedIngredient}
-                        onObservationChange={setObservation}
+                        onObservationChange={changeObservation}
                       />
                     )}
 
@@ -2810,7 +2822,7 @@ export default function PizzaBuilder({
                           refTarget={observationRef}
                           value={observation}
                           expanded={observationExpanded}
-                          onChange={setObservation}
+                          onChange={changeObservation}
                           onExpandedChange={setObservationExpanded}
                           onClose={concludeObservation}
                         />
@@ -2834,7 +2846,7 @@ export default function PizzaBuilder({
                         <CatalogItemQuantity
                           name="pizza"
                           quantity={quantity}
-                          onChange={setQuantity}
+                          onChange={changeQuantity}
                         />
                       )
                     }

@@ -9569,6 +9569,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
     statement: "Mostrar a escala em Dia, Semana, Mês ou Histórico e conciliar, trocar e remover funções. Vincular tarefas e orientações com mídia à Agenda. Exigir PIN gerencial auditado em datas passadas do mês vigente e manter meses encerrados em consulta."
 
+  - id: DEC-ERP-707
+    status: approved_later
+    title: Auto-Save do PDV e Balcão e venda confirmada
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-707-fonte.md
+    statement: "Persistir rascunhos de PDV e Balcão por unidade, operador, contexto e versão no IndexedDB. Gravar um registro de venda confirmada por unidade e pedido na mesma transação do fechamento, com ID e quantidade de cada item ativo."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

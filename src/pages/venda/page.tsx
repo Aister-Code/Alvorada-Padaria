@@ -17,14 +17,16 @@ import { OrderReview, type CartReview } from "./_components/OrderReview";
 import {
   OrderReviewEditor,
   type ReviewEdits,
+  type ReviewEditorDraft,
 } from "./_components/OrderReviewEditor";
-import { OperationalSaleEntry } from "../catalog/_components/OperationalSaleEntry";
+import { OperationalSaleEntry, type SaleEntryDraft } from "../catalog/_components/OperationalSaleEntry";
 import { OperationalSaleLineDialog } from "../catalog/_components/OperationalSaleReceipt";
 import type { BagInput } from "@/convex/catalog/bagContracts";
 import { useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api.js";
+import type { FunctionArgs } from "convex/server";
 import { Plus, Bike, ChevronDown, ReceiptText, Wallet } from "lucide-react";
 import CustomerPicker from "@/pages/clientes/CustomerPicker";
 import { customerSearchSeparatorClassName } from "@/pages/clientes/CustomerRegistrationInfo";
@@ -64,17 +66,53 @@ import {
   defaultClientCity,
   defaultClientUf,
 } from "@/convex/clients/contracts";
+import { useSaleDraft } from "./_components/useSaleDraft";
+
+const saleWrites = {
+  create: api.clients.manage.createOrder,
+  add: api.venda.configuredItems.add,
+  quantity: api.venda.cart.quantity,
+  remove: api.venda.cart.remove,
+  line: api.venda.cart.updateLine,
+  item: api.venda.cart.edit,
+  review: api.venda.cart.saveReviewEdits,
+  confirm: api.venda.cart.confirm,
+  cancel: api.venda.cart.cancel,
+};
+type SaleWrite = {
+  [K in keyof typeof saleWrites]: {
+    kind: K;
+    args: Omit<FunctionArgs<(typeof saleWrites)[K]>, "credential">;
+  }
+}[keyof typeof saleWrites];
+function operationVersion({ args }: SaleWrite) {
+  if ("expectedRevision" in args) return args.expectedRevision;
+  if ("expectedReviewHash" in args) return args.expectedReviewHash;
+  if ("expectedItems" in args) return stableCartValue(args.expectedItems);
+  if ("expectedState" in args) return args.expectedState;
+  return "novo";
+}
+function withoutCredential<T extends { credential: string }>({ credential: _credential, ...args }: T) {
+  return args;
+}
+
+type OpenOrder = {
+  pedidoId: Id<"pedidos">;
+  numero: string;
+  canalOrigem: string;
+  modalidade: string;
+};
+type LineDraft = {
+  itemId: Id<"itensPedido">;
+  quantity: string;
+  note: string;
+};
 
 type Props = {
   operator: OperatorSession;
   onBack: () => void;
   initialSelection?: PriceSelection;
-  initialOrder?: {
-    pedidoId: Id<"pedidos">;
-    numero: string;
-    canalOrigem: string;
-    modalidade: string;
-  };
+  initialOrder?: OpenOrder;
   onOrderClosed?: () => void;
   reviewOnOpen?: boolean;
   backLabel?: string;
@@ -123,12 +161,49 @@ function AuthorizedVendaPage({
   const [confirmAfterDeliverySave, setConfirmAfterDeliverySave] =
     useState(false);
   const [loadingDelivery, setLoadingDelivery] = useState(false);
-  const [pedidoAberto, setPedidoAberto] = useState<{
-    pedidoId: Id<"pedidos">;
-    numero: string;
-    canalOrigem: string;
-    modalidade: string;
-  } | null>(initialOrder ?? null);
+  const [pedidoAberto, setPedidoAberto] = useState<OpenOrder | null>(initialOrder ?? null);
+  const draftTarget = pedidoAberto?.pedidoId ?? "pdv";
+  const actorKey = operator.operatorId;
+  const activeDraft = useSaleDraft<OpenOrder>(unit, actorKey, "pdv:ativo");
+  const openingDraft = useSaleDraft<SaleWrite>(unit, actorKey, "pdv:abertura");
+  const operationDraft = useSaleDraft<SaleWrite>(unit, actorKey, `${draftTarget}:envio`);
+  const entryDraft = useSaleDraft<SaleEntryDraft>(unit, actorKey, `${draftTarget}:item`);
+  const reviewDraft = useSaleDraft<ReviewEditorDraft>(unit, actorKey, `${draftTarget}:revisao`);
+  const lineDraft = useSaleDraft<LineDraft>(unit, actorKey, `${draftTarget}:linha`);
+  const [serverConfirmed, setServerConfirmed] = useState(false);
+  const activeLoaded = useRef(Boolean(initialOrder));
+  useEffect(() => {
+    if (activeLoaded.current || !activeDraft.ready) return;
+    activeLoaded.current = true;
+    if (activeDraft.record) setPedidoAberto(activeDraft.record.value);
+  }, [activeDraft.ready, activeDraft.record]);
+  const acknowledgeOpening = useEffectEvent((id: string) => { void openingDraft.clear(id); });
+  useEffect(() => {
+    if (activeDraft.record && activeDraft.record.id === openingDraft.record?.id)
+      acknowledgeOpening(activeDraft.record.id);
+  }, [activeDraft.record, openingDraft.record]);
+  async function rememberOrder(order: OpenOrder, requestId: string) {
+    if (!initialOrder && typeof indexedDB !== "undefined")
+      await activeDraft.save(order, "aberto", requestId).saved;
+    if (mounted.current) setPedidoAberto(order);
+  }
+  async function recordMutation<T>(operation: SaleWrite, run: () => Promise<T>, committed?: (value: T) => Promise<void>) {
+    const journal = operation.kind === "create" ? openingDraft : operationDraft;
+    const local = typeof indexedDB !== "undefined"
+      ? journal.save(operation, operationVersion(operation), operation.args.requestId)
+      : undefined;
+    if (local) await local.saved;
+    try {
+      const result = await run();
+      await committed?.(result);
+      if (local) await journal.clear(local.id);
+      if (mounted.current) setServerConfirmed(true);
+      return result;
+    } catch (failure) {
+      if (local && failure instanceof ConvexError) await journal.clear(local.id);
+      throw failure;
+    }
+  }
   const [loading, setLoading] = useState(false);
   const registry = useQuery(
     api.clients.manage.registryState,
@@ -204,26 +279,26 @@ function AuthorizedVendaPage({
         observacoes: obs,
       };
       const payload = JSON.stringify(data);
-      if (openingRequest.current?.payload !== payload)
-        openingRequest.current = { payload, id: clientRequestId() };
-      const result = await http.mutation(api.clients.manage.createOrder, {
+      if (openingRequest.current && openingRequest.current.payload !== payload) {
+        if (mounted.current) toast.error(bagReviewMessage);
+        return;
+      }
+      openingRequest.current ??= { payload, id: clientRequestId() };
+      const args = {
         ...data,
-        credential,
         requestId: openingRequest.current.id,
-      });
+      };
+      const result = await recordMutation({ kind: "create", args },
+        () => http.mutation(saleWrites.create, { ...args, credential }),
+        (result) => rememberOrder({ ...result, canalOrigem: canal, modalidade }, args.requestId));
       setSelectedClientId(client._id);
       setChosenClient(client);
       openingRequest.current = null;
       if (!mounted.current) return;
-      setPedidoAberto({
-        pedidoId: result.pedidoId,
-        numero: result.numero,
-        canalOrigem: canal,
-        modalidade,
-      });
       setShowModal(false);
       if (mounted.current) toast.success(`Pedido #${result.numero} aberto`);
     } catch (failure) {
+      if (failure instanceof ConvexError) openingRequest.current = null;
       if (mounted.current) toast.error(clientErrorMessage(failure));
     } finally {
       setLoading(false);
@@ -260,20 +335,24 @@ function AuthorizedVendaPage({
       quickOpening.current ??= { payload, requestId: clientRequestId() };
       setLoading(true);
       try {
-        const result = await http.mutation(api.clients.manage.createOrder, {
+        const args = {
           ...data,
-          credential,
           requestId: quickOpening.current.requestId,
-        });
+        };
+        await recordMutation({ kind: "create", args },
+          () => http.mutation(saleWrites.create, { ...args, credential }),
+          async (result) => {
+            await rememberOrder({
+              pedidoId: result.pedidoId,
+              numero: result.numero,
+              canalOrigem: data.canal,
+              modalidade: data.modalidade,
+            }, args.requestId);
+            await entryDraft.clear();
+          });
         if (mounted.current) {
           setSelectedClientId(client._id);
           setChosenClient(client);
-          setPedidoAberto({
-            pedidoId: result.pedidoId,
-            numero: result.numero,
-            canalOrigem: data.canal,
-            modalidade: data.modalidade,
-          });
         }
         quickOpening.current = null;
       } catch (failure) {
@@ -302,11 +381,13 @@ function AuthorizedVendaPage({
     });
     if (itemRequest.current?.payload !== payload)
       itemRequest.current = { payload, data, id: clientRequestId() };
-    await http.mutation(api.venda.configuredItems.add, {
+    const args = {
       ...itemRequest.current.data,
-      credential,
       requestId: itemRequest.current.id,
-    });
+    };
+    await recordMutation({ kind: "add", args },
+      () => http.mutation(saleWrites.add, { ...args, credential }),
+      () => entryDraft.clear());
     itemRequest.current = null;
   }
 
@@ -320,6 +401,7 @@ function AuthorizedVendaPage({
   } | null>(null);
   const [configurationOrigin, setConfigurationOrigin] =
     useState<typeof lineEditing>(null);
+  const [configuredDraftFields, setConfiguredDraftFields] = useState<{ quantity: number; note: string }>();
   const [cancelState, setCancelState] = useState<string | null>(null);
   const [review, setReview] = useState<CartReview | null>(null);
   const initialReviewRequested = useRef(false);
@@ -347,12 +429,18 @@ function AuthorizedVendaPage({
   const editable =
     !pedidoDetalhe ||
     ["aberto", "reaberto"].includes(pedidoDetalhe.pedido.status);
+  const unresolved = pedidoAberto
+    ? operationDraft.record
+    : openingDraft.record;
   const locked =
     working ||
     retry ||
     loading ||
+    !activeDraft.ready || !openingDraft.ready || !operationDraft.ready ||
+    !entryDraft.ready || !reviewDraft.ready || !lineDraft.ready ||
+    Boolean(unresolved) ||
     !editable ||
-    Boolean(initialOrder && pedidoAberto && !pedidoDetalhe);
+    Boolean((initialOrder || activeDraft.record) && pedidoAberto && !pedidoDetalhe);
   const isDraft = Boolean(
     pedidoDetalhe &&
     editable &&
@@ -377,6 +465,7 @@ function AuthorizedVendaPage({
     setEditing(null);
     setLineEditing(null);
     setConfigurationOrigin(null);
+    setConfiguredDraftFields(undefined);
     setRemoving(null);
     setCancelState(null);
     setMobileBag(false);
@@ -385,6 +474,74 @@ function AuthorizedVendaPage({
     setChosenClient(null);
     setShowCustomerPicker(false);
     quickOpening.current = null;
+  }
+  async function clearOrderDraft() {
+    await Promise.all([
+      entryDraft.clear(),
+      reviewDraft.clear(),
+      lineDraft.clear(),
+      activeDraft.record?.value.pedidoId === pedidoAberto?.pedidoId ? activeDraft.clear() : undefined,
+    ]);
+  }
+  const clearConfirmedDraft = useEffectEvent(async () => {
+    await clearOrderDraft();
+    if (!mounted.current) return;
+    setServerConfirmed(true);
+    resetOrder();
+  });
+  useEffect(() => {
+    if (!initialOrder && !editable && !unresolved && operationDraft.ready &&
+        entryDraft.ready && lineDraft.ready && reviewDraft.ready &&
+        activeDraft.record?.value.pedidoId === pedidoAberto?.pedidoId && pedidoAberto &&
+        !working && !retry) {
+      void clearConfirmedDraft();
+    }
+  }, [initialOrder, editable, unresolved, operationDraft.ready, entryDraft.ready, lineDraft.ready,
+    reviewDraft.ready, activeDraft.record, pedidoAberto, working, retry]);
+  async function recoverOperation() {
+    if (!unresolved || !credential || flight.current || working || loading) return;
+    const operation = unresolved.value;
+    const journal = operation.kind === "create" ? openingDraft : operationDraft;
+    flight.current = true;
+    setWorking(true);
+    try {
+      if (operation.kind === "create") {
+        const result = await http.mutation(saleWrites.create, { ...operation.args, credential });
+        await rememberOrder({
+          ...result, canalOrigem: operation.args.canal, modalidade: operation.args.modalidade,
+        }, operation.args.requestId);
+        await entryDraft.clear();
+        setShowModal(false);
+        quickOpening.current = null;
+        openingRequest.current = null;
+      } else {
+        await http.mutation(saleWrites[operation.kind], { ...operation.args, credential });
+        if (operation.kind === "confirm" || operation.kind === "cancel") {
+          await clearOrderDraft();
+          resetOrder();
+          onOrderClosed?.();
+        }
+        if (operation.kind === "add") await entryDraft.clear();
+        if (operation.kind === "review") {
+          await reviewDraft.clear();
+          setReviewEditing(null);
+        }
+        if (operation.kind === "line" || operation.kind === "item") {
+          await lineDraft.clear();
+          setLineEditing(null);
+          setEditing(null);
+        }
+        itemRequest.current = null;
+      }
+      await journal.clear(unresolved.id);
+      setServerConfirmed(true);
+    } catch (failure) {
+      if (failure instanceof ConvexError) await journal.clear(unresolved.id);
+      if (mounted.current) toast.error(operationalSaveErrorMessage(failure));
+    } finally {
+      flight.current = false;
+      if (mounted.current) setWorking(false);
+    }
   }
   async function execute(work = pending.current) {
     if (!work || flight.current) throw new Error("client_operation_pending");
@@ -466,7 +623,8 @@ function AuthorizedVendaPage({
       expectedRevision: cartItemRevision(item),
     };
     void perform(
-      () => http.mutation(api.venda.cart.quantity, data),
+      () => recordMutation({ kind: "quantity", args: withoutCredential(data) },
+        () => http.mutation(saleWrites.quantity, data)),
       () => {},
     ).catch(() => {});
   }
@@ -478,7 +636,9 @@ function AuthorizedVendaPage({
       expectedRevision: cartItemRevision(removing),
     };
     void perform(
-      () => http.mutation(api.venda.cart.remove, data),
+      () => recordMutation({ kind: "remove", args: withoutCredential(data) },
+        () => http.mutation(saleWrites.remove, data),
+        () => lineDraft.record?.value.itemId === data.itemId ? lineDraft.clear() : Promise.resolve()),
       () => {
         setRemoving(null);
         if (editing === removing._id) setEditing(null);
@@ -498,7 +658,9 @@ function AuthorizedVendaPage({
         : expectedRevision,
     };
     await perform(
-      () => http.mutation(api.venda.cart.edit, data),
+      () => recordMutation({ kind: "item", args: withoutCredential(data) },
+        () => http.mutation(saleWrites.item, data),
+        () => lineDraft.clear()),
       () => {
         saveErrorToken.current = undefined;
         setEditing(null);
@@ -564,7 +726,9 @@ function AuthorizedVendaPage({
     let updated: CartReview;
     await perform(
       async () => {
-        updated = await http.mutation(api.venda.cart.saveReviewEdits, data);
+        updated = await recordMutation({ kind: "review", args: withoutCredential(data) },
+          () => http.mutation(saleWrites.review, data),
+          () => reviewDraft.clear());
       },
       () => {
         saveErrorToken.current = undefined;
@@ -610,17 +774,26 @@ function AuthorizedVendaPage({
       setMobileBag(false);
       if (!mounted.current) return;
       if (pedidoAberto.modalidade === "delivery") {
-        await http.mutation(api.venda.cart.confirm, {
+        const data = {
           credential,
           unit,
           pedidoId: pedidoAberto.pedidoId,
           expectedReviewHash: result.hash,
           requestId: clientRequestId(),
-        });
+        };
+        await recordMutation({ kind: "confirm", args: withoutCredential(data) },
+          () => http.mutation(saleWrites.confirm, data), clearOrderDraft);
         toast.success("Pedido enviado para preparo.");
         resetOrder();
         onOrderClosed?.();
         return;
+      }
+      if (reviewDraft.record) {
+        if (reviewDraft.record.originVersion === result.hash) {
+          setReviewEditing(result);
+          return;
+        }
+        toast.error("O pedido mudou desde que o rascunho foi salvo. Confira a versão atual.");
       }
       setReview(result);
     } catch (failure) {
@@ -648,7 +821,8 @@ function AuthorizedVendaPage({
     if (locked || !review) return;
     const data = { ...scope(), expectedReviewHash: review.hash };
     void perform(
-      () => http.mutation(api.venda.cart.confirm, data),
+      () => recordMutation({ kind: "confirm", args: withoutCredential(data) },
+        () => http.mutation(saleWrites.confirm, data), clearOrderDraft),
       () => {
         if (mounted.current)
           toast.success(
@@ -667,7 +841,8 @@ function AuthorizedVendaPage({
       reason: "Cancelado pelo operador no atendimento",
     };
     void perform(
-      () => http.mutation(api.venda.cart.cancel, data),
+      () => recordMutation({ kind: "cancel", args: withoutCredential(data) },
+        () => http.mutation(saleWrites.cancel, data), clearOrderDraft),
       () => {
         resetOrder();
         if (mounted.current)
@@ -676,17 +851,45 @@ function AuthorizedVendaPage({
       },
     ).catch(() => {});
   }
+  function openLineEditor(item: CartItem) {
+    setMobileBag(false);
+    const saved = lineDraft.record?.value.itemId === item._id &&
+      lineDraft.record.originVersion === cartItemRevision(item)
+      ? lineDraft.record.value : undefined;
+    if (item.configurationSnapshot) {
+      setConfigurationOrigin(null);
+      const quantity = Number(saved?.quantity);
+      setConfiguredDraftFields(saved && Number.isFinite(quantity) && quantity > 0 ? { quantity, note: saved.note } : undefined);
+      setEditing(item._id);
+    } else {
+      setLineEditing({ item });
+    }
+  }
+  const restoreLineEditor = useEffectEvent(() => {
+    const saved = lineDraft.record;
+    const item = cartItems.find((row) => row._id === saved?.value.itemId);
+    if (saved && item && saved.originVersion === cartItemRevision(item)) openLineEditor(item);
+  });
+  const restoredOrder = useRef<string>(undefined);
+  useEffect(() => {
+    if (locked || !pedidoAberto || !pedidoDetalhe || reviewOnOpen || restoredOrder.current === pedidoAberto.pedidoId) return;
+    restoredOrder.current = pedidoAberto.pedidoId;
+    restoreLineEditor();
+  }, [locked, pedidoAberto, pedidoDetalhe, reviewOnOpen]);
+  const saleDraftStatus = [entryDraft.status, lineDraft.status, reviewDraft.status, operationDraft.status, openingDraft.status];
+  const draftMessage = saleDraftStatus.includes("saving") ? "Salvando neste aparelho…" :
+    saleDraftStatus.includes("unavailable") ? "Rascunho local indisponível." :
+      saleDraftStatus.includes("saved") ? "Salvo neste aparelho" :
+        serverConfirmed ? "Confirmado no servidor" : null;
+  const draftFeedback = draftMessage &&
+    <p role="status" className="mt-2 text-xs text-muted-foreground">{draftMessage}</p>;
   const cartProps = {
     items: cartItems,
     onQuantity: changeQuantity,
     onRemove: setRemoving,
     onEdit: (id: Id<"itensPedido">) => {
-      setMobileBag(false);
       const item = cartItems.find((row) => row._id === id);
-      if (item?.configurationSnapshot) {
-        setConfigurationOrigin(null);
-        setEditing(id);
-      } else if (item) setLineEditing({ item });
+      if (item) openLineEditor(item);
     },
     onConfirm: () => void openReview(),
     confirmLabel:
@@ -922,9 +1125,26 @@ function AuthorizedVendaPage({
                 focusKey={pedidoAberto?.pedidoId ?? "pdv-pending"}
                 disabled={locked || Boolean(editing || lineEditing || review)}
                 initialSelection={initialSelection}
+                initialDraft={entryDraft.record?.value}
+                onDraftChange={(draft) => {
+                  if (draft) entryDraft.save(draft, pedidoAberto
+                    ? stableCartValue(cartItems.map(cartItemRevision)) : "novo");
+                  else void entryDraft.clear();
+                }}
                 onInclude={includeConfiguredItems}
                 isActive={() => mounted.current}
               />
+              {!reviewEditing && !editing && !lineEditing && draftFeedback}
+              {unresolved && !working && !loading && !retry && (
+                <Button type="button" variant="outline" className="mt-2 min-h-11" onClick={() => void recoverOperation()}>
+                  Retomar envio do rascunho
+                </Button>
+              )}
+              {reviewDraft.record && !locked && !reviewEditing && !review && (
+                <Button type="button" variant="outline" className="mt-2 min-h-11" onClick={() => void openReview()}>
+                  Retomar revisão
+                </Button>
+              )}
             </div>
 
             <aside
@@ -970,7 +1190,9 @@ function AuthorizedVendaPage({
             credential={credential}
             unit={unit}
             busy={working || retry}
-            recovery={recoveryPanel}
+            recovery={<>{draftFeedback}{recoveryPanel}</>}
+            initialDraft={reviewDraft.record?.originVersion === reviewEditing.hash ? reviewDraft.record.value : undefined}
+            onDraftChange={(draft) => reviewDraft.save(draft, reviewEditing.hash)}
             onSave={saveReviewChanges}
             onClose={closeReviewEditor}
           />
@@ -984,8 +1206,10 @@ function AuthorizedVendaPage({
             itemId={editing}
             busy={working || retry || Boolean(removing)}
             feedbackOwner="caller"
-            recoveryControl={removing ? undefined : recoveryPanel}
-            initialOverride={configurationOrigin?.draft}
+            recoveryControl={removing ? undefined : <>{draftFeedback}{recoveryPanel}</>}
+            initialOverride={configurationOrigin?.draft ?? configuredDraftFields}
+            onDraftChange={({ quantity, note }, originVersion) =>
+              lineDraft.save({ itemId: editing, quantity: String(quantity), note }, originVersion)}
             onSave={saveItem}
             onRemove={() => {
               const item = cartItems.find((row) => row._id === editing);
@@ -996,6 +1220,7 @@ function AuthorizedVendaPage({
                 catalogFeedback.clear(saveErrorToken.current);
               saveErrorToken.current = undefined;
               setEditing(null);
+              setConfiguredDraftFields(undefined);
               if (configurationOrigin) {
                 setLineEditing(configurationOrigin);
                 setConfigurationOrigin(null);
@@ -1022,7 +1247,9 @@ function AuthorizedVendaPage({
                 lineEditing.item.observacaoItem ??
                 lineEditing.item.configurationSnapshot?.note,
             }}
-            initialDraft={lineEditing.draft}
+            initialDraft={lineEditing.draft ?? (lineDraft.record?.value.itemId === lineEditing.item._id &&
+              lineDraft.record.originVersion === cartItemRevision(lineEditing.item) ? lineDraft.record.value : undefined)}
+            onDraftChange={(fields) => lineDraft.save({ itemId: lineEditing.item._id, ...fields }, cartItemRevision(lineEditing.item))}
             disabled={working || retry}
             onClose={() => {
               if (saveErrorToken.current !== undefined)
@@ -1048,7 +1275,8 @@ function AuthorizedVendaPage({
                 note,
               };
               await perform(
-                () => http.mutation(api.venda.cart.updateLine, data),
+                () => recordMutation({ kind: "line", args: withoutCredential(data) },
+                  () => http.mutation(saleWrites.line, data), () => lineDraft.clear()),
                 () => {
                   setLineEditing(null);
                   catalogFeedback.show({
@@ -1068,7 +1296,8 @@ function AuthorizedVendaPage({
                 note: lineEditing.item.observacaoItem ?? "",
               };
               await perform(
-                () => http.mutation(api.venda.cart.updateLine, data),
+                () => recordMutation({ kind: "line", args: withoutCredential(data) },
+                  () => http.mutation(saleWrites.line, data), () => lineDraft.clear()),
                 () => {
                   setLineEditing(null);
                   catalogFeedback.show({
@@ -1080,6 +1309,7 @@ function AuthorizedVendaPage({
               );
             }}
           >
+            {draftFeedback}
             {recovery}
           </OperationalSaleLineDialog>
         )}

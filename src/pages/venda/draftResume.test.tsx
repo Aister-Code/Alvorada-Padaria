@@ -17,6 +17,17 @@ const bridge = vi.hoisted(() => ({
   write: vi.fn(),
   query: vi.fn(),
   nonce: 0,
+  drafts: new Map<string, { id: string; originVersion: string; value: unknown }>(),
+}));
+vi.mock("@/lib/localDrafts", () => ({
+  readLocalDraft: async (scope: unknown) => bridge.drafts.get(JSON.stringify(scope)),
+  writeLocalDraft: async (scope: unknown, value: { id: string; originVersion: string; value: unknown }) => {
+    bridge.drafts.set(JSON.stringify(scope), structuredClone(value));
+  },
+  removeLocalDraft: async (scope: unknown, id: string) => {
+    const key = JSON.stringify(scope);
+    return bridge.drafts.get(key)?.id === id && bridge.drafts.delete(key);
+  },
 }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
@@ -64,7 +75,7 @@ const product = {
   hasOptions: false,
   options: [],
 };
-function view(reviewOnOpen = false) {
+function view(reviewOnOpen = false, existingOrder = true) {
   return (
     <OperatorContext.Provider
       value={{
@@ -79,7 +90,7 @@ function view(reviewOnOpen = false) {
         <VendaPage
           operator={operator}
           onBack={vi.fn()}
-          initialOrder={initialOrder}
+          initialOrder={existingOrder ? initialOrder : undefined}
           onOrderClosed={closed}
           reviewOnOpen={reviewOnOpen}
         />
@@ -90,6 +101,7 @@ function view(reviewOnOpen = false) {
 beforeEach(() => {
   vi.clearAllMocks();
   bridge.nonce = 0;
+  bridge.drafts.clear();
   detail = {
     pedido: {
       _id: "same",
@@ -300,5 +312,107 @@ describe("DEC471 — rascunho no PDV original", () => {
     expect(
       screen.getByRole("button", { name: "Confirmar pedido" }),
     ).toBeTruthy();
+  });
+});
+
+describe("DEC-ERP-707 — rascunhos do PDV e Balcão", () => {
+  it("recupera a quantidade e a observação do PDV após remontar a página e limpa após salvar", async () => {
+    vi.stubGlobal("indexedDB", {});
+    detail = { pedido: { ...detail.pedido, totalLiquido: 9 }, itens: [{
+      _id: "line", nomeProdutoSnapshot: "Misto Quente", quantidade: 1,
+      precoProdutoSnapshot: 9, subtotal: 9, statusEntidade: "ativo",
+    }] };
+    const first = render(view());
+    const edit = await screen.findByRole("button", { name: "Editar Misto Quente" });
+    await waitFor(() => expect(edit.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(edit);
+    const note = screen.getByRole("textbox", { name: "Observação" });
+    fireEvent.change(note, { target: { value: "Sem cebola" } });
+    const dialog = within(screen.getByRole("dialog", { name: "Misto Quente" }));
+    const quantity = dialog.getByRole("textbox", { name: /Quantidade/ });
+    fireEvent.change(quantity, { target: { value: "3" } });
+    await waitFor(() => expect(screen.getByText("Salvo neste aparelho")).toBeTruthy());
+    expect(bridge.write).not.toHaveBeenCalled();
+    first.unmount();
+
+    render(view());
+    const restored = within(await screen.findByRole("dialog", { name: "Misto Quente" }));
+    expect((restored.getByRole("textbox", { name: "Observação" }) as HTMLTextAreaElement).value).toBe("Sem cebola");
+    expect(Number((restored.getByRole("textbox", { name: /Quantidade/ }) as HTMLInputElement).value)).toBe(3);
+    fireEvent.click(restored.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(bridge.write).toHaveBeenCalledWith("venda/cart:updateLine", expect.objectContaining({
+      itemId: "line", quantity: 3, note: "Sem cebola",
+    })));
+    await screen.findByText("Confirmado no servidor");
+    expect(bridge.drafts.size).toBe(0);
+  });
+
+  it("recarrega a revisão do Balcão e repete uma confirmação com o mesmo ID depois da perda da resposta", async () => {
+    vi.stubGlobal("indexedDB", {});
+    const item = {
+      _id: "line", nomeProdutoSnapshot: "Misto Quente", quantidade: 1,
+      precoProdutoSnapshot: 9, subtotal: 9, statusEntidade: "ativo",
+    };
+    detail = { pedido: { ...detail.pedido, totalLiquido: 9 }, itens: [item] };
+    let review = { pedido: detail.pedido, itens: [item], issues: [], hash: "original" };
+    bridge.query.mockImplementation(async () => review);
+    const read = bridge.read.getMockImplementation()!;
+    bridge.read.mockImplementation((name, args) => name === "venda/cart:review" ? review : read(name, args));
+    bridge.write.mockImplementation(async (name: string) => {
+      if (name === "venda/cart:saveReviewEdits") {
+        review = { ...review, hash: "atual", itens: [{ ...item, quantidade: 2, subtotal: 18 }] };
+        return review;
+      }
+      throw new Error("resposta perdida");
+    });
+    const first = render(view(true));
+    await screen.findByRole("dialog", { name: "Revisar pedido" });
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Observação" }), { target: { value: "Para viagem" } });
+    await screen.findByText("Salvo neste aparelho");
+    first.unmount();
+
+    const reopened = render(view(true));
+    const line = within(await screen.findByRole("dialog", { name: "Misto Quente" }));
+    expect((line.getByRole("textbox", { name: "Observação" }) as HTMLTextAreaElement).value).toBe("Para viagem");
+    fireEvent.click(line.getByRole("button", { name: "Salvar" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Revisar pedido" }));
+    expect(bridge.write.mock.calls[0][1]).toMatchObject({ changes: [{ note: "Para viagem" }] });
+    fireEvent.click(dialog.getByRole("button", { name: "Confirmar pedido" }));
+    await screen.findByRole("button", { name: "Tentar novamente" });
+    const original = bridge.write.mock.calls[1];
+    expect(original[0]).toBe("venda/cart:confirm");
+    reopened.unmount();
+
+    bridge.write.mockResolvedValue({ version: 1 });
+    render(view(true));
+    fireEvent.click(await screen.findByRole("button", { name: "Retomar envio do rascunho" }));
+    await waitFor(() => expect(closed).toHaveBeenCalledOnce());
+    expect(bridge.write.mock.calls[2]).toEqual(original);
+    expect(bridge.drafts.size).toBe(0);
+  });
+  it("retoma uma venda rápida com o mesmo pedido após perder a resposta da inclusão inicial", async () => {
+    vi.stubGlobal("indexedDB", {});
+    bridge.write.mockRejectedValueOnce(new Error("resposta perdida"));
+    const first = render(view(false, false));
+    const search = screen.getByRole("textbox", { name: "Buscar produto" });
+    await waitFor(() => expect(search.hasAttribute("disabled")).toBe(false));
+    fireEvent.change(search, { target: { value: "4001" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    const add = await screen.findByRole("button", { name: /^Adicionar ·/ });
+    fireEvent.click(add);
+    await screen.findByRole("button", { name: "Retomar envio do rascunho" });
+    expect(bridge.write).toHaveBeenCalledOnce();
+    expect(JSON.stringify([...bridge.drafts.values()])).not.toContain("credential");
+    const original = bridge.write.mock.calls[0];
+    first.unmount();
+
+    bridge.write.mockResolvedValue({ pedidoId: "same", numero: "000025" });
+    render(view(false, false));
+    fireEvent.click(await screen.findByRole("button", { name: "Retomar envio do rascunho" }));
+    await screen.findByText(/Pedido #000025/);
+    await screen.findByText("Confirmado no servidor");
+    expect(bridge.write.mock.calls[1]).toEqual(original);
+    expect([...bridge.drafts.keys()].every((key) => key.includes("pdv:ativo"))).toBe(true);
   });
 });

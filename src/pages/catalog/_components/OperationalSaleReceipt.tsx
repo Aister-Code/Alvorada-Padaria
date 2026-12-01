@@ -138,6 +138,7 @@ export function OperationalSaleLineDialog({
   onRemove,
   onConfigure,
   initialDraft,
+  onDraftChange,
   disabled = false,
   removalReasonRequired = false,
   removalLabel = "Retirar item",
@@ -151,7 +152,8 @@ export function OperationalSaleLineDialog({
   onSave: (quantity: number, note: string) => Promise<void>;
   onRemove?: (reason: string) => Promise<void>;
   onConfigure?: (draft: { quantity: number; note: string }) => void;
-  initialDraft?: { quantity: number; note: string };
+  initialDraft?: { quantity: number | string; note: string };
+  onDraftChange?: (draft: { quantity: string; note: string }) => void;
   disabled?: boolean;
   removalReasonRequired?: boolean;
   removalLabel?: string;
@@ -228,7 +230,10 @@ export function OperationalSaleLineDialog({
     >
       <OperationalQuantityField
         value={quantity}
-        onChange={setQuantity}
+        onChange={(quantity) => {
+          setQuantity(quantity);
+          onDraftChange?.({ quantity, note });
+        }}
         saleUnit={line.saleUnit}
         disabled={busy || disabled}
       />
@@ -238,7 +243,11 @@ export function OperationalSaleLineDialog({
           aria-label="Observação"
           maxLength={500}
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            const note = e.target.value;
+            setNote(note);
+            onDraftChange?.({ quantity, note });
+          }}
           disabled={busy || disabled}
           className={`${catalogContactFieldClassName} min-h-20 py-2`}
         />

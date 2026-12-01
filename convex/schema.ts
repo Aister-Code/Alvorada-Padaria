@@ -677,6 +677,19 @@ export default defineSchema({
     .index("by_order", ["unit", "orderKey"])
     .index("by_unit_time", ["unit"])
     .index("by_unit_fact", ["unit", "fact.at"]),
+  saleConfirmations: defineTable({
+    unit: v.string(),
+    pedidoId: v.id("pedidos"),
+    vendaId: v.id("vendas"),
+    at: v.number(),
+    items: v.array(v.object({
+      itemId: v.id("itensPedido"),
+      productId: v.id("products"),
+      quantity: v.number(),
+    })),
+  })
+    .index("by_order", ["unit", "pedidoId"])
+    .index("by_unit_at", ["unit", "at"]),
   orderDispatchConfirmations: defineTable({
     unit: v.string(),
     order: basketOrder,
