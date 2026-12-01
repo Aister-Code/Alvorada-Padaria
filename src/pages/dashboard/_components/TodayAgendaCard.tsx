@@ -24,6 +24,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { ClientReceivables } from "../../operations/ClientReceivables";
 import { clientReceivableScope } from "../../operations/clientFinanceReferences";
 import type { InterfaceScale } from "./InterfaceScalePopover";
+import { assignmentLabel, staffAgendaDetailsRef, staffShiftLabel } from "../usuarios/_components/StaffScheduleActions";
 
 export type TodayAgendaItem = {
   _id: Id<"tarefasAgenda">;
@@ -39,6 +40,7 @@ export type TodayAgendaItem = {
   atualizadaEm: string;
   version: number;
   clientCollectionId?: Id<"clientRegistrations">;
+  scheduleLinked?: true;
 };
 export type AgendaInput = {
   titulo: string;
@@ -108,6 +110,24 @@ function timestamp(value: string | number) {
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function ScheduledTaskDetails({ credential, unit, taskId }: { credential: string; unit: string; taskId: Id<"tarefasAgenda"> }) {
+  const details = useQuery(staffAgendaDetailsRef, { credential, unit, taskId });
+  if (!details) return details === undefined ? <p role="status">Carregando detalhes da escala…</p> : null;
+  const { slot, message, attachments } = details;
+  return <section aria-label="Escala vinculada" className="space-y-2">
+    <p className="font-semibold">{slot.date.split("-").reverse().join("/")} · {staffShiftLabel(slot.shift)} · {assignmentLabel(slot)}</p>
+    {message && <p className="whitespace-pre-wrap break-words">{message}</p>}
+    {attachments.length > 0 && <ul className="space-y-2">
+      {attachments.map(file => <li key={file.id} className="min-w-0 break-words">
+        {!file.url ? <span>{file.name} · Arquivo indisponível</span>
+          : file.kind === "audio" ? <><span>{file.name}</span><audio controls preload="none" aria-label={file.name} src={file.url} className="w-full" /></>
+          : file.kind === "video" ? <><span>{file.name}</span><video controls preload="none" aria-label={file.name} src={file.url} className="max-h-64 w-full" /></>
+          : <a href={file.url} target="_blank" rel="noreferrer" className="font-semibold underline">{file.name}</a>}
+      </li>)}
+    </ul>}
+  </section>;
 }
 
 export default function TodayAgendaCard(props: Props) {
@@ -583,6 +603,7 @@ export default function TodayAgendaCard(props: Props) {
                 </dd>
               </div>
             </dl>
+            {credential && selected.scheduleLinked && <ScheduledTaskDetails credential={credential} unit={props.unit} taskId={selected._id} />}
             {receivableScope && selected.clientCollectionId && (
               <Button
                 type="button"

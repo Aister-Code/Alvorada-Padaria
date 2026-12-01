@@ -42,14 +42,18 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("DEC-ERP-704 alterna referências de Semana, Mês e Histórico sem trazer datas futuras no Histórico", () => {
+it("DEC-ERP-706 abre o Dia e reserva Histórico aos meses encerrados, sem edição", () => {
   render(<StaffSchedule scope={scope} directory={directory} query="" role="" />);
+  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-11-30" });
+  expect(screen.getByRole("button", { name: "Escalar colaborador" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Semana" }));
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-12-06" });
   fireEvent.click(screen.getByRole("button", { name: "Mês" }));
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-01", to: "2026-11-30" });
   fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
-  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-01", to: "2026-11-29" });
+  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-10-01", to: "2026-10-31" });
   expect(screen.getByRole("button", { name: "Próximo período" }).hasAttribute("disabled")).toBe(true);
+  expect(screen.queryByRole("button", { name: "Escalar colaborador" })).toBeNull();
 });
 
 it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o contexto do turno", async () => {
@@ -62,11 +66,12 @@ it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o c
   expect(audit.getByText(/Operador 01/)).toBeTruthy();
   expect(audit.getByText(/Lúcia.*30\/11\/2026/)).toBeTruthy();
   fireEvent.click(audit.getByRole("button", { name: "Fechar painel" }));
-  fireEvent.click(screen.getByRole("button", { name: "Trocar Operador 01 em Equipe da loja · Noite" }));
-  const form = within(screen.getByRole("dialog", { name: "Trocar Operador 01" }));
-  fireEvent.change(form.getByLabelText("Colaborador"), { target: { value: "p1" } });
-  fireEvent.click(form.getByRole("button", { name: "Salvar só neste dia" }));
-  await waitFor(() => expect(screen.getByText("Alteração registrada na escala.")).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Ações de Operador 01" }));
+  fireEvent.click(screen.getByRole("button", { name: "Trocar" }));
+  const form = within(screen.getByRole("dialog", { name: "Trocar colaborador" }));
+  fireEvent.change(form.getByLabelText("Quem vai assumir"), { target: { value: "p1" } });
+  fireEvent.click(form.getByRole("button", { name: "Salvar" }));
+  await waitFor(() => expect(screen.getByText("Troca registrada.")).toBeTruthy());
   expect(state.writes).toHaveBeenCalledOnce();
   expect(state.writes.mock.calls[0][1]).toMatchObject({
     ...scope, date: "2026-11-30", shift: "night", source: "staff", addId: "p1", removeId: "p2",

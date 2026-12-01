@@ -1,6 +1,7 @@
 import { v, type Infer } from "convex/values";
 import { courierShift, type CourierShift } from "./courierShiftHours";
 import { dayMillis, scheduleDateEpoch } from "./courierScheduleRules";
+import { functionNames, functionRole } from "../production/functions";
 
 const normalizeSearch = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -25,8 +26,35 @@ export const staffScheduleMember = v.object({
   name: v.string(),
   startAt: v.number(),
   endAt: v.number(),
+  function: v.optional(functionRole),
 });
 export type StaffScheduleMember = Infer<typeof staffScheduleMember>;
+export const staffAssignmentTime = v.object({
+  function: v.optional(functionRole),
+  startAt: v.number(),
+  endAt: v.number(),
+});
+export const staffAssignmentInput = v.object({
+  function: functionRole,
+  startAt: v.number(),
+  endAt: v.number(),
+});
+export const staffAssignmentRef = v.object({
+  ...staffAssignmentTime.fields,
+  id: v.id("operators"),
+  date: v.string(),
+  shift: staffShift,
+  source: staffScheduleSource,
+});
+export type StaffAssignmentRef = Infer<typeof staffAssignmentRef>;
+export function staffFunctionLabel(role?: StaffScheduleMember["function"]) {
+  if (role === "atendente") return "Balcão";
+  if (role === "producao") return "Apoio no preparo";
+  return role ? functionNames[role] : "Equipe da loja";
+}
+export function sameAssignmentTime(a: Infer<typeof staffAssignmentTime>, b: Infer<typeof staffAssignmentTime>) {
+  return a.startAt === b.startAt && a.endAt === b.endAt && a.function === b.function;
+}
 
 export function staffCalendarDate(epoch: number) {
   return new Date(epoch).toISOString().slice(0, 10);

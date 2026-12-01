@@ -31,7 +31,7 @@ async function fixture() {
     const credentialHash = await sessionDigest(credential);
     const id = await t.run(async ({ db }) => {
       const id = await db.insert("operators", {
-        operatorId: String(index).padStart(3, "0"), name, role, units: [unit], active: true, pinHash: "fixture",
+        operatorId: String(index).padStart(3, "0"), name, role, units: [unit], active: true, pinHash: index === 1 ? "pin_8765" : "pin_1234",
       });
       await db.insert("operatorSessions", {
         operatorRef: id, credentialHash, baseRole: role, units: [unit], authVersion: 0,
@@ -63,17 +63,19 @@ describe("DEC-ERP-704", () => {
     await expect(f.t.mutation(change, { ...request, ...f.cashier.scope })).rejects.toThrow("FORBIDDEN");
     await expect(f.t.mutation(change, { ...request, unit: "filial-1" })).rejects.toThrow("FORBIDDEN");
     await expect(f.t.mutation(change, { ...request, addId: f.branch.id })).rejects.toThrow("staff_schedule_invalid");
-    const first = await f.t.mutation(change, request);
+    await expect(f.t.mutation(change, request)).resolves.toBeNull();
+    await expect(f.t.mutation(change, { ...request, pin: "1111" })).resolves.toBeNull();
+    const first = (await f.t.mutation(change, { ...request, pin: "1234" }))!;
     await expect(f.t.mutation(change, request)).resolves.toBe(first);
     await expect(f.t.mutation(change, { ...request, addId: f.brewer.id })).rejects.toThrow("dispatch_conflict");
     const replace = { ...request, ...f.owner.scope, addId: f.brewer.id, removeId: f.cashier.id, operationId: nonce(705) };
     await expect(f.t.mutation(change, replace)).rejects.toThrow("dispatch_conflict");
-    const second = await f.t.mutation(change, { ...replace, expectedRevision: revision(first) });
+    const second = await f.t.mutation(change, { ...replace, expectedRevision: revision(first), pin: "8765" });
     const schedule = await f.t.query(list, { ...f.manager.scope, from: "2026-11-01", to: date });
     expect(schedule.entries).toMatchObject([{ date: pastDate, name: "Operador 01", shift: "morning" }]);
     expect(schedule.changes).toMatchObject([
-      { id: first, before: [], after: [{ id: f.cashier.id }], actor: "Lúcia", at: now },
-      { id: second, before: [{ id: f.cashier.id }], after: [{ id: f.brewer.id }], actor: "Ruth", at: now },
+      { id: first, before: [], after: [{ id: f.cashier.id }], actor: "Lúcia", authorizedBy: "Lúcia", at: now },
+      { id: second, before: [{ id: f.cashier.id }], after: [{ id: f.brewer.id }], actor: "Ruth", authorizedBy: "Ruth", at: now },
     ]);
     await expect(f.t.query(list, { ...f.manager.scope, from: "2026-10-01", to: date })).rejects.toThrow("staff_schedule_range");
     await expect(f.t.query(directory, f.manager.scope)).resolves.not.toContainEqual(expect.objectContaining({ name: "Caixa Filial" }));
@@ -109,12 +111,45 @@ describe("DEC-ERP-704", () => {
     const f = await fixture();
     const retroactive = {
       ...f.owner.scope, date: pastDate, source: "delivery" as const, shift: "night" as const,
-      addId: f.alternate.id, expectedRevision: revision(), operationId: nonce(709),
+      addId: f.alternate.id, expectedRevision: revision(), operationId: nonce(709), pin: "8765",
     };
     await f.t.mutation(change, retroactive);
     const schedule = await f.t.query(list, { ...f.owner.scope, from: pastDate, to: pastDate });
     expect(schedule.entries).toMatchObject([{ name: "Entregador 02", date: pastDate, shift: "night" }]);
     expect(schedule.changes).toMatchObject([{ actor: "Ruth", before: [], after: [{ id: f.alternate.id }] }]);
     expect(await f.t.query(available, f.manager.scope)).toMatchObject({ configured: false, version: 0 });
+  });
+});
+
+describe("DEC-ERP-706", () => {
+  it("mantém duas funções no mesmo turno e retira somente a função selecionada sem substituto", async () => {
+    const f = await fixture();
+    const at = (hour: string) => Date.parse(date + "T" + hour + ":00-04:00");
+    const counter = { function: "atendente" as const, startAt: at("08:00"), endAt: at("12:00") };
+    const prep = { function: "producao" as const, startAt: at("10:00"), endAt: at("11:00") };
+    const base = { ...f.manager.scope, date, shift: "morning" as const, source: "staff" as const };
+    const first = (await f.t.mutation(change, {
+      ...base, addId: f.cashier.id, assignment: counter, expectedRevision: revision(), operationId: nonce(711),
+    }))!;
+    const second = (await f.t.mutation(change, {
+      ...base, addId: f.cashier.id, assignment: prep, expectedRevision: revision(first), operationId: nonce(712),
+    }))!;
+    const range = { ...f.manager.scope, from: date, to: date };
+    expect((await f.t.query(list, range)).entries).toMatchObject([{ id: f.cashier.id, ...counter }, { id: f.cashier.id, ...prep }]);
+    await f.t.mutation(change, {
+      ...base, removeId: f.cashier.id, selected: prep, expectedRevision: revision(second), operationId: nonce(713),
+    });
+    expect((await f.t.query(list, range)).entries).toMatchObject([{ id: f.cashier.id, ...counter }]);
+  });
+
+  it("bloqueia meses encerrados até com PIN de Dono e edita mês futuro sem pedir PIN", async () => {
+    const f = await fixture();
+    const request = {
+      ...f.owner.scope, shift: "morning" as const, source: "staff" as const,
+      addId: f.cashier.id, expectedRevision: revision(), operationId: nonce(714),
+    };
+    await expect(f.t.mutation(change, { ...request, date: "2026-10-31", pin: "8765" })).rejects.toThrow("staff_schedule_closed");
+    expect((await f.t.query(list, { ...f.owner.scope, from: "2026-10-01", to: "2026-10-31" })).entries).toEqual([]);
+    await expect(f.t.mutation(change, { ...request, date: "2026-12-01" })).resolves.toEqual(expect.any(String));
   });
 });

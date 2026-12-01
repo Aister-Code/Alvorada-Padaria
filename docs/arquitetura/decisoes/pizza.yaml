@@ -9562,6 +9562,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
     statement: "Reunir funções e autorizações extras na ficha de Permissões, com edição por pessoa ou concessão e remoção em lote após rever os elegíveis da unidade. Colocar Redefinir PIN na edição do cadastro e utilizar a chave de status na ficha, com as validações de acesso e a confirmação de desativação."
 
+  - id: DEC-ERP-706
+    status: approved_later
+    title: Escala diária com conciliação de funções e orientações
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
+    statement: "Mostrar a escala em Dia, Semana, Mês ou Histórico e conciliar, trocar e remover funções. Vincular tarefas e orientações com mídia à Agenda. Exigir PIN gerencial auditado em datas passadas do mês vigente e manter meses encerrados em consulta."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

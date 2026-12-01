@@ -9,6 +9,7 @@ import {
 } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { resolveOperatorSession } from "../auth/sessionUtils";
+import type { StaffAssignmentRef } from "../operations/staffScheduleRules";
 
 const scopeArgs = { credential: v.string(), unit: v.string() };
 type AgendaActor = Doc<"operators"> & { sessionRef: Id<"operatorSessions"> };
@@ -71,6 +72,7 @@ function safeTask(task: Doc<"tarefasAgenda">) {
     criadaEm: task.criadaEm,
     atualizadaEm: task.atualizadaEm,
     version: task.version ?? 0,
+    ...(task.scheduleContext ? { scheduleLinked: true as const } : {}),
   };
 }
 function snapshot(task: Doc<"tarefasAgenda">) {
@@ -332,7 +334,7 @@ const createValidator = v.object(createArgs);
 export async function createAgendaTask(
   ctx: MutationCtx,
   args: Infer<typeof createValidator>,
-  origin?: { kind: string; id: string; description: string },
+  origin?: { kind: string; id: string; description: string; schedule?: StaffAssignmentRef },
 ) {
   const actor = await access(ctx, args.credential, args.unit);
   const validated = fields(args);
@@ -360,6 +362,7 @@ export async function createAgendaTask(
     criadoPorOperadorNomeSnapshot: actor.name,
     origemTipo: origin?.kind ?? "manual",
     ...(origin ? { origemId: origin.id, descricao: origin.description } : {}),
+    ...(origin?.schedule ? { scheduleContext: origin.schedule } : {}),
     prioridade: args.prioridade,
     status: "pendente",
     alertaAtivo: false,

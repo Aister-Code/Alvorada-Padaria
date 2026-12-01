@@ -71,7 +71,7 @@ export default function UsuariosPage({ operator, onBack }: Props) {
   const isPeople = tab === "people";
   const isSchedule = tab === "schedule";
   const isPermissions = tab === "permissions";
-  const showPeopleFilters = !isPermissions && !(isSchedule && scheduledPerson);
+  const showPeopleFilters = isPeople;
   const tabClass = "h-auto min-h-11 w-full min-w-0 gap-0.5 rounded-lg px-1 text-[13px] leading-tight font-semibold whitespace-normal sm:text-sm";
   const statusLabel = staffStatuses.find(status => status.value === filter)?.label;
 
@@ -88,6 +88,20 @@ export default function UsuariosPage({ operator, onBack }: Props) {
     setCoverageOpen(true);
     setCoverageRequest(previous => previous + 1);
   }
+
+  const unitSelector = (
+    <label className={`min-w-0 font-semibold ${isPermissions ? "flex items-center justify-between gap-2" : ""}`}>Unidade
+      <select className={`${field} ${isPermissions ? "max-w-[11rem]" : "mt-1"}`} value={unit} onChange={event => {
+        setScheduledPerson(null);
+        setPermissionEntry(undefined);
+        setNewOperator(false);
+        setCoverageOpen(false);
+        setUnit(event.target.value);
+      }}>
+        {(units.length ? units : [unit]).map(value => <option key={value} value={value}>{operationalUnitLabel(value)}</option>)}
+      </select>
+    </label>
+  );
 
   return (
     <CatalogReadingSurface>
@@ -183,7 +197,7 @@ export default function UsuariosPage({ operator, onBack }: Props) {
                   </Button>}
                 </div>
               </div>}
-              <div className={`grid gap-2 ${showPeopleFilters ? "grid-cols-2" : "grid-cols-1"}`}>
+              {!isSchedule && <div className={`grid gap-2 ${showPeopleFilters ? "grid-cols-2" : "grid-cols-1"}`}>
                 {showPeopleFilters &&
                 <label className="min-w-0 font-semibold">Cargo ou função
                   <select className={`mt-1 ${field}`} value={role} onChange={event => setRole(event.target.value)}>
@@ -194,18 +208,8 @@ export default function UsuariosPage({ operator, onBack }: Props) {
                     <option value="separacao">{functionNames.separacao}</option>
                   </select>
                 </label>}
-                <label className={`min-w-0 font-semibold ${isPermissions ? "flex items-center justify-between gap-2" : ""}`}>Unidade
-                  <select className={`${field} ${isPermissions ? "max-w-[11rem]" : "mt-1"}`} value={unit} onChange={event => {
-                    setScheduledPerson(null);
-                    setPermissionEntry(undefined);
-                    setNewOperator(false);
-                    setCoverageOpen(false);
-                    setUnit(event.target.value);
-                  }}>
-                    {(units.length ? units : [unit]).map(value => <option key={value} value={value}>{operationalUnitLabel(value)}</option>)}
-                  </select>
-                </label>
-              </div>
+                {unitSelector}
+              </div>}
               <div hidden={!isPeople}>
                 <OperatorList key={`people:${unit}`} sessionOperatorId={operator.operatorId} unit={unit}
                   filter={filter} showCreate={isPeople && newOperator} onCloseCreate={() => setNewOperator(false)}
@@ -238,7 +242,7 @@ export default function UsuariosPage({ operator, onBack }: Props) {
                   </Button>
                 </div>}
                 <StaffSchedule key={unit} scope={{ credential, unit }} directory={directory}
-                  query={query} role={role} operatorId={scheduledPerson?._id} />
+                  unitControl={unitSelector} operatorId={scheduledPerson?._id} />
               </div>}
               <section id={permissionsId} aria-label="Permissões" hidden={!isPermissions}>
                 {credential && <ProductionAssignments key={`${unit}:${permissionEntry?.visit ?? 0}`} unit={unit}

@@ -3,7 +3,7 @@ import { estimatePeriod } from "./operations/deliveryEstimatesModel";
 import { deliveryPixFields } from "./operations/deliveryPixContracts";
 import { courierShift, courierShiftHours } from "./operations/courierShiftHours";
 import { courierDateAdjustment, courierFrequency, courierScheduleTiming } from "./operations/courierScheduleRules";
-import { deliveryWindow, staffScheduleMember, staffScheduleSource, staffShift } from "./operations/staffScheduleRules";
+import { deliveryWindow, staffAssignmentRef, staffScheduleMember, staffScheduleSource, staffShift } from "./operations/staffScheduleRules";
 import { sachetCheckFields, sachetMovementFields, sachetSettings } from "./operations/deliverySachetsContracts";
 import {
   customerCreditFields,
@@ -14,7 +14,7 @@ import {
   publicInvoiceFields,
 } from "./clients/creditContracts";
 import { paperPreparationFields } from "./operations/paperPreparationModel";
-import { reasonAttachmentFields } from "./operations/reasonMediaContracts";
+import { reasonAttachmentFields, reasonMediaKind } from "./operations/reasonMediaContracts";
 import { receivedProblemFields } from "./operations/receivedDeliveryContracts";
 import {
   dineInSettingsFields,
@@ -801,6 +801,7 @@ export default defineSchema({
     before: v.array(staffScheduleMember),
     after: v.array(staffScheduleMember),
     fact: basketFact,
+    authorizedBy: v.optional(basketFact.fields.actor),
     operationId: v.string(),
     fingerprint: v.string(),
     deliveryEdit: v.optional(v.object({ remove: v.array(deliveryWindow), add: v.array(deliveryWindow) })),
@@ -808,6 +809,12 @@ export default defineSchema({
   }).index("by_unit_date", ["unit", "date"])
     .index("by_operation", ["unit", "operationId"])
     .index("by_delivery_end", ["unit", "deliveryEndsAt"]),
+  staffSchedulePinAttempts: defineTable({
+    operatorId: v.id("operators"),
+    unit: v.string(),
+    failed: v.number(),
+    startedAt: v.number(),
+  }).index("by_operator_unit", ["operatorId", "unit"]),
   deliverySachetSettings: defineTable({
     unit: v.string(),
     settings: sachetSettings,
@@ -2295,6 +2302,7 @@ export default defineSchema({
     criadoPorOperadorNomeSnapshot: v.string(),
     origemTipo: v.string(),
     origemId: v.optional(v.string()),
+    scheduleContext: v.optional(staffAssignmentRef),
     prioridade: v.union(
       v.literal("info"),
       v.literal("attention"),
@@ -2327,6 +2335,20 @@ export default defineSchema({
     fingerprint: v.string(),
     taskId: v.id("tarefasAgenda"),
   }).index("by_actor_operation", ["actorId", "operationId"]),
+  agendaScheduleUploads: defineTable({
+    unit: v.string(),
+    uploaderId: v.id("operators"),
+    operationId: v.string(),
+    slot: staffAssignmentRef,
+    taskId: v.optional(v.id("tarefasAgenda")),
+    storageId: v.optional(v.id("_storage")),
+    kind: reasonMediaKind,
+    fileName: v.string(),
+    contentType: v.string(),
+    size: v.number(),
+    sha256: v.string(),
+    expiresAt: v.number(),
+  }).index("by_task", ["taskId"]).index("by_storage", ["storageId"]),
   agendaEvents: defineTable({
     taskId: v.id("tarefasAgenda"),
     unit: v.string(),
