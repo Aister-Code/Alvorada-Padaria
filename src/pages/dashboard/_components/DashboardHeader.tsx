@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/components/providers/operationToast";
 import { ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useOperatorAppearance } from "@/components/providers/operatorAppearance";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { OperationalRequestTabs } from "./OperationalRequestNavigation";
@@ -96,6 +97,8 @@ export default function DashboardHeader({
 }: Props) {
   const [showHelp, setShowHelp] = useState(false);
   const [helpSearchOpen, setHelpSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [orderSearchOpen, setOrderSearchOpen] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [unitsOpen, setUnitsOpen] = useState(false);
@@ -105,6 +108,7 @@ export default function DashboardHeader({
     if (sectorLabel) sectorTitle.current?.focus({ preventScroll: true });
   }, [sectorLabel]);
   const access = useContext(OperatorContext);
+  const appearance = useOperatorAppearance();
   const delegation = useContext(OperatorDelegationContext);
   const work = useContext(WorkModeContext);
   const mobile = useIsMobile();
@@ -114,6 +118,9 @@ export default function DashboardHeader({
   const roleLabel = work?.modes.find((mode) => mode.page === "dashboard")?.label ?? formatRoleLabel(role);
   const unitLabel = operationalUnitLabel(unit);
   const scope = access?.credential ? { credential: access.credential, unit } : null;
+  const canSearchOrders = Boolean(access?.ready && scope &&
+    (access.operator?.units.includes(unit) || access.operator?.units.includes("*")) &&
+    hasOperationalRole(access.operator, ["gerente", "atendente", "caixa"], unit));
   const shiftScope = scope && access?.ready && unit === "matriz" &&
     (access.operator?.units.includes(unit) || access.operator?.units.includes("*")) &&
     hasOperationalRole(access.operator, ["gerente", "caixa"], unit) ? scope : null;
@@ -130,18 +137,13 @@ export default function DashboardHeader({
   };
   const systemMenu = (
     <DashboardMenu
-      key={sector?.contextOnly ? "delivery" : "system"}
+      key={homeIdentity ? "home" : sector?.contextOnly ? "delivery" : "system"}
       variant="system"
       contextOnly={sector?.contextOnly}
+      preferencesOnly={homeIdentity}
       hideSwitchUnit={!delegation || Boolean(delegation.active)}
       onOpenHistory={menuContent ? undefined : onOpenAttention}
       contextualContent={menuContent}
-      supportContent={homeCards && !sector?.contextOnly ? (close) => (
-        <Button variant="ghost" type="button" className={operationalMenuRowClassName}
-          onClick={() => { close(); setHelpSearchOpen(true); }}>
-          <Search aria-hidden="true" /> Buscar opções do sistema
-        </Button>
-      ) : undefined}
       menuTitle={sector?.label ?? (homePreferences ? "Início" : menuContent ? "Pedidos" : undefined)}
       menuContext={inlineWorkspace || homePreferences ? unitLabel : menuContent ? "Visão geral" : undefined}
       healthItems={healthItems}
@@ -178,6 +180,7 @@ export default function DashboardHeader({
             className={homeIdentity ? "w-[clamp(35px,10.7vw,44px)] max-[359px]:w-7" : "max-[340px]:w-8"} />
           <DashboardMenu
             variant="profile"
+            hideProfileLogout={homeIdentity}
             showProfilePreferences={!homePreferences}
             profileContent={work || inlineWorkspace ? (close) => <>
               {inlineWorkspace && access?.credential && <Button type="button" variant="ghost" className={operationalMenuRowClassName}
@@ -237,9 +240,17 @@ export default function DashboardHeader({
             catalogViewHref={isManagerRole(role) && unit === "matriz" ? "/cardapio" : undefined}
           />
           {homeCards ? <>
-            <OperationalPageGuide title="Início" sector={sector?.label} unit={unit} sectors={homeCards.sectors} />
-            <div ref={homeCards.searchTarget} data-home-order-search className="empty:hidden" />
-            {scope && <div data-home-search-fallback className="empty:hidden"><GeneralHistorySearch scope={scope} shortcut /></div>}
+            <OperationalPageGuide title="Início" sector={sector?.label} unit={unit} sectors={homeCards.sectors}
+              onOpenHelp={homeIdentity ? () => setShowHelp(true) : undefined} />
+            {homeIdentity ? scope && access?.ready && (
+              <Button type="button" variant="ghost" size="icon" aria-label="Busca" aria-haspopup="dialog"
+                className="size-11 text-current hover:bg-white/10 hover:text-current" onClick={() => setSearchOpen(true)}>
+                <Search aria-hidden="true" />
+              </Button>
+            ) : <>
+              <div ref={homeCards.searchTarget} data-home-order-search className="empty:hidden" />
+              {scope && <div data-home-search-fallback className="empty:hidden"><GeneralHistorySearch scope={scope} shortcut /></div>}
+            </>}
           </> : <OperationalHelpSearch unit={unit} />}
           {sector?.menuHost === undefined
             ? systemMenu
@@ -251,6 +262,16 @@ export default function DashboardHeader({
           </div>
         )}
       </header>
+      {homeIdentity && <OperationalDialog open={searchOpen} title="Busca" onClose={() => setSearchOpen(false)}>
+        {canSearchOrders && <Button variant="ghost" type="button" className={operationalMenuRowClassName}
+          onClick={() => { setSearchOpen(false); setOrderSearchOpen(true); }}>Buscar pedidos</Button>}
+        <Button variant="ghost" type="button" className={operationalMenuRowClassName}
+          onClick={() => { setSearchOpen(false); setHelpSearchOpen(true); }}>Buscar opções do sistema</Button>
+        {!appearance?.showPageGuide && <Button variant="ghost" type="button" className={operationalMenuRowClassName}
+          onClick={() => { setSearchOpen(false); setShowHelp(true); }}>Ajuda e suporte</Button>}
+      </OperationalDialog>}
+      {homeIdentity && scope && <GeneralHistorySearch scope={scope}
+        fromLauncher={{ open: orderSearchOpen, onClose: () => setOrderSearchOpen(false) }} />}
       {pickerOpen && scope && !delegation?.active && (
         <DelegationPicker scope={scope} onClose={() => setPickerOpen(false)} />
       )}

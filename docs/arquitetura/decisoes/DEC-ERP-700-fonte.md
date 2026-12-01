@@ -55,3 +55,12 @@ No [Visualize do Balcão aprovado em 30/11/2026](../../../dist-ssr/visualize/bal
 - A página própria do Delivery exibe as fichas logo abaixo dos quadros de etapa. As pendências das etapas usam o mesmo sino de Atenção, à direita do contador secundário.
 - Em Entrega e Acerto no mobile, há 8 px entre o total e o grupo de pendências. O divisor fino antecede o segundo número, que fica ao lado do sino na mesma linha do total.
 - Para Dono e Gerente da Matriz, a lista Pendências de outros setores abre pelo Centro de Atenção no rodapé do Início. O operador autorizado sem esse acesso encontra a mesma lista em uma opção do menu do Delivery. As duas entradas usam a lista e as permissões existentes.
+
+## Gestão e menu do Início
+
+O usuário aprovou o [Visualize da Home e Gestão](../../../dist-ssr/visualize/home-menu-e-gestao.html), incluindo a ordem Delivery, Mesas, Balcão, PDV, Caixa e Gestão. A revisão se aplica à Home com cartões. A disponibilidade dos setores e o retorno à ficha mantêm as regras por unidade e operador.
+
+- Gestão reúne vendas do dia da unidade, Estoque, Saúde do sistema, Usuários e Escala, Custos e relatórios e as configurações gerenciais existentes. Vendas e custos usam as consultas atuais. O atalho de Estoque é neutro até o Bloco 3. Cada acesso segue sua autorização atual.
+- O menu do Início concentra Sair e Preferências. A mudança de perfil ou de unidade fica junto ao nome do operador. O rodapé mantém Clientes e centraliza avisos pendentes e informativos em Atenção. Menus de setor mantêm as ações contextuais.
+- A lupa oferece Busca de pedidos e Busca de opções do sistema, conforme o acesso. Ajuda e suporte abre pelo Guia da Página e fica disponível pela lupa quando o guia for ocultado.
+- Exibir Guia da Página permanece em Preferências. A gerência configura o Guia passo a passo de execução em Gestão. Os pulsos e a configuração por unidade usam a mesma regra existente.

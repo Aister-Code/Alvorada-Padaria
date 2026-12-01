@@ -93,6 +93,8 @@ type Props = {
   guideUnit?: string;
   deliveryPendencies?: DeliveryMenuPendencies;
   contextOnly?: boolean;
+  preferencesOnly?: boolean;
+  hideProfileLogout?: boolean;
   showProfilePreferences?: boolean;
 };
 export default function DashboardMenu({
@@ -120,6 +122,8 @@ export default function DashboardMenu({
   guideUnit,
   deliveryPendencies,
   contextOnly = false,
+  preferencesOnly = false,
+  hideProfileLogout = false,
   showProfilePreferences = true,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -144,14 +148,14 @@ export default function DashboardMenu({
     });
   }, []);
   useEffect(() => {
-    if (contextOnly || isDeliveryMenu || healthItems.length === 0 || typeof window === "undefined") return;
+    if (preferencesOnly || contextOnly || isDeliveryMenu || healthItems.length === 0 || typeof window === "undefined") return;
     const key = "rvl-health-intro-seen";
     if (window.sessionStorage.getItem(key)) return;
     window.sessionStorage.setItem(key, "true");
     setIntroPulse(true);
     const timer = window.setTimeout(() => setIntroPulse(false), 4800);
     return () => window.clearTimeout(timer);
-  }, [contextOnly, isDeliveryMenu, healthItems.length]);
+  }, [preferencesOnly, contextOnly, isDeliveryMenu, healthItems.length]);
   const runAndClose = (action: () => void) => {
     closeBeforeAction();
     action();
@@ -261,7 +265,7 @@ export default function DashboardMenu({
           />
         </MenuCard>
       )}
-      {variant !== "system" && (
+      {variant !== "system" && !hideProfileLogout && (
         <div className="border-t border-[#e6e0d5] pt-2 dark:border-white/10">
           <MenuItem
             icon={LogOut}
@@ -283,7 +287,7 @@ export default function DashboardMenu({
             data-operational-menu-trigger
             className={cn(
               "relative h-11 w-11 rounded-full text-current hover:bg-white/10 hover:text-current",
-              !contextOnly && !isDeliveryMenu && introPulse && "animate-pulse",
+              !preferencesOnly && !contextOnly && !isDeliveryMenu && introPulse && "animate-pulse",
               deliveryPendencies && "rounded-[7px] aria-expanded:bg-white/10",
             )}
           >
@@ -294,8 +298,8 @@ export default function DashboardMenu({
                 {menuPendencies.unseen && <span className="absolute inset-0 -z-10 rounded-full bg-[#ffdd9d] motion-safe:animate-[delivery-correction-pulse_2.6s_ease-in-out_infinite] motion-reduce:hidden" />}
                 <Bell strokeWidth={2} />
               </span>
-            )) : !contextOnly && <OperationalAttentionSignal level={variant !== "profile" ? attention : undefined} />}
-            {!contextOnly && !deliveryPendencies && shouldSignalMenu && !attention && (
+            )) : !preferencesOnly && !contextOnly && <OperationalAttentionSignal level={variant !== "profile" ? attention : undefined} />}
+            {!preferencesOnly && !contextOnly && !deliveryPendencies && shouldSignalMenu && !attention && (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -350,6 +354,19 @@ export default function DashboardMenu({
                   {!hideSwitchUnit && <DeliveryPushSettings />}
                   {!hideSwitchUnit && showProfilePreferences && <AuthorizationAlertSettings />}
                   {personalControls}
+                </>
+              ) : preferencesOnly ? (
+                <>
+                  <OperationalMenuSection title="Conta">
+                    <MenuItem icon={LogOut} label="Sair" onClick={() => runAndClose(onLogout)} />
+                  </OperationalMenuSection>
+                  <OperationalMenuSection title="Preferências">
+                    <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
+                      <AppearanceControls interfaceScale={interfaceScale} onInterfaceScaleChange={onInterfaceScaleChange} />
+                    </OperationalMenuGroup>
+                    <PageGuidePreference />
+                    <AuthorizationAlertSettings guide={false} />
+                  </OperationalMenuSection>
                 </>
               ) : contextOnly ? contextualActions : (
                 <>

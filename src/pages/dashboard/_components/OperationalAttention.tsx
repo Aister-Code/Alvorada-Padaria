@@ -142,10 +142,11 @@ function belongsToRequests(item: OperationalAttentionItem) {
 export function useOperationalRequestPlacement() {
   return useContext(RequestPlacementContext);
 }
-export function useOperationalAttentionLevel() {
+export function useOperationalAttentionLevel(unit?: string, includeRequests = false) {
   const registry = useContext(AttentionContext);
   return registry?.items.find(
-    (item) => !registry.urgentInFooter || !belongsToRequests(item),
+    (item) => item.count !== 0 && (!unit || !item.unit || item.unit === unit) &&
+      (includeRequests || !registry.urgentInFooter || !belongsToRequests(item)),
   )?.level;
 }
 export function useOperationalRequestItems(sector?: string, unit?: string) {
@@ -342,11 +343,14 @@ export function OperationalAttentionSource({
 }
 export function OperationalAttentionMenu({
   onSelect,
-}: { onSelect?: () => void } = {}) {
+  unit,
+  includeRequests = false,
+}: { onSelect?: () => void; unit?: string; includeRequests?: boolean } = {}) {
   const registry = useContext(AttentionContext);
   const items =
     registry?.items.filter(
-      (item) => !registry.urgentInFooter || !belongsToRequests(item),
+      (item) => (!unit || !item.unit || item.unit === unit) &&
+        (includeRequests || !registry.urgentInFooter || !belongsToRequests(item)),
     ) ?? [];
   if (!items.length) return null;
   return (

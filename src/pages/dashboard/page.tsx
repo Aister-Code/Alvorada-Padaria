@@ -10,7 +10,7 @@ import {
   isManagerRole,
   hasOperationalRole,
 } from "@/convex/auth/rolePermissions";
-import { Activity, useLayoutEffect, useState, type ComponentProps } from "react";
+import { Activity, useLayoutEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
@@ -25,6 +25,7 @@ import {
   NotebookPen,
   CalendarDays,
   ClipboardList,
+  ChartNoAxesColumn,
   House,
   Undo2,
 } from "lucide-react";
@@ -43,7 +44,7 @@ import {
 import AttentionCenterPanel from "./_components/AttentionCenterPanel";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
 import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, HomeSectorMenuHostContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
-import { OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
+import { HomeManagementCard, OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
 import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
 import { agendaRange, readAgendaView } from "./_lib/agenda";
 import OperationalDock, {
@@ -89,7 +90,19 @@ import {
 import { OperationalDialog } from "./_components/OperationalDialog";
 import { CommissionManagement } from "./_components/CommissionManagement";
 import { OperationalRequestRows } from "./_components/OperationalRequestNavigation";
+import { useOperationalAttentionLevel } from "./_components/OperationalAttention";
+import { operationalMenuRowClassName } from "./_components/OperationalMenuSection";
+import { GuideMenu } from "../operations/OperationalGuide";
 import CustomerEditor from "../clientes/CustomerEditor";
+
+function subscribeConnectionChange(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
 
 type OperatorSession = {
   operatorId: string;
@@ -285,6 +298,9 @@ export default function DashboardPage({
   const [attentionOpen, setAttentionOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
+  const [managementSection, setManagementSection] = useState<"stock" | "health" | "admin">();
+  const homeCards = Boolean(workspace?.panels);
+  const attentionLevel = useOperationalAttentionLevel(unit, homeCards);
   const [attentionInitialKey, setAttentionInitialKey] = useState<string>();
   const view = readAgendaView(
     preferences.widgetConfig.journey,
@@ -327,12 +343,14 @@ export default function DashboardPage({
   const completeAgenda = useMutation(api.agenda.operational.complete);
   const showHeaderUnit = (operator.units?.length ?? 0) > 1;
 
+  const online = useSyncExternalStore(subscribeConnectionChange, () => navigator.onLine, () => true);
   const healthItems = buildOperationalHealthInventory({ role: operator.role });
   const visibleHealthItems = getVisibleHealthItems(
     healthItems,
     operator.role,
   ).map((item) =>
-    item.id === "catalogo" ? { ...item, label: "Cardápio" } : item,
+    item.id === "catalogo" ? { ...item, label: "Cardápio" } :
+      item.id === "internet" ? { ...item, status: online ? "online" as const : "offline" as const } : item,
   );
 
   const moduleRoutes: Partial<
@@ -401,7 +419,7 @@ export default function DashboardPage({
         setActiveWidgetView("journey");
       },
     },
-    ...(isManager ? [
+    ...(isManager || (homeCards && attentionLevel) ? [
       { label: "Centro de Atenção", shortLabel: "Atenção", icon: Bell, onClick: openAdministrative },
     ] : []),
     ...(hasModule("clientes") && (workspace || isManager)
@@ -547,6 +565,31 @@ export default function DashboardPage({
         ]
       : []),
   ];
+  const stockGroup = managerMenuGroups.find(({ label }) => label === "Estoque");
+  const administrativeActions = managerMenuGroups
+    .filter(({ label }) => label === "Gestão")
+    .flatMap(({ actions }) => actions)
+    .filter(({ label }) => label !== "Usuários e acessos" && label !== "Histórico e central");
+  const salesScope = isManager && credential && hasModule("caixa") ? { credential, unit } : undefined;
+  const hasManagement = Boolean(credential && (isManager || stockGroup || operator.role === "financeiro"));
+  const canManagePeople = isManager && hasModule("usuarios");
+  function openManagement(section?: typeof managementSection) {
+    setManagementSection(section);
+    setManagementOpen(true);
+  }
+  function openHomeSales() {
+    setManagementOpen(false);
+    setActiveWidgetView("sales");
+  }
+  function openTeam() {
+    setManagementOpen(false);
+    onNavigate("usuarios");
+  }
+  const managementLinks = [
+    ...(canManagePeople ? [{ label: "Usuários e Escala", icon: Users, onClick: openTeam }] : []),
+    ...(salesScope ? [{ label: "Custos e relatórios", icon: ChartNoAxesColumn, onClick: openHomeSales }] : []),
+  ];
+  const healthLabels = { online: "Online", warning: "Atenção", offline: "Offline", pending: "A verificar" } as const;
 
   if (attentionOpen) {
     return (
@@ -762,7 +805,6 @@ export default function DashboardPage({
 
   const Body = workspace ? "div" : "main";
   const openHomeRoutine = Boolean(workspace) && !showSales && activeWidgetView !== "journey";
-  const homeCards = Boolean(workspace?.panels);
   const sectorPage = homeCards && openHomeRoutine && workspace?.onBack
     ? workspace.sectors.find(({ page }) => page === workspace.selected)
     : undefined;
@@ -800,14 +842,14 @@ export default function DashboardPage({
           sector={sectorPage && workspace?.onBack ? {
             label: sectorPage.label, onBack: workspace.onBack, disabled: workspace.disabled,
             menuHost: menuBelowStages ? sectorMenuHost : undefined,
-            contextOnly: deliveryPage,
+            contextOnly: true,
           } : undefined}
           hideRequestTabs={cashierHome || Boolean(workspace)}
           menuContent={
             workspace ? (close) => (
               <>
                 <OperationalHomeMenuSlot close={close} onTarget={setHomeMenuTarget} />
-                {!deliveryPage && <>
+                {!homeCards && <>
                   <DashboardMenuActions actions={homeMenuActions} close={close} />
                   {!isManager && <OperationalRequestRows sector="Início" />}
                   <DashboardModuleMenu groups={managerMenuGroups} onClose={close} />
@@ -835,7 +877,23 @@ export default function DashboardPage({
                 {homeCards ? <>
                   <div hidden={Boolean(sectorPage)}>
                     <OperationalHomeCards key={JSON.stringify([credential, unit])} scope={credential ? { credential, unit } : null}
-                      deliveryReception={catalogAvailable} workspace={workspace} />
+                      deliveryReception={catalogAvailable} workspace={workspace}
+                      management={!sectorPage && hasManagement && <HomeManagementCard
+                        disabled={workspace.disabled}
+                        onOpen={() => openManagement()}
+                        sales={salesScope && { scope: salesScope, onClick: openHomeSales }}
+                        stock={stockGroup && (() => openManagement("stock"))}
+                        health={visibleHealthItems.length > 0 ? {
+                          count: visibleHealthItems.filter(({ status }) => status !== "online").length,
+                          onClick: () => openManagement("health"),
+                        } : undefined}
+                        links={managementLinks}
+                      />} />
+                    {!isManager && homeMenuActions.length > 0 && (
+                      <section aria-label="Outras rotinas" className="mx-auto w-full max-w-2xl p-2">
+                        <DashboardMenuActions close={() => {}} actions={homeMenuActions} />
+                      </section>
+                    )}
                   </div>
                   <HomeSectorCardsContext.Provider value={true}>
                     <HomeSearchTargetContext.Provider value={sectorPage ? homeSearchTarget : null}>
@@ -859,8 +917,11 @@ export default function DashboardPage({
           ) : showSales && credential ? (
             <div className="mx-auto max-w-3xl space-y-3 p-3 md:p-4">
               <HeaderSurfaceBackButton
-                onBack={() => setActiveWidgetView(null)}
-                ariaLabel="Voltar ao painel do gerente"
+                onBack={() => {
+                  setActiveWidgetView(null);
+                  if (homeCards) openManagement();
+                }}
+                ariaLabel={homeCards ? "Voltar à Gestão" : "Voltar ao painel do gerente"}
               />
               <AdministrativeReadBoundary
                 scopeKey={JSON.stringify([credential, unit, "manager-sales"])}
@@ -1035,7 +1096,52 @@ export default function DashboardPage({
             } />}
           </OperationalDialog>
         )}
-        {isManager && managementOpen && (
+        {homeCards && hasManagement && managementOpen && (
+          <OperationalDialog open title={
+            managementSection === "stock" ? "Estoque" :
+              managementSection === "health" ? "Saúde do sistema" :
+                managementSection === "admin" ? "Administração da unidade" : "Gestão"
+          } onClose={() => setManagementOpen(false)}
+            footer={managementSection && <Button type="button" variant="outline" onClick={() => setManagementSection(undefined)}>Voltar à Gestão</Button>}>
+            {managementSection === "stock" ? (
+              <div className="divide-y divide-border">
+                {stockGroup?.actions.map(({ label, onClick }) => (
+                  <Button key={label} variant="ghost" className={operationalMenuRowClassName}
+                    onClick={() => { setManagementOpen(false); onClick(); }}>{label}</Button>
+                ))}
+              </div>
+            ) : managementSection === "health" ? (
+              <ul className="divide-y divide-border">
+                {visibleHealthItems.map(({ id, label, status, icon: Icon }) => (
+                  <li key={id} className="flex min-h-11 items-center gap-2 py-2">
+                    <Icon aria-hidden="true" className="size-5 shrink-0" />
+                    <span className="flex-1">{label}</span><strong>{healthLabels[status]}</strong>
+                  </li>
+                ))}
+              </ul>
+            ) : managementSection === "admin" ? (
+              <div className="divide-y divide-border">
+                {administrativeActions.map(({ label, onClick }) => (
+                  <Button key={label} variant="ghost" className={operationalMenuRowClassName}
+                    onClick={() => { setManagementOpen(false); onClick(); }}>{label}</Button>
+                ))}
+                {isManager && <GuideMenu unit={unit} />}
+              </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {salesScope && <Button variant="ghost" className={operationalMenuRowClassName} onClick={openHomeSales}>Vendas de hoje</Button>}
+                {stockGroup && <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("stock")}>Estoque</Button>}
+                {visibleHealthItems.length > 0 && <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("health")}>Saúde do sistema</Button>}
+                {managementLinks.map(({ label, onClick }) => (
+                  <Button key={label} variant="ghost" className={operationalMenuRowClassName} onClick={onClick}>{label}</Button>
+                ))}
+                {(isManager || administrativeActions.length > 0) &&
+                  <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("admin")}>Administração da unidade</Button>}
+              </div>
+            )}
+          </OperationalDialog>
+        )}
+        {!homeCards && isManager && managementOpen && (
           <OperationalDialog open title="Gestão" onClose={() => setManagementOpen(false)}>
             <DashboardModuleMenu
               groups={managerMenuGroups.filter((group) => group.label === "Gestão")}

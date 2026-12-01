@@ -25,6 +25,7 @@ import { operationalViewportClassName } from "./OperationalViewport";
 import { OrderCancellations } from "@/pages/operations/OrderCancellations";
 import { Button } from "@/components/ui/button";
 import { DelegationHistory } from "./OperatorDelegation";
+import { OperationalAttentionMenu } from "./OperationalAttention";
 type PendingReset = {
   _id: Id<"pinResets">;
   operatorId: string;
@@ -398,6 +399,11 @@ export default function AttentionCenterPanel({
                         if (!busy) onClose();
                       }}
                     />
+                    {!returnToOrigin && (
+                      <div className="mx-auto max-h-[35dvh] w-full max-w-2xl overflow-y-auto px-3">
+                        <OperationalAttentionMenu unit={unit} includeRequests />
+                      </div>
+                    )}
                     {manager && credential && !returnToOrigin && (
                       <div className="px-3 py-1">
                         {mobile && unit === "matriz" && (

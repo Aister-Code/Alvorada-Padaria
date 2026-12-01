@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, FolderOpen } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronRight, FolderOpen, LayoutDashboard, type LucideIcon } from "lucide-react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
+import { formatCheckoutMoney } from "@/pages/catalog/_components/checkoutPayment";
 import { deliveryPendenciesRef } from "@/pages/catalog-reception/DeliveryPendencies";
 import { useOperationalQueueNotices } from "../_lib/useOperationalQueueNotices";
 import type { QuickSectorPage } from "../_lib/modules";
@@ -13,6 +14,7 @@ import "./OperationalHomeCards.css";
 const deliveryOpen = ["received", "preparing", "ready", "delivery", "returning", "settlement"];
 const counterStages = ["balcao", "open", "preparing", "ready", "delivered", "served"];
 const tableStages = ["mesa", "open", "preparing", "ready", "delivered", "served"];
+const homeOrder = ["delivery", "entregas", "mesas", "presencial", "venda", "caixa", "estoque"] satisfies QuickSectorPage[];
 
 type Scope = { credential: string; unit: string };
 type Summary = { label: string; accessibleLabel?: string; count?: number | string | null };
@@ -23,18 +25,73 @@ function queueChange(queues: ReturnType<typeof useOperationalQueueNotices>["data
   return queues?.queues.filter(({ value }) => stages.includes(value));
 }
 
-export function OperationalHomeCards({ workspace, scope, deliveryReception = true }: {
+export function OperationalHomeCards({ workspace, scope, deliveryReception = true, management }: {
   workspace: OperationalHomeWorkspace;
   scope: Scope | null;
   deliveryReception?: boolean;
+  management?: ReactNode;
 }) {
   return <div data-home-sector-cards>
     <div className="mx-auto grid w-full max-w-2xl gap-[9px]">
-      {workspace.sectors.map((sector) => (
+      {[...workspace.sectors].sort((a, b) => homeOrder.indexOf(a.page) - homeOrder.indexOf(b.page)).map((sector) => (
         <HomeCard key={sector.page} sector={sector} workspace={workspace} scope={scope} deliveryReception={deliveryReception} />
       ))}
+      {management}
     </div>
   </div>;
+}
+
+type ManagementLink = { label: string; icon: LucideIcon; onClick: () => void };
+
+export function HomeManagementCard({ sales, stock, health, links, onOpen, disabled }: {
+  sales?: { scope: Scope; onClick: () => void };
+  stock?: () => void;
+  health?: { count: number; onClick: () => void };
+  links: ManagementLink[];
+  onOpen: () => void;
+  disabled: boolean;
+}) {
+  const metricId = useId();
+  return <section className="home-sector-card home-management-card" aria-label="Gestão">
+    <Button type="button" variant="ghost" className="home-sector-heading" aria-label="Abrir Gestão" disabled={disabled} onClick={onOpen}>
+      <span className="home-sector-heading-row">
+        <span className="home-sector-glyph"><LayoutDashboard aria-hidden="true" /></span>
+        <span>Gestão</span>
+        <ChevronRight aria-hidden="true" className="ml-auto shrink-0 text-[#8c422d]" />
+      </span>
+    </Button>
+    {(sales || stock || health) && <div className="home-management-metrics">
+      {sales && <Button type="button" variant="ghost" aria-label="Vendas de hoje" aria-describedby={`${metricId}-sales`}
+        disabled={disabled} onClick={sales.onClick}>
+        <strong id={`${metricId}-sales`} className="tabular-nums">
+          <AdministrativeReadBoundary scopeKey={JSON.stringify(sales.scope)} fallback="Indisponível">
+            <SalesTotal scope={sales.scope} />
+          </AdministrativeReadBoundary>
+        </strong>
+        <span>Vendas de hoje</span>
+      </Button>}
+      {stock && <Button type="button" variant="ghost" aria-label="Estoque" disabled={disabled} onClick={stock}>
+        <strong>Consultar</strong><span>Estoque</span>
+      </Button>}
+      {health && <Button type="button" variant="ghost" aria-label="Saúde do sistema" aria-describedby={`${metricId}-health`}
+        disabled={disabled} data-alert={health.count > 0 || undefined} onClick={health.onClick}>
+        <strong id={`${metricId}-health`}>{health.count === 0 ? "Consultar" : health.count === 1 ? "1 verificação" : `${health.count} verificações`}</strong>
+        <span>Saúde do sistema</span>
+      </Button>}
+    </div>}
+    {links.length > 0 && <div className="home-management-links">
+      {links.map(({ label, icon: Icon, onClick }) => (
+        <Button key={label} type="button" variant="ghost" disabled={disabled} onClick={onClick}>
+          <Icon aria-hidden="true" />{label}
+        </Button>
+      ))}
+    </div>}
+  </section>;
+}
+
+function SalesTotal({ scope }: { scope: Scope }) {
+  const data = useQuery(api.dashboard.managerSales.read, { ...scope, sector: "all", shift: "all" });
+  return data ? `${formatCheckoutMoney(data.soldCents)}${data.limited ? " (parcial)" : ""}` : "—";
 }
 
 function HomeCard({ sector, workspace, scope, deliveryReception }: {

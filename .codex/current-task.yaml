@@ -1,6 +1,6 @@
 schema_version: 1
-task_id: erp-700-checkpoint-home-navegacao
-summary: Registrar checkpoint separado da Home e navegação aprovadas na DEC-ERP-700.
+task_id: erp-700-home-gestao
+summary: Aplicar a Home, o cartão Gestão e o menu enxuto aprovados no Visualize.
 propostas_novas: false
 decision_ids:
   - DEC-ERP-700
@@ -9,35 +9,26 @@ allowed_files:
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - src/App.catalogNavigation.test.tsx
-  - src/App.tsx
-  - src/pages/catalog-reception/DeliveryPendencies.tsx
-  - src/pages/catalog-reception/page.test.tsx
-  - src/pages/catalog-reception/page.tsx
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
   - src/pages/dashboard/_components/AttentionCenterPanel.tsx
-  - src/pages/dashboard/_components/DashboardHeader.test.tsx
   - src/pages/dashboard/_components/DashboardHeader.tsx
+  - src/pages/dashboard/_components/DashboardHeader.test.tsx
   - src/pages/dashboard/_components/DashboardMenu.tsx
-  - src/pages/dashboard/_components/OperationalDock.tsx
-  - src/pages/dashboard/_components/OperationalHome.tsx
+  - src/pages/dashboard/_components/OperationalAttention.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.tsx
   - src/pages/dashboard/_components/OperationalHomeCards.css
   - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
-  - src/pages/dashboard/_components/OperationalHomeCards.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
-  - src/pages/dashboard/_components/OperationalPageHeader.tsx
-  - src/pages/dashboard/_components/OperationalQueuePicker.tsx
-  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
-  - src/pages/dashboard/_components/WorkModeSwitcher.tsx
-  - src/pages/dashboard/catalogNavigation.test.tsx
-  - src/pages/dashboard/page.tsx
-  - src/pages/presencial/page.tsx
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/operations/GeneralHistorySearch.tsx
 protected_files:
   - AGENTS.md
   - .env*
   - .aws/**
   - .convex/**
-  - convex.json
   - convex/**
+  - convex.json
   - src/auth/**
   - src/pages/chat/**
   - src/pages/operations/Courier*
@@ -47,3 +38,4 @@ protected_files:
   - vite.config.ts
 references:
   - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - dist-ssr/visualize/home-menu-e-gestao.html

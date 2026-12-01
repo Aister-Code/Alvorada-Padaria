@@ -36,7 +36,11 @@ import {
   useTransferOriginRelease,
 } from "./OrderTransferControl";
 type Scope = { credential: string; unit: string };
-export function GeneralHistorySearch({ scope, shortcut = false }: { scope: Scope; shortcut?: boolean }) {
+export function GeneralHistorySearch({ scope, shortcut = false, fromLauncher }: {
+  scope: Scope;
+  shortcut?: boolean;
+  fromLauncher?: { open: boolean; onClose: () => void };
+}) {
   const access = useContext(OperatorContext),
     operator = access?.operator;
   const [open, setOpen] = useState(false);
@@ -48,6 +52,9 @@ export function GeneralHistorySearch({ scope, shortcut = false }: { scope: Scope
     !hasOperationalRole(operator, ["gerente", "atendente", "caixa"], scope.unit)
   )
     return null;
+  if (fromLauncher) {
+    return fromLauncher.open ? <HistorySearch scope={scope} onClose={fromLauncher.onClose} /> : null;
+  }
   if (shortcut) return <>
     <Button type="button" variant="ghost" size="icon" aria-label="Pesquisar nome ou pedido"
       aria-haspopup="dialog" className="size-11 text-current hover:bg-white/10 hover:text-current"

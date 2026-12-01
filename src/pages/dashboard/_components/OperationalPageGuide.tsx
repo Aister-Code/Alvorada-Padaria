@@ -164,11 +164,12 @@ export function PageGuidePreference() {
   </div>;
 }
 
-export function OperationalPageGuide({ title, sector, unit, sectors }: {
+export function OperationalPageGuide({ title, sector, unit, sectors, onOpenHelp }: {
   title: string;
   sector?: string;
   unit?: string;
   sectors?: readonly GuideSector[];
+  onOpenHelp?: () => void;
 }) {
   const appearance = useOperatorAppearance();
   const access = useContext(OperatorContext);
@@ -204,13 +205,15 @@ export function OperationalPageGuide({ title, sector, unit, sectors }: {
     current={current}
     entries={entries}
     buttonLabel={sector ? `Guia da Página · ${sector}` : "Guia da Página"}
+    onOpenHelp={onOpenHelp}
   />;
 }
 
-function PageGuideDialog({ current, entries, buttonLabel }: {
+function PageGuideDialog({ current, entries, buttonLabel, onOpenHelp }: {
   current: GuideDefinition;
   entries: GuideEntry[];
   buttonLabel: string;
+  onOpenHelp?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"tela" | "geral">("tela");
@@ -347,6 +350,8 @@ function PageGuideDialog({ current, entries, buttonLabel }: {
           </ul>
         </Tabs.Content>
       </Tabs.Root>
+      {onOpenHelp && <Button type="button" variant="ghost" className={operationalMenuRowClassName}
+        onClick={() => { stopReading(); setOpen(false); onOpenHelp(); }}>Ajuda e suporte</Button>}
     </OperationalDialog>
   </>;
 }

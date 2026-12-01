@@ -39,7 +39,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
   { name: "Checklist antes de sair", path: "Minhas entregas › Antes de sair", terms: "rota endereço troco equipamento maquininha maquineta",
     roles: ["delivery", "gerente"], target: { page: "entregas" }, matriz: true },
-  { name: "Consultar estoque e disponibilidade", path: "Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
+  { name: "Consultar estoque e disponibilidade", path: "Gestão › Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
     roles: ["estoque", "atendente", "caixa", "gerente"], target: { page: "estoque" } },
   { name: "Abrir comanda ou consultar mesa", path: "Mesas", terms: "salão mesa comanda rodada dividir",
     roles: ["atendente", "gerente"], target: { page: "mesas" }, matriz: true },
