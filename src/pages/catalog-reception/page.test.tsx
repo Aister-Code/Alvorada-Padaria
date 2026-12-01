@@ -564,6 +564,7 @@ async function configure(f: Awaited<ReturnType<typeof fixture>>) {
     if (name === "catalog/operationalOverview:selectedSummary")
       return selectedSummary;
     if (name === "operations/dineIn:clock") return Date.now();
+    if (name === "operations/dineIn:detail") return null;
     if (name === "operations/dineIn:history") return [];
     if (name === "operations/attendancePrints:history" || name === "clients/receivables:orderHistory") return [];
     if (name === "operations/deliveryRefunds:detail") return null;
@@ -1943,6 +1944,8 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   fireEvent.click(card.getByRole("button", { name: /Ações do pedido/ }));
   const menu = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
   expect(menu.getByText("Origem · Cardápio")).toBeTruthy();
+  expect(menu.getByRole("button", { name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há/ })).toBeTruthy();
+  expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();
   fireEvent.click(menu.getByRole("button", { name: "Registrar problema" }));
   const report = within(await screen.findByRole("dialog", { name: "Registrar problema" }));
   for (const name of ["Tirar foto", "Gravar vídeo", "Anexar mídia", "Gravar áudio"])

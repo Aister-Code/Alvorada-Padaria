@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import type { ReactNode } from "react";
+import type { ServiceSummary } from "@/convex/operations/dineInContracts";
 import { OrderActionsMenu, type OrderActionScope } from "./OrderActionsMenu";
 import {
   OrderSummaryCard,
@@ -19,6 +20,11 @@ import {
   useOrderCardControls,
 } from "../catalog/_components/OrderSummaryCard";
 import { InlineOrderSection } from "../catalog/_components/InlineOrderSection";
+import { ReceivedQueueClock } from "../catalog/_components/OrderQueueWait";
+import { ReceivedDeliveryScope } from "../catalog-reception/ReceivedDelivery";
+import { OrderFulfillmentControl } from "./OrderFulfillmentControl";
+import { DeliveryCardPaymentEditor } from "./OrderPaymentDetails";
+import { orderPaymentDetailRef } from "./orderPaymentReferences";
 import {
   TableQueuePresentation,
   ReceptionQueuePresentation,
@@ -567,18 +573,18 @@ const serviceSummary526 = {
     },
   ],
 };
-function serviceReads526() {
+function serviceReads526(summary: ServiceSummary = serviceSummary526, estimate = true) {
   const previous = transport.read.getMockImplementation()!;
   transport.read.mockImplementation((name: string, args: unknown) => {
     if (name === "operations/dineIn:clock") return serviceNow526;
-    if (name === "operations/dineIn:summary") return serviceSummary526;
+    if (name === "operations/dineIn:summary") return summary;
     if (name === "operations/dineIn:detail")
       return {
         number: "#000018",
         customer: "Consumidor final",
         entryAt: serviceNow526 - 240_000,
-        estimate: { earliestAt: serviceNow526 + 60_000, latestAt: serviceNow526 + 660_000 },
-        summary: serviceSummary526,
+        estimate: estimate ? { earliestAt: serviceNow526 + 60_000, latestAt: serviceNow526 + 660_000 } : null,
+        summary,
         pending: [],
         items: [
           {
@@ -628,7 +634,7 @@ it.each([false, true])(
     ).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
     const entry = screen.getByRole("button", {
-      name: "Ver andamento do pedido: 2 min de atraso",
+      name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min · Previsão de entrega/,
     });
     const correction = screen.getByRole("button", { name: "Pedir correção" });
     expect(
@@ -656,9 +662,108 @@ it.each([false, true])(
     ).toBeNull();
     expect(
       screen.getByRole("button", {
-        name: "Ver andamento do pedido: 2 min de atraso",
+        name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min · Previsão de entrega/,
       }),
     ).toBeTruthy();
+    expect(transport.write).not.toHaveBeenCalled();
+  },
+);
+it("DEC-CATALOGO-710 mostra entrada em Recebidos sem prazo e omite o retorno sem destino", () => {
+  transport.mobile = true;
+  availability = { ...availability, isDelivery: true, stage: "Recebidos", canApply: false, returnStages: [] };
+  const submittedAt = serviceNow526 - 240_000;
+  const summary = {
+    ...serviceSummary526,
+    timers: [{ ...serviceSummary526.timers[0], stage: "requested" as const, startedAt: submittedAt, dueAt: null }],
+  };
+  serviceReads526(summary, false);
+  render(
+    <ReceivedQueueClock active mobileSummary>
+      <ReceptionQueuePresentation enabled>
+        <ReceivedDeliveryScope.Provider value={{ scope, byOrder: new Map() }}>
+          <OrderSummaryCard
+            operational
+            counterSheet
+            compact
+            protocol="000008"
+            orderIdentity="catalog:order"
+            title="Pedido #000008"
+            heading={<OperationalOrderHeading name="Cliente" />}
+            footerAction={<button>Enviar para preparo</button>}
+            facts={{ submittedAt, itemSummary: "Pizza", basketNumbers: [],
+              deliveryAddress: { logradouro: "Rua teste", numero: "1", bairro: "Centro" } }}
+            serviceSummary={summary}
+            actions={<OrderActionsMenu scope={scope} order={order} />}
+          />
+        </ReceivedDeliveryScope.Provider>
+      </ReceptionQueuePresentation>
+    </ReceivedQueueClock>,
+  );
+  const menu = within(openActions());
+  expect(menu.getByRole("button", { name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min/ })).toBeTruthy();
+  expect(menu.queryByText("Prazo não configurado")).toBeNull();
+  expect(menu.queryByText(/Previsão de entrega/)).toBeNull();
+  expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();
+});
+
+it("DEC-CATALOGO-710 usa apenas o relógio da ficha quando ele abre Andamento", () => {
+  serviceReads526();
+  render(
+    <OrderSummaryCard
+      operational protocol="000008" orderIdentity="catalog:order" title="Pedido #000008"
+      heading={<OperationalOrderHeading name="Cliente" />}
+      facts={{ submittedAt: serviceNow526 - 240_000, itemSummary: "Pizza", basketNumbers: [] }}
+      serviceSummary={serviceSummary526}
+      actions={<OrderActionsMenu scope={scope} order={order} />}
+    />,
+  );
+  const timing = screen.getByRole("button", { name: /^Ver andamento do pedido:/ });
+  expect(timing.closest("[data-order-card-timing-host]")).toBeTruthy();
+  const menu = within(openActions());
+  expect(menu.queryByRole("button", { name: /^Ver andamento do pedido:/ })).toBeNull();
+  expect(transport.read.mock.calls.some(([name]) => name === "operations/dineIn:detail")).toBe(false);
+});
+
+it.each(["hidden", "enabled", "disabled", "can-receive"] as const)(
+  "DEC-CATALOGO-710 só oculta ações duplicadas e disponíveis na ficha (%s)",
+  (state) => {
+    const financeScope = { ...scope, mode: "atendimento" as const };
+    changes = {
+      ...changesBase,
+      deliveryRevisionWindow: "received",
+      canChangeFulfillment: true,
+      fulfillmentOptions: { current: "delivery", eligible: true, addressId: null, addresses: [], contextVersion: 1 },
+    } as typeof changes;
+    const previous = transport.read.getMockImplementation()!;
+    transport.read.mockImplementation((name, args) =>
+      name === getFunctionName(orderPaymentDetailRef)
+        ? { canEdit: state !== "disabled", canReceive: state === "can-receive" }
+        : previous(name, args),
+    );
+    render(
+      <OrderSummaryCard
+        operational counterSheet compact revealDetails protocol="000008" title="Pedido #000008"
+        facts={{ itemSummary: "Pizza", basketNumbers: [],
+          deliveryPayment: { totalCents: 1500, receivedCents: 0, balanceCents: 1500, status: "pending",
+            received: [], remaining: [], tenderCents: null, changeCents: null, exactCash: false } }}
+        paymentControl={<span>Controle de pagamento</span>}
+        orderItems={state === "hidden" ? null : <>
+          <OrderActionsMenu scope={scope} order={order} placement="primary" deliveryRevision disabled={state === "disabled"} />
+          <DeliveryCardPaymentEditor scope={financeScope} order={order} number="000008" />
+          <OrderFulfillmentControl scope={financeScope} order={order} />
+        </>}
+        actions={<OrderActionsMenu scope={scope} order={order} hideEditAction />}
+      />,
+    );
+    if (state === "enabled") {
+      expect(screen.getByRole("button", { name: "Editar pedido" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Editar pagamento" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Alterar entrega" })).toBeTruthy();
+    }
+    const menu = within(openActions());
+    expect(Boolean(menu.queryByRole("button", { name: "Editar pedido" }))).toBe(state === "hidden" || state === "disabled");
+    expect(Boolean(menu.queryByRole("button", { name: "Pagamento" }))).toBe(state !== "enabled");
+    expect(Boolean(menu.queryByRole("button", { name: "Alterar entrega" }))).toBe(state === "hidden");
     expect(transport.write).not.toHaveBeenCalled();
   },
 );
@@ -1835,14 +1940,11 @@ describe("DEC-CATALOGO-627 retorno ao preparo de pedido pago", () => {
       expect(transport.write.mock.calls.filter(([name]) => name === "operations/reasonMedia:prepareUpload")).toHaveLength(failure === "http" ? 1 : 2);
     } finally { vi.unstubAllGlobals(); }
   });
-  it.each(["delivery_recorded", "financial_recorded", "order_closed", "no_previous_work"])("mantém Retornar etapa visível no menu integrado e explica o bloqueio %s", code => {
+  it.each(["delivery_recorded", "financial_recorded", "order_closed", "no_previous_work"])("oculta Retornar etapa quando não existe destino válido (%s)", code => {
     availability = { ...availability, isDelivery: true, canApply: false, blockedCode: code, returnStages: [] };
     card();
     const menu = openActions();
-    expect(within(menu).getByRole("button", { name: "Retornar etapa" })).toBeTruthy();
-    fireEvent.click(within(menu).getByRole("button", { name: "Retornar etapa" }));
-    expect(screen.getByRole("dialog", { name: "Retornar etapa" })).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toMatch(/não pode retornar|impede o retorno|etapa anterior disponível/);
+    expect(within(menu).queryByRole("button", { name: "Retornar etapa" })).toBeNull();
     expect(transport.write).not.toHaveBeenCalled();
   });
   it("não oferece o retorno a um perfil sem autorização de gerência", () => {

@@ -6,7 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
 import type { FinanceScope } from "./PaymentControl";
 import { EditIconButton } from "@/components/ui/EditIconButton";
-import { useOrderCardControls } from "../catalog/_components/OrderSummaryCard";
+import { useOrderCardControls, useOrderCardDirectAction } from "../catalog/_components/OrderSummaryCard";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
 import {
   CatalogChoiceMarker,
@@ -63,6 +63,7 @@ function Control({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const data = useQuery(api.operations.changes.detail, { ...scope, order });
+  useOrderCardDirectAction("fulfillment", Boolean(data?.canChangeFulfillment && data.fulfillmentOptions?.eligible && !busy));
   if (!data?.canChangeFulfillment || !data.fulfillmentOptions?.eligible)
     return null;
   return (

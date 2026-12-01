@@ -45,7 +45,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Search, label: "Lupa", text: "Procura pedidos que seu perfil pode consultar." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Os três pontos complementam os atalhos da ficha. Abra Andamento pelo relógio da ficha quando disponível, ou pelo menu. Consulte a entrada, o tempo decorrido e a previsão de entrega configurada." },
+        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Os três pontos mostram as ações que ainda não estão disponíveis na ficha. Em Recebidos, veja a hora de entrada, o tempo decorrido e a faixa prevista, quando configurada, na linha Andamento do menu. Quando o relógio da ficha abre o detalhe, use esse atalho. Retornar etapa aparece quando há destino anterior disponível." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },

@@ -1,6 +1,6 @@
 schema_version: 1
-task_id: catalogo-710-andamento-previsao
-summary: Enxugar ações do pedido, unificar prazos por etapa e registrar requisitos dos Blocos 3 e 4.
+task_id: catalogo-710-acoes-sem-duplicidade
+summary: Concluir o enxugamento de Ações do pedido e mostrar a entrada no resumo de Andamento.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-710
@@ -31,6 +31,9 @@ allowed_files:
   - src/pages/catalog/_components/ServiceCommunication*
   - src/pages/catalog/_components/DeliveryCartEstimate*
   - src/pages/operations/OrderActionsMenu*
+  - src/pages/operations/OrderFulfillmentControl.tsx
+  - src/pages/operations/OrderPaymentDetails.tsx
+  - src/pages/operations/dineInReferences.ts
   - src/pages/operations/OrderCustomerControl*
   - src/pages/operations/ClientCreditTerms*
   - src/pages/operations/DeliveryEstimateSettings*
@@ -68,10 +71,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Inclui homologação dos prazos por etapa e da previsão reativa com fila da cozinha.
+checklist_review_note: Revisa a homologação do menu da ficha em Recebidos e da entrada, tempo decorrido e previsão no resumo de Andamento.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/catalog/_components/CatalogCheckoutHelp.tsx
-guide_review_note: Atualiza Delivery, Catálogo Online e checkout com os prazos e o cálculo da previsão.
+guide_review_note: Atualiza a orientação contextual do Delivery e suas entradas de Lista Geral, Busca e áudio para explicar o resumo e as ações complementares da ficha.

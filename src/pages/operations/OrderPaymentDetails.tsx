@@ -24,7 +24,7 @@ import { operationalSaveErrorMessage } from "../catalog/_components/operationalF
 import { clientRequestId, useClientRequests } from "../clientes/clientRequests";
 import { PaymentControl, type FinanceScope } from "./PaymentControl";
 import { TableSplitControl } from "./TableSplitControl";
-import { useOrderCardControls } from "../catalog/_components/OrderSummaryCard";
+import { useOrderCardControls, useOrderCardDirectAction } from "../catalog/_components/OrderSummaryCard";
 import { CounterOrderPayment } from "./CounterOrderPayment";
 import { PaymentCashLink } from "./PaymentPageTools";
 import { CashWorkspaceContext } from "./paymentCashVisit";
@@ -191,6 +191,8 @@ export function DeliveryCardPaymentEditor({ scope, order, number }: {
   const data = useQuery(orderPaymentDetailRef, { ...scope, order });
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const hasPaymentRecord = Boolean(data?.record?.receipt || data?.record?.issue);
+  useOrderCardDirectAction("payment", Boolean(data?.canEdit && !data.canReceive && !hasPaymentRecord && !busy));
   if (!data?.canEdit && !open) return null;
   const close = () => { if (!busy) setOpen(false); };
   return (

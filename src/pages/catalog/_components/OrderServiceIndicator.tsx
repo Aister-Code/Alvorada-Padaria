@@ -96,21 +96,33 @@ export function useServiceStatus(summary?: ServiceSummary | null, inlinePreparat
   return summary ? {
     ...serviceSummaryPresentation(summary, now),
     preparation: inlinePreparation ? preparationTimingPresentation(summary, now, inlineReady ? "ready" : "preparing") : null,
-    orderElapsed: orderSince !== undefined && Number.isFinite(orderSince)
+    orderElapsed: orderSince !== undefined && Number.isFinite(orderSince) && orderSince > 0
       ? formatServiceDuration(Math.max(0, (now - orderSince) / 60_000)) : undefined,
   } : null;
 }
 
 export function ServiceStatusMenuEntry({
   presentation,
+  submittedAt,
+  elapsed,
+  estimate,
   onClick,
   disabled,
 }: {
   presentation: ReturnType<typeof serviceSummaryPresentation>;
+  submittedAt?: number;
+  elapsed?: string;
+  estimate?: { earliestAt: number; latestAt: number } | null;
   onClick: () => void;
   disabled?: boolean;
 }) {
   const Icon = presentation.kind === "late" ? ClockAlert : Clock;
+  const timing = submittedAt !== undefined && elapsed
+    ? `Entrada ${storeClock.format(submittedAt)} · há ${elapsed}`
+    : presentation.kind === "unconfigured" ? "Horário não registrado" : presentation.text;
+  const forecast = estimate
+    ? `Previsão de entrega · ${storeClock.format(estimate.earliestAt)} às ${storeClock.format(estimate.latestAt)}`
+    : undefined;
   return (
     <Button
       type="button"
@@ -118,7 +130,7 @@ export function ServiceStatusMenuEntry({
       disabled={disabled}
       onClick={onClick}
       data-service-menu-entry
-      aria-label={`Ver andamento do pedido: ${presentation.text}`}
+      aria-label={`Ver andamento do pedido: ${timing}${forecast ? ` · ${forecast}` : ""}`}
       className={`h-auto min-h-[72px] w-full min-w-0 justify-start gap-3 whitespace-normal rounded-xl border p-3 text-left ${serviceSurfaceTones[presentation.tone]}`}
     >
       <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -127,8 +139,9 @@ export function ServiceStatusMenuEntry({
           {presentation.stage} · Andamento
         </span>
         <strong className="block text-[length:var(--catalog-reading-text,17px)] font-extrabold leading-snug">
-          {presentation.text}
+          {timing}
         </strong>
+        {forecast && <span className="block text-sm">{forecast}</span>}
       </span>
       <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
     </Button>

@@ -76,7 +76,7 @@ import { OrderChangeEditor, OrderChangeHistory } from "./OrderChanges";
 import { OrderDraftResume } from "./OrderDraftResume";
 import { cancellationOptionsRef } from "./cancellationReferences";
 import { ProductionPrintHistory } from "./ProductionPrintHistory";
-import { useOrderCardControls } from "../catalog/_components/OrderSummaryCard";
+import { useOrderCardControls, useOrderCardDirectAction } from "../catalog/_components/OrderSummaryCard";
 import { OrderAttendant } from "../catalog/_components/OrderAttendant";
 import { NativeCancelledOrderItems } from "../catalog/_components/NativeCancelledOrderItems";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
@@ -302,7 +302,6 @@ export function OrderActionsMenu({
     searchVisit = useOrderSearchVisit();
   const [tracking, setTracking] = useState(false);
   const [returning, setReturning] = useState(false);
-  const [returnBlocked, setReturnBlocked] = useState(false);
   const [correctionAction, setCorrectionAction] = useState<
     "request" | "exchange" | null
   >(null);
@@ -371,13 +370,23 @@ export function OrderActionsMenu({
       : "skip",
   );
   const serviceSummary = providedService ?? queriedService;
+  const timingInHeader = Boolean(integrated && card.timingHost && serviceSummary && serviceOrder);
+  const cardEntryAt = card?.submittedAt;
+  const hasCardEntry = cardEntryAt !== undefined && cardEntryAt > 0 && Number.isFinite(cardEntryAt);
+  const menuServiceDetail = useQuery(
+    dineInRefs.detail,
+    open && serviceSummary && serviceOrder && !editing && !timingInHeader &&
+      (!hasCardEntry || availability?.isDelivery || card?.deliveryOrder)
+      ? { credential: scope.credential, unit: scope.unit, order: serviceOrder }
+      : "skip",
+  );
+  const submittedAt = hasCardEntry ? cardEntryAt : menuServiceDetail?.entryAt ?? undefined;
   const servicePresentation = useServiceStatus(
     serviceSummary,
     card?.preparingSummary && !card.deliveryStageSummary,
     card?.readySummary,
-    card?.deliveryStageSummary ? card.submittedAt : undefined,
+    submittedAt,
   );
-  const timingInHeader = Boolean(integrated && card.timingHost && servicePresentation);
   const transfer = useQuery(
     transferDetailRef,
     readActive &&
@@ -406,6 +415,13 @@ export function OrderActionsMenu({
     api.operations.changes.detail,
     readActive && commercial ? { ...financeScope, order: basketOrder } : "skip",
   );
+  const canOpenPrimaryEditor = commercial && changes && !changes.cancelled &&
+    (!deliveryRevision || changes.deliveryRevisionWindow);
+  const primaryEditOnCard = placement === "primary" && deliveryRevision &&
+    changes?.deliveryRevisionWindow === "received" && !card?.receivedDeliveryActions &&
+    !card?.preparingDeliverySummary && Boolean(canOpenPrimaryEditor);
+  const sectionEditOnCard = placement === "section" && !nestedSection && !changes?.cancelled;
+  useOrderCardDirectAction("edit", !disabled && (primaryEditOnCard || sectionEditOnCard));
   const refund = useQuery(
     deliveryRefundDetailRef,
     !editing && !readOnly && commercial && (open || refundOpen)
@@ -470,7 +486,7 @@ export function OrderActionsMenu({
     choose(() => setReturning(true));
   };
   const paymentEntry =
-    cleanCounter && !editing && card.paymentAvailable ? (
+    cleanCounter && !editing && card.paymentAvailable && !card.directActions.payment ? (
       <Button
         variant="ghost"
         className={actionClass}
@@ -484,6 +500,9 @@ export function OrderActionsMenu({
     servicePresentation && serviceOrder && !editing && !timingInHeader ? (
       <ServiceStatusMenuEntry
         presentation={servicePresentation}
+        submittedAt={submittedAt}
+        elapsed={servicePresentation.orderElapsed}
+        estimate={menuServiceDetail?.estimate}
         disabled={disabled}
         onClick={() => choose(() => { setServiceFromMenu(true); setServiceOpen(true); })}
       />
@@ -491,15 +510,12 @@ export function OrderActionsMenu({
   const deliveryStageMenu = availability?.isDelivery ??
     Boolean(card?.readySummary || changes?.fulfillmentOptions?.current === "delivery");
   const canManageReturns = availability?.canManageReturns ?? isManagerRole(access?.operator?.role);
-  const stageReturnEntry = deliveryStageMenu && canManageReturns && !editing && !readOnly && (
+  const stageReturnEntry = deliveryStageMenu && canManageReturns && !editing && !readOnly &&
+    availability?.canApply && Boolean(availability.returnStages?.length) &&
+    availability.stage !== "Recebidos" && availability.stage !== "A confirmar" && (
     <Button type="button" variant="ghost" className={actionClass}
-      disabled={disabled || !availability || preparationReturn.busy || preparationReturn.loading}
-      onClick={event => {
-        const source = menuTrigger.current ?? event.currentTarget;
-        if (!availability?.canApply || !availability.returnStages?.length)
-          choose(() => setReturnBlocked(true));
-        else startReturn(source);
-      }}>
+      disabled={disabled || preparationReturn.busy || preparationReturn.loading}
+      onClick={event => startReturn(menuTrigger.current ?? event.currentTarget)}>
       <RotateCcw className="size-5 shrink-0" aria-hidden="true" />Retornar etapa
     </Button>
   );
@@ -637,6 +653,7 @@ export function OrderActionsMenu({
           {card?.deliveryOrder &&
             !editing &&
             !readOnly &&
+            !card.directActions.fulfillment &&
             changes?.canChangeFulfillment &&
             changes.fulfillmentOptions?.eligible && (
               <Button
@@ -694,7 +711,7 @@ export function OrderActionsMenu({
               </Button>
             )}
           {!editing &&
-            (!(hideEditAction && sectionEligible) || integrated) &&
+            (integrated ? !card.directActions.edit : !(hideEditAction && sectionEligible)) &&
             commercial &&
             changes &&
             !changes.cancelled && (
@@ -893,14 +910,14 @@ export function OrderActionsMenu({
           />,
           card.printHost,
         )}
-      {integrated &&
+      {timingInHeader &&
         card?.timingHost &&
         servicePresentation &&
         createPortal(
           <ServiceTimingControl
             presentation={servicePresentation}
             preparation={servicePresentation.preparation}
-            orderElapsed={servicePresentation.orderElapsed}
+            orderElapsed={card.deliveryStageSummary ? servicePresentation.orderElapsed : undefined}
             disabled={disabled || deliveryBusy || fulfillmentBusy}
             onClick={() => {
               setOpen(false);
@@ -1108,11 +1125,6 @@ export function OrderActionsMenu({
           onClose={() => setReturning(false)}
         />
       )}
-      {returnBlocked && (
-        <OperationalDialog open compact title="Retornar etapa" onClose={() => setReturnBlocked(false)}>
-          <p role="status">{returnBlockMessage(availability?.blockedCode)}</p>
-        </OperationalDialog>
-      )}
       {feedback.node}
       {preparationReturn.node}
     </>
@@ -1120,8 +1132,7 @@ export function OrderActionsMenu({
   if (placement === "primary") {
     if (card?.receivedDeliveryActions) return null;
     const deliveryReadyActions = card?.readySummary || card?.readyDeliveryActions || card?.preparingDeliverySummary;
-    const action = commercial && changes && !changes.cancelled &&
-      (!deliveryRevision || changes.deliveryRevisionWindow) ? (
+    const action = canOpenPrimaryEditor ? (
       <Button
         type="button"
         variant={deliveryReadyActions ? "orderSecondary" : deliveryRevision ? "outline" : "default"}
@@ -1408,14 +1419,6 @@ export function OrderActionsMenu({
       )}
     </AttendancePrintBoundary>
   );
-}
-
-function returnBlockMessage(code?: string | null) {
-  if (code === "delivery_recorded") return "A saída ou a entrega já foi registrada. O pedido não pode retornar por este caminho.";
-  if (code === "order_closed") return "O pedido está cancelado ou encerrado e não pode retornar de etapa.";
-  if (code === "service_recorded") return "O atendimento já foi concluído e não pode retornar por este caminho.";
-  if (code === "financial_recorded") return "O pedido possui uma finalização financeira ou um registro que impede o retorno de etapa.";
-  return "Não há uma etapa anterior disponível para este pedido no estado atual.";
 }
 
 function ReturnDialog({

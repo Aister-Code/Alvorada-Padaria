@@ -184,6 +184,8 @@ type CardControls = {
   counterPaymentOpen: boolean;
   setCounterPaymentOpen: (open: boolean) => void;
   paymentAvailable: boolean;
+  directActions: Partial<Record<OrderCardDirectAction, number>>;
+  registerDirectAction: (action: OrderCardDirectAction) => () => void;
   setOperationBusy: (busy: boolean) => void;
   counterPaymentStatusHost: HTMLSpanElement | null;
   paidPaymentStatusHost: HTMLSpanElement | null;
@@ -239,6 +241,15 @@ type CardControls = {
 };
 const OrderCardControlsContext = createContext<CardControls | null>(null);
 export const useOrderCardControls = () => useContext(OrderCardControlsContext);
+type OrderCardDirectAction = "edit" | "payment" | "fulfillment";
+
+/** Register an enabled action rendered on the card so the menu can omit its duplicate. */
+export function useOrderCardDirectAction(action: OrderCardDirectAction, available: boolean) {
+  const register = useOrderCardControls()?.registerDirectAction;
+  useLayoutEffect(() => {
+    if (available) return register?.(action);
+  }, [action, available, register]);
+}
 export const DeliveryOrderFooterScope = createContext(false);
 export const DeliveryStageCardScope = createContext(false);
 
@@ -985,6 +996,11 @@ function OrderSummaryCardBody({
   const draftSummary = operational && draft;
   const cleanCounter = operational && counterSheet && !draftSummary;
   const [counterPaymentOpen, setCounterPaymentOpen] = useState(false);
+  const [directActions, setDirectActions] = useState<CardControls["directActions"]>({});
+  const registerDirectAction = useCallback((action: OrderCardDirectAction) => {
+    setDirectActions(current => ({ ...current, [action]: (current[action] ?? 0) + 1 }));
+    return () => setDirectActions(current => ({ ...current, [action]: (current[action] ?? 1) - 1 }));
+  }, []);
   const totalCents =
     facts?.charges?.interestCents &&
     facts.charges.totalCents - facts.charges.interestCents ===
@@ -1482,6 +1498,8 @@ function OrderSummaryCardBody({
     counterPaymentOpen,
     setCounterPaymentOpen,
     paymentAvailable: Boolean(paymentControl),
+    directActions,
+    registerDirectAction,
     setOperationBusy: setPaymentBusy,
     counterPaymentStatusHost,
     paidPaymentStatusHost,

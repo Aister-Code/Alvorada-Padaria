@@ -24,7 +24,9 @@ Mantenha segredos, certificados de cliente, chaves de integração e tokens nas 
 
 ## Prazos do Delivery
 
-Em **Gestão → Catálogo Online e APIs → Prazos por etapa**, configure os tempos de aceite, preparo, conferência e deslocamento da Matriz. Confira a precedência de produto sobre categoria e do tempo do turno como padrão. Ative **Exibir previsão de entrega no carrinho**, abra o catálogo público e confirme o acréscimo com pedidos pendentes na cozinha. Compare com a chave desligada e com retirada. Na ficha, confira a hora de entrada, o tempo decorrido e a previsão em **Andamento do pedido**.
+Em **Gestão → Catálogo Online e APIs → Prazos por etapa**, configure os tempos de aceite, preparo, conferência e deslocamento da Matriz. Confira a precedência de produto sobre categoria e do tempo do turno como padrão. Ative **Exibir previsão de entrega no carrinho**, abra o catálogo público e confirme o acréscimo com pedidos pendentes na cozinha. Compare com a chave desligada e com retirada.
+
+Em **Recebidos**, abra **Ações do pedido** e confira a hora de entrada e o tempo decorrido no resumo de **Andamento**, com previsão quando configurada. Confira que **Retornar etapa** aparece somente após existir um destino anterior válido. Na ficha recolhida e expandida, confira que os atalhos disponíveis aparecem uma vez e que o relógio clicável no cabeçalho abre o detalhe quando presente.
 
 O acréscimo inicial é de 2 minutos por pedido pendente, com limite total de 120 minutos. A gerência pode ajustar a taxa para o ritmo da cozinha. Para itens preparados em paralelo, a previsão usa o maior prazo de preparo aplicável.
 
