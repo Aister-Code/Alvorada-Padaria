@@ -1,18 +1,41 @@
 import { isPinInput, maxPinDigits } from "@/convex/auth/pinFormat";
 import { useOperatorAccess } from "@/auth/sessionCredential";
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { KeyRound, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { KeyRound } from "lucide-react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
+import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
+import { Button } from "@/components/ui/button";
+import { OperationalDialog } from "../../_components/OperationalDialog";
 import RoleSelect from "./RoleSelect.tsx";
 import PinResetModal from "./PinResetModal.tsx";
-import { Button } from "@/components/ui/button";
 
 function hashPin(pin: string): string {
   return `pin_${pin}`;
+}
+
+function nationalDigits(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return (digits.length === 12 || digits.length === 13) && digits.startsWith("55")
+    ? digits.slice(2)
+    : digits;
+}
+
+function maskPhone(value: string) {
+  const digits = nationalDigits(value).slice(0, 11);
+  if (!digits) return "";
+  if (digits.length < 3) return "(" + digits;
+  const local = digits.slice(2);
+  const prefixLength = local.length > 8 ? 5 : 4;
+  const suffix = local.slice(prefixLength);
+  return "(" + digits.slice(0, 2) + ") " + local.slice(0, prefixLength) + (suffix ? "-" + suffix : "");
+}
+
+function initialPhone(value = "") {
+  const length = nationalDigits(value).length;
+  return length === 10 || length === 11 ? maskPhone(value) : value;
 }
 
 type OperatorData = {
@@ -32,207 +55,88 @@ type Props = {
   unit: string;
 };
 
-export default function OperatorFormModal({
-  open,
-  onClose,
-  mode,
-  initial,
-  sessionOperatorId,
-  unit,
-}: Props) {
+export default function OperatorFormModal({ open, onClose, mode, initial, sessionOperatorId, unit }: Props) {
   const { credential } = useOperatorAccess();
+  const formId = useId();
   const [name, setName] = useState(initial?.name ?? "");
   const [role, setRole] = useState(initial?.role ?? "caixa");
-  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [phone, setPhone] = useState(initialPhone(initial?.phone));
   const [pin, setPin] = useState("1234");
   const [loading, setLoading] = useState(false);
   const [resetPinOpen, setResetPinOpen] = useState(false);
+  const saving = useRef(false);
 
   const createOp = useMutation(api.operators.manage.createOperator);
   const updateOp = useMutation(api.operators.manage.updateOperator);
 
-  // Reset form when modal opens
-  const handleOpen = () => {
-    if (mode === "create") {
-      setName("");
-      setRole("caixa");
-      setPhone("");
-      setPin("1234");
-    } else if (initial) {
-      setName(initial.name);
-      setRole(initial.role);
-      setPhone(initial.phone ?? "");
-    }
-  };
+  useEffect(() => {
+    if (open) return;
+    setName("");
+    setRole("caixa");
+    setPhone("");
+    setPin("1234");
+    setResetPinOpen(false);
+  }, [open]);
 
-  const canSave =
-    name.trim().length >= 2 &&
-    role.length > 0 &&
-    (mode === "edit" || isPinInput(pin));
+  const canSave = name.trim().length >= 2 && role.length > 0 && (mode === "edit" || isPinInput(pin));
 
-  const handleSave = async () => {
-    if (!canSave) return;
+  async function handleSave() {
+    if (!canSave || saving.current || !credential) return;
+    saving.current = true;
     setLoading(true);
+    const editedPhone = initial && phone === initialPhone(initial.phone) ? initial.phone : phone.trim() || undefined;
+    const fields = { credential, unit, name, role, phone: editedPhone };
     try {
       if (mode === "create") {
-        const res = await createOp({
-          credential: credential ?? "",
-          unit,
-          name,
-          role,
-          pinHash: hashPin(pin),
-          phone: phone.trim() || undefined,
-        });
+        const res = await createOp({ ...fields, pinHash: hashPin(pin) });
         toast.success("Operador " + res.operatorId + " criado.");
       } else if (initial) {
-        await updateOp({
-          credential: credential ?? "",
-          unit,
-          operatorId: initial.operatorId,
-          name,
-          role,
-          phone: phone.trim() || undefined,
-        });
+        await updateOp({ ...fields, operatorId: initial.operatorId });
         toast.success("Operador atualizado.");
       }
       onClose();
     } catch (err) {
-      if (err instanceof ConvexError) {
-        const d = err.data as { message: string };
-        toast.error(d.message);
-      } else {
-        toast.error("Erro ao salvar. Tente novamente.");
-      }
+      const message = err instanceof ConvexError && typeof err.data === "object" && err.data !== null && "message" in err.data
+        ? String(err.data.message) : "Erro ao salvar. Tente novamente.";
+      toast.error(message);
     } finally {
+      saving.current = false;
       setLoading(false);
     }
-  };
+  }
 
-  return (
-    <>
-    <AnimatePresence onExitComplete={handleOpen}>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/50 flex items-center justify-center px-6 z-50"
-          hidden={resetPinOpen}
-          style={resetPinOpen ? { display: "none" } : undefined}
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.2, ease: "easeOut" as const }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm bg-background rounded-2xl p-6 shadow-xl border border-border"
-          >
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-sm font-semibold tracking-wide">
-                {mode === "create" ? "Novo Operador" : "Editar Operador"}
-              </h2>
-              <button
-                onClick={onClose}
-                className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              {/* Nome */}
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-medium text-muted-foreground tracking-widest uppercase">
-                  Nome *
-                </label>
-                <input
-                  type="text"
-                  placeholder="Nome completo"
-                  value={name}
-                  autoComplete="off"
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full h-11 px-4 rounded-xl bg-secondary border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
-                />
-              </div>
-
-              {/* Perfil */}
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-medium text-muted-foreground tracking-widest uppercase">
-                  Perfil *
-                </label>
-                <RoleSelect value={role} onChange={setRole} />
-              </div>
-
-              {/* Telefone */}
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-medium text-muted-foreground tracking-widest uppercase">
-                  Telefone
-                </label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  placeholder="(69) 99999-9999"
-                  value={phone}
-                  autoComplete="off"
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-11 px-4 rounded-xl bg-secondary border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
-                />
-              </div>
-
-              {/* PIN inicial — somente na criação */}
-              {mode === "create" && (
-                <div className="space-y-1.5">
-                  <label className="block text-[10px] font-medium text-muted-foreground tracking-widest uppercase">
-                    PIN inicial *
-                  </label>
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={maxPinDigits}
-                    placeholder="••••"
-                    value={pin}
-                    autoComplete="off"
-                    onChange={(e) =>
-                      setPin(
-                        e.target.value
-                          .replace(/\D/g, "")
-                          .slice(0, maxPinDigits),
-                      )
-                    }
-                    className="w-full h-11 px-4 rounded-xl bg-secondary border border-border text-foreground text-center text-xl tracking-[0.5em] placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-ring transition-all"
-                  />
-                  <p className="text-[10px] text-muted-foreground px-1">
-                    Padrão: 1234. Altere antes de salvar se necessário.
-                  </p>
-                </div>
-              )}
-              {mode === "edit" && initial && (
-                <Button type="button" variant="outline" className="min-h-11 w-full"
-                  disabled={loading} onClick={() => setResetPinOpen(true)}>
-                  <KeyRound aria-hidden="true" /> Redefinir PIN
-                </Button>
-              )}
-            </div>
-
-            <button
-              disabled={!canSave || loading}
-              onClick={handleSave}
-              className="cursor-pointer w-full h-11 mt-6 rounded-xl bg-primary text-primary-foreground text-sm font-medium tracking-[0.15em] uppercase hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-35 disabled:cursor-not-allowed"
-            >
-              {loading
-                ? "Salvando..."
-                : mode === "create"
-                  ? "Criar Operador"
-                  : "Salvar Alterações"}
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+  return <>
+    <OperationalDialog open={open && !resetPinOpen} title={mode === "create" ? "Novo operador" : "Editar operador"}
+      compact busy={loading} onClose={onClose} footer={<Button type="submit" form={formId}
+        className="min-h-11 w-full" disabled={!canSave || loading || !credential}>
+        {loading ? "Salvando…" : mode === "create" ? "Criar Operador" : "Salvar Alterações"}
+      </Button>}>
+      <form id={formId} className="space-y-3" onSubmit={event => { event.preventDefault(); void handleSave(); }}>
+        <label className="block text-sm font-semibold">Nome
+          <input className={`mt-1 ${field}`} type="text" autoComplete="name" placeholder="Nome completo"
+            value={name} onChange={event => setName(event.target.value)} disabled={loading} required />
+        </label>
+        <div className="space-y-1">
+          <label className="block text-sm font-semibold" htmlFor={formId + "-role"}>Perfil</label>
+          <RoleSelect id={formId + "-role"} value={role} onChange={setRole} disabled={loading} />
+        </div>
+        <label className="block text-sm font-semibold">Telefone
+          <input className={`mt-1 ${field}`} type="tel" inputMode="tel" autoComplete="tel" placeholder="(69) 99999-9999"
+            value={phone} onChange={event => setPhone(maskPhone(event.target.value))} disabled={loading} />
+        </label>
+        {mode === "create" && <label className="block text-sm font-semibold">PIN inicial
+          <input className={`mt-1 ${field}`} type="password" inputMode="numeric" autoComplete="new-password"
+            maxLength={maxPinDigits} placeholder="••••" value={pin} disabled={loading} required
+            onChange={event => setPin(event.target.value.replace(/\D/g, "").slice(0, maxPinDigits))} />
+          <span className="mt-1 block text-xs font-normal text-muted-foreground">Use 4 ou 8 dígitos.</span>
+        </label>}
+        {mode === "edit" && initial && <Button type="button" variant="outline" className="min-h-11 w-full"
+          disabled={loading} onClick={() => setResetPinOpen(true)}>
+          <KeyRound aria-hidden="true" /> Redefinir PIN
+        </Button>}
+      </form>
+    </OperationalDialog>
     {open && resetPinOpen && initial && <PinResetModal open onClose={() => setResetPinOpen(false)}
       operatorId={initial.operatorId} operatorName={initial.name} sessionOperatorId={sessionOperatorId} unit={unit} />}
-    </>
-  );
+  </>;
 }

@@ -32,6 +32,35 @@ it("DEC-ERP-705 redefine o PIN a partir da edição e preserva o rascunho do cad
   expect((screen.getByPlaceholderText("Nome completo") as HTMLInputElement).value).toBe("Nome alterado");
 });
 
+it("DEC-ERP-705 usa máscara brasileira ao colar o telefone com código do país no cadastro", async () => {
+  render(<OperatorFormModal open onClose={vi.fn()} mode="create" unit="matriz" sessionOperatorId="001" />);
+  fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Exemplo fictício" } });
+  const phone = screen.getByRole<HTMLInputElement>("textbox", { name: "Telefone" });
+  expect(phone.inputMode).toBe("tel");
+  expect(phone.placeholder).toBe("(69) 99999-9999");
+  fireEvent.change(phone, { target: { value: "+55 (69) 98765-4321" } });
+  expect(phone.value).toBe("(69) 98765-4321");
+  fireEvent.click(screen.getByRole("button", { name: "Criar Operador" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledWith(expect.objectContaining({
+    unit: "matriz", phone: "(69) 98765-4321",
+  })));
+});
+
+it.each([false, true])("DEC-ERP-705 preserva telefone legado ou salva o novo número ao editar (%s)", async change => {
+  render(<OperatorFormModal open onClose={vi.fn()} mode="edit" unit="filial-1" sessionOperatorId="001"
+    initial={{ operatorId: "010", name: "Exemplo", role: "caixa", phone: "6933331234", active: true }} />);
+  const phone = screen.getByRole<HTMLInputElement>("textbox", { name: "Telefone" });
+  expect(phone.value).toBe("(69) 3333-1234");
+  if (change) {
+    fireEvent.change(phone, { target: { value: "69912345678" } });
+    expect(phone.value).toBe("(69) 91234-5678");
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Salvar Alterações" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledWith(expect.objectContaining({
+    operatorId: "010", unit: "filial-1", phone: change ? "(69) 91234-5678" : "6933331234",
+  })));
+});
+
 function deliveryPin(label: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value: "4826" } });
 }

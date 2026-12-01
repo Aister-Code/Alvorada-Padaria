@@ -21,7 +21,7 @@ vi.mock("convex/react", () => ({
       ? [{ action: "review_refund", enabled: false, revision: null }]
       : getFunctionName(ref) === "operations/staffPermissions:preview"
         ? { eligible: 2, changed: [{ id: "person", code: "003", name: "Tradicionais" }], revision: "reviewed" }
-        : transport.read(),
+        : transport.read(args),
 }));
 vi.mock("@/pages/clientes/clientRequests", () => ({
   useClientRequests: () => ({
@@ -61,8 +61,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function openCashier() {
-  fireEvent.click(screen.getByRole("button", { name: /^Caixa/ }));
-  fireEvent.click(screen.getByRole("button", { name: /003.*Tradicionais/ }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Colaborador" }), { target: { value: "person" } });
+}
+
+function openOtherPermissions() {
+  fireEvent.click(screen.getByText("Outras permissões"));
 }
 
 describe("atribuição de postos pelo gerente", () => {
@@ -70,17 +73,18 @@ describe("atribuição de postos pelo gerente", () => {
     person = { ...person, soloShiftAuthorized: current };
     render(<ProductionAssignments unit="matriz" />);
     openCashier();
-    const toggle = screen.getByRole("checkbox", { name: "Operação Enxuta / Turno Sozinho" });
+    const toggle = screen.getByRole("switch", { name: "Operação Enxuta / Turno Sozinho" });
     expect(toggle.getAttribute("aria-checked")).toBe(String(current));
     fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
     await waitFor(() => expect(transport.write).toHaveBeenCalledWith(
       "production/stations:save", expect.objectContaining({ unit: "matriz", operatorRef: "person", soloShiftAuthorized: !current }),
     ));
   });
-  it("seleciona funções acumuladas com marcador canônico e salva vínculo explícito", async () => {
+  it("seleciona funções acumuladas com switches e salva vínculo explícito", async () => {
     render(<ProductionAssignments unit="matriz" />);
     openCashier();
+    openOtherPermissions();
     fireEvent.click(screen.getByRole("checkbox", { name: "Tradicionais" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Separação" }));
     expect(
@@ -88,8 +92,8 @@ describe("atribuição de postos pelo gerente", () => {
         .getByRole("checkbox", { name: "Tradicionais" })
         .getAttribute("aria-checked"),
     ).toBe("true");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Atendimento" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Caixa" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Atendimento" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Caixa" }));
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Compartilhar cardápio" }),
     );
@@ -98,7 +102,7 @@ describe("atribuição de postos pelo gerente", () => {
         .getByRole("checkbox", { name: "Atender conversas de clientes" })
         .getAttribute("aria-checked"),
     ).toBe("false");
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
     await waitFor(() =>
       expect(transport.write).toHaveBeenCalledWith(
         "production/stations:save",
@@ -117,6 +121,7 @@ describe("atribuição de postos pelo gerente", () => {
   it("edição remota exige revisão sem sobrescrever a escolha local", () => {
     const view = render(<ProductionAssignments unit="matriz" />);
     openCashier();
+    openOtherPermissions();
     fireEvent.click(screen.getByRole("checkbox", { name: "Tradicionais" }));
     person = { ...person, stations: ["separacao"], version: 1 };
     view.rerender(<ProductionAssignments unit="matriz" />);
@@ -124,7 +129,7 @@ describe("atribuição de postos pelo gerente", () => {
       "Vínculos atualizados. Revise os postos.",
     );
     expect(
-      screen.getByRole("button", { name: "Salvar" }).hasAttribute("disabled"),
+      screen.getByRole("button", { name: "Salvar alterações" }).hasAttribute("disabled"),
     ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Revisar" }));
     expect(
@@ -134,35 +139,34 @@ describe("atribuição de postos pelo gerente", () => {
     ).toBe("true");
     expect(transport.write).not.toHaveBeenCalled();
   });
-  it("DEC-ERP-704 agrupa pelo cargo principal e reabre a ficha com o rascunho", () => {
+  it("DEC-ERP-705 agrupa pelo cargo principal e preserva o rascunho apenas na unidade em que foi feito", () => {
     const attendant = { ...person, id: "attendant", code: "004", name: "Atendente 01", role: "atendente", functions: ["caixa"] };
     person = { ...person, functions: ["atendente"] };
-    transport.read.mockReturnValue([person, attendant]);
+    transport.read.mockImplementation(({ unit }) => unit === "matriz" ? [person, attendant] : [{ ...person, functions: [], soloShiftAuthorized: true }]);
     const view = render(<ProductionAssignments unit="matriz" />);
-    const cashier = screen.getByRole("button", { name: /^Caixa/ });
-    expect(cashier.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("button", { name: /003.*Tradicionais/ })).toBeNull();
+    const collaborator = screen.getByRole("combobox", { name: "Colaborador" });
+    expect(within(collaborator).getByRole("group", { name: "Caixa" }).textContent).toMatch(/Tradicionais/);
     openCashier();
     const functions = screen.getByRole("article", { name: "Funções de Tradicionais" });
-    expect(within(functions).getByRole("checkbox", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(functions).getByRole("switch", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("true");
+    openOtherPermissions();
     fireEvent.click(within(functions).getByRole("checkbox", { name: "Compartilhar cardápio" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Atendimento/ }));
-    expect(cashier.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("button", { name: /003.*Tradicionais/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /004.*Atendente 01/ }));
+    fireEvent.change(collaborator, { target: { value: "attendant" } });
     expect(screen.getAllByRole("article")).toHaveLength(1);
     openCashier();
     expect(screen.getByRole("checkbox", { name: "Compartilhar cardápio" }).getAttribute("aria-checked")).toBe("true");
     view.rerender(<ProductionAssignments unit="filial-1" />);
-    expect(screen.getByRole("button", { name: /^Caixa/ }).getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.getByRole("switch", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("switch", { name: "Operação Enxuta / Turno Sozinho" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Salvar alterações" }).disabled).toBe(true);
   });
   it("DEC-ERP-705 envia a função e a autorização extra no mesmo salvamento", async () => {
     render(<ProductionAssignments unit="matriz" />);
     openCashier();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Atendimento" }));
+    openOtherPermissions();
+    fireEvent.click(screen.getByRole("switch", { name: "Atendimento" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Conferir devolução" }));
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
     await waitFor(() => expect(transport.write).toHaveBeenCalledWith(
       "operations/staffPermissions:saveIndividual", expect.objectContaining({
         operatorId: "person", unit: "matriz", assignment: expect.objectContaining({ functions: ["atendente"] }),

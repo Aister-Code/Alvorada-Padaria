@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { getFunctionName } from "convex/server";
 import { afterEach, expect, it, vi } from "vitest";
 import UsuariosPage from "./page";
 
 const session = { operatorId: "001", name: "Ruth", role: "proprietaria", units: ["matriz"] };
+const transport = vi.hoisted(() => ({ write: vi.fn() }));
 const operators = [
   { _id: "ruth", operatorId: "001", name: "Ruth", role: "proprietaria", active: true },
   { _id: "active", operatorId: "003", name: "Operador 01", role: "producao", active: true },
@@ -46,37 +47,34 @@ vi.mock("convex/react", async importOriginal => ({
       default: return [];
     }
   },
-  useMutation: () => vi.fn(),
+  useMutation: () => transport.write,
 }));
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  transport.write.mockReset();
 });
 
-function chooseStatus(label: string) {
-  fireEvent.keyDown(screen.getByRole("button", { name: /Colaboradores/ }), { key: "Enter" });
-  const menu = screen.getByRole("menu", { name: "Situação dos colaboradores" });
-  fireEvent.click(within(menu).getByRole("menuitemradio", { name: label }));
+function chooseStatus(value: string) {
+  fireEvent.change(screen.getByRole("combobox", { name: "Situação" }), { target: { value } });
 }
 
 it("DEC-ERP-704 reúne status no topo e preserva filtros ao voltar da escala individual", () => {
   render(<UsuariosPage operator={session} onBack={() => {}} />);
   expect(screen.queryByText("Operador 02")).toBeNull();
-  chooseStatus("Inativos");
-  expect(screen.getByRole("button", { name: "Colaboradores Inativos" })).toBeTruthy();
+  chooseStatus("inactive");
   expect(screen.queryByRole("button", { name: "Ver escala de Operador 01" })).toBeNull();
   fireEvent.change(screen.getByRole("searchbox", { name: "Nome ou código" }), { target: { value: "004" } });
   fireEvent.click(screen.getByRole("button", { name: "Ver escala de Operador 02" }));
   expect(screen.getByText("Escala: inactive")).toBeTruthy();
   expect(screen.queryByRole("searchbox")).toBeNull();
-  fireEvent.keyDown(screen.getByRole("button", { name: "Colaboradores" }), { key: "Enter" });
-  expect(screen.queryByRole("menu")).toBeNull();
-  expect(screen.getByRole("button", { name: "Colaboradores Inativos" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Colaboradores" }));
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Situação" }).value).toBe("inactive");
   const search = screen.getByRole<HTMLInputElement>("searchbox", { name: "Nome ou código" });
   expect(search.value).toBe("004");
   fireEvent.change(search, { target: { value: "" } });
-  chooseStatus("Todos");
+  chooseStatus("all");
   expect(screen.getByRole("button", { name: "Ver escala de Operador 01" })).toBeTruthy();
   expect(screen.getByText("Operador 02")).toBeTruthy();
 });
@@ -96,12 +94,26 @@ it("DEC-ERP-704 coloca cadastro junto à busca e abre os atalhos da ficha sob as
   expect(screen.queryByRole("button", { name: "Permissões de Ruth" })).toBeNull();
   fireEvent.click(extras);
   const access = screen.getByRole("article", { name: "Funções de Operador 01" });
-  expect(within(access).getByRole("checkbox", { name: "Atendimento" })).toBeTruthy();
+  expect(within(access).getByRole("switch", { name: "Atendimento" })).toBeTruthy();
+  fireEvent.click(within(access).getByText("Outras permissões"));
   expect(within(access).getByRole("checkbox", { name: "Conferir devolução" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Colaboradores" }));
   expect(screen.getByRole<HTMLButtonElement>("switch", { name: "Conta ativa de Ruth" }).disabled).toBe(true);
   fireEvent.click(screen.getByRole("switch", { name: "Conta ativa de Operador 01" }));
   expect(screen.getByRole("dialog", { name: "Desativar Operador 01?" })).toBeTruthy();
+});
+
+it("DEC-ERP-705 confirma a ativação antes de enviar a alteração de estado", async () => {
+  transport.write.mockResolvedValue({ success: true });
+  render(<UsuariosPage operator={session} onBack={() => {}} />);
+  chooseStatus("inactive");
+  fireEvent.click(screen.getByRole("switch", { name: "Conta ativa de Operador 02" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Ativar Operador 02?" }));
+  expect(transport.write).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole("button", { name: "Confirmar" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledWith({
+    credential: "session", unit: "matriz", operatorId: "004", active: true,
+  }));
 });
 
 it("DEC-ERP-704 mantém as funções na aba própria e a disponibilidade no menu", () => {
@@ -110,10 +122,8 @@ it("DEC-ERP-704 mantém as funções na aba própria e a disponibilidade no menu
   fireEvent.click(screen.getByRole("button", { name: "Permissões" }));
   const permissions = screen.getByRole("region", { name: "Permissões" });
   expect(screen.queryByRole("searchbox")).toBeNull();
-  expect(within(permissions).queryByRole("button", { name: /Padeiro 01/ })).toBeNull();
-  fireEvent.click(within(permissions).getByRole("button", { name: /^Produção/ }));
-  fireEvent.click(within(permissions).getByRole("button", { name: /Padeiro 01/ }));
-  expect(within(permissions).getByRole("checkbox", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("false");
+  fireEvent.change(within(permissions).getByRole("combobox", { name: "Colaborador" }), { target: { value: "padeiro" } });
+  expect(within(permissions).getByRole("switch", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("false");
 
   const trigger = screen.getByRole("button", { name: "Menu · Usuários e Permissões" });
   fireEvent.click(trigger);

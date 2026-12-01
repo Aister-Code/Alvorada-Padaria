@@ -1,4 +1,3 @@
-import { EditIconButton } from "@/components/ui/EditIconButton";
 import { Button } from "@/components/ui/button";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useState } from "react";
@@ -6,7 +5,7 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
-import { CalendarDays, ShieldPlus } from "lucide-react";
+import { CalendarDays, Pencil, ShieldPlus } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { isManagerRole, isOwnerRole } from "@/convex/auth/rolePermissions";
 import { roleLabel } from "./roleOptions.ts";
@@ -34,7 +33,7 @@ export default function OperatorRow({
   onViewPermissions,
 }: Props) {
   const { credential, operator: actor } = useOperatorAccess();
-  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const [confirmActive, setConfirmActive] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
 
   const setActive = useMutation(api.operators.manage.setOperatorActive);
@@ -43,7 +42,7 @@ export default function OperatorRow({
   const canManage = Boolean(credential && isManagerRole(actor?.role) &&
     (!isOwnerRole(operator.role) || isOwnerRole(actor?.role)));
   const canChangeStatus = canManage && !isSelf;
-  const iconClass = "h-11 w-10 rounded-xl p-0 text-muted-foreground sm:w-11";
+  const actionClass = "h-auto min-h-11 min-w-0 gap-1 whitespace-normal px-1 text-xs has-[>svg]:px-1";
   const setOperatorActive = async (active: boolean) => {
     if (!credential || !canChangeStatus || loading) return;
     setLoading(true);
@@ -57,7 +56,7 @@ export default function OperatorRow({
       toast.success(
         active ? `${operator.name} ativado.` : `${operator.name} desativado.`,
       );
-      setConfirmDeactivate(false);
+      setConfirmActive(null);
     } catch (err) {
       if (err instanceof ConvexError) {
         const d = err.data as { message: string };
@@ -69,75 +68,52 @@ export default function OperatorRow({
       setLoading(false);
     }
   };
-  const requestStatusChange = (active: boolean) => {
-    if (active) void setOperatorActive(true);
-    else setConfirmDeactivate(true);
-  };
-
   return (
-    <div
+    <article aria-label={operator.name}
       className={cn(
-        "flex items-center gap-1 rounded-xl border py-3 pl-3 pr-2 transition-colors sm:gap-3 sm:px-4",
-        operator.active
-          ? "bg-card border-border"
-          : "bg-muted/40 border-border/50 opacity-60",
+        "space-y-2 rounded-xl border border-border px-3 py-2",
+        operator.active ? "bg-card" : "bg-muted/40",
       )}
     >
-      {/* ID + Nome */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-            {operator.operatorId}
-          </span>
-          <span className="text-sm font-medium text-foreground truncate" title={operator.name}>
-            {operator.name}
-          </span>
-          {isSelf && (
-            <span className="shrink-0 text-[9px] font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded uppercase tracking-wider">
-              Você
-            </span>
-          )}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="break-words font-bold">{operator.name}</h3>
+          <p className="break-words text-xs text-muted-foreground">
+            <span className="tabular-nums">{operator.operatorId}</span> · {roleLabel(operator.role)}
+            {isSelf && <span> · Você</span>}
+          </p>
         </div>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="truncate text-[10px] text-muted-foreground capitalize">
-            {roleLabel(operator.role)}
-          </span>
-          {!operator.active && (
-            <span className="shrink-0 text-[9px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded uppercase tracking-wider">
-              Inativo
-            </span>
-          )}
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="text-xs font-semibold">{operator.active ? "Ativo" : "Inativo"}</span>
+          <Switch checked={operator.active} onCheckedChange={setConfirmActive}
+            aria-label={`Conta ativa de ${operator.name}`} disabled={!canChangeStatus || loading} />
         </div>
       </div>
-
-      {/* Ações */}
-      <div className="flex shrink-0 items-center">
-        {onViewSchedule && <Button type="button" variant="ghost" size="icon" className={iconClass}
-          aria-label={`Ver escala de ${operator.name}`} title="Ver escala" onClick={() => onViewSchedule(operator)}>
-          <CalendarDays aria-hidden="true" />
-        </Button>}
+      <div className={cn("grid gap-1", onViewPermissions ? "grid-cols-[1fr_1.2fr_1fr]" : "grid-cols-2")}>
+        <Button type="button" variant="outline" className={actionClass}
+          aria-label={`Editar usuário ${operator.name}`} onClick={() => onEdit(operator)} disabled={!canManage}>
+          <Pencil aria-hidden="true" /> Editar
+        </Button>
         {onViewPermissions && (
-          <Button type="button" variant="ghost" size="icon" className={iconClass}
-            aria-label={`Permissões de ${operator.name}`} title="Permissões" onClick={() => onViewPermissions(operator)}>
-            <ShieldPlus aria-hidden="true" />
+          <Button type="button" variant="outline" className={actionClass}
+            aria-label={`Permissões de ${operator.name}`} onClick={() => onViewPermissions(operator)}>
+            <ShieldPlus aria-hidden="true" /> Permissões
           </Button>
         )}
-        <EditIconButton
-          label={`Editar usuário ${operator.name}`}
-          onClick={() => onEdit(operator)}
-          disabled={!canManage}
-        />
-        <Switch checked={operator.active} onCheckedChange={requestStatusChange}
-          aria-label={`Conta ativa de ${operator.name}`} disabled={!canChangeStatus || loading}
-          title={isSelf ? "Seu próprio acesso" : operator.active ? "Desativar conta" : "Ativar conta"} />
+        {onViewSchedule && <Button type="button" variant="outline" className={actionClass}
+          aria-label={`Ver escala de ${operator.name}`} onClick={() => onViewSchedule(operator)}>
+          <CalendarDays aria-hidden="true" /> Escala
+        </Button>}
       </div>
-      {confirmDeactivate && <OperationalDialog open compact busy={loading} title={`Desativar ${operator.name}?`}
-        onClose={() => setConfirmDeactivate(false)} footer={<div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" disabled={loading} onClick={() => setConfirmDeactivate(false)}>Cancelar</Button>
-          <Button type="button" variant="destructive" disabled={loading} onClick={() => void setOperatorActive(false)}>Confirmar</Button>
+      {confirmActive !== null && <OperationalDialog open compact busy={loading}
+        title={`${confirmActive ? "Ativar" : "Desativar"} ${operator.name}?`}
+        onClose={() => setConfirmActive(null)} footer={<div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" disabled={loading} onClick={() => setConfirmActive(null)}>Cancelar</Button>
+          <Button type="button" variant={confirmActive ? "default" : "destructive"} disabled={loading}
+            onClick={() => void setOperatorActive(confirmActive)}>Confirmar</Button>
         </div>}>
         {null}
       </OperationalDialog>}
-    </div>
+    </article>
   );
 }

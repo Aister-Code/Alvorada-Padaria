@@ -3,7 +3,7 @@ import {
   functionNames,
   type FunctionRole,
 } from "@/convex/production/functions";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
@@ -23,11 +23,14 @@ import {
   clientRequestId,
 } from "@/pages/clientes/clientRequests";
 import { Button } from "@/components/ui/button";
-import { Banknote, Bike, ChefHat, ClipboardCheck, Package, Store, UsersRound, Wallet } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
 import { CatalogChoiceMarker } from "@/pages/catalog/_components/CatalogChoicePrimitives";
-import { OperationalMenuChevron } from "../../_components/OperationalMenuSection";
 import { contextualActionLabels } from "@/pages/operations/ContextualResolution";
 import StaffPermissionBatch from "./StaffPermissionBatch";
+import { operationalUnitLabel } from "../../_lib/unitLabel";
+import { roleLabel } from "./roleOptions";
 
 type Person = FunctionReturnType<typeof api.production.stations.list>[number];
 type StaffApi = ApiFromModules<{ staff: typeof Staff }>["staff"];
@@ -38,32 +41,18 @@ const saveIndividual = makeFunctionReference<"mutation", StaffApi["saveIndividua
   "operations/staffPermissions:saveIndividual",
 );
 type ExtraDraft = StaffApi["saveIndividual"]["_args"]["extras"][number];
-const sectorIcons = {
-  atendente: Store,
-  caixa: Wallet,
-  producao: ChefHat,
-  separacao: ClipboardCheck,
-  delivery: Bike,
-  estoque: Package,
-};
-const sectors = [
-  ...functionRoles.map(role => ({ role, label: functionNames[role], Icon: sectorIcons[role] })),
-  { role: "financeiro", label: "Financeiro", Icon: Banknote },
-  { role: "outros", label: "Outros cargos", Icon: UsersRound },
-] as const;
-
-export function ProductionAssignments({ unit, functionSwitch = false, selectedOperator, showScope = false }: {
-  unit: string; functionSwitch?: boolean; selectedOperator?: Id<"operators">; showScope?: boolean;
+export function ProductionAssignments({ unit, functionSwitch = false, selectedOperator, showScope = false, unitControl }: {
+  unit: string; functionSwitch?: boolean; selectedOperator?: Id<"operators">; showScope?: boolean; unitControl?: ReactNode;
 }) {
   const { credential } = useOperatorAccess();
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(selectedOperator);
   const [scope, setScope] = useState<"person" | "sector" | "all">("person");
   const people = useQuery(
     api.production.stations.list,
     credential ? { credential, unit, ...(functionSwitch ? { functionSwitch } : {}) } : "skip",
   );
+  const person = people?.find(entry => entry.id === selected) ?? people?.[0];
   if (functionSwitch) {
-    const person = people?.find((entry) => entry.id === selected) ?? people?.[0];
     return !people ? <p role="status">Carregando...</p> : !person || !credential ? (
       <p>Nenhum colaborador ativo nesta unidade.</p>
     ) : (
@@ -81,6 +70,18 @@ export function ProductionAssignments({ unit, functionSwitch = false, selectedOp
   }
   const scopes = [["person","Uma pessoa"],["sector","Setor"],["all","Toda a unidade"]] as const;
   return <div className="space-y-3">
+    <div className={unitControl && scope === "person" ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-2" : undefined}>
+      {unitControl}
+      {scope === "person" && <label className="block min-w-0 text-sm font-semibold">Colaborador
+        <select className={`mt-1 min-w-0 ${field}`} value={person?.id ?? ""} disabled={!person}
+          onChange={event => setSelected(event.target.value)}>
+          {!person && <option value="">{people ? "Sem colaboradores" : "Carregando…"}</option>}
+          {people && groupByRole(people).map(([role, members]) => <optgroup key={role} label={roleLabel(role)}>
+            {members.map(member => <option key={member.id} value={member.id}>{member.name} · {member.code}</option>)}
+          </optgroup>)}
+        </select>
+      </label>}
+    </div>
     {showScope && <div role="group" aria-label="Abrangência das permissões" className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
       {scopes.map(([value,label]) => <Button key={value} type="button" aria-pressed={scope === value}
         variant={scope === value ? "contextualSelected" : "ghost"}
@@ -89,80 +90,55 @@ export function ProductionAssignments({ unit, functionSwitch = false, selectedOp
       </Button>)}
     </div>}
     <div hidden={scope !== "person"}>
-      {!people ? <p role="status">Carregando...</p> : !people.length || !credential
+      {!people ? <p role="status">Carregando...</p> : !person || !credential
         ? <p>Nenhum colaborador ativo nesta unidade.</p>
-        : <SectorAssignments key={unit} people={people} credential={credential} unit={unit} selectedOperator={selectedOperator} />}
+        : <IndividualAssignments key={unit} people={people} credential={credential} unit={unit} selected={person.id} />}
     </div>
     {scope !== "person" && credential && <StaffPermissionBatch key={`${unit}:${scope}`}
       credential={credential} unit={unit} bySector={scope === "sector"} />}
   </div>;
 }
 
-function SectorAssignments({ people, credential, unit, selectedOperator }: {
-  people: Person[]; credential: string; unit: string; selectedOperator?: Id<"operators">;
-}) {
-  const panelId = useId();
-  const initial = people.find(person => person.id === selectedOperator);
-  const [sectorOpen, setSectorOpen] = useState<string | null>(() => initial
-    ? sectors.find(sector => sector.role === initial.role)?.role ?? "outros" : null);
-  const [personOpen, setPersonOpen] = useState<Person["id"] | null>(initial?.id ?? null);
-  const [opened, setOpened] = useState<ReadonlySet<Person["id"]>>(() => new Set(initial ? [initial.id] : []));
-  const bySector = new Map<string, Person[]>(sectors.map(({ role }) => [role, []]));
-  const otherPeople = bySector.get("outros")!;
+function groupByRole(people: Person[]) {
+  const groups = new Map<string, Person[]>();
   for (const person of people) {
-    (bySector.get(person.role) ?? otherPeople).push(person);
+    const group = groups.get(person.role);
+    if (group) group.push(person);
+    else groups.set(person.role, [person]);
   }
-
-  return (
-    <div className="space-y-2">
-      {sectors.map(({ role, label, Icon }) => {
-        const members = bySector.get(role) ?? [];
-        if (!members.length) return null;
-        const sectorId = `${panelId}-${role}`;
-        const expanded = sectorOpen === role;
-        return (
-          <section key={role} className="rounded-xl border border-border bg-card">
-            <Button type="button" variant={expanded ? "contextual" : "ghost"} aria-expanded={expanded}
-              aria-controls={sectorId} onClick={() => {
-                setSectorOpen(expanded ? null : role);
-                setPersonOpen(null);
-              }}
-              className="grid min-h-12 h-auto w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-2 rounded-xl px-2 py-2 text-left whitespace-normal">
-              <span className="grid size-8 place-items-center rounded-lg bg-muted"><Icon aria-hidden="true" /></span>
-              <span className="font-semibold">{label}</span>
-              <span className="rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums"
-                aria-label={members.length === 1 ? "1 colaborador" : `${members.length} colaboradores`}>{members.length}</span>
-              <OperationalMenuChevron expanded={expanded} />
-            </Button>
-            <div id={sectorId} hidden={!expanded} className="divide-y divide-border px-2">
-              {members.map(person => {
-                const editorId = `${sectorId}-${person.id}`;
-                const editing = personOpen === person.id;
-                return (
-                  <div key={person.id}>
-                    <Button type="button" variant="ghost" aria-expanded={editing} aria-controls={editorId}
-                      onClick={() => {
-                        setPersonOpen(editing ? null : person.id);
-                        if (!opened.has(person.id)) setOpened(new Set([...opened, person.id]));
-                      }}
-                      className="h-auto min-h-11 w-full justify-start gap-2 px-2 py-2 text-left whitespace-normal">
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{person.code}</span>
-                      <span className="min-w-0 flex-1 break-words">{person.name}</span>
-                      <OperationalMenuChevron expanded={editing} />
-                    </Button>
-                    <div id={editorId} hidden={!editing} className="pb-2">
-                      {opened.has(person.id) && <Assignment person={person} credential={credential} unit={unit} />}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  );
+  return [...groups];
 }
+
+function IndividualAssignments({ people, credential, unit, selected }: {
+  people: Person[]; credential: string; unit: string; selected: Person["id"];
+}) {
+  const [opened, setOpened] = useState(() => new Set([selected]));
+  if (!opened.has(selected)) setOpened(new Set([...opened, selected]));
+  return <>{people.filter(person => person.id === selected || opened.has(person.id)).map(person =>
+    <div key={person.id} hidden={person.id !== selected}>
+      <Assignment person={person} credential={credential} unit={unit} />
+    </div>)}</>;
+}
+
+function AssignmentToggle({ label, checked, onChange, disabled, square, description }: {
+  label: string; checked: boolean; onChange: (checked: boolean) => void;
+  disabled: boolean; square: boolean; description?: string;
+}) {
+  const id = useId();
+  if (square) return <button type="button" role="checkbox" aria-checked={checked} disabled={disabled}
+    className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-left font-semibold" onClick={() => onChange(!checked)}>
+    <CatalogChoiceMarker active={checked} disabled={disabled} /> {label}
+  </button>;
+  return <div className="flex min-h-11 items-center justify-between gap-2">
+    <div className="min-w-0">
+      <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
+      {description && <p id={id + "-hint"} className="text-xs text-muted-foreground">{description}</p>}
+    </div>
+    <Switch id={id} aria-label={label} checked={checked} disabled={disabled} onCheckedChange={onChange}
+      aria-describedby={description ? id + "-hint" : undefined} />
+  </div>;
+}
+
 function Assignment({
   person,
   credential,
@@ -208,6 +184,7 @@ function Assignment({
   });
   const conflict = (draft !== null && draft.version !== person.version) || extraConflict;
   const hasChanges = !!draft || extraDrafts.length > 0;
+  const managerProfile = isManagerRole(person.role);
   async function save() {
     if (!hasChanges || busy || conflict) return;
     const fingerprint = JSON.stringify([draft, extraDrafts]);
@@ -255,45 +232,29 @@ function Assignment({
   }
   return (
     <article aria-label={functionSwitch ? undefined : `Funções de ${person.name}`}
-      className="rounded-[14px] border border-[#e6dfd5] bg-white p-3 dark:border-border/50 dark:bg-card">
+      className="rounded-xl border border-border bg-card p-3">
       <h4 className="font-bold">Funções operacionais</h4>
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-        {functionRoles.map((role) => (
-          <button
-            key={role}
-            type="button"
-            role="checkbox"
-            aria-checked={snapshot.functions.includes(role)}
-            disabled={busy || conflict}
-            className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-left font-semibold"
-            onClick={() =>
-              setDraft({
-                ...snapshot,
-                functions: snapshot.functions.includes(role)
-                  ? snapshot.functions.filter((f) => f !== role)
-                  : [...snapshot.functions, role],
-              })
-            }
-          >
-            <CatalogChoiceMarker
-              active={snapshot.functions.includes(role)}
-              disabled={busy || conflict}
-            />
-            {functionNames[role]}
-          </button>
-        ))}
+      <div className={functionSwitch ? "grid grid-cols-1 gap-1 sm:grid-cols-2" : "divide-y divide-border"}>
+        {functionRoles.map(role => <AssignmentToggle key={role} label={functionNames[role]}
+          square={functionSwitch} checked={snapshot.functions.includes(role)} disabled={busy || conflict}
+          onChange={checked => setDraft({
+            ...snapshot,
+            functions: checked ? [...snapshot.functions, role] : snapshot.functions.filter(item => item !== role),
+          })} />)}
       </div>
-      <button type="button" role="checkbox" aria-checked={snapshot.soloShiftAuthorized}
-        disabled={busy || conflict || isManagerRole(person.role)}
-        className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-left font-semibold"
-        onClick={() => setDraft({ ...snapshot, soloShiftAuthorized: !snapshot.soloShiftAuthorized })}>
-        <CatalogChoiceMarker active={snapshot.soloShiftAuthorized} disabled={busy || conflict || isManagerRole(person.role)} />
-        Operação Enxuta / Turno Sozinho
-      </button>
-      {snapshot.soloShiftAuthorized && !isManagerRole(person.role) && (
-        <p className="px-2 text-sm text-muted-foreground">Os atalhos seguem as funções e os postos autorizados nesta unidade.</p>
-      )}
-      {!functionSwitch && <>
+      <div className={functionSwitch ? undefined : "mt-2 rounded-lg bg-muted px-2 py-1"}>
+        <AssignmentToggle label="Operação Enxuta / Turno Sozinho" square={functionSwitch}
+          checked={snapshot.soloShiftAuthorized} disabled={busy || conflict || managerProfile}
+          description={managerProfile ? "Incluído no perfil" : "Autorização para " + operationalUnitLabel(unit)}
+          onChange={checked => setDraft({ ...snapshot, soloShiftAuthorized: checked })} />
+        {functionSwitch && snapshot.soloShiftAuthorized && !managerProfile && (
+          <p className="px-2 text-sm text-muted-foreground">Os atalhos seguem as funções e os postos autorizados nesta unidade.</p>
+        )}
+      </div>
+      {!functionSwitch && <details className="group mt-3 border-t border-border">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold">
+        Outras permissões <ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />
+      </summary>
       <h4 className="mt-3 font-bold">Postos de produção e conferência</h4>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {allStations.map((station) => (
@@ -365,8 +326,7 @@ function Assignment({
           </button>
         ))}
       </div>
-      </>}
-      {!functionSwitch && <section aria-label="Autorizações extras" className="mt-3 border-t border-border pt-3">
+      <section aria-label="Autorizações extras" className="mt-3 border-t border-border pt-3">
         <h4 className="font-bold">Autorizações extras</h4>
         {savedExtras === undefined && <p className="mt-1 text-sm text-muted-foreground">Carregando autorizações…</p>}
         {savedExtras?.map(option => {
@@ -384,7 +344,8 @@ function Assignment({
             <CatalogChoiceMarker active={checked} disabled={busy || conflict} />{label}
           </button>;
         })}
-      </section>}
+      </section>
+      </details>}
       {(error || conflict) && (
         <p role="alert" className="mt-2 text-red-700 dark:text-red-300">
           {conflict ? (extraConflict ? "Autorizações atualizadas. Revise as permissões."
@@ -393,11 +354,11 @@ function Assignment({
       )}
       <div className="mt-2 flex gap-2">
         <Button
-          className="min-h-12"
+          className={functionSwitch ? "min-h-12" : "min-h-11 flex-1"}
           disabled={!hasChanges || busy || conflict}
           onClick={() => void save()}
         >
-          {busy ? "Salvando..." : functionSwitch ? "Salvar autorizações" : "Salvar"}
+          {busy ? "Salvando..." : functionSwitch ? "Salvar autorizações" : "Salvar alterações"}
         </Button>
         {hasChanges && (
           <Button
