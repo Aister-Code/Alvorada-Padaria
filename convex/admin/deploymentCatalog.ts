@@ -19,6 +19,7 @@ export const deploymentCatalog: readonly Phase[] = [
     { id: "pix", revision: 1, kind: "automatic", probe: "pix", title: "Pix online", instruction: "O indicador verifica a configuração. Homologue uma cobrança do início à confirmação antes de ativar.", shortcut: "catalog", links: [{ label: "Portal Sicoob", href: "https://developers.sicoob.com.br/" }] },
     { id: "whatsapp", revision: 1, kind: "automatic", probe: "whatsapp", title: "WhatsApp da jornada", instruction: "Confira se o fluxo e os modelos estão configurados. Teste o recebimento em um telefone autorizado.", shortcut: "catalog", links: [{ label: "Meta para Desenvolvedores", href: "https://developers.facebook.com/apps/" }] },
     { id: "checkout", revision: 1, kind: "manual", title: "Homologar catálogo e recebimentos", instruction: "Teste horário, taxa de entrega, troco e Pix confirmado antes de mandar o catálogo para os clientes.", shortcut: "catalog" },
+    { id: "catalog-eta", revision: 1, kind: "manual", title: "Homologar prazos e previsão do Delivery", instruction: "Cadastre uma faixa de prazos. Confira a entrada e a previsão de um pedido no Andamento. No carrinho, teste a chave desligada e ligada, um pedido adicional na cozinha e a opção de retirada.", shortcut: "catalog" },
     { id: "online-card", revision: 1, kind: "planned", title: "Cartão online", instruction: "Homologue o gateway e a confirmação de pagamento quando a integração estiver disponível.", shortcut: "catalog" },
   ] },
   { title: "Notebook do Caixa", items: [

@@ -1,5 +1,5 @@
 import { campaignDraft, campaignItem, campaignMime } from "./catalog/campaignContracts";
-import { estimatePeriod } from "./operations/deliveryEstimatesModel";
+import { estimatePeriod, stageEstimateRules } from "./operations/deliveryEstimatesModel";
 import { deliveryPixFields } from "./operations/deliveryPixContracts";
 import { courierShift, courierShiftHours } from "./operations/courierShiftHours";
 import { courierDateAdjustment, courierFrequency, courierScheduleTiming } from "./operations/courierScheduleRules";
@@ -726,6 +726,7 @@ export default defineSchema({
   deliveryEstimateSettings: defineTable({
     unit: v.string(),
     periods: v.array(estimatePeriod),
+    rules: v.optional(stageEstimateRules),
     version: v.number(),
     updatedAt: v.number(),
     updatedBy: v.id("operators"),
@@ -1023,6 +1024,7 @@ export default defineSchema({
     unit: v.string(),
     version: v.number(),
     onlineOnly: v.boolean(),
+    showCartEstimate: v.optional(v.boolean()),
     hours: v.optional(v.array(catalogHoursWindow)),
     updated: basketFact,
   }).index("by_unit", ["unit"]),
@@ -1187,7 +1189,8 @@ export default defineSchema({
     preparationReadyAt: v.optional(v.number()),
   })
     .index("by_request", ["requestId"])
-    .index("by_unit_state_time", ["unit", "state", "acceptedAt"]),
+    .index("by_unit_state_time", ["unit", "state", "acceptedAt"])
+    .index("by_unit_kitchen", ["unit", "kitchenActive", "acceptedAt"]),
   catalogOperationalOrderEvents: defineTable({
     orderId: v.id("catalogOperationalOrders"),
     requestId: v.id("catalogOrderRequests"),

@@ -112,7 +112,7 @@ export function useOrderCustomerControl({
               onClick={() => choose(() => setCreditOpen(true))}
             >
               <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
-              Venda a prazo / licitação
+              Venda a prazo / convênio
             </Button>
             <Button
               variant="ghost"

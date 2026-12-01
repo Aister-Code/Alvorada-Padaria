@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 const guides = {
   address: { title: "Dados e endereço", text: "Informe seu celular com DDD. Para entrega, preencha e salve o endereço para abrir o pagamento. Você pode conferir os dados na revisão do pedido." },
   payment: { title: "Formas de pagamento", text: "O Pix é pago online. Se o catálogo oferecer pagamento na entrega ou retirada, você pode escolher maquineta ou dinheiro. Informe se precisa de troco." },
+  estimate: { title: "Previsão de entrega", text: "Quando disponível, o carrinho mostra uma faixa estimada. Em momentos de maior movimento, ele informa os minutos extras da fila da cozinha." },
   review: { title: "Revisar pedido", text: "Confira os itens, o endereço ou a retirada e a forma de pagamento antes de continuar." },
   pix: { title: "Pagar com Pix", text: "Escaneie o QR Code ou copie o código e pague pelo banco. Aguarde a confirmação. O pedido entra na fila da loja depois que o banco confirma o pagamento." },
   receipt: { title: "Acompanhar pedido", text: "Abra Seu pedido para consultar o andamento. Se a opção de WhatsApp estiver disponível e você a selecionou, a loja também pode enviar avisos da jornada." },

@@ -9,6 +9,7 @@ import type * as Catalog from "@/convex/business/catalogCheckout";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import CatalogDeliverySettings from "./CatalogDeliverySettings";
 import CatalogAttendanceSettings from "./CatalogAttendanceSettings";
+import { DeliveryEstimateSettings } from "@/pages/operations/DeliveryEstimateSettings";
 
 type Api = ApiFromModules<{ "business/catalogCheckout": typeof Catalog }>["business"]["catalogCheckout"];
 type Scope = FunctionArgs<Api["read"]>;
@@ -34,6 +35,7 @@ export function CatalogOnlineSettings({ scope, pix, whatsapp, whatsappReady }: {
   if (!data) return <p role="status">Carregando configurações do catálogo…</p>;
   return <div className="space-y-4">
     <CatalogOnlinePolicy key={data.version} scope={scope} data={data} />
+    <DeliveryEstimateSettings scope={scope} />
     <section className={panel}>
       <h2 className="text-lg font-bold">Integrações</h2>
       <details className="border-b pb-2">
@@ -59,18 +61,21 @@ function CatalogOnlinePolicy({ scope, data }: { scope: Scope; data: Data }) {
   const update = useMutation(save);
   const [onlineOnly, setOnlineOnly] = useState(data.onlineOnly);
   const [hours, setHours] = useState(data.hours);
+  const [showCartEstimate, setShowCartEstimate] = useState(data.showCartEstimate ?? false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const changeWindow = (index: number, window: Window) =>
     setHours((current) => current?.map((entry, i) => i === index ? window : entry) ?? null);
-  const dirty = onlineOnly !== data.onlineOnly || JSON.stringify(hours) !== JSON.stringify(data.hours);
+  const estimateChanged = showCartEstimate !== (data.showCartEstimate ?? false);
+  const dirty = estimateChanged || onlineOnly !== data.onlineOnly || JSON.stringify(hours) !== JSON.stringify(data.hours);
   return <form className="space-y-4" onSubmit={async (event) => {
     event.preventDefault();
     if (!dirty || busy) return;
     setBusy(true);
     setError("");
     try {
-      await update({ ...scope, expectedVersion: data.version, onlineOnly, hours });
+      await update({ ...scope, expectedVersion: data.version, onlineOnly, hours,
+        ...(estimateChanged && { showCartEstimate }) });
     } catch (cause) {
       const code = cause instanceof ConvexError ? cause.data : null;
       setError(code === "catalog_hours_invalid" ? "Confira os dias e horários de cada faixa."
@@ -119,6 +124,14 @@ function CatalogOnlinePolicy({ scope, data }: { scope: Scope; data: Data }) {
         <Button type="button" variant="outline" disabled={busy || hours.length >= 21}
           onClick={() => setHours([...hours, newWindow()])}>Adicionar horário</Button>
       </>}
+    </section>
+    <section className={panel}>
+      <h2 className="text-lg font-bold">Previsão de entrega</h2>
+      <label className="flex min-h-11 items-center justify-between gap-3 font-semibold">
+        Exibir previsão de entrega no carrinho
+        <Switch checked={showCartEstimate} onCheckedChange={setShowCartEstimate} disabled={busy} />
+      </label>
+      <p>Usa os prazos da faixa vigente e considera a fila da cozinha.</p>
     </section>
     {error && <p role="alert">{error}</p>}
     <Button type="submit" className="min-h-11" disabled={!dirty || busy}>{busy ? "Salvando…" : "Salvar regras do catálogo"}</Button>

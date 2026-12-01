@@ -284,6 +284,7 @@ export async function readServiceItems(
     });
   return {
     number: source.number,
+    entryAt: request?.submittedAt ?? (native ? Date.parse(native.dataAbertura) || null : null),
     customer: source.customer,
     cancelled: source.cancelled,
     items,

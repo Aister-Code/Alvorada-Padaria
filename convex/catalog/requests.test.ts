@@ -5,6 +5,7 @@ import schema from "../schema";
 import { api } from "../_generated/api";
 import type { Id, TableNames } from "../_generated/dataModel";
 import { openAt } from "../business/catalogCheckout";
+import { sessionDigest } from "../auth/sessionUtils";
 import type { BagInput } from "./bagContracts";
 import type { CatalogCustomerSnapshot } from "./customerContextContracts";
 import type { RequestPaymentInput } from "./requestContracts";
@@ -19,6 +20,8 @@ const modules = {
   "./catalog/requests.ts": () => import("./requests"),
   "./catalog/checkoutOnline.ts": () => import("./checkoutOnline"),
   "./operations/deliveryPixProvider.ts": () => import("../operations/deliveryPixProvider"),
+  "./operations/deliveryEstimatesCart.ts": () => import("../operations/deliveryEstimatesCart"),
+  "./business/catalogCheckout.ts": () => import("../business/catalogCheckout"),
 };
 const customer = "a".repeat(64),
   other = "b".repeat(64);
@@ -131,6 +134,64 @@ async function counts(t: TestDb) {
     events: (await ctx.db.query("catalogOrderRequestEvents").collect()).length,
   }));
 }
+
+it("DEC-CATALOGO-710 — previsão pública respeita a chave, o produto e a fila real da cozinha", async () => {
+  const { t, context, input, product, products } = await fixture();
+  const q = await quotes(t, context, input);
+  const receipt = await t.mutation(api.catalog.requests.submit, submission(context, q));
+  const read = makeFunctionReference<"query", { productKeys: string[]; minute: number }>("operations/deliveryEstimatesCart:read");
+  const save = makeFunctionReference<"mutation", {
+    credential: string; unit: string; expectedVersion: number; onlineOnly: boolean;
+    hours: null; showCartEstimate: boolean;
+  }>("business/catalogCheckout:save");
+  const credential = nonce(710);
+  const credentialHash = await sessionDigest(credential);
+  const args = { productKeys: [input.productKey], minute: 1 };
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-06T19:40:00-04:00"));
+  try {
+    const { policy, acceptedBy } = await t.run(async ctx => {
+      const operatorId = await ctx.db.insert("operators", {
+        operatorId: "CAT-710", active: true, name: "Operadora teste", role: "gerente", units: ["matriz"], pinHash: "pin_1234",
+      });
+      const acceptedBy = { operatorId, name: "Operadora teste", role: "gerente" };
+      await ctx.db.insert("operatorSessions", {
+        credentialHash, operatorRef: operatorId, baseRole: "gerente", units: ["matriz"], authVersion: 0,
+        createdAt: Date.now(), expiresAt: Date.now() + 60_000,
+      });
+      const policy = await ctx.db.insert("catalogCheckoutSettings", {
+        unit: "matriz", version: 1, onlineOnly: false, updated: { at: Date.now(), actor: acceptedBy },
+      });
+      await ctx.db.insert("deliveryEstimateSettings", {
+        unit: "matriz", version: 1, updatedAt: Date.now(), updatedBy: operatorId,
+        periods: [{ id: "night", startMinute: 1080, endMinute: 120, confirmationMinutes: 4,
+          preparationMinutes: 20, conferenceMinutes: 5, travelMinMinutes: 5, travelMaxMinutes: 15 }],
+        rules: { categories: [{ id: product.categoryId, minutes: 14 }],
+          products: [{ id: product._id, minutes: 10 }], minutesPerQueuedOrder: 3 },
+      });
+      return { policy, acceptedBy };
+    });
+    expect(await t.query(read, args)).toBeNull();
+    const config = { credential, unit: "matriz", expectedVersion: 1, onlineOnly: false, hours: null, showCartEstimate: true } as const;
+    await expect(t.mutation(save, { ...config, onlineOnly: true })).rejects.toThrow("client_forbidden");
+    await t.mutation(save, config);
+    expect(await t.query(read, args)).toEqual({ minMinutes: 24, maxMinutes: 34, extraMinutes: 0 });
+    const sibling = products.find(row => row.categoryId === product.categoryId && row._id !== product._id && row.active)!;
+    expect(await t.query(read, { ...args, productKeys: [sibling._id] }))
+      .toEqual({ minMinutes: 28, maxMinutes: 38, extraMinutes: 0 });
+    const work = await t.run(async ctx => ctx.db.insert("catalogOperationalOrders", {
+      requestId: receipt.requestId, receipt, unit: "matriz", mode: "atendimento", version: 1,
+      sourceVersion: receipt.version, state: "aceito", acceptedAt: Date.now(), acceptedBy, kitchenActive: true,
+      routes: [{ itemKey: "burger", name: product.name, quantity: 2, sector: "cozinha" }],
+    }));
+    expect(await t.query(read, args)).toEqual({ minMinutes: 27, maxMinutes: 37, extraMinutes: 3 });
+    await t.run(ctx => ctx.db.patch(work, { kitchenActive: false }));
+    expect(await t.query(read, args)).toEqual({ minMinutes: 24, maxMinutes: 34, extraMinutes: 0 });
+    await t.run(ctx => ctx.db.patch(policy, { hours: [] }));
+    expect(await t.query(read, args)).toBeNull();
+  } finally {
+    now.mockRestore();
+  }
+});
 describe("DEC-CATALOGO-708 — pagamento e funcionamento do catálogo", () => {
   async function seedCatalogSettings(t: TestDb, onlineOnly: boolean, hours?: {
     days: number[]; startMinute: number; endMinute: number;

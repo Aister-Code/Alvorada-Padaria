@@ -160,6 +160,9 @@ const fixture = vi.hoisted(() => ({
   price: 9,
 }));
 const useMutationMock = vi.hoisted(() => vi.fn());
+const deliveryEstimateFixture = vi.hoisted(() => ({
+  value: null as null | { minMinutes: number; maxMinutes: number; extraMinutes: number },
+}));
 vi.mock("convex/react", () => ({
   useMutation: useMutationMock,
   useQuery: (
@@ -167,6 +170,8 @@ vi.mock("convex/react", () => ({
     args: "skip" | { credential?: string; items?: BagInput[] },
   ) => {
     switch (getFunctionName(query)) {
+      case "operations/deliveryEstimatesCart:read":
+        return args === "skip" ? undefined : deliveryEstimateFixture.value;
       case "business/receivingSetup:catalogPublicOptions":
         return { methods: ["credit", "debit", "cash"], split: true, pixOnline: true, open: true };
       case "catalog/delivery:getRates":
@@ -246,6 +251,7 @@ const contactKey = "alvorada_catalog_visitor_contact";
 const contact = { name: "Cliente Inicial", phone: "69999990000" };
 
 beforeEach(() => {
+  deliveryEstimateFixture.value = null;
   catalogTheme.resolvedTheme = "light";
   customerContexts.clear();
   window.localStorage.clear();
@@ -339,6 +345,16 @@ async function returnToCustomerFromPayment() {
 }
 
 describe("first checkout checkpoint", () => {
+  it("DEC-CATALOGO-710 mostra a faixa e a demanda na sacola e oculta ao escolher retirada", async () => {
+    deliveryEstimateFixture.value = { minMinutes: 27, maxMinutes: 37, extraMinutes: 3 };
+    const checkout = await openCheckout();
+    const estimate = within(checkout).getByRole("region", { name: "Previsão de entrega" });
+    expect(within(estimate).getByText("27 a 37 min")).toBeTruthy();
+    expect(within(estimate).getByText(/incluímos 3 min extras/i)).toBeTruthy();
+    fireEvent.click(within(checkout).getByRole("checkbox", { name: "Retirada no balcão" }));
+    expect(within(checkout).queryByRole("region", { name: "Previsão de entrega" })).toBeNull();
+  });
+
   it.each(["light", "dark"])(
     "identifies bag, customer and payment actions in %s mode",
     async (theme) => {

@@ -22,6 +22,12 @@ O checklist interativo em **Administração Técnica · RondonIA Apps** lê o ca
 
 Mantenha segredos, certificados de cliente, chaves de integração e tokens nas configurações privadas do backend ou do processo de implantação. Variáveis `VITE_*` entram no build público. As rotas privadas de mídia exigem credencial e autorização ativas no Convex.
 
+## Prazos do Delivery
+
+Em **Gestão → Catálogo Online e APIs → Prazos por etapa**, configure os tempos de aceite, preparo, conferência e deslocamento da Matriz. Confira a precedência de produto sobre categoria e do tempo do turno como padrão. Ative **Exibir previsão de entrega no carrinho**, abra o catálogo público e confirme o acréscimo com pedidos pendentes na cozinha. Compare com a chave desligada e com retirada. Na ficha, confira a hora de entrada, o tempo decorrido e a previsão em **Andamento do pedido**.
+
+O acréscimo inicial é de 2 minutos por pedido pendente, com limite total de 120 minutos. A gerência pode ajustar a taxa para o ritmo da cozinha. Para itens preparados em paralelo, a previsão usa o maior prazo de preparo aplicável.
+
 ## Notebook do Caixa
 
 1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.

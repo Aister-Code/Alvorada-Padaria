@@ -12,7 +12,6 @@ const localClock = new Intl.DateTimeFormat("en-US", {
   timeZone: CATALOG_STORE_TIME_ZONE, weekday: "short",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
-
 export function openAt(hours: Window[] | undefined, at: number) {
   if (!hours) return true;
   const parts = Object.fromEntries(localClock.formatToParts(at).map(({ type, value }) => [type, value]));
@@ -50,6 +49,7 @@ export const read = query({
     return {
       version: row?.version ?? 0, onlineOnly: row?.onlineOnly ?? false,
       hours: row?.hours ?? null, canSetOnlineOnly: isOwnerRole(actor.role),
+      showCartEstimate: row?.showCartEstimate ?? false,
       pixReady: await checkoutPixReady(ctx, args.unit),
       cardReady: false as const,
     };
@@ -60,6 +60,7 @@ export const save = mutation({
   args: {
     credential: v.string(), unit: v.string(), expectedVersion: v.number(),
     onlineOnly: v.boolean(), hours: v.union(v.array(catalogHoursWindow), v.null()),
+    showCartEstimate: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const actor = await businessAccess(ctx, args, true);
@@ -85,6 +86,7 @@ export const save = mutation({
       throw new ConvexError("catalog_hours_invalid");
     const value = { unit: args.unit, version: args.expectedVersion + 1,
       onlineOnly: args.onlineOnly, hours: args.hours ?? undefined,
+      ...(args.showCartEstimate !== undefined ? { showCartEstimate: args.showCartEstimate } : {}),
       updated: { at: Date.now(), actor: { operatorId: actor._id, name: actor.name, role: actor.role } },
     };
     if (row) await ctx.db.patch(row._id, value);

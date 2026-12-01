@@ -16,6 +16,7 @@ import { readServiceItems, readServiceSummary } from "./dineInModel";
 import { resolveOperatorSession } from "../auth/sessionUtils";
 import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
 import { canReadOperationalOrder } from "./orderCardHelpers";
+import { estimateForOrder } from "./deliveryEstimates";
 import { bagInputValidator } from "../catalog/bagContracts";
 import { resolveBag } from "../catalog/bagResolver";
 import {
@@ -915,7 +916,11 @@ export const detail = query({
   handler: async (ctx, args) => {
     if (!(await canReadOperationalOrder(ctx, args)))
       throw new ConvexError("client_forbidden");
-    return readServiceItems(ctx, args.unit, args.order);
+    const data = await readServiceItems(ctx, args.unit, args.order);
+    return {
+      ...data,
+      estimate: data.delivery && !data.cancelled ? await estimateForOrder(ctx, args.unit, args.order) : null,
+    };
   },
 });
 export const history = query({

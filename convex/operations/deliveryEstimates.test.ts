@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   estimateFromFacts,
+  cartEstimate,
   validateEstimatePeriods,
   type EstimatePeriod,
 } from "./deliveryEstimatesModel";
@@ -76,5 +77,29 @@ describe("DEC-CATALOGO-556: janela de entrega", () => {
         finished: false,
       })?.period,
     ).toBe("night");
+  });
+});
+
+describe("DEC-CATALOGO-710 — prazos por etapa", () => {
+  it("soma o aceite antes da confirmação e deixa de contá-lo após o aceite", () => {
+    const period = { ...night, confirmationMinutes: 4 };
+    const facts = {
+      receivedAt: at("19:40"), startedAt: null, readyAt: null,
+      releasedAt: null, departedAt: null, finished: false,
+    };
+    expect(estimateFromFacts([period], facts, 10)).toMatchObject({
+      earliestAt: at("20:04"), latestAt: at("20:19"),
+    });
+    expect(estimateFromFacts([period], { ...facts, confirmedAt: at("19:42") }, 10)).toMatchObject({
+      earliestAt: at("20:02"), latestAt: at("20:17"),
+    });
+    expect(estimateFromFacts([period], { ...facts, departedAt: at("19:50") }, 10)).toMatchObject({
+      earliestAt: at("19:55"), latestAt: at("20:10"),
+    });
+  });
+  it("adiciona o mesmo acréscimo aos dois extremos da faixa e limita a fila a 120 minutos", () => {
+    expect(cartEstimate({ ...night, confirmationMinutes: 4 }, 10, 3, 2))
+      .toEqual({ minMinutes: 30, maxMinutes: 45, extraMinutes: 6 });
+    expect(cartEstimate(night, 10, 100, 2).extraMinutes).toBe(120);
   });
 });

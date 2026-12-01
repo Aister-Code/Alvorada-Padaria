@@ -576,6 +576,8 @@ function serviceReads526() {
       return {
         number: "#000018",
         customer: "Consumidor final",
+        entryAt: serviceNow526 - 240_000,
+        estimate: { earliestAt: serviceNow526 + 60_000, latestAt: serviceNow526 + 660_000 },
         summary: serviceSummary526,
         pending: [],
         items: [
@@ -637,6 +639,9 @@ it.each([false, true])(
     expect(
       screen.getByRole("dialog", { name: "Andamento do pedido" }),
     ).toBeTruthy();
+    expect(screen.getByText("Entrada").nextElementSibling?.textContent).toMatch(/^\d{2}:\d{2}$/);
+    expect(screen.getByText("há 4 min")).toBeTruthy();
+    expect(screen.getByText("Previsão de entrega")).toBeTruthy();
     expect(screen.getByText("2 min")).toBeTruthy();
     expect(
       screen.getByRole("heading", {

@@ -47,7 +47,7 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR")
     .replace(/\s+/g, " ");
-async function productByKey(ctx: QueryCtx, key: string) {
+export async function productByKey(ctx: QueryCtx, key: string) {
   const id = ctx.db.normalizeId("products", key);
   return id
     ? ctx.db.get(id)

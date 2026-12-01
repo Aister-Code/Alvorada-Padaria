@@ -19,6 +19,7 @@ import {
 } from "./_components/OrderItemDetailText";
 import { CatalogPanelHeader } from "./_components/CatalogPanelHeader";
 import { CatalogCheckoutHelp, type CatalogCheckoutTopic } from "./_components/CatalogCheckoutHelp";
+import { DeliveryCartEstimate } from "./_components/DeliveryCartEstimate";
 import { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
 export { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
 import { CatalogFooterHelp } from "./_components/CatalogFooterHelp";
@@ -3410,6 +3411,7 @@ function VisualBagSheet({
     bagInput,
     open && checkoutOpen && !receipt && !checkoutDraft?.addressEditor,
   );
+  const estimateKeys = [...new Set(bagInput?.flatMap(item => item.pizza?.flavorKeys ?? [item.productKey]) ?? [])];
   const checkoutAddressEditor =
     checkoutOpen &&
     checkoutStep === "customer" &&
@@ -3954,7 +3956,7 @@ function VisualBagSheet({
             data-catalog-help-surface="bag"
             data-catalog-checkout-topic={charge ? "pix" : receipt ? "receipt" :
               showSavedRequest || checkoutStep === "review" ? "review" : checkoutStep === "payment" ?
-                "payment" : checkoutOpen ? "address" : undefined}
+                "payment" : checkoutOpen ? "address" : "estimate"}
             role="dialog"
             aria-modal="true"
             aria-labelledby="visual-bag-title"
@@ -4049,6 +4051,9 @@ function VisualBagSheet({
               {...checkoutFieldScroll}
               className={`min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pt-3 pb-3 ${checkoutOpen ? "overscroll-contain scroll-py-3" : ""}`}
             >
+              {open && !receipt && !charge && !submissionLocked && !checkoutAddressEditor &&
+                checkoutDraft?.fulfillment !== "pickup" && <DeliveryCartEstimate
+                  productKeys={estimateKeys} undecided={checkoutDraft?.fulfillment !== "delivery"} />}
               {!charge && (submission.sending || online.busy) && <CheckoutSubmissionStatus />}
               {charge ? <CheckoutOnlinePayment key={charge.id} charge={charge} /> : !submission.sending && !online.busy && (
                 <>

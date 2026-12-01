@@ -1484,6 +1484,7 @@ it.each(["conference", "courier", "departure", "terminal", "change", "unclaimed"
   expect(within(operator).getByText("Ruth", { exact: true })).toBeTruthy();
   expect(within(operator).getByLabelText("Operador: 001 | Ruth")).toBeTruthy();
   const orderMenu = screen.getByRole("dialog", { name: "Ações do pedido" });
+  expect(within(orderMenu).queryByRole("button", { name: /Ver andamento do pedido/ })).toBeNull();
   if (situation === "conference") {
     const registerFirst = within(orderMenu).getByRole("button", { name: "Registrar problema" });
     expect(registerFirst.querySelector(".lucide-flag")).toBeTruthy();
@@ -1749,7 +1750,7 @@ it.each(["pending", "paid", "partial"] as const)("DEC624/641 apresenta pagamento
   expect(root.getAttribute("data-preparing-delivery-card")).toBe("true");
   const paymentSummary = root.querySelector<HTMLElement>("[data-preparing-payment-row]")!;
   expect(within(paymentSummary).getByText(paidPix ? "Pix recebido" : hasReceipt ? "Pix" : "Cartão de crédito")).toBeTruthy();
-  expect(within(paymentSummary as HTMLElement).getByText({ paid: "Pago", pending: "Na entrega", partial: "Parcial" }[paymentState])).toBeTruthy();
+  expect(within(paymentSummary as HTMLElement).getByText({ paid: "Pago", pending: "A receber na entrega", partial: "Parcial" }[paymentState])).toBeTruthy();
   if (paymentState === "partial") {
     expect(paymentSummary.textContent).toContain(`Pix · ${formatCheckoutMoney(receivedCents)} recebido`);
     expect(paymentSummary.textContent).toContain(`Pix · ${formatCheckoutMoney(balanceCents)} a receber`);
@@ -1864,7 +1865,7 @@ it.each(["recolhida", "aberta"] as const)("DEC618 envia de Recebidos para Em pre
   expect(card.getByText("Cliente fictício")).toBeTruthy();
   expect(card.getByText(/Rua Um/)).toBeTruthy();
   expect(card.getByText("Cartão de crédito")).toBeTruthy();
-  expect(card.getByText("Na entrega")).toBeTruthy();
+  expect(card.getByText("A receber na entrega")).toBeTruthy();
   expect(card.getByText("Total")).toBeTruthy();
   expect(card.getByText("Ver mais")).toBeTruthy();
   if (presentation === "aberta") {
@@ -2090,14 +2091,15 @@ describe("DEC-CATALOGO-250: área própria de recebimento", () => {
     const card = screen.getByRole("article", {
       name: `Pedido ${f.sent.protocol}`,
     });
+    const printer = within(card).getByRole("button", {
+      name: `Imprimir pedido ${f.sent.protocol.replace(/^#/, "")}`,
+    });
+    expect(printer.closest("[data-order-card-print-host]")).toBeTruthy();
     fireEvent.click(
       within(card).getByRole("button", { name: /Ações do pedido/ }),
     );
-    const printer = screen.getByRole("button", {
-      name: "Imprimir ficha da cozinha",
-    });
-    expect(printer.dataset.order).toBe(f.sent.requestId);
-    expect(printer.dataset.unit).toBe("matriz");
+    expect(within(screen.getByRole("dialog", { name: "Ações do pedido" }))
+      .queryByRole("button", { name: /Imprimir/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Fechar painel" }));
     const items = orderPartControl(`Pedido ${f.sent.protocol}`);
     expect(items.getAttribute("aria-expanded")).toBe("false");

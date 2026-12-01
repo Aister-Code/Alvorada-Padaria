@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { ServiceSummary } from "@/convex/operations/dineInContracts";
 import { formatServiceDuration } from "@/convex/operations/dineInTiming";
+import { CATALOG_STORE_TIME_ZONE } from "@/convex/catalog/merchandisingUtils";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
 import { ChevronLeft, ChevronRight, Clock, ClockAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,12 @@ import { halfGuidancePulseCss } from "./halfGuidance";
 import { OperationalDialog } from "../../dashboard/_components/OperationalDialog";
 import { useClientRequests } from "../../clientes/clientRequests";
 import { dineInRefs } from "../../operations/dineInReferences";
+const storeClock = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: CATALOG_STORE_TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 import {
   dineInError,
   dineInKey,
@@ -243,6 +250,7 @@ export function ServiceDetails({
       | null
     >(null);
   const now = useServiceClock(data?.summary.serverNow ?? 0);
+  const entry = data?.entryAt != null && Number.isFinite(data.entryAt) && data.entryAt > 0 ? data.entryAt : null;
   async function deliver() {
     if ((!service && !attempt.current) || flight.current) return;
     const quantities = Object.entries(chosen).map(([key, quantity]) => ({
@@ -312,7 +320,22 @@ export function ServiceDetails({
             </p>
             <p className="mt-1 break-words font-bold">{data.customer}</p>
           </div>
-          <ServicePriorityCard summary={data.summary} now={now} />
+          <dl className="grid grid-cols-2 divide-x divide-border rounded-xl border bg-card px-3 py-2 tabular-nums">
+            <div>
+              <dt className="text-sm text-muted-foreground">Entrada</dt>
+              <dd className="text-xl font-bold">{entry === null ? "—" : storeClock.format(entry)}</dd>
+            </div>
+            <div className="pl-3">
+              <dt className="text-sm text-muted-foreground">Tempo decorrido</dt>
+              <dd className="text-xl font-bold">{entry === null ? "—" : `há ${formatServiceDuration((now - entry) / 60_000)}`}</dd>
+            </div>
+          </dl>
+          {data.estimate && <div className="rounded-xl bg-emerald-600/10 p-3 text-emerald-900 dark:text-emerald-200">
+            <p className="text-sm font-medium">Previsão de entrega</p>
+            <p className="font-bold tabular-nums">{storeClock.format(data.estimate.earliestAt)} às {storeClock.format(data.estimate.latestAt)}</p>
+          </div>}
+          {data.summary.timers.some(timer => timer.stage !== "served" && timer.dueAt !== null) &&
+            <ServicePriorityCard summary={data.summary} now={now} />}
           <ServiceStageCounts summary={data.summary} />
           {data.pending.map((row) => (
             <div key={row.id}>
@@ -331,7 +354,6 @@ export function ServiceDetails({
                   }
                   now={now}
                   showTiming={data.pending.length + data.items.length > 1}
-                  historyHint
                 />
               ))}
             </div>
@@ -349,7 +371,6 @@ export function ServiceDetails({
                 consumption={item.consumption}
                 servedQuantity={item.servedQuantity}
                 showTiming={data.pending.length + data.items.length > 1}
-                historyHint
               >
                 {available && (
                   <>

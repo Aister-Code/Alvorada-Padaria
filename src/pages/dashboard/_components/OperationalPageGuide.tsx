@@ -45,6 +45,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Search, label: "Lupa", text: "Procura pedidos que seu perfil pode consultar." },
       ] },
       { title: "Ações da rotina", items: [
+        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Os três pontos complementam os atalhos da ficha. Abra Andamento pelo relógio da ficha quando disponível, ou pelo menu. Consulte a entrada, o tempo decorrido e a previsão de entrega configurada." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },
@@ -171,6 +172,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Pagamentos e funcionamento", items: [
         { icon: Wallet, label: "Exigir pagamento 100% online", text: "A chave remove pagamentos na entrega e na retirada. O Pix entra na fila após confirmação. Confira a disponibilidade do Pix e o status do cartão online antes de ativar." },
         { icon: Map, label: "Taxas e horário", text: "Revise as taxas de entrega e configure o horário do catálogo. Fora da faixa cadastrada, o sistema bloqueia novos envios." },
+        { icon: ListChecks, label: "Prazos por etapa", text: "Configure aceite, preparo, conferência e deslocamento por turno. Um ajuste de produto prevalece sobre a categoria, e o prazo do turno atende aos demais itens." },
+        { icon: Bike, label: "Previsão de entrega no carrinho", text: "Ative a chave após configurar uma faixa. O cliente vê o prazo antes de finalizar. A fila da cozinha pode acrescentar minutos conforme a regra cadastrada." },
         { icon: Info, label: "Homologação e WhatsApp", text: "Confira o status das integrações e faça testes autorizados de cobrança e mensagens da jornada, até a entrega ou retirada." },
       ] },
     ],

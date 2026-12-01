@@ -175,7 +175,7 @@ export function ClientCreditTerms({
             ? "Venda por licitação"
             : data?.credit
               ? `A prazo · ${termName(data.credit.plan)}`
-              : "Venda a prazo / licitação"}
+              : "Venda a prazo / convênio"}
         </Button>
       )}
       <OperationalDialog

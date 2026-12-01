@@ -1,77 +1,77 @@
 schema_version: 1
-task_id: erp-709-rondonia-implantacao
-summary: Implantar administração técnica privada, checklist vivo e revisão obrigatória dos guias.
+task_id: catalogo-710-andamento-previsao
+summary: Enxugar ações do pedido, unificar prazos por etapa e registrar requisitos dos Blocos 3 e 4.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-709
+  - DEC-CATALOGO-710
 allowed_files:
-  - AGENTS.md
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-  - scripts/guards/check-task-contract.mjs
-  - scripts/guards/check-delivery-documentation*
   - convex/schema.ts
-  - convex/admin/**
-  - convex/operations/attendancePrints.test.ts
-  - convex/auth/technicalAccess*
-  - convex/auth/sessionUtils.ts
-  - src/App.tsx
-  - src/auth/operationalNavigation.ts
-  - src/pages/admin/*
-  - src/pages/admin/_components/*
-  - src/pages/auth/Callback.tsx
-  - src/pages/dashboard/page.tsx
-  - src/pages/dashboard/_components/OperationalPageGuide*
-  - src/pages/dashboard/_components/operationalPageGuide*
-  - src/pages/dashboard/_components/OperationalPageHeader*
-  - src/pages/dashboard/_components/DashboardHeader*
-  - src/pages/dashboard/_components/DashboardHelpPanel*
-  - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/dashboard/_components/OperationalHelpSearch*
-  - src/pages/dashboard/_components/ReceivingSettings.tsx
-  - src/pages/dashboard/usuarios/page.tsx
-  - src/pages/clientes/page.tsx
+  - convex/admin/deploymentCatalog.ts
+  - convex/business/catalogCheckout*
+  - convex/business/receivingSetup*
+  - convex/operations/deliveryEstimates*
+  - convex/operations/dineIn.ts
+  - convex/operations/dineInModel.ts
+  - convex/operations/dineInService*
+  - convex/catalog/bag*
+  - convex/catalog/requests*
+  - convex/catalog/tracking*
+  - convex/catalog/preparation*
   - src/pages/catalog/page.tsx
-  - src/pages/catalog/_components/CatalogCheckoutHelp*
   - src/pages/catalog/checkout.test.tsx
+  - src/pages/catalog/_components/CatalogCheckoutHelp*
+  - src/pages/catalog/_components/OrderServiceIndicator*
+  - src/pages/catalog/_components/OrderSummaryCard*
+  - src/pages/catalog/_components/ServiceCommunication*
+  - src/pages/catalog/_components/DeliveryCartEstimate*
+  - src/pages/operations/OrderActionsMenu*
+  - src/pages/operations/OrderCustomerControl*
+  - src/pages/operations/ClientCreditTerms*
+  - src/pages/operations/DeliveryEstimateSettings*
   - src/pages/operations/DispatchPage.tsx
-  - src/pages/production/ProductionBoard.tsx
-  - src/pages/production/CatalogWorkPanel.tsx
+  - src/pages/operations/deliveryEstimateReferences*
+  - src/pages/catalog-reception/page.test.tsx
+  - src/pages/dashboard/_components/CatalogOnlineSettings*
+  - src/pages/dashboard/_components/ReceivingSettings*
+  - src/pages/dashboard/_components/OperationalPageGuide*
+  - src/pages/dashboard/_components/OperationalHelpSearch*
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
 protected_files:
   - .env*
   - .aws/**
   - .convex/**
   - convex.json
   - convex/_generated/**
+  - convex/auth/**
   - convex/agenda/**
-  - src/auth/OperatorSessionProvider*
-  - src/auth/sessionCredential*
+  - src/auth/**
   - src/pages/chat/**
   - src/pages/operations/Courier*
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
+  - AGENTS.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
+  - dist-ssr/visualize/pedido-000008-acoes-e-andamento.html
   - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
-  - dist-ssr/visualize/rondonia-apps-implantacao.html
-  - convex/admin/localAccess.ts
-  - convex/auth/sessionUtils.ts
-  - src/pages/dashboard/_components/OperationalPageGuide.tsx
-  - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
-
+  - convex/operations/deliveryEstimates.ts
+  - src/pages/catalog/_components/OrderServiceIndicator.tsx
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Requisitos por etapa, indicadores existentes e confirmação manual versionada por unidade e ambiente.
+checklist_review_note: Inclui homologação dos prazos por etapa e da previsão reativa com fila da cozinha.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
   - src/pages/catalog/_components/CatalogCheckoutHelp.tsx
-guide_review_note: Revisão das nove lacunas aprovadas na DEC-ERP-709 no guia, lista por acesso e busca.
+guide_review_note: Atualiza Delivery, Catálogo Online e checkout com os prazos e o cálculo da previsão.

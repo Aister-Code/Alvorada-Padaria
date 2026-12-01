@@ -51,6 +51,7 @@ import {
   MapPin,
   Bike,
   CreditCard,
+  Clock3,
   UserRound,
 } from "lucide-react";
 import { OperatorContext } from "@/auth/sessionCredential";
@@ -108,6 +109,7 @@ import { FulfillmentForm } from "./OrderFulfillmentControl";
 import { DepartureTerminalControl } from "./TerminalPanel";
 import { ReadyDeliveryCorrection, ReadyProblemFlag } from "../catalog-reception/ReadyDeliveryCorrection";
 import { ReceivedDeliveryCorrections } from "../catalog-reception/ReceivedDelivery";
+import { DeliveryEstimateSettings } from "./DeliveryEstimateSettings";
 
 type Functions = ApiFromModules<{
   "operations/returns": typeof ReturnApi;
@@ -278,6 +280,8 @@ export function OrderActionsMenu({
   const [fulfillmentOpen, setFulfillmentOpen] = useState(false);
   const [fulfillmentBusy, setFulfillmentBusy] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
+  const [serviceFromMenu, setServiceFromMenu] = useState(false);
+  const [estimateOpen, setEstimateOpen] = useState(false);
   const [editor, setEditor] = useState<
     "edit" | "add" | "remove" | "resume" | "cancel" | null
   >(null);
@@ -373,6 +377,7 @@ export function OrderActionsMenu({
     card?.readySummary,
     card?.deliveryStageSummary ? card.submittedAt : undefined,
   );
+  const timingInHeader = Boolean(integrated && card.timingHost && servicePresentation);
   const transfer = useQuery(
     transferDetailRef,
     readActive &&
@@ -392,6 +397,11 @@ export function OrderActionsMenu({
     resolvedOrder?.kind === "catalog" || resolvedOrder?.kind === "presencial"
       ? resolvedOrder
       : undefined;
+  const printInHeader = Boolean(integrated && !editing && (!deliveryDetails || card.deliveryStageSummary) &&
+    card.printHost && card.protocol && card.secondaryTools && printOrder &&
+    canReadAttendancePrints(access?.operator, scope.unit) && !disabled);
+  const menuTools = printInHeader ? undefined : card?.secondaryTools;
+  const estimateSettingsAvailable = commercial && !editing && !readOnly && !disabled && isManagerRole(access?.operator?.role);
   const changes = useQuery(
     api.operations.changes.detail,
     readActive && commercial ? { ...financeScope, order: basketOrder } : "skip",
@@ -471,11 +481,11 @@ export function OrderActionsMenu({
       </Button>
     ) : null;
   const serviceEntry =
-    servicePresentation && serviceOrder && !editing ? (
+    servicePresentation && serviceOrder && !editing && !timingInHeader ? (
       <ServiceStatusMenuEntry
         presentation={servicePresentation}
         disabled={disabled}
-        onClick={() => choose(() => setServiceOpen(true))}
+        onClick={() => choose(() => { setServiceFromMenu(true); setServiceOpen(true); })}
       />
     ) : null;
   const deliveryStageMenu = availability?.isDelivery ??
@@ -519,7 +529,7 @@ export function OrderActionsMenu({
     readOnly && cleanCounter ? (
       <div className="space-y-1">
         {serviceEntry}
-        {!editing && card.secondaryTools}
+        {!editing && menuTools}
         {paymentEntry}
         {requestHistory}
         {customerControl.actions && (
@@ -536,6 +546,10 @@ export function OrderActionsMenu({
           defaultOpen
         >
           {serviceEntry}
+          {estimateSettingsAvailable && <Button type="button" variant="ghost" className={actionClass}
+            onClick={() => choose(() => setEstimateOpen(true))}>
+            <Clock3 className="size-5 shrink-0" aria-hidden="true" />Prazos por etapa
+          </Button>}
           {stageReturnEntry}
           {!deliveryDetails && settlementEntries}
           {commercial && !editing && !readOnly && resolvedOrder && (
@@ -590,7 +604,7 @@ export function OrderActionsMenu({
                   )}
               </>
             )}
-          {flatMenu && (!cleanCounter || !editing) && card.secondaryTools}
+          {flatMenu && (!cleanCounter || !editing) && menuTools}
           {!deliveryDetails && paymentEntry}
           {!editing && deliveryChecklists && (
             <Button type="button" variant="ghost" className={actionClass}
@@ -868,15 +882,7 @@ export function OrderActionsMenu({
         <DeliverySettlementDialog kind={settlementDialog} scope={settlementScope} order={order}
           onClose={() => setSettlementDialog(null)} />
       )}
-      {integrated &&
-        !editing &&
-        (!deliveryDetails || card?.deliveryStageSummary) &&
-        card?.printHost &&
-        card.protocol &&
-        card.secondaryTools &&
-        printOrder &&
-        canReadAttendancePrints(access?.operator, scope.unit) &&
-        !disabled &&
+      {printInHeader && card?.printHost && printOrder &&
         createPortal(
           <AttendancePrintControl
             credential={scope.credential}
@@ -898,6 +904,7 @@ export function OrderActionsMenu({
             disabled={disabled || deliveryBusy || fulfillmentBusy}
             onClick={() => {
               setOpen(false);
+              setServiceFromMenu(false);
               setServiceOpen(true);
             }}
           />,
@@ -952,12 +959,14 @@ export function OrderActionsMenu({
           credential={scope.credential}
           order={serviceOrder}
           onClose={() => setServiceOpen(false)}
-          onBack={() => {
+          onBack={serviceFromMenu ? () => {
             setServiceOpen(false);
             setOpen(true);
-          }}
+          } : undefined}
         />
       )}
+      {estimateOpen && estimateSettingsAvailable && <DeliveryEstimateSettings
+        scope={{ credential: scope.credential, unit: scope.unit }} openFromMenu onClose={() => setEstimateOpen(false)} />}
       {transferring && resolvedOrder?.kind === "presencial" && (
         <OrderTransferDialog
           scope={{
@@ -1200,7 +1209,8 @@ export function OrderActionsMenu({
         !paymentEntry &&
         !serviceEntry &&
         !requestHistory &&
-        (editing || !card.secondaryTools) ? null : (
+        !customerControl.actions &&
+        (editing || !menuTools) ? null : (
         <OperationalActionsMenu
           title={deliveryDetails ? "Detalhes do pedido" : "Ações do pedido"}
           open={open}
@@ -1212,6 +1222,7 @@ export function OrderActionsMenu({
               history ||
               returning ||
               serviceOpen ||
+              estimateOpen ||
               terminalOpen ||
               settlementDialog ||
               readyReportOpen ||

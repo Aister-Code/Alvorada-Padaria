@@ -9590,6 +9590,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
     statement: "Isolar a administração técnica, versionar a implantação por ambiente e unidade, combinar telemetria e aceite manual e exigir revisão do checklist e dos guias em cada entrega."
 
+  - id: DEC-CATALOGO-710
+    status: approved_later
+    title: Ações do pedido, Prazos por Etapa e Previsão Dinâmica
+    sources:
+      - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
+    statement: "Enxugar o menu da ficha, exibir entrada e previsão, oferecer prazos por etapa e previsão opcional com fila da cozinha."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.
