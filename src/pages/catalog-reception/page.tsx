@@ -11,15 +11,10 @@ import {
   OperationalOrderSearchDisplay,
   OperationalOrderSearchToggle,
 } from "@/pages/catalog/_components/OperationalOrderSearch";
-import { useOrderQueueLayout } from "@/pages/catalog/_components/OrderQueueLayout";
 import { MODULES } from "@/pages/dashboard/_lib/modules";
-import { receptionQueueViewStorageKey } from "@/pages/catalog/_components/OrderQueueLayout";
 import { CourierPeriodsControl } from "@/pages/operations/CourierPeriodsControl";
 const sectorTitle = MODULES.find((module) => module.id === "delivery")!.label;
-import {
-  OrderQueueViewControl,
-  ReceptionQueuePresentation,
-} from "../catalog/_components/OrderQueueLayout";
+import { ReceptionQueuePresentation } from "../catalog/_components/OrderQueueLayout";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { HomeSearchTargetContext, HomeSectorCardsContext } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
@@ -150,8 +145,7 @@ function Reception({
   const searchTerm = inlineSearch && headerSearchOpen ? (searchSession?.search ?? "").trim() : "";
   const headerSearchId = useId();
   const unit = "matriz";
-  const showTerminals = hasOperationalRole(operator, ["gerente", "caixa", "delivery"], unit);
-  const queueLayout = useOrderQueueLayout(receptionQueueViewStorageKey, "list");
+  const showTerminals = unit === "matriz" && hasOperationalRole(operator, ["gerente", "caixa", "delivery"], unit);
   const scope = {
     credential,
     unit: "matriz",
@@ -285,7 +279,7 @@ function Reception({
   useEffect(() => {
     if (!visit && currentQueueSummary) onSummaryChange?.("delivery", currentQueueSummary);
   }, [visit, currentQueueSummary, onSummaryChange]);
-  const conversationFor = (value: string, header = false) => {
+  const conversationFor = (value: string, header = false, menu = false) => {
     const option = groups
       .flatMap((group) => group.options)
       .find((item) => item.value === value);
@@ -318,7 +312,8 @@ function Reception({
             ? pendingConversations > 0
             : hasPendingConversation(value)
         }
-        className="text-current"
+        triggerLabel={menu ? "Conversas e WhatsApp" : undefined}
+        className={menu ? operationalMenuRowClassName : "text-current"}
       />
     );
   };
@@ -349,7 +344,7 @@ function Reception({
     >
       <DeliveryPreparationTransfers>
           {homeCards && headerSearchTarget && createPortal(searchToggle, headerSearchTarget)}
-          <ReceptionQueuePresentation enabled={tab !== "separacao"} mobilePreparing={mobile && tab === "preparing"} mobileReady={mobile && tab === "ready"}>
+          <ReceptionQueuePresentation enabled={tab !== "separacao"} fixedList mobilePreparing={mobile && tab === "preparing"} mobileReady={mobile && tab === "ready"}>
             <OperationalPageHeader
               inlineHome={!visit}
               showHelpSearch={false}
@@ -377,9 +372,11 @@ function Reception({
                   }}
                   menuContext={currentQueue?.label}
                   conversations={conversationFor(tab, true)}
+                  inlineConversations={false}
                   actions={mobile ? undefined : searchToggle}
                   menuContent={(close) => (
                     <>
+                      {conversationFor(tab, true, true)}
                       {mobile && (
                         <Button
                           type="button"
@@ -400,23 +397,13 @@ function Reception({
                             setOtherPendenciesOpen(true);
                           }} />
                         )}
-                      {tab !== "separacao" && (
-                        <OrderQueueViewControl
-                          presentation="menu"
-                          view={queueLayout.view}
-                          onViewChange={(value) => {
-                            queueLayout.chooseView(value);
-                            close();
-                          }}
-                        />
-                      )}
                       {sortingEligible && <OrderQueueOrdering order={orderBy} distance={tab === "delivery" && Boolean(sorting?.distance)}
                         choose={(value) => {
                           setSorts((current) => ({ ...current, [tab]: value }));
                           close();
                         }} />}
                       {showTerminals && (
-                        <TerminalWorkspaceControl presentation="menu" onOpen={() => {
+                        <TerminalWorkspaceControl presentation="menu" scope={{ credential, unit }} onOpen={() => {
                           close();
                           setTerminalsOpen(true);
                         }} />
@@ -581,7 +568,13 @@ function Reception({
             )}
             {showTerminals && terminalsOpen && (
               <TerminalWorkspaceControl presentation="dialog" scope={{ credential, unit }}
-                onClose={() => setTerminalsOpen(false)} />
+                onClose={() => setTerminalsOpen(false)}
+                onOpenReturn={groups.some((group) => group.options.some((option) => option.value === "settlement"))
+                  ? () => {
+                      setTerminalsOpen(false);
+                      selectQueue("settlement");
+                    }
+                  : undefined} />
             )}
             {otherPendenciesOpen && (
               <OtherSectorPendenciesDialog items={pendencies.other} onView={pendencies.markViewed}

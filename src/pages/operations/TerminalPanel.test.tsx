@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import type { ReactNode } from "react";
-import { TerminalPanel } from "./TerminalPanel";
+import { TerminalPanel, TerminalWorkspaceControl } from "./TerminalPanel";
 const transport = vi.hoisted(() => ({
   read: vi.fn(),
   write: vi.fn(),
@@ -72,6 +72,33 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
+  it("DEC-CATALOGO-711 mostra o contador em uso e omite o zero", () => {
+    const onOpen = vi.fn();
+    transport.read.mockReturnValue(2);
+    const { rerender } = render(<TerminalWorkspaceControl presentation="menu" scope={scope} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole("button", { name: /Maquinetas.*2 em uso/ }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    transport.read.mockReturnValue(0);
+    rerender(<TerminalWorkspaceControl presentation="menu" scope={scope} onOpen={onOpen} />);
+    expect(screen.getByRole("button", { name: "Maquinetas" })).toBeTruthy();
+  });
+  it("DEC-CATALOGO-711 exibe responsável e pedidos e abre o retorno da rota sem devolver a maquineta", () => {
+    const onOpenReturn = vi.fn();
+    transport.read.mockReturnValue({
+      ...base,
+      rows: [{ ...device, holderId: "courier", holderName: "Motoboy",
+        deliveries: [{ number: "#000008", state: "delivered", cardCents: 2700, returnedToStore: false }],
+      }],
+    });
+    render(<TerminalPanel scope={scope} onOpenReturn={onOpenReturn} />);
+    expect(screen.getByText("Em rota")).toBeTruthy();
+    expect(screen.getByText("Responsável · Motoboy")).toBeTruthy();
+    expect(screen.getByText(/Pedido #000008 · Entregue · Cartão/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Ciente de retorno à loja/ }));
+    expect(onOpenReturn).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Confirmar recebimento físico no Caixa" })).toBeNull();
+    expect(transport.write).not.toHaveBeenCalled();
+  });
   it("não cadastra equipamentos automaticamente e oferece cadastro apenas ao proprietário", () => {
     transport.read.mockReturnValue({ ...base, rows: [] });
     render(<TerminalPanel scope={scope} />);
@@ -93,7 +120,10 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       screen.queryByRole("button", { name: /^Editar maquineta / }),
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "Nova maquineta" })).toBeNull();
-    const receive = screen.getByRole("button", { name: "Confirmar recebimento" });
+    expect(screen.getByText("Aguardando devolução")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Trocar responsável" }));
+    expect(screen.getByText(/registre a nova retirada para o próximo entregador/)).toBeTruthy();
+    const receive = screen.getByRole("button", { name: "Confirmar recebimento físico no Caixa" });
     expect(receive.className).toContain("min-h-11");
     fireEvent.click(receive);
     expect(
@@ -131,7 +161,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       "Nova maquineta",
       `Editar maquineta ${device.name}`,
       "Transferir",
-      "Confirmar recebimento",
+      "Confirmar recebimento físico no Caixa",
       "Histórico",
       "Relatório de maquinetas",
     ])
@@ -244,7 +274,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     expect(screen.getByRole("alert").textContent).toBe("Sem bateria");
     expect(screen.queryByRole("button", { name: "Transferir" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Confirmar recebimento" }),
+      screen.getByRole("button", { name: "Confirmar recebimento físico no Caixa" }),
     ).toBeTruthy();
   });
   it("histórico exibe colaborador, responsável anterior/atual, motivo e paginação", () => {

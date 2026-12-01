@@ -277,6 +277,45 @@ function publicTerminal(row: Doc<"paymentTerminals">) {
     updated: row.updated,
   };
 }
+async function custodyDispatches(ctx: Context, unit: string, holderId: Id<"operators">) {
+  const results = await Promise.all([true, false, undefined].map((returnOpen) =>
+    ctx.db.query("orderDispatches").withIndex("by_courier_return", (q) =>
+      q.eq("unit", unit).eq("assignedTo", holderId).eq("returnOpen", returnOpen),
+    ).order("desc").take(30),
+  ));
+  return results.flat();
+}
+
+function terminalDispatches(row: Doc<"paymentTerminals">, dispatches: Doc<"orderDispatches">[]) {
+  return dispatches.filter((dispatch) =>
+    (dispatch.returnOpen || dispatch.storeReturn) &&
+    (dispatch.departed?.at ?? 0) >= (row.issued?.at ?? 0) &&
+    dispatch.equipment?.some((item) => item.id === row._id),
+  );
+}
+
+async function dispatchProtocol(ctx: Context, unit: string, reference: Doc<"orderDispatches">["order"]) {
+  if (reference.kind === "presencial") {
+    const order = await ctx.db.get(reference.pedidoId);
+    return order?.unit === unit ? order.numero : null;
+  }
+  const request = await ctx.db.get(reference.requestId);
+  return request?.unit === unit ? String(request.protocolNumber).padStart(6, "0") : null;
+}
+
+export const usage = query({
+  args: scope,
+  handler: async (ctx, args) => {
+    const { actor, cashier } = await terminalAccess(ctx, args);
+    const rows = await ctx.db.query("paymentTerminals").withIndex("by_holder", (q) =>
+      cashier
+        ? q.eq("unit", args.unit).gt("holderId", undefined)
+        : q.eq("unit", args.unit).eq("holderId", actor._id),
+    ).collect();
+    return rows.length;
+  },
+});
+
 export const list = query({
   args: scope,
   handler: async (ctx, args) => {
@@ -303,12 +342,10 @@ export const list = query({
           )
           .map((p) => ({ id: p._id, name: p.name, code: p.operatorId }))
       : [];
-    const activeOutings = new Map<Id<"operators">, Doc<"orderDispatches">[]>();
-    for (const holderId of new Set(rows.flatMap((row) => row.holderId ? [row.holderId] : []))) {
-      activeOutings.set(holderId, await ctx.db.query("orderDispatches").withIndex("by_courier_return", (q) =>
-        q.eq("unit", args.unit).eq("assignedTo", holderId).eq("returnOpen", true),
-      ).take(30));
-    }
+    const holders = new Set(rows.flatMap((row) => row.holderId ? [row.holderId] : []));
+    const outingsByHolder = new Map(await Promise.all([...holders].map(async (holderId) =>
+      [holderId, await custodyDispatches(ctx, args.unit, holderId)] as const,
+    )));
     const withOuting = await Promise.all(rows.map(async (row) => {
       const shift = row.holderShift
         ? await ctx.db.get(row.holderShift.periodId)
@@ -317,23 +354,29 @@ export const list = query({
         ...publicTerminal(row),
         shiftCancelled: Boolean(shift?.cancelled),
       };
-      const active = row.holderId ? activeOutings.get(row.holderId) ?? [] : [];
+      const outings = row.holderId ? outingsByHolder.get(row.holderId) ?? [] : [];
       const deliveries = [];
-      for (const dispatch of active) {
-        if (!dispatch.equipment?.some((item) => item.id === row._id)) continue;
+      for (const dispatch of terminalDispatches(row, outings)) {
         const reference = dispatch.order;
-        const request = reference.kind === "catalog" ? await ctx.db.get(reference.requestId) : null;
-        const native = reference.kind === "presencial" ? await ctx.db.get(reference.pedidoId) : null;
-        if (request?.unit !== args.unit && native?.unit !== args.unit) continue;
+        const number = await dispatchProtocol(ctx, args.unit, reference);
+        if (number === null) continue;
         const record = await financialRecord(ctx, args.unit, reference);
         const amounts = [record?.receipt, ...(record?.supplements ?? [])].filter((payment) => payment?.equipment?.id === row._id);
         deliveries.push({
-          number: "#" + (native?.numero ?? String(request?.protocolNumber ?? 0).padStart(6, "0")),
+          number: "#" + number,
           state: dispatch.state,
+          returnedToStore: Boolean(dispatch.storeReturn),
           cardCents: amounts.length ? amounts.reduce((sum, payment) => sum + (payment?.amountCents ?? 0), 0) : null,
         });
       }
-      return deliveries.length ? { ...terminal, deliveries } : terminal;
+      const returnedAt = row.returned?.at;
+      const returnEvent = cashier && !row.holderId && returnedAt !== undefined
+        ? await ctx.db.query("paymentTerminalEvents")
+            .withIndex("by_terminal_version", (q) => q.eq("terminalId", row._id))
+            .filter((q) => q.and(q.eq(q.field("action"), "return"), q.eq(q.field("at"), returnedAt)))
+            .order("desc").first()
+        : null;
+      return { ...terminal, deliveries, lastOutingOrders: returnEvent?.orderNumbers ?? [] };
     }));
     return {
       manager,
@@ -862,11 +905,25 @@ export const change = mutation({
           .filter(q => q.and(q.eq(q.field("action"), "request_return"), q.eq(q.field("at"), requestedAt)))
           .order("desc").first()
       : null;
+    const recentDispatches = args.action === "return" && current?.holderId && !requestEvent?.outingKey && !outing
+      ? terminalDispatches(current, await custodyDispatches(ctx, args.unit, current.holderId))
+          .filter((dispatch) => dispatch.storeReturn)
+          .sort((a, b) => b.storeReturn!.at - a.storeReturn!.at)
+      : [];
+    const lastDispatch = recentDispatches[0];
+    const lastOrders = lastDispatch
+      ? await Promise.all(recentDispatches
+          .filter((dispatch) => dispatch._id === lastDispatch._id ||
+            (lastDispatch.outingKey && dispatch.outingKey === lastDispatch.outingKey))
+          .map((dispatch) => dispatchProtocol(ctx, args.unit, dispatch.order)))
+      : [];
     const linkedOuting = requestEvent?.outingKey
       ? { outingKey: requestEvent.outingKey, orderNumbers: requestEvent.orderNumbers }
       : outing && outingEquipment
         ? { outingKey: outing.outingKey, orderNumbers: outingEquipment.orders.map(({ number }) => number) }
-        : {};
+        : lastOrders.length
+          ? { orderNumbers: lastOrders.filter((number) => number !== null) }
+          : {};
     const id = current
       ? (await ctx.db.patch(current._id, next), current._id)
       : await ctx.db.insert("paymentTerminals", next);

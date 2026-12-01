@@ -58,13 +58,13 @@ export function CourierPeriodsControl({
   const form = open && <PeriodWorkspace scope={scope} />;
   if (presentation === "menu")
     return (
-      <OperationalMenuGroup title="Entregadores por período" icon={Bike} open={open} onOpenChange={setOpen}>
+      <OperationalMenuGroup title="Turnos e horas dos entregadores" icon={Bike} open={open} onOpenChange={setOpen}>
         {form}
       </OperationalMenuGroup>
     );
   return (
     <InlineOrderSection
-      title="Entregadores por período"
+      title="Turnos e horas dos entregadores"
       open={open}
       onOpenChange={setOpen}
     >

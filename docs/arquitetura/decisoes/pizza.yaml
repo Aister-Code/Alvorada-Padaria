@@ -9597,6 +9597,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
     statement: "Enxugar o menu da ficha, exibir entrada e previsão, oferecer prazos por etapa e previsão opcional com fila da cozinha."
 
+  - id: DEC-CATALOGO-711
+    status: approved_later
+    title: Menu do Delivery em Lista e painel de Maquinetas
+    sources:
+      - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
+    statement: "Fixar Lista apenas no Delivery, rotular Conversas e WhatsApp e Turnos e horas dos entregadores. Mostrar custódia e pedidos por maquineta e manter retorno à loja e recebimento físico como ações independentes."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

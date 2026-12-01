@@ -11,7 +11,7 @@ import type { TerminalAction } from "@/convex/operations/terminalsContracts";
 import { Button } from "@/components/ui/button";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
-import { operationalMenuRowClassName } from "../dashboard/_components/OperationalMenuSection";
+import { OperationalMenuGroup, operationalMenuRowClassName } from "../dashboard/_components/OperationalMenuSection";
 import {
   CatalogChoiceMarker,
   catalogReadingTextClassName,
@@ -161,7 +161,7 @@ export function ReturnTerminalPanel({ scope }: { scope: Scope }) {
   );
 }
 
-export function TerminalPanel({ scope }: { scope: Scope }) {
+export function TerminalPanel({ scope, onOpenReturn }: { scope: Scope; onOpenReturn?: () => void }) {
   const data = useQuery(api.operations.terminals.list, scope);
   if (!data) return <p role="status">Carregando maquinetas...</p>;
   return (
@@ -169,23 +169,28 @@ export function TerminalPanel({ scope }: { scope: Scope }) {
       key={`${scope.credential}:${scope.unit}`}
       scope={scope}
       data={data}
+      onOpenReturn={onOpenReturn}
     />
   );
 }
 export function TerminalWorkspaceControl(props:
-  | { presentation: "menu"; onOpen: () => void }
-  | { presentation: "dialog"; scope: Scope; onClose: () => void }
+  | { presentation: "menu"; scope?: Scope; onOpen: () => void }
+  | { presentation: "dialog"; scope: Scope; onClose: () => void; onOpenReturn?: () => void }
 ) {
+  const inUse = useQuery(api.operations.terminals.usage, props.presentation === "menu" ? props.scope ?? "skip" : "skip");
   if (props.presentation === "menu") {
     return (
       <Button type="button" variant="ghost" className={operationalMenuRowClassName} onClick={props.onOpen}>
         <CreditCard aria-hidden="true" /> Maquinetas
+        {typeof inUse === "number" && inUse > 0 && (
+          <span className="ml-auto whitespace-nowrap text-sm font-semibold">· {inUse} em uso</span>
+        )}
       </Button>
     );
   }
   return (
     <OperationalDialog open title="Maquinetas" onClose={props.onClose}>
-      <TerminalPanel scope={props.scope} />
+      <TerminalPanel scope={props.scope} onOpenReturn={props.onOpenReturn} />
     </OperationalDialog>
   );
 }
@@ -232,7 +237,7 @@ function TerminalHolderAction({ scope, row }: { scope: Scope; row: Row }) {
     </div>
   );
 }
-function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
+function TerminalList({ scope, data, onOpenReturn }: { scope: Scope; data: Data; onOpenReturn?: () => void }) {
   const [edit, setEdit] = useState<{
     action: TerminalAction;
     row?: Row;
@@ -258,11 +263,6 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
           </Button>
         )}
       </div>
-      {data.cashier && data.rows.length > 0 && (
-        <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setReport(true)}>
-          Relatório de maquinetas
-        </Button>
-      )}
       {data.rows.length === 0 && (
         <p className={catalogReadingTextClassName}>
           {data.cashier
@@ -288,11 +288,31 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
             className={`font-semibold ${catalogReadingTextClassName} ${row.holderId ? "text-[#80600d] dark:text-[#e2c875]" : "text-[#596442] dark:text-[#d6dfbd]"}`}
           >
             {row.holderId
-              ? `Com ${row.holderName}`
+              ? row.custody?.returnRequested ? "Aguardando devolução"
+                : row.deliveries?.some((delivery) => !delivery.returnedToStore) ? "Em rota"
+                : "Em uso"
               : row.active
-                ? "Disponível no Caixa"
+                ? "Na loja"
                 : "Inativa"}
           </p>
+          {row.holderId && <p className={catalogReadingTextClassName}>Responsável · {row.holderName}</p>}
+          {Boolean(row.deliveries?.length || row.lastOutingOrders?.length) && (
+            <div>
+              <p className="font-semibold">{row.holderId ? "Pedidos vinculados" : "Pedidos da última saída"}</p>
+              {row.deliveries?.map((delivery, index) => (
+                <p key={`${delivery.number}:${index}`} className={catalogReadingTextClassName}>
+                  Pedido {delivery.number} · {delivery.returnedToStore ? "Volta registrada" : delivery.state === "delivered" ? "Entregue" : "Em rota"}
+                  {delivery.cardCents !== null && ` · Cartão ${formatCheckoutMoney(delivery.cardCents)}`}
+                </p>
+              ))}
+              {row.lastOutingOrders?.map((number) => <p key={number} className={catalogReadingTextClassName}>Pedido #{number}</p>)}
+            </div>
+          )}
+          {onOpenReturn && row.deliveries?.some((delivery) => delivery.state === "delivered" && !delivery.returnedToStore) && (
+            <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={onOpenReturn}>
+              Ciente de retorno à loja · Abrir Acerto
+            </Button>
+          )}
           {row.holderShift && <CustodyShift shift={row.holderShift} cancelled={row.shiftCancelled} />}
           {row.custody?.returnRequested ? (
             <p className="font-semibold">Aguardando confirmação do Caixa</p>
@@ -307,16 +327,6 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
               {when(row.issued.at)}
             </p>
           )}
-          {"deliveries" in row && row.deliveries?.map((delivery, index) => (
-            <div key={`${delivery.number}:${index}`} className={`rounded-lg bg-muted/60 p-2 ${catalogReadingTextClassName}`}>
-              <p className="font-semibold">
-                Pedido {delivery.number} · {delivery.state === "delivered" ? "Entregue" : "Em rota"}
-              </p>
-              {delivery.cardCents !== null && (
-                <p>Cartão registrado · {formatCheckoutMoney(delivery.cardCents)}</p>
-              )}
-            </div>
-          ))}
           {row.returned && !row.holderId && (
             <p className={catalogReadingTextClassName}>
               Devolução recebida por {row.returned.actor.name} ·{" "}
@@ -332,6 +342,15 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
               {row.issue}
             </p>
           )}
+          {data.cashier && row.holderId && (
+            <OperationalMenuGroup title="Trocar responsável">
+              <p className={`px-3 pb-2 ${catalogReadingTextClassName}`}>
+                {row.custody?.returnRequested
+                  ? "Confirme o recebimento físico no Caixa. Depois, registre a nova retirada para o próximo entregador."
+                  : "Peça ao responsável para solicitar a devolução. Depois que o Caixa receber a maquineta, registre uma nova retirada."}
+              </p>
+            </OperationalMenuGroup>
+          )}
           <div className="grid grid-cols-2 gap-2">
             {data.cashier && row.active && !row.issue && !row.holderId && data.people.length > 0 && (
               <Button
@@ -342,7 +361,7 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
                   setEdit({ action: "issue", row })
                 }
               >
-                Retirar
+                {row.returned ? "Registrar nova retirada" : "Retirar"}
               </Button>
             )}
             {data.cashier && row.custody?.returnRequested && (
@@ -352,7 +371,7 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
                 className="h-auto min-h-11 whitespace-normal"
                 onClick={() => setEdit({ action: "return", row })}
               >
-                Confirmar recebimento
+                Confirmar recebimento físico no Caixa
               </Button>
             )}
             {row.holderId && (!data.cashier || row.holderId === data.actorId) && (
@@ -402,6 +421,11 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
           people={data.people}
           onClose={() => setEdit(null)}
         />
+      )}
+      {data.cashier && data.rows.length > 0 && (
+        <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setReport(true)}>
+          Relatório de maquinetas
+        </Button>
       )}
       {report && <TerminalReport scope={scope} rows={data.rows} onClose={() => setReport(false)} />}
     </section>

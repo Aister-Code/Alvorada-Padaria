@@ -58,7 +58,7 @@ afterEach(cleanup);
 it("DEC691 registra uma equipe semanal e aponta a configuração de expediente na diária", async () => {
   state.write.mockResolvedValue("escala-teste");
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
-  fireEvent.click(screen.getByRole("button", { name: "Entregadores por período" }));
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
   fireEvent.change(screen.getByLabelText("Frequência"), { target: { value: "weekly" } });
   fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Bruno" }));
@@ -75,7 +75,7 @@ it("DEC691 registra uma equipe semanal e aponta a configuração de expediente n
 });
 it("DEC566 salva duas pessoas no mesmo turno em uma única operação", async () => {
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
-  fireEvent.click(screen.getByRole("button", { name: "Entregadores por período" }));
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Bruno" }));
   fireEvent.change(screen.getByLabelText("Período"), { target: { value: "morning" } });
@@ -91,7 +91,7 @@ it("DEC566 salva duas pessoas no mesmo turno em uma única operação", async ()
 });
 it("DEC565 preenche a Noite até o dia seguinte e registra a faixa escolhida", async () => {
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
-  fireEvent.click(screen.getByRole("button", { name: "Entregadores por período" }));
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
   fireEvent.change(screen.getByLabelText("Período"), { target: { value: "night" } });
   fireEvent.change(screen.getByLabelText("Data do período"), { target: { value: "2026-12-31" } });
@@ -107,7 +107,7 @@ it("DEC565 preenche a Noite até o dia seguinte e registra a faixa escolhida", a
 
 it("DEC565 permite editar e salvar os horários da unidade sem criar um período", async () => {
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} />);
-  fireEvent.click(screen.getByRole("button", { name: "Entregadores por período" }));
+  fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
   fireEvent.click(screen.getByRole("button", { name: "Configurar horários" }));
   fireEvent.change(screen.getByLabelText("Noite · Fim"), { target: { value: "01:30" } });
   fireEvent.click(screen.getByRole("button", { name: "Salvar horários" }));
@@ -133,7 +133,7 @@ it.each(["gerente", "proprietario"])(
       />,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Entregadores por período" }),
+      screen.getByRole("button", { name: "Turnos e horas dos entregadores" }),
     );
     fireEvent.click(screen.getByRole("checkbox", { name: "Ana" }));
     fireEvent.change(screen.getByLabelText("Início"), {
@@ -181,7 +181,7 @@ it("DEC-CATALOGO-382: períodos respeitam os contratos com escopo de avisos da f
   };
   render(<CourierPeriodsControl scope={queueScope} />);
   fireEvent.click(
-    screen.getByRole("button", { name: "Entregadores por período" }),
+    screen.getByRole("button", { name: "Turnos e horas dos entregadores" }),
   );
   expect(state.read).toHaveBeenCalledWith(
     "operations/courierPeriods:available",

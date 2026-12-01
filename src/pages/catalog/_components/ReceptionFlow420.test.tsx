@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  OrderQueueViewControl,
+  OrderQueueGrid,
   ReceptionQueuePresentation,
   receptionQueueViewStorageKey,
 } from "./OrderQueueLayout";
@@ -98,21 +98,19 @@ function Receipt({ read, accept }: { read: () => void; accept: () => void }) {
 }
 
 describe("DEC420 — Recebidos aprovado", () => {
-  it("inicia em Lista sem substituir a preferência das outras filas e lembra Grade na recepção", () => {
+  it("DEC-CATALOGO-711 fixa Lista no Delivery e preserva a Grade nas outras filas", () => {
     localStorage.setItem("alvorada_order_queue_view", "grid");
-    render(
-      <ReceptionQueuePresentation enabled>
-        <OrderQueueViewControl />
-      </ReceptionQueuePresentation>,
+    localStorage.setItem(receptionQueueViewStorageKey, "grid");
+    const { container } = render(
+      <>
+        <ReceptionQueuePresentation enabled fixedList>
+          <OrderQueueGrid>Delivery</OrderQueueGrid>
+        </ReceptionQueuePresentation>
+        <OrderQueueGrid>Balcão</OrderQueueGrid>
+      </>,
     );
-    expect(
-      screen
-        .getByRole("button", { name: "Lista de uma coluna" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Grade de duas colunas" }),
-    );
+    expect([...container.querySelectorAll("[data-order-queue-layout]")]
+      .map((queue) => queue.getAttribute("data-order-queue-layout"))).toEqual(["list", "grid"]);
     expect(localStorage.getItem(receptionQueueViewStorageKey)).toBe("grid");
     expect(localStorage.getItem("alvorada_order_queue_view")).toBe("grid");
   });

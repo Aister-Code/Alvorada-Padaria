@@ -32,6 +32,12 @@ Com um perfil de gestão da Matriz, abra **Prazos por etapa** em **Ações do pe
 
 O acréscimo inicial é de 2 minutos por pedido pendente, com limite total de 120 minutos. A gerência pode ajustar a taxa para o ritmo da cozinha. Para itens preparados em paralelo, a previsão usa o maior prazo de preparo aplicável.
 
+## Menu do Delivery e maquinetas
+
+Abra o **Menu · Delivery** com a preferência antiga de Grade gravada no aparelho. Confira as fichas em lista, o rótulo **Conversas e WhatsApp** inclusive com zero mensagens e o acesso a **Turnos e horas dos entregadores** com perfil autorizado.
+
+Em um pedido de teste, vincule uma maquineta à saída e confira o contador do menu, o responsável e os pedidos vinculados. Registre a volta da rota em **Acerto**. Após a solicitação do entregador, confirme o recebimento físico da maquineta com o perfil do Caixa. Confira o estado **Na loja** e registre a nova retirada para outro entregador.
+
 ## Notebook do Caixa
 
 1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.

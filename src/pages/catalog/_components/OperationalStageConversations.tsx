@@ -28,6 +28,7 @@ type Props = {
   disabled?: boolean;
   className?: string;
   showLabel?: boolean;
+  triggerLabel?: string;
   counter?: { count: number | undefined; limited?: boolean };
   whatsapp?: { onStartOrder?: () => void; onConfigure?: () => void };
 };
@@ -96,14 +97,14 @@ function ConversationPopover(props: Props & { whatsappUnread?: number }) {
       <Popover.Trigger asChild>
         <Button
           type="button"
-          variant={props.showLabel ? "contextual" : "ghost"}
-          size={props.showLabel || props.counter ? "default" : "icon"}
+          variant={props.showLabel && !props.triggerLabel ? "contextual" : "ghost"}
+          size={props.triggerLabel || props.showLabel || props.counter ? "default" : "icon"}
           disabled={
             !props.whatsapp && (
               props.disabled || Boolean(props.counter && props.counter.count === undefined)
             )
           }
-          aria-label={`Conversas de ${props.label}`}
+          aria-label={props.triggerLabel ?? `Conversas de ${props.label}`}
           aria-description={
             count > 0 ? unreadDescription : props.counter
               ? props.counter.count === undefined
@@ -112,7 +113,9 @@ function ConversationPopover(props: Props & { whatsappUnread?: number }) {
               : undefined
           }
           title={`Conversas de ${props.label}`}
-          className={`relative min-h-11 shrink-0 ${props.counter ? "h-auto px-0 text-[#166b42] dark:text-[#8fe4b2]" : props.showLabel ? "gap-2 rounded-xl px-3" : "h-11 w-11 rounded-full text-current"} ${props.className ?? ""}`}
+          className={props.triggerLabel
+            ? `relative ${props.className ?? ""}`
+            : `relative min-h-11 shrink-0 ${props.counter ? "h-auto px-0 text-[#166b42] dark:text-[#8fe4b2]" : props.showLabel ? "gap-2 rounded-xl px-3" : "h-11 w-11 rounded-full text-current"} ${props.className ?? ""}`}
         >
           {props.counter ? (
             <OperationalQueueCounter icon={MessageCircle} {...props.counter} />
@@ -123,7 +126,7 @@ function ConversationPopover(props: Props & { whatsappUnread?: number }) {
               className="h-5 w-5 text-[color:var(--operational-conversation-color,#166b42)] dark:text-[color:var(--operational-conversation-color,#8fe4b2)]"
             />
           )}
-          {props.showLabel && "Mensagens"}
+          {props.triggerLabel ?? (props.showLabel && "Mensagens")}
           {count > 0 && (
             <span
               aria-hidden="true"

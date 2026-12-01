@@ -3,24 +3,26 @@
 vi.mock("@/pages/catalog/_components/OperationalStageConversations", () => ({
   OperationalStageConversations: ({
     label,
+    triggerLabel,
     pending,
     disabled,
     whatsapp,
   }: {
     label: string;
+    triggerLabel?: string;
     pending?: boolean;
     disabled?: boolean;
     whatsapp?: { onConfigure?: () => void };
   }) => (
     <button
       type="button"
-      aria-label={`Conversas de ${label}`}
+      aria-label={triggerLabel ?? `Conversas de ${label}`}
       data-stage-pending={pending || undefined}
       data-whatsapp-panel={whatsapp ? "true" : undefined}
       data-whatsapp-setup={whatsapp?.onConfigure ? "true" : undefined}
       disabled={disabled}
       onClick={whatsapp?.onConfigure}
-    />
+    >{triggerLabel}</button>
   ),
 }));
 import {
@@ -621,6 +623,7 @@ async function configure(f: Awaited<ReturnType<typeof fixture>>) {
     )
       return { page: [], isDone: true, continueCursor: "" };
     if (name === "operations/dispatch:couriers") return [];
+    if (name === "operations/terminals:usage") return 0;
     if (name === "operations/finance:counts")
       return {
         assigned: 0,
@@ -2555,7 +2558,8 @@ describe("DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente", () => {
     await configure(f);
     const read = transport.read.getMockImplementation()!;
     transport.read.mockImplementation((name, args) =>
-      name === "operations/terminals:list" ? undefined : read(name, args),
+      name === "operations/terminals:list" ? undefined
+        : name === "operations/terminals:usage" ? 2 : read(name, args),
     );
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     try {
@@ -2569,7 +2573,10 @@ describe("DEC-CATALOGO-330/331: cabeçalho compacto e aceite existente", () => {
       expect(card.getByLabelText("7 min na fila")).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Maquinetas" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-      fireEvent.click(screen.getByRole("button", { name: "Maquinetas" }));
+      expect(screen.getByRole("button", { name: "Conversas e WhatsApp" }).textContent)
+        .toBe("Conversas e WhatsApp");
+      expect(screen.queryByRole("button", { name: "Grade de duas colunas" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: /Maquinetas.*2 em uso/ }));
       const terminals = within(screen.getByRole("dialog", { name: "Maquinetas" }));
       expect(terminals.getByText("Carregando maquinetas...")).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Maquinetas" })).toBeNull();

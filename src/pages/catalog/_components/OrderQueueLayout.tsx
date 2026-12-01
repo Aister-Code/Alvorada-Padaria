@@ -20,6 +20,7 @@ export const receptionQueueViewStorageKey =
   "alvorada_reception_order_queue_view";
 export const tableQueueViewStorageKey = "alvorada_table_order_queue_view";
 const ReceptionQueueContext = createContext<"default" | "mobile-preparing" | "mobile-ready" | null>(null);
+const FixedReceptionListContext = createContext(false);
 const TableQueueContext = createContext(false);
 export const useReceptionQueuePresentation = () =>
   useContext(ReceptionQueueContext) !== null;
@@ -44,21 +45,25 @@ export function TableQueuePresentation({
   );
 }
 
-/** Recebidos has its own remembered view; the remaining queues keep theirs. */
+/** Applies Delivery card presentation and optionally fixes its queues to one column. */
 export function ReceptionQueuePresentation({
   enabled,
+  fixedList = false,
   mobilePreparing = false,
   mobileReady = false,
   children,
 }: {
   enabled: boolean;
+  fixedList?: boolean;
   mobilePreparing?: boolean;
   mobileReady?: boolean;
   children: ReactNode;
 }) {
   return (
     <ReceptionQueueContext.Provider value={enabled ? (mobileReady ? "mobile-ready" : mobilePreparing ? "mobile-preparing" : "default") : null}>
-      {children}
+      <FixedReceptionListContext.Provider value={enabled && fixedList}>
+        {children}
+      </FixedReceptionListContext.Provider>
     </ReceptionQueueContext.Provider>
   );
 }
@@ -108,6 +113,7 @@ export function useOrderQueueLayout(
 ) {
   const reception = useReceptionQueuePresentation();
   const tables = useTableQueuePresentation();
+  const fixedReceptionList = useContext(FixedReceptionListContext);
   const key =
     storageKey ??
     (reception
@@ -116,17 +122,20 @@ export function useOrderQueueLayout(
         ? tableQueueViewStorageKey
         : orderQueueViewStorageKey);
   const mobile = useIsMobile();
+  const fixedList = fixedReceptionList && key === receptionQueueViewStorageKey;
   const saved = useSyncExternalStore(
     subscribe,
-    () => readView(key),
+    () => fixedList ? null : readView(key),
     serverView,
   );
   return {
     view:
-      saved ??
+      (fixedList ? "list" : saved) ??
       defaultView ??
       (reception || tables ? "list" : mobile ? "grid" : "list"),
-    chooseView: (view: OrderQueueView) => chooseView(key, view),
+    chooseView: (view: OrderQueueView) => {
+      if (!fixedList) chooseView(key, view);
+    },
   };
 }
 

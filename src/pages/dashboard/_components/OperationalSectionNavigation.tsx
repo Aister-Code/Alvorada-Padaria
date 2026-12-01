@@ -22,6 +22,7 @@ export function OperationalSectionNavigation({
   unit,
   actions,
   conversations,
+  inlineConversations = true,
   menuContent,
   relatedMenuContent,
   menuTitle,
@@ -33,6 +34,7 @@ export function OperationalSectionNavigation({
   unit: string;
   actions?: ReactNode;
   conversations?: ReactNode;
+  inlineConversations?: boolean;
   menuContent?: (close: () => void) => ReactNode;
   relatedMenuContent?: (close: () => void) => ReactNode;
   menuTitle?: string;
@@ -52,7 +54,9 @@ export function OperationalSectionNavigation({
   if (embedded) {
     if (!target) return null;
     const content = <>
-      {(conversations || actions) && <div className="flex flex-wrap items-center gap-1">{conversations}{actions}</div>}
+      {((inlineConversations && conversations) || actions) && (
+        <div className="flex flex-wrap items-center gap-1">{inlineConversations && conversations}{actions}</div>
+      )}
       {menuContent?.(target.close)}
       {relatedMenuContent?.(target.close)}
       {deliveryPendencies?.presentation === "menu" && deliveryPendencies.content(target.close)}

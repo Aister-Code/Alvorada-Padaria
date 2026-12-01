@@ -1,51 +1,31 @@
 schema_version: 1
-task_id: catalogo-710-abertura-prazos-e-convenio
-summary: Corrigir a abertura de Prazos por etapa e Venda a prazo / convênio conforme a aprovação.
+task_id: catalogo-711-menu-delivery-maquinetas
+summary: Simplificar o menu Delivery e acompanhar a custódia das maquinetas.
 propostas_novas: false
 decision_ids:
-  - DEC-CATALOGO-710
+  - DEC-CATALOGO-711
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-  - convex/schema.ts
   - convex/admin/deploymentCatalog.ts
-  - convex/business/catalogCheckout*
-  - convex/business/receivingSetup*
-  - convex/operations/deliveryEstimates*
-  - convex/operations/dineIn.ts
-  - convex/operations/dineInModel.ts
-  - convex/operations/dineInService*
-  - convex/catalog/bag*
-  - convex/catalog/requests*
-  - convex/catalog/tracking*
-  - convex/catalog/preparation*
-  - src/pages/catalog/page.tsx
-  - src/pages/catalog/checkout.test.tsx
-  - src/pages/catalog/_components/CatalogCheckoutHelp*
-  - src/pages/catalog/_components/OrderServiceIndicator*
-  - src/pages/catalog/_components/OrderSummaryCard*
-  - src/pages/catalog/_components/ServiceCommunication*
-  - src/pages/catalog/_components/DeliveryCartEstimate*
-  - src/pages/operations/OrderActionsMenu*
-  - src/pages/operations/OrderFulfillmentControl.tsx
-  - src/pages/operations/OrderPaymentDetails.tsx
-  - src/pages/operations/dineInReferences.ts
-  - src/pages/operations/OrderCustomerControl*
-  - src/pages/operations/ClientCreditTerms*
-  - src/pages/operations/DeliveryEstimateSettings*
-  - src/pages/operations/DispatchPage.tsx
-  - src/pages/operations/deliveryEstimateReferences*
+  - convex/operations/terminals.ts
+  - convex/operations/terminals.test.ts
+  - src/pages/catalog-reception/page.tsx
   - src/pages/catalog-reception/page.test.tsx
-  - src/pages/dashboard/_components/CatalogOnlineSettings*
-  - src/pages/dashboard/_components/ReceivingSettings*
-  - src/pages/dashboard/_components/OperationalPageGuide*
-  - src/pages/dashboard/_components/OperationalHelpSearch*
-  - src/pages/dashboard/_components/OperationalActionReadBoundary.tsx
+  - src/pages/catalog/_components/OperationalStageConversations.tsx
+  - src/pages/catalog/_components/OrderQueueLayout.tsx
+  - src/pages/catalog/_components/ReceptionFlow420.test.tsx
+  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/operations/TerminalPanel.tsx
+  - src/pages/operations/TerminalPanel.test.tsx
+  - src/pages/operations/CourierPeriodsControl.tsx
+  - src/pages/operations/CourierPeriodsControl.test.tsx
+  - src/pages/operations/DispatchPanel.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -56,25 +36,23 @@ protected_files:
   - convex/agenda/**
   - src/auth/**
   - src/pages/chat/**
-  - src/pages/operations/Courier*
+  - src/pages/operations/CourierRecurringPeriods.tsx
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - AGENTS.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
-  - dist-ssr/visualize/pedido-000008-acoes-e-andamento.html
+  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
+  - dist-ssr/visualize/menu-delivery-e-maquinetas.html
   - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
-  - convex/operations/deliveryEstimates.ts
-  - src/pages/catalog/_components/OrderServiceIndicator.tsx
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologa a abertura de Prazos no menu e na Busca e o vínculo do cliente antes das condições a prazo.
+checklist_review_note: Homologa o acompanhamento da custódia e as duas confirmações do retorno.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Documenta os atalhos diretos de Prazos e o vínculo de cliente antes da Venda a prazo no Guia, Lista Geral, Busca e áudio.
+guide_review_note: Documenta o menu Delivery e o fluxo de Maquinetas no Guia, Lista Geral, áudio e Busca.

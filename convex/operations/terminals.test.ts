@@ -69,6 +69,62 @@ async function fixture() {
   };
 }
 describe("DEC-CATALOGO-276: responsabilidade física independente do pedido", () => {
+  it("DEC-CATALOGO-711 acompanha a custódia e o pedido da saída até a próxima retirada", async () => {
+    const f = await fixture();
+    const { id: terminalId } = await f.create();
+    const readUsage = (person = f.cashier) => f.t.query(api.operations.terminals.usage, person.scope);
+    const readRow = async () => (await f.t.query(api.operations.terminals.list, f.cashier.scope)).rows[0];
+    const change = (person: typeof f.cashier, action: "issue" | "accept" | "request_return" | "return", expectedVersion: number, courierId?: typeof f.courier.id) =>
+      f.t.mutation(api.operations.terminals.change, {
+        ...person.scope, terminalId, action, expectedVersion, operationId: f.next(), ...(courierId ? { courierId } : {}),
+      });
+    expect(await readUsage()).toBe(0);
+    await expect(readUsage(f.attendant)).rejects.toThrow("client_forbidden");
+    await change(f.cashier, "issue", 1, f.courier.id);
+    await change(f.courier, "accept", 2);
+    expect(await readUsage()).toBe(1);
+    expect(await readUsage(f.courier)).toBe(1);
+    expect(await readUsage(f.other)).toBe(0);
+    const { dispatchId, fact } = await f.t.run(async (ctx) => {
+      const pedidoId = await ctx.db.insert("pedidos", {
+        unit: "matriz", numero: "000008", canalOrigem: "balcao", modalidadeAtendimento: "delivery",
+        status: "entregue", statusEntidade: "ativo", operadorAberturaId: f.owner.id,
+        operadorAberturaNomeSnapshot: "Gerência", totalBruto: 27, totalLiquido: 27, dataAbertura: new Date().toISOString(),
+      });
+      const fact = { at: Date.now(), actor: { operatorId: f.courier.id, name: "Entregador", role: "delivery" } };
+      const dispatchId = await ctx.db.insert("orderDispatches", {
+        unit: "matriz", order: { kind: "presencial", pedidoId }, orderKey: "pdv:" + pedidoId,
+        state: "delivered", version: 3, assignedTo: f.courier.id, assignedName: "Entregador",
+        assigned: fact, departed: fact, delivered: fact, returnOpen: true,
+        equipment: [{
+          id: terminalId, name: f.identity.name, brand: f.identity.brand,
+          terminalNumber: f.identity.terminalNumber, version: 3, holderId: f.courier.id,
+        }],
+      });
+      return { dispatchId, fact };
+    });
+    expect(await readRow()).toMatchObject({
+      holderId: f.courier.id,
+      deliveries: [{ number: "#000008", returnedToStore: false }],
+    });
+    await f.t.run((ctx) => ctx.db.patch(dispatchId, { storeReturn: fact, returnOpen: false }));
+    expect(await readUsage()).toBe(1);
+    expect(await readRow()).toMatchObject({
+      holderId: f.courier.id,
+      deliveries: [{ number: "#000008", returnedToStore: true }],
+    });
+    await expect(change(f.cashier, "return", 3)).rejects.toThrow("terminal_invalid_state");
+    await change(f.courier, "request_return", 3);
+    await change(f.cashier, "return", 4);
+    expect(await readUsage()).toBe(0);
+    expect(await readRow()).toMatchObject({ deliveries: [], lastOutingOrders: ["000008"] });
+    await change(f.cashier, "issue", 5, f.other.id);
+    expect(await readRow()).toMatchObject({
+      holderId: f.other.id,
+      deliveries: [],
+      lastOutingOrders: [],
+    });
+  });
   it("DEC601 mantém, devolve e corrige uma maquineta pelos pedidos que realmente a usaram", async () => {
     const f = await fixture();
     const a = (await f.create()).id;
