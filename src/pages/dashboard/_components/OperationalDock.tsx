@@ -156,11 +156,13 @@ export default function OperationalDock({
   scale = "normal",
   inline = false,
   compact,
+  label,
 }: {
   primaryActions: OperationalAction[];
   scale?: InterfaceScale;
   inline?: boolean;
   compact?: "inline" | "fixed";
+  label?: string;
 }) {
   const navRef = useRef<HTMLElement>(null);
   const [reservedHeight, setReservedHeight] = useState(91);
@@ -186,7 +188,7 @@ export default function OperationalDock({
     const dock = (
       <nav
         ref={navRef}
-        aria-label="Atalhos do rodapé"
+        aria-label={label ?? "Atalhos do rodapé"}
         data-scale={scale}
         className={cn(
           "border-t border-[#e4e2d8] bg-[#fffefa] px-1 pt-1 dark:border-[#43483a] dark:bg-[#202622]",

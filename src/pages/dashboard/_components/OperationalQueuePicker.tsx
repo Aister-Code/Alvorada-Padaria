@@ -1,8 +1,8 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
-import { ListFilter, ChevronRight, ChevronDown, X } from "lucide-react";
+import { Bell, ListFilter, ChevronRight, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -45,8 +45,8 @@ export function OperationalStageGrid({
   options: OperationalQueueGroup["options"];
   value: string;
   onChange: (value: string) => void;
-  pendenciesAction: ReactNode;
-  searchAction: ReactNode;
+  pendenciesAction?: ReactNode;
+  searchAction?: ReactNode;
   home?: boolean;
 }) {
   const controls = options.map((option) => (
@@ -66,7 +66,10 @@ export function OperationalStageGrid({
         "group min-h-[53px] flex-col gap-px whitespace-normal rounded-[8px] border border-white/30 bg-[#586041] px-1 text-center text-[#fff4e7] hover:bg-white/15 hover:text-[#fff4e7] aria-pressed:border-transparent aria-pressed:bg-[#f9c5a8] aria-pressed:text-[#30261e] dark:bg-[#3c462f] dark:aria-pressed:bg-[#edaa8a]")}
     >
       {!home && <span className="max-w-full break-words">{option.label}</span>}{" "}
-      <span className={home ? "home-sector-count" : "flex max-w-full flex-wrap items-center justify-center gap-x-[3px]"}>
+      <span className={cn(
+        home ? "home-sector-count" : "flex max-w-full flex-wrap items-center justify-center gap-x-[3px]",
+        (option.value === "delivery" || option.value === "settlement") && "flex-nowrap! gap-x-[8px]!",
+      )}>
         <strong aria-hidden={option.count === undefined} data-delivery-stage-count className="text-2xl font-extrabold leading-[26px] tabular-nums">
           {option.count ?? "—"}
         </strong>
@@ -82,10 +85,7 @@ export function OperationalStageGrid({
       {home && <span className="home-sector-label">{option.label}</span>}
     </Button>
   ));
-  if (home) return <>
-    <nav aria-label="Etapas do Delivery" className="home-sector-options">{controls}</nav>
-    {pendenciesAction && <div className="home-sector-pendencies flex justify-end px-2 pb-1">{pendenciesAction}</div>}
-  </>;
+  if (home) return <nav aria-label="Etapas do Delivery" className="home-sector-options">{controls}</nav>;
   return (
     <nav aria-label="Etapas do Delivery" className="grid grid-cols-[repeat(3,minmax(0,1fr))_2.75rem] gap-[5px]">
       {controls.slice(0, 3)}
@@ -102,11 +102,8 @@ function StagePendingCount({ count, inHeader = false }: { count: number; inHeade
       "inline-flex shrink-0 items-center gap-0.5 border-l border-current pl-[3px] text-[0.92em] font-bold tabular-nums max-[359px]:gap-px max-[359px]:pl-0.5",
       inHeader ? "text-[14px] text-[#ffdd9d] group-aria-pressed:text-[#60360e]" : "text-[#74450b] dark:text-[#ffdc9c]",
     )}>
-      <span aria-hidden="true" className={cn(
-        "grid place-items-center rounded-[2px] border border-current leading-none",
-        inHeader ? "h-[15px] w-[12px] text-[11px]" : "h-[11px] w-[9px] text-[9px]",
-      )}>!</span>
       <span aria-hidden="true">{count}</span>
+      <Bell aria-hidden="true" strokeWidth={2} className={cn("shrink-0", inHeader ? "size-[15px]!" : "size-[13px]!")} />
       <span className="sr-only"> {count} {count === 1 ? "pendência" : "pendências"}</span>
     </span>
   );

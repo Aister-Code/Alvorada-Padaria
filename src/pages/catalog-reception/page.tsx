@@ -21,7 +21,7 @@ import {
   ReceptionQueuePresentation,
 } from "../catalog/_components/OrderQueueLayout";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
-import { HomeRoutineVisibleContext, HomeSearchTargetContext, HomeSectorCardsContext } from "@/pages/dashboard/_components/OperationalHome";
+import { HomeSearchTargetContext, HomeSectorCardsContext } from "@/pages/dashboard/_components/OperationalHome";
 import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
 import { OperationalStageFooter } from "@/pages/dashboard/_components/OperationalStageFooter";
 import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
@@ -54,7 +54,7 @@ import type { StageConversationSelection } from "@/convex/operations/stageConver
 import { useManualOrderContacts } from "../catalog/_components/useManualOrderContacts";
 import { ReceivedQueueClock } from "../catalog/_components/OrderQueueWait";
 import { DeliveryOrderFooterScope, DeliveryStageCardScope } from "../catalog/_components/OrderSummaryCard";
-import { DeliveryPendenciesContext, DeliveryPendingDialog, OtherSectorPendencies, OtherSectorPendenciesPanel, ReadyDeliveryScope, useDeliveryPendencies } from "./DeliveryPendencies";
+import { DeliveryPendenciesContext, DeliveryPendingDialog, OtherSectorPendencies, OtherSectorPendenciesAction, OtherSectorPendenciesDialog, OtherSectorPendenciesPanel, ReadyDeliveryScope, useDeliveryPendencies } from "./DeliveryPendencies";
 import { ReceivedDeliveryScope, receivedOverviewRef } from "./ReceivedDelivery";
 import { PreparingDeliveryScope, preparingOverviewRef } from "./PreparingDelivery";
 
@@ -134,7 +134,6 @@ function Reception({
   const visit = useOrderSearchVisit();
   const searchSession = useContext(OrderSearchContext);
   const queueVisible = useContext(OrderSearchVisibilityContext);
-  const homeRoutineVisible = useContext(HomeRoutineVisibleContext);
   const sector = useContext(OperationalSectorContext);
   const homeCards = useContext(HomeSectorCardsContext) && sector?.active === "delivery" && !visit;
   const headerSearchTarget = useContext(HomeSearchTargetContext);
@@ -144,7 +143,9 @@ function Reception({
   const [headerSearchOpen, setHeaderSearchOpen] = useState(false);
   const [terminalsOpen, setTerminalsOpen] = useState(false);
   const [otherQueuesOpen, setOtherQueuesOpen] = useState(false);
+  const [otherPendenciesOpen, setOtherPendenciesOpen] = useState(false);
   const mobile = useIsMobile();
+  const dedicatedMobile = homeCards && mobile;
   const inlineSearch = mobile && searchSession?.openInlineResult;
   const searchTerm = inlineSearch && headerSearchOpen ? (searchSession?.search ?? "").trim() : "";
   const headerSearchId = useId();
@@ -360,6 +361,7 @@ function Reception({
               navigationActions={
                 <OperationalSectionNavigation
                   unit={unit}
+                  contextOnly={dedicatedMobile}
                   helpSearchInMenu
                   menuTitle={sectorTitle}
                   deliveryPendencies={{
@@ -391,6 +393,13 @@ function Reception({
                           <ListFilter aria-hidden="true" /> Outras filas
                         </Button>
                       )}
+                      {dedicatedMobile && !isManagerRole(operator?.role) &&
+                        hasOperationalRole(operator, ["atendente", "gerente"], unit) && (
+                          <OtherSectorPendenciesAction count={pendencies.other.length} onClick={() => {
+                            close();
+                            setOtherPendenciesOpen(true);
+                          }} />
+                        )}
                       {tab !== "separacao" && (
                         <OrderQueueViewControl
                           presentation="menu"
@@ -421,7 +430,9 @@ function Reception({
                 />
               }
               queueControl={
-                mobile ? (
+                dedicatedMobile ? (
+                  <OperationalStageGrid options={groups[0].options} value={tab} onChange={selectQueue} home />
+                ) : mobile ? (
                   <OtherSectorPendenciesPanel
                     items={pendencies.other}
                     unseen={pendencies.hasNew}
@@ -468,7 +479,7 @@ function Reception({
                 id={headerSearchId}
                 onClose={() => setHeaderSearchOpen(false)}
               >
-              <OrderSearchVisibilityContext.Provider value={queueVisible && homeRoutineVisible && !searchTerm}>
+              <OrderSearchVisibilityContext.Provider value={queueVisible && !searchTerm}>
               <ReceivedQueueClock active={tab === "received"} mobileSummary={mobile}>
               <DeliveryOrderFooterScope.Provider value={stages.some(([stage]) => stage === tab)}>
               <DeliveryStageCardScope.Provider value={mobile && tab === "delivery"}>
@@ -571,6 +582,14 @@ function Reception({
             {showTerminals && terminalsOpen && (
               <TerminalWorkspaceControl presentation="dialog" scope={{ credential, unit }}
                 onClose={() => setTerminalsOpen(false)} />
+            )}
+            {otherPendenciesOpen && (
+              <OtherSectorPendenciesDialog items={pendencies.other} onView={pendencies.markViewed}
+                onClose={() => setOtherPendenciesOpen(false)}
+                onOpen={(entry) => {
+                  setOtherPendenciesOpen(false);
+                  pendencies.open([entry]);
+                }} />
             )}
             {pendencies.dialog && (
               <DeliveryPendingDialog scope={{ credential, unit }} manager={isManagerRole(operator?.role ?? "")} readyReview={tab === "ready"} {...pendencies.dialog} />

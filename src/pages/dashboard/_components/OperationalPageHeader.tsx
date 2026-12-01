@@ -22,7 +22,7 @@ import {
   operationalHeaderRowControlClassName,
 } from "./OperationalRequestNavigation";
 import { OperationalSectorContext, OperationalSectorSwitcher } from "./OperationalSectorSwitcher";
-import { HomeSectionMenuContext, HomeSectorCardsContext } from "./OperationalHome";
+import { HomeSectionMenuContext, HomeSectorCardsContext, HomeSectorMenuHostContext } from "./OperationalHome";
 import { OperationalPageGuide } from "./OperationalPageGuide";
 
 const QueueViewHostContext = createContext<HTMLDivElement | null>(null);
@@ -150,6 +150,7 @@ export function OperationalPageHeader({
   const Title = level;
   const sectorNavigation = useContext(OperationalSectorContext);
   const homeCards = useContext(HomeSectorCardsContext);
+  const sectorMenuHost = useContext(HomeSectorMenuHostContext);
   const sectorSurface = home ||
     (!onBack && sectorNavigation?.active === "entregas") ||
     (sectorNavigation?.active === "presencial" && backLabel !== "Voltar à pesquisa");
@@ -164,12 +165,13 @@ export function OperationalPageHeader({
   const compact = queueView || Boolean(titleControl) || Boolean(viewControl);
   if (inlineHome && sectorNavigation?.embedded) {
     const localBack = !home && onBack;
-    const toolbar = actions || viewControl || titleControl || headerDetails || localBack;
+    const menuHost = sectorMenuHost;
+    const toolbar = actions || viewControl || titleControl || headerDetails || localBack || menuHost;
     return (
       <QueueViewHostContext.Provider value={queueViewHost}>
         {(toolbar || queueControl || attentionControl || headerFooter) && (
           <section aria-label={title} data-operational-home-routine-header
-            className={cn("relative z-10 shrink-0", homeCards
+            className={cn("relative z-10 shrink-0", homeCards && !sectorMenuHost
               ? "bg-[var(--home-card)] text-[var(--home-text)]"
               : "bg-[#515735] text-[#f7c6a8] [--operational-conversation-color:#86efac] dark:bg-[#3d4634]")}>
             <div className={cn("mx-auto grid w-full max-w-2xl gap-1", !homeCards && "border-t border-white/20 px-2 py-2")}>
@@ -183,6 +185,7 @@ export function OperationalPageHeader({
                   {headerDetails?.actions}
                   {actions}
                   {viewControl}
+                  {menuHost && <div ref={menuHost} className="ml-auto px-2 empty:hidden" />}
                 </div>
               )}
               {titleControl && <div ref={setQueueViewHost} className="empty:hidden" />}
@@ -230,7 +233,7 @@ export function OperationalPageHeader({
               className="flex shrink-0 items-center [&_svg]:size-6!"
             >
               {actions}
-              <OperationalPageGuide title={title} />
+              <OperationalPageGuide title={title} unit={unit} />
               {showHelpSearch && <OperationalHelpSearch unit={unit} />}
               {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
             </div>
@@ -332,7 +335,7 @@ export function OperationalPageHeader({
           )}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 [&_svg]:size-6!">
             {actions}
-            <OperationalPageGuide title={title} />
+            <OperationalPageGuide title={title} unit={unit} />
             {showHelpSearch && <OperationalHelpSearch unit={unit} />}
             {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
           </div>

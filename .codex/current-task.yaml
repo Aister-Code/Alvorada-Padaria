@@ -1,51 +1,49 @@
 schema_version: 1
-task_id: catalogo-240-fechamento-bloco-1
-summary: "Concluir Clientes com máscara compartilhada, seleção de unidade e pedidos paginados, e mover cobertura para Escala."
+task_id: erp-700-checkpoint-home-navegacao
+summary: Registrar checkpoint separado da Home e navegação aprovadas na DEC-ERP-700.
 propostas_novas: false
 decision_ids:
-  - DEC-CATALOGO-240
-  - DEC-CATALOGO-544
-  - DEC-ERP-704
-  - DEC-ERP-705
-  - DEC-ERP-706
+  - DEC-ERP-700
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-CATALOGO-240-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-704-fonte.md
-  - convex/clients/manage.ts
-  - convex/clients/manage.test.ts
-  - src/lib/brazilianPhone.ts
-  - src/pages/clientes/CustomerEditor.tsx
-  - src/pages/clientes/CustomerEditor.test.tsx
-  - src/pages/clientes/ClientOrderHistory.tsx
-  - src/pages/clientes/clients.test.tsx
-  - src/pages/clientes/page.tsx
-  - src/pages/dashboard/usuarios/page.tsx
-  - src/pages/dashboard/usuarios/page.test.tsx
-  - src/pages/dashboard/usuarios/_components/StaffSchedule.tsx
-  - src/pages/dashboard/usuarios/_components/StaffSchedule.test.tsx
-  - src/pages/dashboard/usuarios/_components/OperatorFormModal.tsx
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - docs/arquitetura/decisoes/pizza.yaml
+  - src/App.catalogNavigation.test.tsx
+  - src/App.tsx
+  - src/pages/catalog-reception/DeliveryPendencies.tsx
+  - src/pages/catalog-reception/page.test.tsx
+  - src/pages/catalog-reception/page.tsx
+  - src/pages/dashboard/_components/AttentionCenterPanel.tsx
+  - src/pages/dashboard/_components/DashboardHeader.test.tsx
+  - src/pages/dashboard/_components/DashboardHeader.tsx
+  - src/pages/dashboard/_components/DashboardMenu.tsx
+  - src/pages/dashboard/_components/OperationalDock.tsx
+  - src/pages/dashboard/_components/OperationalHome.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.css
+  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.tsx
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/OperationalPageHeader.tsx
+  - src/pages/dashboard/_components/OperationalQueuePicker.tsx
+  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
+  - src/pages/dashboard/_components/WorkModeSwitcher.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
+  - src/pages/dashboard/page.tsx
+  - src/pages/presencial/page.tsx
 protected_files:
   - AGENTS.md
-  - .env.local
+  - .env*
   - .aws/**
   - .convex/**
   - convex.json
-  - convex/_generated/**
-  - convex/auth/delegation*
-  - convex/auth/operators.ts
-  - convex/auth/pin*
+  - convex/**
   - src/auth/**
-  - src/pages/dashboard/_components/OperationalDialog.tsx
-  - src/pages/operations/ReasonMedia.tsx
   - src/pages/chat/**
+  - src/pages/operations/Courier*
+  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-CATALOGO-240-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-544-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-704-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md

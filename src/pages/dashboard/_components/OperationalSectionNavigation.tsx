@@ -28,6 +28,7 @@ export function OperationalSectionNavigation({
   menuContext,
   deliveryPendencies,
   helpSearchInMenu = false,
+  contextOnly = false,
 }: {
   unit: string;
   actions?: ReactNode;
@@ -38,6 +39,7 @@ export function OperationalSectionNavigation({
   menuContext?: string;
   deliveryPendencies?: DeliveryMenuPendencies;
   helpSearchInMenu?: boolean;
+  contextOnly?: boolean;
 }) {
   const { operator, logout } = useOperatorAccess();
   const appearance = useOperatorAppearance();
@@ -48,14 +50,16 @@ export function OperationalSectionNavigation({
   const target = useContext(HomeMenuTargetContext);
   if (!operator) return null;
   if (embedded) {
-    return target ? createPortal(
-      <OperationalMenuSection title={menuTitle ?? "Nesta rotina"}>
-        {(conversations || actions) && <div className="flex flex-wrap items-center gap-1">{conversations}{actions}</div>}
-        {menuContent?.(target.close)}
-        {relatedMenuContent?.(target.close)}
-        {deliveryPendencies?.presentation === "menu" && deliveryPendencies.content(target.close)}
-      </OperationalMenuSection>, target.node,
-    ) : null;
+    if (!target) return null;
+    const content = <>
+      {(conversations || actions) && <div className="flex flex-wrap items-center gap-1">{conversations}{actions}</div>}
+      {menuContent?.(target.close)}
+      {relatedMenuContent?.(target.close)}
+      {deliveryPendencies?.presentation === "menu" && deliveryPendencies.content(target.close)}
+    </>;
+    return createPortal(contextOnly ? content : (
+      <OperationalMenuSection title={menuTitle ?? "Nesta rotina"}>{content}</OperationalMenuSection>
+    ), target.node);
   }
   const showHelpSearchInMenu = helpSearchInMenu && Boolean(navigation);
   return (

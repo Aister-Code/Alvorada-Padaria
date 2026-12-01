@@ -1,4 +1,6 @@
 import { OrderConferenceBoard } from "@/pages/operations/OrderConferenceBoard";
+import { AttentionOtherSectorPendencies } from "@/pages/catalog-reception/DeliveryPendencies";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { OrderCorrectionQueue } from "@/pages/operations/OrderCorrectionQueue";
 import {
   CorrectionCompletionContext,
@@ -52,6 +54,7 @@ export default function AttentionCenterPanel({
   returnToOrigin?: boolean;
 }) {
   const { credential, operator } = useOperatorAccess();
+  const mobile = useIsMobile();
   const [delegationHistoryOpen, setDelegationHistoryOpen] = useState(false);
   const permitted = operator?.units.filter((value) => value !== "*") ?? [];
   const units = permitted.length
@@ -397,6 +400,9 @@ export default function AttentionCenterPanel({
                     />
                     {manager && credential && !returnToOrigin && (
                       <div className="px-3 py-1">
+                        {mobile && unit === "matriz" && (
+                          <AttentionOtherSectorPendencies key={`${credential}:${unit}`} scope={{ credential, unit }} />
+                        )}
                         <Button type="button" variant="outline" onClick={() => setDelegationHistoryOpen(true)}>
                           Histórico de representação
                         </Button>

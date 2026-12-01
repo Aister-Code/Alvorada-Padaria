@@ -9532,7 +9532,7 @@ decisions:
     title: Entrada direta e troca rápida de setores
     sources:
       - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
-    statement: "Abrir as rotinas autorizadas em cartões no próprio Início móvel, com contagens reativas, destaque de novidades e cabeçalho de perfil, turno e unidade com Guia da Página, áudio e lupa. Manter o Estoque no menu e o rodapé autorizado em uma linha, conforme a fonte. A recepção abre em Delivery e Recebidos na primeira entrada. Retomar a aba e a ficha durante a mesma sessão."
+    statement: "Apresentar cartões autorizados no Início móvel e abrir cada setor em página própria, com seta de volta, Cardápio, Guia da tela e lupa. Mostrar opções acima das fichas e os outros setores permitidos no rodapé. Manter os atalhos gerais no Início e retomar a etapa, a ficha e a posição da fila durante a sessão, conforme a fonte."
 
   - id: DEC-ERP-701
     status: approved_later

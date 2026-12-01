@@ -330,27 +330,18 @@ function AppRoutes() {
   const [sectorSession, setSectorSession] = useState<{
     scope: string;
     visits: Partial<Record<QuickSectorPage, AppNavigation>>;
-    last?: QuickSectorPage;
   }>({ scope: sessionScope, visits: {} });
   let sectorVisits = sectorSession.scope === sessionScope ? sectorSession.visits : {};
-  const lastSector = sectorSession.scope === sessionScope ? sectorSession.last : undefined;
   const hubEnabled = mobile && !courierWorkspace && quickSectors.length > 0;
   const homeRequested = hubEnabled && requestedPage === "dashboard" && !currentNavigation?.agenda;
-  const initialSector = quickSectors.find(({ page }) => page === lastSector)?.page ??
-    quickSectors.find(({ page }) => page === "delivery" && canReceiveCatalog(operator))?.page ??
-    quickSectors.find(({ page }) => page === "caixa" && operator?.role === "caixa")?.page ?? quickSectors[0]?.page;
-  const initialHome = useMemo<AppNavigation>(() => ({
-    credential, page: initialSector ?? "dashboard", cashFromSector: initialSector === "caixa",
-  }), [credential, initialSector]);
   const courierNavigation = useMemo<AppNavigation>(() => ({ credential, page: "entregas" }), [credential]);
-  const sectorNavigation = courierHome && currentNavigation?.page !== "entregas" ? courierNavigation :
-    homeRequested && initialSector ? sectorVisits[initialSector] ?? initialHome : currentNavigation;
-  const currentPage = homeRequested ? sectorNavigation?.page ?? requestedPage : requestedPage;
+  const sectorNavigation = courierHome && currentNavigation?.page !== "entregas" ? courierNavigation : currentNavigation;
+  const currentPage = requestedPage;
   const activeSector = quickSectors.find(({ page }) => page === quickSectorForPage(currentPage))?.page;
   const inlineHome = hubEnabled && Boolean(activeSector);
-  if (activeSector && sectorNavigation && (sectorVisits[activeSector] !== sectorNavigation || lastSector !== activeSector)) {
+  if (activeSector && sectorNavigation && sectorVisits[activeSector] !== sectorNavigation) {
     sectorVisits = { ...sectorVisits, [activeSector]: sectorNavigation };
-    setSectorSession({ scope: sessionScope, visits: sectorVisits, last: activeSector });
+    setSectorSession({ scope: sessionScope, visits: sectorVisits });
   } else if (sectorSession.scope !== sessionScope) {
     setSectorSession({ scope: sessionScope, visits: {} });
   }
@@ -755,15 +746,15 @@ function AppRoutes() {
   const renderWorkspace = () => (
     <>
       {hubEnabled ? (
-        <Activity mode={inlineHome ? "visible" : "hidden"}>
+        <Activity mode={inlineHome || homeRequested ? "visible" : "hidden"}>
           {renderPage("dashboard", { credential, page: "dashboard" }, {
             sectors: quickSectors, selected: activeSector, disabled: workDisabled,
             onSelect: selectSector, panels: operationalPanels, onOpenOption: openHomeOption,
-            summaries: sectorSummaries,
+            summaries: sectorSummaries, onBack: () => navigate("dashboard"),
           })}
         </Activity>
       ) : Object.values(operationalPanels)}
-      {!activeSector && (
+      {!activeSector && !homeRequested && (
         <div key={currentPage} className="contents">
           {renderPage(currentPage, currentNavigation ?? { credential, page: currentPage })}
         </div>

@@ -11,7 +11,7 @@ import { useContext, useEffect, useState } from "react";
 import { OperationalRequestTabs } from "./pages/dashboard/_components/OperationalRequestNavigation";
 import { OperationalSectorContext, OperationalSectorSwitcher } from "./pages/dashboard/_components/OperationalSectorSwitcher";
 import type { OperationalHomeWorkspace } from "./pages/dashboard/_components/OperationalHome";
-import { OperationalHomeCards } from "./pages/dashboard/_components/OperationalHomeCards";
+import { OperationalHomeCards, OperationalSectorPanels } from "./pages/dashboard/_components/OperationalHomeCards";
 import type { CatalogStage, OrderDestination } from "./pages/dashboard/_lib/orderNavigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App, { AdministrativeLayer } from "./App";
@@ -145,8 +145,18 @@ vi.mock("./pages/dashboard/page.tsx", () => ({
     workspace?: OperationalHomeWorkspace;
   }) => workspace ? (
     <>
-      <header>Perfil no Início</header>
-      <OperationalHomeCards workspace={workspace} scope={null} deliveryCollapsed={false} toggleDelivery={vi.fn()} />
+      <header>
+        {workspace.selected ? <>
+          <button onClick={workspace.onBack}>Voltar ao Início</button>
+          <h1>{workspace.sectors.find(({ page }) => page === workspace.selected)?.label}</h1>
+        </> : "Perfil no Início"}
+      </header>
+      <div hidden={Boolean(workspace.selected)}><OperationalHomeCards workspace={workspace} scope={null} /></div>
+      <OperationalSectorPanels workspace={workspace} scope={null} visible={Boolean(workspace.selected)} />
+      {workspace.selected && <nav aria-label="Ir para outro setor">
+        {workspace.sectors.filter(({ page }) => page !== workspace.selected).map(({ page, label }) =>
+          <button key={page} onClick={() => workspace.onSelect(page)}>{label}</button>)}
+      </nav>}
     </>
   ) : (
     <>
@@ -334,32 +344,36 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("DEC-ERP-700 — navegação entre setores", () => {
-  it("troca as rotinas dentro do Início móvel e conserva a aba e a ficha aberta", () => {
+  it("abre páginas por setor e conserva a aba e a ficha ao trocar pelo rodapé", () => {
     state.mobile = true;
     render(<App />);
-    const header = screen.getByRole("banner");
-    const sectors = within(document.querySelector<HTMLElement>("[data-home-sector-cards]")!);
-    expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
+    const select = (name: string) => fireEvent.click(within(screen.getByRole("navigation", { name: "Ir para outro setor" })).getByRole("button", { name }));
+    expect(screen.queryByRole("button", { name: "Recebidos" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery" }));
+    expect(screen.queryByRole("button", { name: "Abrir Caixa" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Delivery" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Recebidos", pressed: true })).toBeTruthy();
-    const delivery = within(screen.getByRole("region", { name: "Delivery" }));
-    fireEvent.click(delivery.getByRole("button", { name: "Prontos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prontos" }));
     fireEvent.click(screen.getByRole("button", { name: "Pedido 000007" }));
 
-    fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
+    select("Caixa");
     expect(screen.queryByRole("button", { name: "Pedido 000007" })).toBeNull();
     expect(screen.getByRole("button", { name: "Recebimentos teste", pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Turno teste" }));
-    fireEvent.click(sectors.getByRole("button", { name: "Mesas" }));
+    select("Mesas");
     expect(screen.getByText("Presencial teste · mesa")).toBeTruthy();
-    fireEvent.click(sectors.getByRole("button", { name: "Delivery" }));
-    expect(screen.getByRole("banner")).toBe(header);
+    select("Delivery");
     expect(screen.getByRole("button", { name: "Prontos", pressed: true })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pedido 000007", expanded: true })).toBeTruthy();
 
-    fireEvent.click(sectors.getByRole("button", { name: "Mesas" }));
+    select("Mesas");
     expect(screen.getByRole("button", { name: "Mesas teste", pressed: true })).toBeTruthy();
-    fireEvent.click(sectors.getByRole("button", { name: "Caixa" }));
+    select("Caixa");
     expect(screen.getByRole("button", { name: "Turno teste", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao Início" }));
+    expect(screen.queryByRole("navigation", { name: "Ir para outro setor" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Delivery" }));
+    expect(screen.getByRole("button", { name: "Pedido 000007", expanded: true })).toBeTruthy();
   });
 
   it("mostra no Início móvel apenas os setores que o atendente pode usar", () => {
@@ -367,10 +381,11 @@ describe("DEC-ERP-700 — navegação entre setores", () => {
     state.operator = { ...state.operator!, role: "atendente" };
     render(<App />);
     const sectors = within(document.querySelector<HTMLElement>("[data-home-sector-cards]")!);
-    expect(sectors.queryByRole("button", { name: "Caixa" })).toBeNull();
-    expect(sectors.getByRole("button", { name: "Delivery", pressed: true })).toBeTruthy();
-    expect(sectors.getByRole("button", { name: "Balcão" })).toBeTruthy();
-    expect(sectors.queryByRole("button", { name: "Estoque" })).toBeNull();
+    expect(sectors.queryByRole("button", { name: "Abrir Caixa" })).toBeNull();
+    expect(sectors.getByRole("button", { name: "Abrir Balcão" })).toBeTruthy();
+    expect(sectors.queryByRole("button", { name: "Abrir Estoque" })).toBeNull();
+    fireEvent.click(sectors.getByRole("button", { name: "Abrir Delivery" }));
+    expect(within(screen.getByRole("navigation", { name: "Ir para outro setor" })).queryByRole("button", { name: "Caixa" })).toBeNull();
   });
 
   it("abre Recebidos diretamente e retoma Prontos com a ficha 000007 aberta", () => {
@@ -440,11 +455,12 @@ it("DEC-ERP-701 dá acesso direto às rotinas autorizadas do mesmo operador", ()
     ["Delivery", /Recepção teste/], ["Balcão", /Presencial teste · balcao/],
     ["Mesas", /Presencial teste · mesa/], ["PDV", /Venda teste/], ["Caixa", /Recebimentos teste/],
   ] as const) {
-    const button = sectors.getByRole("button", { name: shortcut });
+    const button = sectors.getByRole("button", { name: "Abrir " + shortcut });
     fireEvent.click(button);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { name: shortcut })).toBeTruthy();
     if (shortcut === "Caixa") expect(screen.getByRole("button", { name: content, pressed: true })).toBeTruthy();
     else expect(screen.getByText(content)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao Início" }));
   }
   expect(screen.queryByText("Login teste")).toBeNull();
 });

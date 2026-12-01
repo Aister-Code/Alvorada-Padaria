@@ -35,8 +35,19 @@ type WorkSwitch = {
 
 export const WorkModeContext = createContext<WorkSwitch | null>(null);
 
-export function SoloShiftBadge() {
-  return <span className="inline-block max-w-full rounded-full bg-[#ebefd8] px-1.5 text-[10px] font-semibold leading-4 whitespace-normal text-[#3b4526]">Multitarefa Ativa</span>;
+export function SoloShiftBadge({ active = true, inHome = false }: { active?: boolean; inHome?: boolean } = {}) {
+  return (
+    <span className={cn(
+      "inline-block max-w-full rounded-full px-1.5 text-[10px] font-semibold leading-4",
+      inHome ? "shrink-0 border whitespace-nowrap" : "whitespace-normal",
+      active ? "border-transparent bg-[#ebefd8] text-[#3b4526]" : "border-[#e9e8d9]/45 bg-white/5 text-[#e5e3d6]",
+    )} data-solo-shift={active ? "active" : "inactive"}>
+      {inHome ? <>
+        <span aria-hidden="true">Multitarefas</span>
+        <span className="sr-only">{active ? "Multitarefas ativa" : "Multitarefas inativa"}</span>
+      </> : "Multitarefa Ativa"}
+    </span>
+  );
 }
 
 export function WorkModeRows({ close }: { close: () => void }) {

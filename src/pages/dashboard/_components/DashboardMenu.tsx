@@ -28,12 +28,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useId,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { HeaderSurfaceCloseButton } from "@/pages/catalog/_components/HeaderSurfaceCloseButton";
@@ -90,6 +92,8 @@ type Props = {
   menuContext?: string;
   guideUnit?: string;
   deliveryPendencies?: DeliveryMenuPendencies;
+  contextOnly?: boolean;
+  showProfilePreferences?: boolean;
 };
 export default function DashboardMenu({
   onSwitchCollaborator,
@@ -115,6 +119,8 @@ export default function DashboardMenu({
   menuContext,
   guideUnit,
   deliveryPendencies,
+  contextOnly = false,
+  showProfilePreferences = true,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
@@ -129,18 +135,25 @@ export default function DashboardMenu({
     setOpen(next);
     setHealthOpen(false);
   };
+  const closeBeforeAction = useCallback(() => {
+    // O painel do Início pode ficar montado enquanto o destino assume a tela.
+    flushSync(() => {
+      setOpen(false);
+      setModeOpen(false);
+      setHealthOpen(false);
+    });
+  }, []);
   useEffect(() => {
-    if (isDeliveryMenu || healthItems.length === 0 || typeof window === "undefined") return;
+    if (contextOnly || isDeliveryMenu || healthItems.length === 0 || typeof window === "undefined") return;
     const key = "rvl-health-intro-seen";
     if (window.sessionStorage.getItem(key)) return;
     window.sessionStorage.setItem(key, "true");
     setIntroPulse(true);
     const timer = window.setTimeout(() => setIntroPulse(false), 4800);
     return () => window.clearTimeout(timer);
-  }, [isDeliveryMenu, healthItems.length]);
+  }, [contextOnly, isDeliveryMenu, healthItems.length]);
   const runAndClose = (action: () => void) => {
-    setOpen(false);
-    setModeOpen(false);
+    closeBeforeAction();
     action();
   };
   const hasOperationalModes = Boolean(
@@ -161,9 +174,9 @@ export default function DashboardMenu({
   );
   const shouldSignalMenu = hasHealthAlert || introPulse;
   const contextualMenu = variant === "system" && Boolean(menuTitle);
-  const contextualSection = (contextualContent || Boolean(contextualItems?.length)) && (
-    <OperationalMenuSection title="Nesta tela">
-      {contextualContent?.(() => setOpen(false))}
+  const contextualActions = (contextualContent || Boolean(contextualItems?.length)) && (
+    <>
+      {contextualContent?.(closeBeforeAction)}
       {contextualItems?.map((item) => (
         <MenuItem
           key={item}
@@ -176,7 +189,10 @@ export default function DashboardMenu({
           }
         />
       ))}
-    </OperationalMenuSection>
+    </>
+  );
+  const contextualSection = contextualActions && (
+    <OperationalMenuSection title="Nesta tela">{contextualActions}</OperationalMenuSection>
   );
   const personalControls = (
     <>
@@ -237,7 +253,7 @@ export default function DashboardMenu({
           )}
         </MenuCard>
       )}
-      {variant !== "system" && (
+      {variant !== "system" && (variant !== "profile" || showProfilePreferences) && (
         <MenuCard plain={variant !== "profile"}>
           <AppearanceControls
             interfaceScale={interfaceScale}
@@ -267,7 +283,7 @@ export default function DashboardMenu({
             data-operational-menu-trigger
             className={cn(
               "relative h-11 w-11 rounded-full text-current hover:bg-white/10 hover:text-current",
-              !isDeliveryMenu && introPulse && "animate-pulse",
+              !contextOnly && !isDeliveryMenu && introPulse && "animate-pulse",
               deliveryPendencies && "rounded-[7px] aria-expanded:bg-white/10",
             )}
           >
@@ -278,8 +294,8 @@ export default function DashboardMenu({
                 {menuPendencies.unseen && <span className="absolute inset-0 -z-10 rounded-full bg-[#ffdd9d] motion-safe:animate-[delivery-correction-pulse_2.6s_ease-in-out_infinite] motion-reduce:hidden" />}
                 <Bell strokeWidth={2} />
               </span>
-            )) : <OperationalAttentionSignal level={variant !== "profile" ? attention : undefined} />}
-            {!deliveryPendencies && shouldSignalMenu && !attention && (
+            )) : !contextOnly && <OperationalAttentionSignal level={variant !== "profile" ? attention : undefined} />}
+            {!contextOnly && !deliveryPendencies && shouldSignalMenu && !attention && (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -327,30 +343,30 @@ export default function DashboardMenu({
               </div>
             )}
             <div className="space-y-2 p-2">
-              {menuPendencies?.content(() => setOpen(false))}
+              {menuPendencies?.content(closeBeforeAction)}
               {variant === "profile" ? (
                 <>
-                  {profileContent?.(() => setOpen(false))}
+                  {profileContent?.(closeBeforeAction)}
                   {!hideSwitchUnit && <DeliveryPushSettings />}
-                  {!hideSwitchUnit && <AuthorizationAlertSettings />}
+                  {!hideSwitchUnit && showProfilePreferences && <AuthorizationAlertSettings />}
                   {personalControls}
                 </>
-              ) : (
+              ) : contextOnly ? contextualActions : (
                 <>
                   {contextualMenu && contextualSection}
                   {contextualMenu && relatedContent && (
                     <OperationalMenuSection title="Rotinas relacionadas">
-                      {relatedContent(() => setOpen(false))}
+                      {relatedContent(closeBeforeAction)}
                     </OperationalMenuSection>
                   )}
                   {supportContent && (
                     <OperationalMenuSection title="Suporte">
-                      {supportContent(() => setOpen(false))}
+                      {supportContent(closeBeforeAction)}
                     </OperationalMenuSection>
                   )}
                   <OperationalMenuSection title="Geral">
                     <GuideMenu unit={guideUnit} />
-                    {!deliveryPendencies && <OperationalAttentionMenu onSelect={() => setOpen(false)} />}
+                    {!deliveryPendencies && <OperationalAttentionMenu onSelect={closeBeforeAction} />}
                     {onOpenHistory && (
                       <MenuCard plain>
                         <MenuItem

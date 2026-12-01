@@ -18,6 +18,7 @@ export type OperationalHomeWorkspace = OperationalSectorAccess & {
   panels?: Partial<Record<QuickSectorPage, ReactNode>>;
   summaries?: Partial<Record<QuickSectorPage, string>>;
   onOpenOption?: (sector: QuickSectorPage, option: HomeOption) => void;
+  onBack?: () => void;
 };
 
 export type HomeMenuTarget = { node: HTMLDivElement; close: () => void };
@@ -30,8 +31,8 @@ export const HomeSectionMenuContext = createContext(false);
 export const HomeSearchTargetContext = createContext<HTMLElement | null>(null);
 // eslint-disable-next-line react-refresh/only-export-components -- Embedded pages can share the Home's routine selectors.
 export const HomeSectorCardsContext = createContext(false);
-// eslint-disable-next-line react-refresh/only-export-components -- Recolher a ficha não registra leitura das filas ocultas.
-export const HomeRoutineVisibleContext = createContext(true);
+// eslint-disable-next-line react-refresh/only-export-components -- Dedicated sector pages place the contextual menu next to their filters.
+export const HomeSectorMenuHostContext = createContext<((node: HTMLDivElement | null) => void) | null>(null);
 
 export function OperationalHomeMenuSlot({ close, onTarget }: {
   close: () => void;

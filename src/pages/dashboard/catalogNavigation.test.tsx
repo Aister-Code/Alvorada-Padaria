@@ -9,12 +9,16 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
 import { OperatorContext } from "@/auth/sessionCredential";
+import { OperationalNavigationContext } from "@/auth/operationalNavigation";
+import { OperatorAppearanceProvider } from "@/components/providers/operatorAppearance";
+import { MemoryRouter } from "react-router-dom";
 import DashboardPage from "./page";
 import type { OrderDestination } from "./_lib/orderNavigation";
 import type { OperationalHomeWorkspace } from "./_components/OperationalHome";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
 import { OperationalSectorContext } from "./_components/OperationalSectorSwitcher";
 import { OperationalAppearanceMenu } from "./_components/OperationalAppearanceMenu";
+import { WorkModeContext } from "./_components/WorkModeSwitcher";
 import { getQuickSectors } from "./_lib/modules";
 const state = vi.hoisted(() => ({
   queries: vi.fn(),
@@ -164,6 +168,36 @@ const systemMenu = () => screen.getByRole("dialog", { name: "Menu de operações
 const selectModule = (name: string) =>
   fireEvent.click(within(modules()).getByRole("button", { name }));
 describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
+  it.each([
+    ["gerente", true, "active"],
+    ["caixa", false, "inactive"],
+  ] as const)("DEC-ERP-700 mostra unidade e Multitarefas na mesma linha para %s", (role, active, status) => {
+    state.mobile = true;
+    state.shiftOwner = "Lúcia";
+    const sectors = getQuickSectors({ role, units: ["matriz"] }, "matriz", true, active, true);
+    const onSelect = vi.fn();
+    const workspace = { sectors, disabled: false, onSelect, panels: {} };
+    render(<WorkModeContext.Provider value={{
+      credential: "session", name: "Operador fictício", unit: "matriz", modes: [],
+      page: "dashboard", canManage: false, disabled: false, select: vi.fn(), openAuthorizations: vi.fn(),
+      quickAccess: active ? workspace : undefined,
+    }}>{view(role, ["matriz"], vi.fn(), undefined, workspace)}</WorkModeContext.Provider>);
+
+    const header = within(screen.getByRole("banner"));
+    const profile = header.getByRole("button", { name: "Opções de Operador fictício" });
+    const identity = within(profile);
+    const unit = identity.getByTitle("Matriz");
+    const badge = identity.getByText("Multitarefas").closest("[data-solo-shift]");
+    const shift = identity.getByTitle("Matriz · Turno com Lúcia");
+    expect(profile.firstElementChild?.children).toHaveLength(3);
+    expect(badge?.parentElement).toBe(unit.parentElement);
+    expect(badge?.getAttribute("data-solo-shift")).toBe(status);
+    expect(badge?.textContent).toContain(active ? "Multitarefas ativa" : "Multitarefas inativa");
+    expect(profile.getAttribute("aria-description")).toBe(active ? "Multitarefas ativa" : "Multitarefas inativa");
+    expect(shift.textContent).toBe("Turno com Lúcia");
+    expect(header.getByRole("img", { name: /Alvorada/ }).getAttribute("src")).toContain("alvorada-icon-oficial-dark.svg");
+  });
+
   it("DEC-ERP-700 mantém perfil, rotina e os quatro atalhos aprovados no mesmo Início", () => {
     state.mobile = true;
     state.shiftOwner = "Lúcia";
@@ -198,6 +232,60 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     expect(within(systemMenu()).getByRole("button", { name: "Opção da rotina teste" })).toBeTruthy();
     fireEvent.click(within(systemMenu()).getByRole("button", { name: "Gestão" }));
     expect(within(systemMenu()).getByRole("button", { name: "Usuários e acessos" })).toBeTruthy();
+  });
+
+  it.each([
+    { page: "delivery", title: "Delivery", firstShortcut: "Balcão", destination: "presencial" },
+    { page: "presencial", title: "Balcão", firstShortcut: "Delivery", destination: "delivery" },
+  ] as const)("DEC-ERP-700 mostra a posição do menu e os demais destinos autorizados em $title", ({
+    page, title, firstShortcut, destination,
+  }) => {
+    state.mobile = true;
+    state.shiftOwner = "Lúcia";
+    const operator = { operatorId: "R1", name: "Operador fictício", role: "gerente", units: ["matriz"] };
+    const sectors = getQuickSectors(operator, "matriz", true, false, true);
+    const onBack = vi.fn();
+    const onSelect = vi.fn();
+    const access = { credential: "session", operator, ready: true, login: vi.fn(), logout: vi.fn() };
+    render(<MemoryRouter><OperatorContext.Provider value={access}>
+      <OperatorAppearanceProvider>
+        <DashboardPage operator={operator} onLogout={vi.fn()} onNavigate={vi.fn()} workspace={{
+          sectors, selected: page, disabled: false, onSelect, onBack,
+          panels: { [page]: <OperationalSectorContext.Provider value={{
+            sectors, active: page, select: onSelect, disabled: false, embedded: true,
+          }}>
+            <OperationalPageHeader home inlineHome title={title}
+              queueControl={<button>Prontos · 1</button>}
+              navigationActions={<OperationalAppearanceMenu><button>Opção da rotina teste</button></OperationalAppearanceMenu>} />
+            <article>Pedido 000007</article>
+          </OperationalSectorContext.Provider> },
+        }} />
+      </OperatorAppearanceProvider>
+    </OperatorContext.Provider></MemoryRouter>);
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByRole("heading", { name: title })).toBeTruthy();
+    expect(header.getByTitle("Matriz · Turno com Lúcia")).toBeTruthy();
+    for (const name of ["Voltar ao Início", "Cardápio", `Guia da Página · ${title}`]) {
+      expect(header.getByRole("button", { name })).toBeTruthy();
+    }
+    expect(header.getByRole("button", { name: "Menu" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Menu" })).toHaveLength(1);
+    expect(screen.getByRole("article").textContent).toBe("Pedido 000007");
+    expect(screen.queryByRole("button", { name: `Abrir ${title}` })).toBeNull();
+    const shortcuts = within(screen.getByRole("navigation", { name: "Ir para outro setor" }));
+    expect(shortcuts.getAllByRole("button").map((item) => item.getAttribute("aria-label")))
+      .toEqual([firstShortcut, "Mesas", "Caixa", "PDV"]);
+    fireEvent.click(shortcuts.getByRole("button", { name: firstShortcut }));
+    expect(onSelect).toHaveBeenCalledWith(destination);
+    fireEvent.click(header.getByRole("button", { name: "Voltar ao Início" }));
+    expect(onBack).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(within(systemMenu()).getByRole("button", { name: "Opção da rotina teste" })).toBeTruthy();
+    if (page === "delivery") {
+      expect(within(systemMenu()).queryByRole("region", { name: "Geral" })).toBeNull();
+      expect(within(systemMenu()).queryByRole("region", { name: "Preferências" })).toBeNull();
+      expect(within(systemMenu()).queryByRole("button", { name: "Gestão" })).toBeNull();
+    }
   });
 
   it.each([
@@ -362,6 +450,50 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     expect(
       screen.getByRole("link", { name: "Ver cardápio" }).getAttribute("href"),
     ).toBe("/cardapio");
+  });
+  it.each([
+    ["Gestão", "Usuários e acessos", "usuarios"],
+    ["Clientes", "Clientes cadastrados", "clientes"],
+    ["Estoque", "Lista de preços", "precos"],
+  ] as const)("DEC-ERP-700 fecha o menu do Início móvel antes de abrir %s · %s", (group, label, page) => {
+    state.mobile = true;
+    const menuStateAtNavigation = vi.fn();
+    const navigate = vi.fn(() => {
+      const expanded = screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded");
+      const overlay = screen.queryByRole("dialog", { name: "Menu de operações" });
+      menuStateAtNavigation(expanded, overlay);
+    });
+    const sectors = getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true, true, true);
+    render(view("gerente", ["matriz"], navigate, undefined, { sectors, disabled: false, onSelect: vi.fn(), panels: {} }));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: group }));
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: label }));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(page);
+    expect(menuStateAtNavigation).toHaveBeenCalledExactlyOnceWith("false", null);
+  });
+  it("DEC-ERP-700 recolhe o menu do Início móvel ao abrir Configuração do cardápio ou Suporte", () => {
+    state.mobile = true;
+    const sectors = getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true, true, true);
+    const navigate = vi.fn();
+    const workspace = { sectors, disabled: false, onSelect: vi.fn(), panels: {} };
+    const renderHome = () => render(
+      <OperationalNavigationContext.Provider value={{ page: "dashboard", navigate }}>
+        {view("gerente", ["matriz"], navigate, undefined, workspace)}
+      </OperationalNavigationContext.Provider>,
+    );
+    const first = renderHome();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: "Gestão" }));
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: "Configuração do cardápio" }));
+    expect(screen.getByText("Atendimento configurável")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Menu de operações" })).toBeNull();
+    first.unmount();
+
+    renderHome();
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(within(systemMenu()).getByRole("button", { name: "Buscar opções do sistema" }));
+    expect(screen.getByRole("dialog", { name: "Buscar opções do sistema" })).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Menu de operações" })).toBeNull();
   });
   it("Agenda abre pelo painel e retorna aos cartões", () => {
     render(view());

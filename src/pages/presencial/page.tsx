@@ -729,7 +729,7 @@ function Presencial({
                 </TrackingBoundary>
               </div>
             </div>
-            {view !== "mesa" && view !== "served" && (
+            {!(homeCards && sector?.active === "presencial") && view !== "mesa" && view !== "served" && (
               <OperationalStageFooter
                 value={view === "balcao" ? "open" : view}
                 options={stageOptions}

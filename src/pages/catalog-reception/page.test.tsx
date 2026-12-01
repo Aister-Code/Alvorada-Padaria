@@ -52,6 +52,8 @@ import schema from "@/convex/schema";
 import { OperatorContext } from "@/auth/sessionCredential";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
 import { OperationalRequestNavigation } from "@/pages/dashboard/_components/OperationalRequestNavigation";
+import { HomeMenuTargetContext, HomeSectorCardsContext } from "@/pages/dashboard/_components/OperationalHome";
+import { OperationalSectorContext } from "@/pages/dashboard/_components/OperationalSectorSwitcher";
 import { formatCheckoutMoney } from "@/pages/catalog/_components/checkoutPayment";
 import { buildDeliveryPayment } from "@/convex/operations/orderDeliveryModel";
 import type { OrderCardSummary } from "@/convex/operations/orderCardContracts";
@@ -59,6 +61,7 @@ import CatalogReceptionPage from "./page";
 import type { OrderSearchEntry } from "@/convex/operations/orderSearchContracts";
 import { canReceiveCatalog } from "./access";
 import { ReadyDeliveryCorrection } from "./ReadyDeliveryCorrection";
+import { AttentionOtherSectorPendencies } from "./DeliveryPendencies";
 import type { CentralEntry } from "@/convex/administration/contracts";
 import { operationalSectors } from "@/convex/catalog/operationalOverviewModel";
 type OverviewApi = ApiFromModules<{
@@ -1023,7 +1026,9 @@ it("DEC692/696 separa o atalho de pendências do menu flutuante do Delivery", ()
   expect(controls[7]).toBe(stages.getByRole("button", { name: "Pesquisar nome ou pedido" }));
   expect(controls.flatMap((control) => Array.from(control.querySelectorAll("[data-delivery-stage-count].text-2xl")))).toHaveLength(6);
   const ready = stages.getByRole("button", { name: /^Prontos 3/ });
-  expect(ready.querySelector("[data-delivery-stage-pendencies]")).toBeTruthy();
+  const secondary = ready.querySelector("[data-delivery-stage-pendencies]");
+  expect(secondary?.firstElementChild?.textContent).toBe("1");
+  expect(secondary?.firstElementChild?.nextElementSibling?.classList.contains("lucide-bell")).toBe(true);
   expect(within(ready).getByText("1 pendência")).toBeTruthy();
   const menu = header.getByRole("button", { name: "Menu" });
   expect(menu.querySelector("[data-delivery-menu-bell]")).toBeNull();
@@ -1063,6 +1068,67 @@ it("DEC692/696 separa o atalho de pendências do menu flutuante do Delivery", ()
   fireEvent.keyDown(panel()!, { key: "Escape" });
   expect(panel()).toBeNull();
   expect(openQueue).not.toHaveBeenCalled();
+});
+
+it.each(["gerente", "atendente"])("DEC-ERP-700 mantém as pendências em um único acesso no Delivery móvel para %s", (role) => {
+  mobile.active = true;
+  const stageCounts = [["delivery", 1], ["settlement", 3]] as const;
+  const snapshot = {
+    actorId: "fixture",
+    byStage: stageCounts.flatMap(([stage, count]) => Array.from({ length: count }, (_, index) => ({
+      stage,
+      entry: { key: `${stage}:${index}`, order: { kind: "catalog", requestId: `${stage}-${index}` } },
+    }))),
+    other: [{ key: "registro:1", title: "Água Mineral", area: "catalogo" }],
+  };
+  transport.read.mockImplementation((name) => name === "administration/central:deliveryPendencies"
+    ? snapshot : undefined);
+  const menuTarget = document.createElement("div");
+  document.body.append(menuTarget);
+  try {
+    render(<HomeSectorCardsContext.Provider value={true}>
+      <HomeMenuTargetContext.Provider value={{ node: menuTarget, close: vi.fn() }}>
+        <OperationalSectorContext.Provider value={{ active: "delivery", sectors: [], disabled: false, embedded: true, select: vi.fn() }}>
+          {view(role)}
+        </OperationalSectorContext.Provider>
+      </HomeMenuTargetContext.Provider>
+    </HomeSectorCardsContext.Provider>);
+
+    const stages = within(screen.getByRole("navigation", { name: "Etapas do Delivery" }));
+    expect(stages.getAllByRole("button")).toHaveLength(6);
+    expect(stages.queryByRole("button", { name: /Pendências de outros setores/ })).toBeNull();
+    for (const [label, count] of [["Entrega", "1"], ["Acerto", "3"]]) {
+      const badge = stages.getByRole("button", { name: label }).querySelector("[data-delivery-stage-pendencies]")!;
+      expect(badge.parentElement?.classList.contains("gap-x-[8px]!")).toBe(true);
+      expect(badge.parentElement?.classList.contains("flex-nowrap!")).toBe(true);
+      expect(badge.classList.contains("border-l")).toBe(true);
+      expect(badge.firstElementChild?.textContent).toBe(count);
+      expect(badge.firstElementChild?.nextElementSibling?.classList.contains("lucide-bell")).toBe(true);
+    }
+    const menu = within(menuTarget);
+    expect(menu.queryByRole("heading", { name: "Delivery" })).toBeNull();
+    expect(menu.getByRole("button", { name: "Outras filas" })).toBeTruthy();
+    const action = menu.queryByRole("button", { name: /Pendências de outros setores/ });
+    if (role === "gerente") {
+      expect(action).toBeNull();
+      return;
+    }
+    fireEvent.click(action!);
+    const list = within(screen.getByRole("dialog", { name: "Pendências de outros setores" }));
+    expect(list.getByRole("button", { name: /Água Mineral/ })).toBeTruthy();
+  } finally {
+    menuTarget.remove();
+  }
+});
+
+it("DEC-ERP-700 reaproveita a lista e o total de outros setores no acesso da Central", () => {
+  const snapshot = { actorId: "fixture", byStage: [], other: [{ key: "registro:1", title: "Água Mineral", area: "catalogo" }] };
+  transport.read.mockImplementation((name) => name === "administration/central:deliveryPendencies"
+    ? snapshot : undefined);
+  render(<AttentionOtherSectorPendencies scope={{ credential, unit: "matriz" }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Pendências de outros setores, 1 pendência" }));
+  const list = within(screen.getByRole("dialog", { name: "Pendências de outros setores" }));
+  expect(list.getByRole("button", { name: /Água Mineral/ })).toBeTruthy();
 });
 
 it("DEC620 abre Busca geral por Suporte no menu e preserva a lupa de pedidos", () => {

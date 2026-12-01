@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { makeFunctionReference, type ApiFromModules, type FunctionReturnType } from "convex/server";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { ChevronRight, ListTodo } from "lucide-react";
+import { Bell, ChevronRight, ListTodo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
@@ -13,7 +13,7 @@ import { ContextualResolution } from "../operations/ContextualResolution";
 import { DeliveryLocationControl } from "../operations/DeliveryLocationControl";
 import { PaymentControl } from "../operations/PaymentControl";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
-import { OperationalMenuHeader, operationalMenuSurfaceClassName } from "../dashboard/_components/OperationalMenuSection";
+import { OperationalMenuHeader, operationalMenuRowClassName, operationalMenuSurfaceClassName } from "../dashboard/_components/OperationalMenuSection";
 import { OperationalReadingSurface } from "../dashboard/_components/OperationalReadingSurface";
 import { operationalStageGridActionClassName } from "../dashboard/_components/OperationalQueuePicker";
 import { PendingResolution } from "../dashboard/_components/PendingEntryCard";
@@ -103,7 +103,11 @@ export function useDeliveryPendencies(scope: Scope) {
   const markViewed = useCallback(() => {
     if (!storageKey || !otherIds.length) return;
     storeSeen(storageKey, otherIds);
-    setSeen({ key: storageKey, ids: otherIds });
+    setSeen((current) => current?.key === storageKey &&
+      current.ids.length === otherIds.length &&
+      current.ids.every((id, index) => id === otherIds[index])
+      ? current
+      : { key: storageKey, ids: otherIds });
   }, [storageKey, otherIds]);
   const hasNew = Boolean(storageKey && seen?.key === storageKey &&
     otherIds.some((id) => !seen.ids.includes(id)));
@@ -160,6 +164,45 @@ type OtherSectorPendenciesProps = {
   onOpen: (entry: PendingEntry) => void;
   onView: () => void;
 };
+
+export function OtherSectorPendenciesAction({ count, onClick }: { count: number; onClick: () => void }) {
+  return (
+    <Button type="button" variant="ghost" className={operationalMenuRowClassName}
+      aria-label={`Pendências de outros setores, ${count} ${count === 1 ? "pendência" : "pendências"}`}
+      aria-haspopup="dialog" onClick={onClick}>
+      <Bell aria-hidden="true" />
+      <span>Pendências de outros setores</span>
+      <strong className="ml-auto tabular-nums">{count}</strong>
+    </Button>
+  );
+}
+
+export function OtherSectorPendenciesDialog({ items, onOpen, onView, onClose }: OtherSectorPendenciesProps & {
+  onClose: () => void;
+}) {
+  return (
+    <OperationalDialog open title="Pendências de outros setores" onClose={onClose}>
+      <OtherSectorPendencies items={items} onView={onView} showHeading={false} onOpen={onOpen} />
+    </OperationalDialog>
+  );
+}
+
+export function AttentionOtherSectorPendencies({ scope }: { scope: Scope }) {
+  const [showList, setShowList] = useState(false);
+  const pendencies = useDeliveryPendencies(scope);
+  return <>
+    <OtherSectorPendenciesAction count={pendencies.other.length} onClick={() => setShowList(true)} />
+    {showList && (
+      <OtherSectorPendenciesDialog items={pendencies.other} onView={pendencies.markViewed}
+        onClose={() => setShowList(false)}
+        onOpen={(entry) => {
+          setShowList(false);
+          pendencies.open([entry]);
+        }} />
+    )}
+    {pendencies.dialog && <DeliveryPendingDialog scope={scope} manager {...pendencies.dialog} />}
+  </>;
+}
 
 export function OtherSectorPendenciesPanel({ items, onOpen, onView, unseen, children }: OtherSectorPendenciesProps & {
   unseen: boolean;

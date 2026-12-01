@@ -10,7 +10,7 @@ import {
   isManagerRole,
   hasOperationalRole,
 } from "@/convex/auth/rolePermissions";
-import { Activity, useState, type ComponentProps } from "react";
+import { Activity, useLayoutEffect, useState, type ComponentProps } from "react";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
@@ -42,8 +42,8 @@ import {
 } from "./_components/ManagerPendingPanel";
 import AttentionCenterPanel from "./_components/AttentionCenterPanel";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
-import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
-import { OperationalHomeCards } from "./_components/OperationalHomeCards";
+import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, HomeSectorMenuHostContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
+import { OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
 import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
 import { agendaRange, readAgendaView } from "./_lib/agenda";
 import OperationalDock, {
@@ -212,7 +212,7 @@ export default function DashboardPage({
 }: Props) {
   const [homeMenuTarget, setHomeMenuTarget] = useState<HomeMenuTarget | null>(null);
   const [homeSearchTarget, setHomeSearchTarget] = useState<HTMLDivElement | null>(null);
-  const [deliveryCollapsed, setDeliveryCollapsed] = useState(false);
+  const [sectorMenuHost, setSectorMenuHost] = useState<HTMLDivElement | null>(null);
   const [attendanceSettingsOpen, setAttendanceSettingsOpen] = useState(false);
   const [newClientOpen, setNewClientOpen] = useState(false);
   const [receivablesOpen, setReceivablesOpen] = useState(false);
@@ -222,6 +222,10 @@ export default function DashboardPage({
   const [activeWidgetView, setActiveWidgetView] = useState<
     "journey" | "sales" | null
   >(initialAgendaOpen ? "journey" : null);
+  const selectedSectorPage = workspace?.onBack ? workspace.selected : undefined;
+  useLayoutEffect(() => {
+    if (selectedSectorPage) setActiveWidgetView(null);
+  }, [selectedSectorPage]);
   const [preferences, setPreferences] = useState<OperatorPreferences>(() =>
     loadOperatorPreferences(operator.operatorId),
   );
@@ -759,6 +763,14 @@ export default function DashboardPage({
   const Body = workspace ? "div" : "main";
   const openHomeRoutine = Boolean(workspace) && !showSales && activeWidgetView !== "journey";
   const homeCards = Boolean(workspace?.panels);
+  const sectorPage = homeCards && openHomeRoutine && workspace?.onBack
+    ? workspace.sectors.find(({ page }) => page === workspace.selected)
+    : undefined;
+  const deliveryPage = sectorPage?.page === "delivery";
+  const menuBelowStages = Boolean(sectorPage && !deliveryPage && sectorPage.page !== "presencial");
+  const otherSectors = sectorPage && workspace ? workspace.sectors
+    .filter(({ page }) => page !== sectorPage.page)
+    .map(({ page, label, icon }) => ({ label, icon, onClick: () => workspace.onSelect(page) })) : [];
   return (
     <OperationalReadingSurface scale={interfaceScale}>
       <div
@@ -784,19 +796,22 @@ export default function DashboardPage({
           onOpenAttention={openAdministrative}
           compactMargins={isManager}
           inlineWorkspace={Boolean(workspace)}
-          homeCards={homeCards ? {
-            sector: openHomeRoutine ? workspace?.sectors.find(({ page }) => page === workspace.selected)?.label : undefined,
-            searchTarget: setHomeSearchTarget,
-            onSearch: () => setDeliveryCollapsed(false),
+          homeCards={homeCards ? { searchTarget: setHomeSearchTarget, sectors: workspace?.sectors } : undefined}
+          sector={sectorPage && workspace?.onBack ? {
+            label: sectorPage.label, onBack: workspace.onBack, disabled: workspace.disabled,
+            menuHost: menuBelowStages ? sectorMenuHost : undefined,
+            contextOnly: deliveryPage,
           } : undefined}
           hideRequestTabs={cashierHome || Boolean(workspace)}
           menuContent={
             workspace ? (close) => (
               <>
                 <OperationalHomeMenuSlot close={close} onTarget={setHomeMenuTarget} />
-                <DashboardMenuActions actions={homeMenuActions} close={close} />
-                {!isManager && <OperationalRequestRows sector="Início" />}
-                <DashboardModuleMenu groups={managerMenuGroups} onClose={close} />
+                {!deliveryPage && <>
+                  <DashboardMenuActions actions={homeMenuActions} close={close} />
+                  {!isManager && <OperationalRequestRows sector="Início" />}
+                  <DashboardModuleMenu groups={managerMenuGroups} onClose={close} />
+                </>}
               </>
             ) : isManager || operator.role === "financeiro"
               ? (close) => (
@@ -811,20 +826,26 @@ export default function DashboardPage({
         {workspace && !homeCards ? <OperationalHomeSectorTabs embedded sectors={workspace.sectors} selected={openHomeRoutine ? workspace.selected : undefined}
           disabled={workspace.disabled} onSelect={(sector) => { setActiveWidgetView(null); workspace.onSelect(sector); }} /> :
           !workspace && quickAccess && quickAccess.sectors.length > 0 && <OperationalHomeSectorTabs {...quickAccess} />}
-        <Body className={cn("min-h-0 flex-1 overscroll-contain", openHomeRoutine && !homeCards ? "overflow-hidden" : "overflow-y-auto")}>
+        <Body className={cn("min-h-0 flex-1 overscroll-contain",
+          openHomeRoutine && (sectorPage || !homeCards) ? "overflow-hidden" : "overflow-y-auto",
+          sectorPage && "flex flex-col")}>
           {workspace && (
             <Activity mode={openHomeRoutine ? "visible" : "hidden"}>
               <HomeMenuTargetContext.Provider value={homeMenuTarget}>
-                {homeCards ? <HomeSectorCardsContext.Provider value={true}>
-                  <HomeSearchTargetContext.Provider value={openHomeRoutine ? homeSearchTarget : null}>
+                {homeCards ? <>
+                  <div hidden={Boolean(sectorPage)}>
                     <OperationalHomeCards key={JSON.stringify([credential, unit])} scope={credential ? { credential, unit } : null}
-                      deliveryReception={catalogAvailable}
-                      workspace={{ ...workspace,
-                        onSelect: (sector) => { setDeliveryCollapsed(false); workspace.onSelect(sector); },
-                      }}
-                      deliveryCollapsed={deliveryCollapsed} toggleDelivery={() => setDeliveryCollapsed((value) => !value)} />
-                  </HomeSearchTargetContext.Provider>
-                </HomeSectorCardsContext.Provider> : <div id="operational-home-routine" className="h-full min-h-0 [--operational-embedded-height:100cqh] [container-type:size]">
+                      deliveryReception={catalogAvailable} workspace={workspace} />
+                  </div>
+                  <HomeSectorCardsContext.Provider value={true}>
+                    <HomeSearchTargetContext.Provider value={sectorPage ? homeSearchTarget : null}>
+                      <HomeSectorMenuHostContext.Provider value={menuBelowStages ? setSectorMenuHost : null}>
+                        <OperationalSectorPanels key={JSON.stringify([credential, unit])} workspace={workspace}
+                          scope={credential ? { credential, unit } : null} visible={Boolean(sectorPage)} />
+                      </HomeSectorMenuHostContext.Provider>
+                    </HomeSearchTargetContext.Provider>
+                  </HomeSectorCardsContext.Provider>
+                </> : <div id="operational-home-routine" className="h-full min-h-0 [--operational-embedded-height:100cqh] [container-type:size]">
                   {workspace.content}
                 </div>}
               </HomeMenuTargetContext.Provider>
@@ -980,7 +1001,10 @@ export default function DashboardPage({
             </div>
           )}
         </Body>
-        {workspace && <footer inert={workspace.disabled || undefined} className="mx-auto w-full max-w-2xl shrink-0 px-2.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">{navigationDock}</footer>}
+        {workspace && (!sectorPage || otherSectors.length > 0) && <footer inert={workspace.disabled || undefined}
+          className="mx-auto w-full max-w-2xl shrink-0 px-2.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          {sectorPage ? <OperationalDock primaryActions={otherSectors} scale={interfaceScale} compact="inline" label="Ir para outro setor" /> : navigationDock}
+        </footer>}
         {!workspace && !isManager && <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

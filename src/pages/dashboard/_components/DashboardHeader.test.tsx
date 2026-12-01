@@ -26,6 +26,7 @@ vi.mock("./StaffActions", () => ({
 const read = vi.hoisted(() => vi.fn());
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   read.mockReset();
 });
 vi.mock("convex/react", () => ({ useQuery: read }));
@@ -39,6 +40,31 @@ const props = {
   onLogout: vi.fn(),
   onOpenAttention: vi.fn(),
 };
+
+it.each(["proprietaria", "gerente", "caixa", "delivery"])(
+  "DEC-ERP-704 concentra as preferências no menu do Início móvel para %s",
+  role => {
+    render(<DashboardHeader {...props} role={role} inlineWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Opções de Ruth" }));
+    expect(screen.queryByRole("button", { name: "Alertas de autorização" })).toBeNull();
+    expect(screen.queryByText("Aparência")).toBeNull();
+    expect(screen.getByRole("button", { name: "Sair" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("heading", { name: "Menu · Início" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Alertas de autorização" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Aparência e zoom" }));
+    expect(screen.getByRole("button", { name: "Zoom da tela" })).toBeTruthy();
+  },
+);
+
+it("DEC-ERP-704 conserva o menu Geral no Início móvel com acesso a uma única rotina", () => {
+  vi.stubGlobal("innerWidth", 360);
+  render(<DashboardHeader {...props} role="caixa" />);
+  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+  expect(screen.getByRole("heading", { name: "Menu · Início" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Aparência e zoom" })).toBeTruthy();
+});
 
 it("DEC676 exibe o titular dentro da identidade e consulta só o Caixa autorizado da Matriz", () => {
   read.mockImplementation((ref, args) =>
