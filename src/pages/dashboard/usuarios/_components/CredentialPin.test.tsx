@@ -19,6 +19,23 @@ beforeEach(() => {
   transport.write.mockResolvedValue({ success: true, operatorId: "010" });
 });
 afterEach(cleanup);
+it("DEC-ERP-705 redefine o PIN a partir da edição e preserva o rascunho do cadastro", async () => {
+  render(<OperatorFormModal open onClose={vi.fn()} mode="edit" unit="matriz" sessionOperatorId="001"
+    initial={{ operatorId: "010", name: "Nome inicial", role: "caixa", active: true }} />);
+  fireEvent.change(screen.getByPlaceholderText("Nome completo"), { target: { value: "Nome alterado" } });
+  fireEvent.click(screen.getByRole("button", { name: "Redefinir PIN" }));
+  deliveryPin("Novo PIN");
+  deliveryPin("Confirmar PIN");
+  fireEvent.click(screen.getByRole("button", { name: "Salvar PIN" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledOnce());
+  await waitFor(() => expect(screen.getByRole("button", { name: "Salvar Alterações" })).toBeTruthy());
+  expect((screen.getByPlaceholderText("Nome completo") as HTMLInputElement).value).toBe("Nome alterado");
+});
+
+function deliveryPin(label: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: "4826" } });
+}
+
 describe("DEC388: cadastro e redefinição preservam quatro e oito dígitos", () => {
   it.each(["4826", "12345678"])(
     "cria com %s sem alterar a autorização enviada",

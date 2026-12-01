@@ -3,6 +3,7 @@ import { estimatePeriod } from "./operations/deliveryEstimatesModel";
 import { deliveryPixFields } from "./operations/deliveryPixContracts";
 import { courierShift, courierShiftHours } from "./operations/courierShiftHours";
 import { courierDateAdjustment, courierFrequency, courierScheduleTiming } from "./operations/courierScheduleRules";
+import { deliveryWindow, staffScheduleMember, staffScheduleSource, staffShift } from "./operations/staffScheduleRules";
 import { sachetCheckFields, sachetMovementFields, sachetSettings } from "./operations/deliverySachetsContracts";
 import {
   customerCreditFields,
@@ -749,7 +750,8 @@ export default defineSchema({
     shift: v.optional(courierShift),
     created: basketFact,
     cancelled: v.optional(basketFact),
-  }).index("by_unit_end", ["unit", "endAt"]),
+  }).index("by_unit_end", ["unit", "endAt"])
+    .index("by_unit_start", ["unit", "startAt"]),
   deliveryCourierPeriodOperations: defineTable({
     unit: v.string(),
     actorId: v.id("operators"),
@@ -758,6 +760,10 @@ export default defineSchema({
     version: v.number(),
     periodId: v.id("deliveryCourierPeriods"),
     fact: basketFact,
+    edit: v.optional(v.object({
+      before: v.object({ courierId: v.id("operators"), startAt: v.number(), endAt: v.number() }),
+      after: v.object({ courierId: v.id("operators"), startAt: v.number(), endAt: v.number() }),
+    })),
   }).index("by_operation", ["unit", "actorId", "operationId"]),
   deliveryCourierSchedules: defineTable({
     unit: v.string(),
@@ -787,6 +793,21 @@ export default defineSchema({
     amountCents: v.number(),
     fact: basketFact,
   }).index("by_date", ["scheduleId", "date", "courierId"]),
+  staffScheduleChanges: defineTable({
+    unit: v.string(),
+    date: v.string(),
+    shift: staffShift,
+    source: staffScheduleSource,
+    before: v.array(staffScheduleMember),
+    after: v.array(staffScheduleMember),
+    fact: basketFact,
+    operationId: v.string(),
+    fingerprint: v.string(),
+    deliveryEdit: v.optional(v.object({ remove: v.array(deliveryWindow), add: v.array(deliveryWindow) })),
+    deliveryEndsAt: v.optional(v.number()),
+  }).index("by_unit_date", ["unit", "date"])
+    .index("by_operation", ["unit", "operationId"])
+    .index("by_delivery_end", ["unit", "deliveryEndsAt"]),
   deliverySachetSettings: defineTable({
     unit: v.string(),
     settings: sachetSettings,

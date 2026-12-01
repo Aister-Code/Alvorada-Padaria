@@ -9541,6 +9541,27 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
     statement: "Autorizar Operação Enxuta por unidade. Permitir que o entregador designado e autorizado prepare e confira seus sachês com auditoria. Permitir ao titular autorizado fechar com envio ao cofre e registrar a confirmação na mesma operação. Manter a exigência de outro responsável no repasse. Mostrar o selo e atalhos operacionais no Início e no seletor."
 
+  - id: DEC-CATALOGO-702
+    status: approved_later
+    title: Edição auditável de períodos avulsos de entrega
+    sources:
+      - docs/arquitetura/decisoes/DEC-CATALOGO-702-fonte.md
+    statement: "Permitir à gerência editar entregador, início e fim antes de o período avulso começar. Enquanto estiver em andamento, permitir editar somente o fim. Registrar a alteração com autor, horário e valores anteriores e novos."
+
+  - id: DEC-ERP-704
+    status: approved_later
+    title: Escala de colaboradores por dia e turno
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-704-fonte.md
+    statement: "Em Usuários e Permissões, oferecer filtros de colaboradores e escala nas visões Semana, Mês e Histórico. Permitir adição e troca pontual por dia e turno. Reservar a edição retroativa a Dono ou Gerente da unidade, com ícone no turno e histórico de antes, depois, autor e horário."
+
+  - id: DEC-ERP-705
+    status: approved_later
+    title: Permissões unificadas e ações da ficha do colaborador
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
+    statement: "Reunir funções e autorizações extras na ficha de Permissões, com edição por pessoa ou concessão e remoção em lote após rever os elegíveis da unidade. Colocar Redefinir PIN na edição do cadastro e utilizar a chave de status na ficha, com as validações de acesso e a confirmação de desativação."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

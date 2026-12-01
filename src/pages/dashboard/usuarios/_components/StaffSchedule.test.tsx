@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
+import { getFunctionName } from "convex/server";
+import type { Id } from "@/convex/_generated/dataModel";
+import { defaultCourierShiftHours } from "@/convex/operations/courierShiftHours";
+import StaffSchedule from "./StaffSchedule";
+
+const state = vi.hoisted(() => ({ reads: vi.fn(), writes: vi.fn() }));
+const at = Date.parse("2026-11-30T18:00:00-04:00");
+const before = [{ id: "p1", name: "Caixa 01", startAt: at, endAt: at + 3600000 }];
+const after = [{ id: "p2", name: "Operador 01", startAt: at, endAt: at + 3600000 }];
+vi.mock("convex/react", () => ({
+  useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
+    state.reads(getFunctionName(ref), args);
+    return {
+      hours: defaultCourierShiftHours, version: 3, today: "2026-11-30",
+      entries: [{ ...after[0], date: "2026-11-30", shift: "night", source: "staff" }],
+      changes: [{ id: "audit1", date: "2026-11-30", shift: "night", source: "staff", before, after, actor: "Lúcia", at }],
+    };
+  },
+}));
+vi.mock("../../../clientes/clientRequests", () => ({
+  useClientRequests: () => ({ mutation: state.writes }),
+  clientRequestId: () => "1".repeat(64),
+}));
+
+const scope = { credential: "session", unit: "matriz" };
+const directory: NonNullable<ComponentProps<typeof StaffSchedule>["directory"]> = [
+  { id: "p1" as Id<"operators">, name: "Caixa 01", code: "010", role: "caixa", functions: [], active: true, delivery: false },
+  { id: "p2" as Id<"operators">, name: "Operador 01", code: "011", role: "producao", functions: [], active: true, delivery: false },
+];
+
+beforeEach(() => {
+  vi.setSystemTime(new Date("2026-11-30T18:30:00-04:00"));
+  state.reads.mockClear();
+  state.writes.mockReset().mockResolvedValue("saved");
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+it("DEC-ERP-704 alterna referências de Semana, Mês e Histórico sem trazer datas futuras no Histórico", () => {
+  render(<StaffSchedule scope={scope} directory={directory} query="" role="" />);
+  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-12-06" });
+  fireEvent.click(screen.getByRole("button", { name: "Mês" }));
+  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-01", to: "2026-11-30" });
+  fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
+  expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-01", to: "2026-11-29" });
+  expect(screen.getByRole("button", { name: "Próximo período" }).hasAttribute("disabled")).toBe(true);
+});
+
+it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o contexto do turno", async () => {
+  render(<StaffSchedule scope={scope} directory={directory} query="" role="" />);
+  fireEvent.click(screen.getByRole("button", { name: "Abrir alterações de Noite em 30/11" }));
+  const audit = within(screen.getByRole("dialog", { name: "Alterações do turno" }));
+  expect(audit.getByText("Antes")).toBeTruthy();
+  expect(audit.getByText(/Caixa 01/)).toBeTruthy();
+  expect(audit.getByText("Depois")).toBeTruthy();
+  expect(audit.getByText(/Operador 01/)).toBeTruthy();
+  expect(audit.getByText(/Lúcia.*30\/11\/2026/)).toBeTruthy();
+  fireEvent.click(audit.getByRole("button", { name: "Fechar painel" }));
+  fireEvent.click(screen.getByRole("button", { name: "Trocar Operador 01 em Equipe da loja · Noite" }));
+  const form = within(screen.getByRole("dialog", { name: "Trocar Operador 01" }));
+  fireEvent.change(form.getByLabelText("Colaborador"), { target: { value: "p1" } });
+  fireEvent.click(form.getByRole("button", { name: "Salvar só neste dia" }));
+  await waitFor(() => expect(screen.getByText("Alteração registrada na escala.")).toBeTruthy());
+  expect(state.writes).toHaveBeenCalledOnce();
+  expect(state.writes.mock.calls[0][1]).toMatchObject({
+    ...scope, date: "2026-11-30", shift: "night", source: "staff", addId: "p1", removeId: "p2",
+    expectedRevision: JSON.stringify(["audit1", 3]),
+  });
+});

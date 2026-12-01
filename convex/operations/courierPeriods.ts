@@ -18,6 +18,7 @@ import {
   sameCourierShiftHours,
   validCourierHours,
   validCourierShiftHours,
+  type CourierShiftHours,
 } from "./courierShiftHours";
 import {
   courierDateAdjustment,
@@ -31,6 +32,7 @@ import {
   scheduleDateEpoch,
   unitScheduleDay,
 } from "./courierScheduleRules";
+import { applyDeliveryScheduleEdits, type DeliveryWindow } from "./staffScheduleRules";
 
 type Ctx = QueryCtx | MutationCtx;
 const scope = { credential: v.string(), unit: v.string() };
@@ -79,7 +81,7 @@ export async function eligibleCourier(
     : null;
 }
 
-function periodSetting(ctx: Ctx, unit: string) {
+export function periodSetting(ctx: Ctx, unit: string) {
   return ctx.db.query("deliveryCourierSettings")
     .withIndex("by_unit", q => q.eq("unit", unit)).unique();
 }
@@ -97,13 +99,14 @@ async function datedParticipants(ctx: Ctx, schedule: Doc<"deliveryCourierSchedul
     row.adjustment.kind === "team" ? row.adjustment.courierIds : [])])];
 }
 
-async function occurrence(ctx: Ctx, schedule: Doc<"deliveryCourierSchedules">, date: string) {
-  if (!hasOccurrence(schedule, date)) return null;
+function occurrenceWindow(
+  schedule: Doc<"deliveryCourierSchedules">, date: string,
+  hoursForUnit?: CourierShiftHours, saved?: Doc<"deliveryCourierScheduleDates">,
+) {
   const timing = schedule.timing;
-  const hours = timing.kind === "fixed" ? timing.hours : (await unitShiftHours(ctx, schedule.unit))?.hours.business;
+  const hours = timing.kind === "fixed" ? timing.hours : hoursForUnit?.business;
   if (!hours) return null;
   const base = scheduledWindow(date, hours);
-  const saved = await dateAdjustment(ctx, schedule._id, date);
   const adjustment = saved?.adjustment ?? ({ kind: "original" } as const);
   const endAt = adjustment.kind === "short" ? scheduledWindow(date, { ...hours, end: adjustment.end }).endAt : base.endAt;
   return {
@@ -112,6 +115,15 @@ async function occurrence(ctx: Ctx, schedule: Doc<"deliveryCourierSchedules">, d
     plannedMinutes: (base.endAt - base.startAt) / 60000,
     courierIds: adjustment.kind === "cancel" ? [] : adjustment.kind === "team" ? adjustment.courierIds : schedule.courierIds,
   };
+}
+
+async function occurrence(ctx: Ctx, schedule: Doc<"deliveryCourierSchedules">, date: string) {
+  if (!hasOccurrence(schedule, date)) return null;
+  const [saved, settings] = await Promise.all([
+    dateAdjustment(ctx, schedule._id, date),
+    schedule.timing.kind === "business" ? unitShiftHours(ctx, schedule.unit) : undefined,
+  ]);
+  return occurrenceWindow(schedule, date, settings?.hours, saved ?? undefined);
 }
 
 async function activeOccurrences(ctx: Ctx, unit: string, now: number) {
@@ -123,6 +135,52 @@ async function activeOccurrences(ctx: Ctx, unit: string, now: number) {
   return occurrences.filter((window): window is NonNullable<typeof window> =>
     window !== null && window.startAt <= now && now < window.endAt && window.courierIds.length > 0);
 }
+export async function courierCalendarWindows(ctx: Ctx, unit: string, dates: string[]): Promise<DeliveryWindow[]> {
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const [periods, recurring, settings] = await Promise.all([
+    ctx.db.query("deliveryCourierPeriods").withIndex("by_unit_start", q => q.eq("unit", unit)
+      .gte("startAt", Date.parse(first + "T00:00:00-04:00"))
+      .lt("startAt", Date.parse(last + "T00:00:00-04:00") + dayMillis)).collect(),
+    ctx.db.query("deliveryCourierSchedules").withIndex("by_unit", q => q.eq("unit", unit)
+      .lte("startsOn", last)).collect(),
+    unitShiftHours(ctx, unit),
+  ]);
+  const windows: DeliveryWindow[] = periods.flatMap(({ cancelled, courierId, startAt, endAt, shift }) => {
+    return !cancelled ? [{ courierId, startAt, endAt, ...(shift ? { shift } : {}) }] : [];
+  });
+  const history = await Promise.all(recurring.filter(row => !row.endsOn || row.endsOn >= first)
+    .map(async row => {
+      const adjustments = await ctx.db.query("deliveryCourierScheduleDates").withIndex("by_date", q =>
+        q.eq("scheduleId", row._id).gte("date", first).lte("date", last)).collect();
+      const latestByDate = new Map(adjustments.map(adjustment => [adjustment.date, adjustment]));
+      return dates.filter(date => hasOccurrence(row, date))
+        .map(date => occurrenceWindow(row, date, settings?.hours, latestByDate.get(date)));
+    }));
+  for (const entry of history.flat()) {
+    if (!entry) continue;
+    const { startAt, endAt, shift } = entry;
+    for (const courierId of entry.courierIds) windows.push({ courierId, startAt, endAt, ...(shift ? { shift } : {}) });
+  }
+  return windows;
+}
+
+async function activeCourierWindows(ctx: Ctx, unit: string, now: number) {
+  const [periods, recurring, changes] = await Promise.all([
+    ctx.db.query("deliveryCourierPeriods").withIndex("by_unit_end", q => q.eq("unit", unit).gt("endAt", now)).collect(),
+    activeOccurrences(ctx, unit, now),
+    ctx.db.query("staffScheduleChanges").withIndex("by_delivery_end", q => q.eq("unit", unit).gt("deliveryEndsAt", now)).collect(),
+  ]);
+  const windows = [
+    ...periods.filter(period => !period.cancelled && period.startAt <= now),
+    ...recurring.flatMap(({ courierIds, startAt, endAt, shift }) =>
+      courierIds.map(courierId => ({ courierId, startAt, endAt, shift }))),
+  ];
+  const edits = changes.sort((a, b) => a._creationTime - b._creationTime)
+    .flatMap(change => change.deliveryEdit ? [change.deliveryEdit] : []);
+  return applyDeliveryScheduleEdits(windows, edits).filter(window => window.startAt <= now && now < window.endAt);
+}
+
 export async function periodCandidates(
   ctx: Ctx,
   unit: string,
@@ -134,27 +192,10 @@ export async function periodCandidates(
     { id: Id<"operators">; name: string }
   >();
   if (setting) {
-    const now = Date.now();
-    const periods = await ctx.db
-      .query("deliveryCourierPeriods")
-      .withIndex("by_unit_end", (q) => q.eq("unit", unit).gt("endAt", now))
-      .collect();
-    for (const period of periods) {
-      if (
-        period.cancelled ||
-        period.startAt > now ||
-        people.has(period.courierId)
-      )
-        continue;
-      const person = await eligibleCourier(ctx, unit, period.courierId);
+    for (const { courierId } of await activeCourierWindows(ctx, unit, Date.now())) {
+      if (people.has(courierId)) continue;
+      const person = await eligibleCourier(ctx, unit, courierId);
       if (person) people.set(person._id, { id: person._id, name: person.name });
-    }
-    for (const active of await activeOccurrences(ctx, unit, now)) {
-      for (const id of active.courierIds) {
-        if (people.has(id)) continue;
-        const person = await eligibleCourier(ctx, unit, id);
-        if (person) people.set(id, { id, name: person.name });
-      }
     }
   } else if (legacyManual) {
     // Compatibility before the manager first configures periods: manual only.
@@ -183,16 +224,7 @@ export const activeWindow = query({
   args: { ...scope, currentCourierId: v.optional(v.id("operators")), refreshMinute: v.number() },
   handler: async (ctx, args) => {
     await access(ctx, args, true);
-    const now = Date.now();
-    const active = await ctx.db
-      .query("deliveryCourierPeriods")
-      .withIndex("by_unit_end", (q) => q.eq("unit", args.unit).gt("endAt", now))
-      .filter((q) => q.and(q.eq(q.field("cancelled"), undefined), q.lte(q.field("startAt"), now)))
-      .collect();
-    const recurring = await activeOccurrences(ctx, args.unit, now);
-    const windows = [...active, ...recurring.flatMap(window => window.courierIds.map(courierId => ({
-      courierId, startAt: window.startAt, endAt: window.endAt, shift: window.shift,
-    })))];
+    const windows = await activeCourierWindows(ctx, args.unit, Date.now());
     const preferred = windows.filter((row) => row.courierId === args.currentCourierId);
     const candidates = preferred.length ? preferred : windows;
     const first = candidates[0];
@@ -203,7 +235,7 @@ export const activeWindow = query({
   },
 });
 
-function unitShiftHours(ctx: Ctx, unit: string) {
+export function unitShiftHours(ctx: Ctx, unit: string) {
   return ctx.db
     .query("deliveryCourierShiftHours")
     .withIndex("by_unit", (q) => q.eq("unit", unit))
@@ -288,11 +320,16 @@ export const save = mutation({
     expectedVersion: v.number(),
     operationId: v.string(),
     cancelId: v.optional(v.id("deliveryCourierPeriods")),
+    editId: v.optional(v.id("deliveryCourierPeriods")),
   },
   handler: async (ctx, args) => {
     const actor = await access(ctx, args, true);
     const additional = args.additionalCourierIds ?? [];
-    if (!/^[a-f0-9]{64}$/.test(args.operationId) || (args.cancelId && additional.length))
+    if (
+      !/^[a-f0-9]{64}$/.test(args.operationId) ||
+      ((args.cancelId || args.editId) && additional.length > 0) ||
+      (args.editId && (args.cancelId || args.shift))
+    )
       throw new ConvexError("dispatch_invalid");
     const courierIds = [...new Set([args.courierId, ...additional])].sort();
     const fingerprint = JSON.stringify([
@@ -302,6 +339,7 @@ export const save = mutation({
       args.expectedVersion,
       args.cancelId ?? null,
       ...(args.shift ? [args.shift] : []),
+      ...(args.editId ? [args.editId] : []),
     ]);
     const previous = await ctx.db
       .query("deliveryCourierPeriodOperations")
@@ -327,7 +365,8 @@ export const save = mutation({
       actor: { operatorId: actor._id, name: actor.name, role: actor.role },
       at: Date.now(),
     };
-    let periodId = args.cancelId;
+    let periodId = args.cancelId ?? args.editId;
+    let edit: Doc<"deliveryCourierPeriodOperations">["edit"];
     if (args.cancelId) {
       const row = await ctx.db.get(args.cancelId);
       if (
@@ -350,18 +389,38 @@ export const save = mutation({
         args.endAt <= fact.at
       )
         throw new ConvexError("dispatch_invalid");
-      const eligible = await Promise.all(courierIds.map((id) => eligibleCourier(ctx, args.unit, id)));
-      if (eligible.some((person) => !person)) throw new ConvexError("dispatch_invalid");
-      for (const courierId of courierIds) {
-        const id = await ctx.db.insert("deliveryCourierPeriods", {
-          unit: args.unit,
-          courierId,
-          startAt: args.startAt,
-          endAt: args.endAt,
-          shift: args.shift,
-          created: fact,
-        });
-        periodId ??= id;
+      if (args.editId) {
+        const row = await ctx.db.get(args.editId);
+        if (!row || row.unit !== args.unit || row.cancelled || row.endAt <= fact.at)
+          throw new ConvexError("dispatch_conflict");
+        const { courierId, startAt, endAt } = args;
+        if (row.startAt <= fact.at) {
+          if (courierId !== row.courierId || startAt !== row.startAt)
+            throw new ConvexError("dispatch_conflict");
+        } else if (startAt < fact.at || !(await eligibleCourier(ctx, args.unit, courierId))) {
+          throw new ConvexError("dispatch_invalid");
+        }
+        if (courierId === row.courierId && startAt === row.startAt && endAt === row.endAt)
+          throw new ConvexError("dispatch_invalid");
+        edit = {
+          before: { courierId: row.courierId, startAt: row.startAt, endAt: row.endAt },
+          after: { courierId, startAt, endAt },
+        };
+        await ctx.db.patch(row._id, edit.after);
+      } else {
+        const eligible = await Promise.all(courierIds.map((id) => eligibleCourier(ctx, args.unit, id)));
+        if (eligible.some((person) => !person)) throw new ConvexError("dispatch_invalid");
+        for (const courierId of courierIds) {
+          const id = await ctx.db.insert("deliveryCourierPeriods", {
+            unit: args.unit,
+            courierId,
+            startAt: args.startAt,
+            endAt: args.endAt,
+            shift: args.shift,
+            created: fact,
+          });
+          periodId ??= id;
+        }
       }
     }
     const version = (setting?.version ?? 0) + 1;
@@ -380,6 +439,7 @@ export const save = mutation({
       version,
       periodId: periodId!,
       fact,
+      ...(edit && { edit }),
     });
     return { version };
   },
@@ -389,7 +449,7 @@ function scheduleActor(actor: Doc<"operators">) {
   return { actor: { operatorId: actor._id, name: actor.name, role: actor.role }, at: Date.now() };
 }
 
-async function bumpPeriodVersion(ctx: MutationCtx, unit: string, version: number, fact: ReturnType<typeof scheduleActor>) {
+export async function bumpPeriodVersion(ctx: MutationCtx, unit: string, version: number, fact: ReturnType<typeof scheduleActor>) {
   const setting = await periodSetting(ctx, unit);
   if ((setting?.version ?? 0) !== version) throw new ConvexError("dispatch_conflict");
   const next = { version: version + 1, fact };

@@ -119,6 +119,65 @@ async function fixture() {
 }
 afterEach(() => vi.useRealTimers());
 
+it("DEC702 altera o período futuro no mesmo registro com auditoria, autorização e idempotência", async () => {
+  const now = Date.parse("2026-11-30T18:00:00-04:00");
+  vi.setSystemTime(now);
+  const f = await fixture();
+  const startAt = now + 60_000;
+  const endAt = now + 3600_000;
+  await f.period(f.courier.id, startAt, endAt);
+  const period = await f.t.run(ctx => ctx.db.query("deliveryCourierPeriods").first());
+  const input = {
+    ...f.manager.scope, editId: period!._id, courierId: f.other.id, startAt: startAt + 60_000,
+    endAt: endAt + 30 * 60_000, expectedVersion: 1, operationId: nonce(702),
+  };
+  await expect(f.t.mutation(save, { ...input, ...f.attendant.scope })).rejects.toThrow("client_forbidden");
+  await expect(f.t.mutation(save, { ...input, courierId: f.outside.id })).rejects.toThrow("dispatch_invalid");
+  await expect(f.t.mutation(save, { ...input, startAt: now - 1 })).rejects.toThrow("dispatch_invalid");
+  await expect(f.t.mutation(save, input)).resolves.toEqual({ version: 2 });
+  await expect(f.t.mutation(save, input)).resolves.toEqual({ version: 2 });
+  await expect(f.t.mutation(save, { ...input, operationId: nonce(703) })).rejects.toThrow("dispatch_conflict");
+  await expect(f.t.mutation(save, { ...input, endAt: endAt + 1 })).rejects.toThrow("dispatch_conflict");
+  expect(await f.t.run(ctx => ctx.db.query("deliveryCourierPeriods").collect())).toMatchObject([{
+    _id: period!._id, created: period!.created, courierId: input.courierId,
+    startAt: input.startAt, endAt: input.endAt,
+  }]);
+  const changes = (await f.t.run(ctx => ctx.db.query("deliveryCourierPeriodOperations").collect()))
+    .filter(operation => operation.edit);
+  expect(changes).toMatchObject([{
+    periodId: period!._id, fact: { actor: { operatorId: f.manager.id }, at: now },
+    edit: {
+      before: { courierId: f.courier.id, startAt, endAt },
+      after: { courierId: input.courierId, startAt: input.startAt, endAt: input.endAt },
+    },
+  }]);
+});
+
+it("DEC702 revalida o início ao salvar e mantém o histórico ao ajustar o fim", async () => {
+  const now = Date.parse("2026-11-30T18:00:00-04:00");
+  vi.setSystemTime(now);
+  const f = await fixture();
+  const startAt = now + 60_000;
+  const endAt = now + 3600_000;
+  await f.period(f.courier.id, startAt, endAt);
+  const period = await f.t.run(ctx => ctx.db.query("deliveryCourierPeriods").first());
+  vi.setSystemTime(startAt);
+  const input = {
+    ...f.manager.scope, editId: period!._id, courierId: f.courier.id,
+    startAt, endAt: endAt + 60_000, expectedVersion: 1, operationId: nonce(704),
+  };
+  await expect(f.t.mutation(save, { ...input, courierId: f.other.id })).rejects.toThrow("dispatch_conflict");
+  await expect(f.t.mutation(save, { ...input, startAt: startAt + 60_000 })).rejects.toThrow("dispatch_conflict");
+  await expect(f.t.mutation(save, { ...input, endAt: startAt })).rejects.toThrow("dispatch_invalid");
+  await expect(f.t.mutation(save, input)).resolves.toEqual({ version: 2 });
+  vi.setSystemTime(input.endAt);
+  await expect(f.t.mutation(save, { ...input, expectedVersion: 2, endAt: input.endAt + 60_000, operationId: nonce(705) }))
+    .rejects.toThrow("dispatch_conflict");
+  expect(await f.t.run(ctx => ctx.db.get(period!._id))).toMatchObject({
+    courierId: f.courier.id, startAt, endAt: input.endAt, created: period!.created,
+  });
+});
+
 const recurringSave = makeFunctionReference<"mutation", Api["saveSchedule"]["_args"], Api["saveSchedule"]["_returnType"]>(
   "operations/courierPeriods:saveSchedule");
 const dateSave = makeFunctionReference<"mutation", Api["saveScheduleDate"]["_args"], Api["saveScheduleDate"]["_returnType"]>(

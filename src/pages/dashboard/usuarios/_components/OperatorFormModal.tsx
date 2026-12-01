@@ -2,12 +2,14 @@ import { isPinInput, maxPinDigits } from "@/convex/auth/pinFormat";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X } from "lucide-react";
+import { KeyRound, X } from "lucide-react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
 import RoleSelect from "./RoleSelect.tsx";
+import PinResetModal from "./PinResetModal.tsx";
+import { Button } from "@/components/ui/button";
 
 function hashPin(pin: string): string {
   return `pin_${pin}`;
@@ -35,6 +37,7 @@ export default function OperatorFormModal({
   onClose,
   mode,
   initial,
+  sessionOperatorId,
   unit,
 }: Props) {
   const { credential } = useOperatorAccess();
@@ -43,6 +46,7 @@ export default function OperatorFormModal({
   const [phone, setPhone] = useState(initial?.phone ?? "");
   const [pin, setPin] = useState("1234");
   const [loading, setLoading] = useState(false);
+  const [resetPinOpen, setResetPinOpen] = useState(false);
 
   const createOp = useMutation(api.operators.manage.createOperator);
   const updateOp = useMutation(api.operators.manage.updateOperator);
@@ -105,6 +109,7 @@ export default function OperatorFormModal({
   };
 
   return (
+    <>
     <AnimatePresence onExitComplete={handleOpen}>
       {open && (
         <motion.div
@@ -112,6 +117,8 @@ export default function OperatorFormModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 bg-black/50 flex items-center justify-center px-6 z-50"
+          hidden={resetPinOpen}
+          style={resetPinOpen ? { display: "none" } : undefined}
           onClick={onClose}
         >
           <motion.div
@@ -201,6 +208,12 @@ export default function OperatorFormModal({
                   </p>
                 </div>
               )}
+              {mode === "edit" && initial && (
+                <Button type="button" variant="outline" className="min-h-11 w-full"
+                  disabled={loading} onClick={() => setResetPinOpen(true)}>
+                  <KeyRound aria-hidden="true" /> Redefinir PIN
+                </Button>
+              )}
             </div>
 
             <button
@@ -218,5 +231,8 @@ export default function OperatorFormModal({
         </motion.div>
       )}
     </AnimatePresence>
+    {open && resetPinOpen && initial && <PinResetModal open onClose={() => setResetPinOpen(false)}
+      operatorId={initial.operatorId} operatorName={initial.name} sessionOperatorId={sessionOperatorId} unit={unit} />}
+    </>
   );
 }
