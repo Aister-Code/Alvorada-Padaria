@@ -12,3 +12,11 @@ O usuário aprovou a prévia do pedido 000008 e confirmou a DEC-CATALOGO-710 na 
 A revisão do print do menu publicado no commit `617846f` confirmou o ajuste final. Mostrar a hora de entrada e o tempo decorrido já na linha de Andamento, inclusive em Recebidos, e acrescentar a faixa prevista quando configurada. Usar um único acesso ao detalhe quando o relógio da ficha já abre Andamento.
 
 Em Ações do pedido, ocultar Editar pedido, Pagamento e Alterar entrega quando o mesmo comando estiver disponível na ficha. Mostrar Retornar etapa apenas com destino anterior válido e preservar Prazos por etapa, as ações de problema e cancelamento e as ações de cliente conforme as permissões vigentes.
+
+## Abertura de Prazos por etapa e Venda a prazo
+
+Na revisão do commit `e0900a9`, o usuário aprovou corrigir os cliques em Prazos por etapa e Venda a prazo / convênio. O atalho de Prazos em Ações do pedido e o resultado correspondente da Busca abrem diretamente o formulário da unidade para gestão autorizada.
+
+Se o servidor ainda devolver somente a versão e as faixas de prazo, use os campos disponíveis e informe que os ajustes por produto, categoria e aceite exigem a atualização do servidor.
+
+Ao tocar em Venda a prazo / convênio numa ficha sem cliente vinculado, exibir a seleção ou o cadastro de um cliente. Abrir as condições somente após confirmar o vínculo. O servidor continua validando o acesso à unidade e a ação financeira.

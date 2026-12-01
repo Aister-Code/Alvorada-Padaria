@@ -47,6 +47,7 @@ export function ClientCreditTerms({
   initialOpen = false,
   hideTrigger = false,
   onExit,
+  onSelectCustomer,
 }: {
   scope: ClientFinanceScope;
   order: BasketOrder;
@@ -55,6 +56,7 @@ export function ClientCreditTerms({
   initialOpen?: boolean;
   hideTrigger?: boolean;
   onExit?: () => void;
+  onSelectCustomer?: () => void;
 }) {
   const data = useQuery(creditOrderRef, { ...scope, order });
   const [open, setOpen] = useState(initialOpen),
@@ -192,11 +194,16 @@ export function ClientCreditTerms({
         busy={busy}
       >
         {!data ? (
-          <p role="status">
-            {data === null
-              ? "Selecione ou cadastre o cliente para vender a prazo."
-              : "Carregando condições…"}
-          </p>
+          <div className="space-y-3">
+            <p role="status">
+              {data === null
+                ? "Selecione ou cadastre o cliente para vender a prazo."
+                : "Carregando condições…"}
+            </p>
+            {data === null && onSelectCustomer && (
+              <Button type="button" onClick={onSelectCustomer}>Vincular cliente</Button>
+            )}
+          </div>
         ) : (
           <div className={`space-y-4 ${catalogReadingTextClassName}`}>
             {data.credit && (

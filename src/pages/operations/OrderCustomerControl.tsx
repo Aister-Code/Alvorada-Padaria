@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { createPortal } from "react-dom";
 import {
@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
 import CustomerEditor from "@/pages/clientes/CustomerEditor";
+import CustomerPicker from "@/pages/clientes/CustomerPicker";
+import { OperatorContext } from "@/auth/sessionCredential";
 import {
   clientErrorMessage,
   useClientRequests,
@@ -21,11 +23,14 @@ import { useOrderCardControls } from "../catalog/_components/OrderSummaryCard";
 import {
   customerContextRef,
   customerLinkRef,
+  clientReceivableScope,
   receivablesNoticeRef,
 } from "./clientFinanceReferences";
 import { ClientCreditTerms } from "./ClientCreditTerms";
 import { ClientReceivables } from "./ClientReceivables";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
+import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
 
 /** State stays with the order when its menu closes or becomes a popover. */
 export function useOrderCustomerControl({
@@ -33,13 +38,11 @@ export function useOrderCustomerControl({
   unit,
   order,
   choose,
-  mode = "atendimento",
 }: {
   credential: string;
   unit: string;
   order: BasketOrder | null;
   choose: (action: () => void) => void;
-  mode?: string;
 }) {
   const data = useQuery(
     customerContextRef,
@@ -47,48 +50,61 @@ export function useOrderCustomerControl({
   );
   const http = useClientRequests();
   const card = useOrderCardControls();
+  const operator = useContext(OperatorContext)?.operator;
   const [editing, setEditing] = useState(false);
   const [creditOpen, setCreditOpen] = useState(false),
     [receivablesOpen, setReceivablesOpen] = useState(false);
-  const financeScope = {
-    credential,
-    unit,
-    mode: mode === "caixa" ? ("caixa" as const) : ("atendimento" as const),
-  };
+  const [linkForCredit, setLinkForCredit] = useState(false);
+  const [linkError, setLinkError] = useState("");
+  const financeScope = clientReceivableScope(credential, operator ?? null, unit);
   const notice = useQuery(
     receivablesNoticeRef,
-    data?.clientId && data.canReceive && order && unit === "matriz"
+    data?.clientId && data.canReceive && order && financeScope
       ? { ...financeScope, order }
       : "skip",
   );
   const [linking, setLinking] = useState(false);
-  async function saved(client: ClientSummary) {
-    if (!data || !order) return;
-    if (data.clientId === client._id) {
-      setEditing(false);
-      return;
-    }
+  const linkInFlight = useRef(false);
+  function selectClientForCredit() {
+    setLinkError("");
+    setCreditOpen(false);
+    setLinkForCredit(true);
+  }
+  async function saved(client: ClientSummary, openCredit = false) {
+    if (!data || !order || linkInFlight.current) return;
+    linkInFlight.current = true;
     setLinking(true);
+    setLinkError("");
     try {
-      await http.mutation(customerLinkRef, {
-        credential,
-        unit,
-        order,
-        clientId: client._id,
-        expectedId: data.source.id,
-        expectedName: data.source.name,
-        expectedPhone: data.source.phone,
-      });
+      if (data.clientId !== client._id) {
+        await http.mutation(customerLinkRef, {
+          credential,
+          unit,
+          order,
+          clientId: client._id,
+          expectedId: data.source.id,
+          expectedName: data.source.name,
+          expectedPhone: data.source.phone,
+        });
+        toast.success("Cliente vinculado ao pedido.");
+      }
       setEditing(false);
-      toast.success("Cliente vinculado ao pedido.");
+      if (openCredit) {
+        setLinkForCredit(false);
+        setCreditOpen(true);
+      }
     } catch (error) {
-      toast.error(clientErrorMessage(error));
+      const message = clientErrorMessage(error);
+      if (openCredit) setLinkError(message);
+      else toast.error(message);
     } finally {
+      linkInFlight.current = false;
       setLinking(false);
     }
   }
   return {
     data,
+    overlayOpen: editing || linkForCredit || creditOpen || receivablesOpen,
     actions: data?.canManage ? (
       <>
         <Button
@@ -104,28 +120,28 @@ export function useOrderCustomerControl({
               : "Complementar cadastro"
             : "Cadastrar cliente"}
         </Button>
-        {data.clientId && data.canReceive && unit === "matriz" && (
-          <>
-            <Button
-              variant="ghost"
-              className="min-h-11 w-full justify-start gap-3 whitespace-normal text-left"
-              onClick={() => choose(() => setCreditOpen(true))}
-            >
-              <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
-              Venda a prazo / convênio
-            </Button>
-            <Button
-              variant="ghost"
-              className="min-h-11 w-full justify-start gap-3 whitespace-normal text-left"
-              onClick={() => choose(() => setReceivablesOpen(true))}
-            >
-              <Wallet aria-hidden="true" className="size-5 shrink-0" />
-              Contas do cliente
-              {notice?.overdueCents
-                ? ` · Vencido ${formatCheckoutMoney(notice.overdueCents)}`
-                : ""}
-            </Button>
-          </>
+        {data.canReceive && financeScope && (
+          <Button
+            variant="ghost"
+            className="min-h-11 w-full justify-start gap-3 whitespace-normal text-left"
+            onClick={() => choose(data.clientId ? () => setCreditOpen(true) : selectClientForCredit)}
+          >
+            <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
+            Venda a prazo / convênio
+          </Button>
+        )}
+        {data.clientId && data.canReceive && financeScope && (
+          <Button
+            variant="ghost"
+            className="min-h-11 w-full justify-start gap-3 whitespace-normal text-left"
+            onClick={() => choose(() => setReceivablesOpen(true))}
+          >
+            <Wallet aria-hidden="true" className="size-5 shrink-0" />
+            Contas do cliente
+            {notice?.overdueCents
+              ? ` · Vencido ${formatCheckoutMoney(notice.overdueCents)}`
+              : ""}
+          </Button>
         )}
       </>
     ) : null,
@@ -146,20 +162,38 @@ export function useOrderCustomerControl({
             </Button>,
             card.customerDebtHost,
           )}
-        {creditOpen && order && (
-          <ClientCreditTerms
-            scope={financeScope}
-            order={order}
-            initialOpen
-            hideTrigger
-            onExit={() => setCreditOpen(false)}
-            onReturn={() => {
-              setCreditOpen(false);
-              card?.revealHeading();
-            }}
-          />
+        {linkForCredit && order && financeScope && (
+          <OperationalDialog open title="Vincular cliente para vender a prazo" busy={linking}
+            onClose={() => { if (!linking) setLinkForCredit(false); }}>
+            <p className="mb-3">Selecione um cliente existente ou cadastre um novo para vincular a este pedido.</p>
+            <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar os clientes. Confira o acesso à unidade e abra a opção novamente.</p>}>
+              <CustomerPicker unit={unit} delivery value={null} showHeading={false} selectAfterCreate
+                disabled={linking} onChange={(client) => void saved(client, true)} />
+            </OperationalActionReadBoundary>
+            {linkError && <p role="alert">{linkError}</p>}
+          </OperationalDialog>
         )}
-        {receivablesOpen && data?.clientId && (
+        {creditOpen && order && financeScope && (
+          <OperationalActionReadBoundary fallback={
+            <OperationalDialog open title="Venda a prazo" onClose={() => setCreditOpen(false)}>
+              <p role="alert">Não foi possível consultar as condições deste pedido. Confira o vínculo do cliente e o acesso à unidade.</p>
+            </OperationalDialog>
+          }>
+            <ClientCreditTerms
+              scope={financeScope}
+              order={order}
+              initialOpen
+              hideTrigger
+              onExit={() => setCreditOpen(false)}
+              onReturn={() => {
+                setCreditOpen(false);
+                card?.revealHeading();
+              }}
+              onSelectCustomer={!data?.clientId ? selectClientForCredit : undefined}
+            />
+          </OperationalActionReadBoundary>
+        )}
+        {receivablesOpen && data?.clientId && financeScope && (
           <ClientReceivables
             scope={financeScope}
             clientId={data.clientId}

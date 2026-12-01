@@ -1,11 +1,53 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { getFunctionName } from "convex/server";
 import { OperatorContext } from "@/auth/sessionCredential";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
 import { OperationalHelpSearch } from "./OperationalHelpSearch";
 
+const reads = vi.hoisted(() => vi.fn());
+vi.mock("convex/react", () => ({
+  useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
+    args === "skip" ? undefined : reads(getFunctionName(ref), args),
+}));
+vi.mock("../../clientes/clientRequests", () => ({
+  useClientRequests: () => ({ mutation: vi.fn() }),
+}));
+
 afterEach(cleanup);
+
+it.each([["gerente", true], ["proprietaria", true], ["atendente", false]] as const)(
+  "DEC-CATALOGO-710 a busca abre diretamente Prazos por etapa para %s quando autorizado",
+  (role, permitted) => {
+    reads.mockClear().mockImplementation(name => name === "operations/deliveryEstimates:settings"
+      ? { version: 0, periods: [], categories: [], products: [], rules: { categories: [], products: [], minutesPerQueuedOrder: 2 } }
+      : undefined);
+    const openReceivingSettings = vi.fn();
+    render(<OperatorContext.Provider value={{
+      operator: { operatorId: "1", name: "Operador", role, units: ["matriz"] },
+      ready: true, credential: "teste", login: vi.fn(), logout: vi.fn(),
+    }}>
+      <OperationalNavigationContext.Provider value={{ page: "dashboard", navigate: vi.fn(), openReceivingSettings }}>
+        <OperationalHelpSearch unit="matriz" />
+      </OperationalNavigationContext.Provider>
+    </OperatorContext.Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "Busca geral" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "prazos por etapa" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar opções" }));
+    const result = screen.queryByRole("button", { name: "Abrir Configurar prazos por etapa e previsão no carrinho" });
+    expect(Boolean(result)).toBe(permitted);
+    if (result) {
+      expect(reads).not.toHaveBeenCalled();
+      fireEvent.click(result);
+      expect(screen.getByRole("dialog", { name: "Prazos por etapa" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Salvar prazos" })).toBeTruthy();
+      expect(screen.queryByRole("searchbox")).toBeNull();
+      expect(reads).toHaveBeenCalledWith("operations/deliveryEstimates:settings", { unit: "matriz", credential: "teste" });
+    }
+    expect(openReceivingSettings).not.toHaveBeenCalled();
+  },
+);
 
 it.each([["gerente", true], ["proprietaria", true], ["atendente", false]] as const)(
   "encontra a Escala no acesso %s e mantém a administração técnica fora da busca",

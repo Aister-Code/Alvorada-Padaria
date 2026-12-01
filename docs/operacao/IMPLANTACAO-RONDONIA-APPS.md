@@ -28,6 +28,8 @@ Em **Gestão → Catálogo Online e APIs → Prazos por etapa**, configure os te
 
 Em **Recebidos**, abra **Ações do pedido** e confira a hora de entrada e o tempo decorrido no resumo de **Andamento**, com previsão quando configurada. Confira que **Retornar etapa** aparece somente após existir um destino anterior válido. Na ficha recolhida e expandida, confira que os atalhos disponíveis aparecem uma vez e que o relógio clicável no cabeçalho abre o detalhe quando presente.
 
+Com um perfil de gestão da Matriz, abra **Prazos por etapa** em **Ações do pedido** e pelo resultado **Configurar prazos por etapa e previsão no carrinho** da Busca. Os dois caminhos devem abrir o mesmo formulário. Em um pedido de teste sem cliente, toque em **Ações do pedido → Cliente → Venda a prazo / convênio**, selecione ou cadastre um cliente e confirme que as condições só aparecem depois do vínculo.
+
 O acréscimo inicial é de 2 minutos por pedido pendente, com limite total de 120 minutos. A gerência pode ajustar a taxa para o ritmo da cozinha. Para itens preparados em paralelo, a previsão usa o maior prazo de preparo aplicável.
 
 ## Notebook do Caixa

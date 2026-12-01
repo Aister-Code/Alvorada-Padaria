@@ -1,6 +1,6 @@
 schema_version: 1
-task_id: catalogo-710-acoes-sem-duplicidade
-summary: Concluir o enxugamento de Ações do pedido e mostrar a entrada no resumo de Andamento.
+task_id: catalogo-710-abertura-prazos-e-convenio
+summary: Corrigir a abertura de Prazos por etapa e Venda a prazo / convênio conforme a aprovação.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-710
@@ -44,6 +44,7 @@ allowed_files:
   - src/pages/dashboard/_components/ReceivingSettings*
   - src/pages/dashboard/_components/OperationalPageGuide*
   - src/pages/dashboard/_components/OperationalHelpSearch*
+  - src/pages/dashboard/_components/OperationalActionReadBoundary.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
 protected_files:
   - .env*
@@ -71,9 +72,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Revisa a homologação do menu da ficha em Recebidos e da entrada, tempo decorrido e previsão no resumo de Andamento.
+checklist_review_note: Homologa a abertura de Prazos no menu e na Busca e o vínculo do cliente antes das condições a prazo.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualiza a orientação contextual do Delivery e suas entradas de Lista Geral, Busca e áudio para explicar o resumo e as ações complementares da ficha.
+guide_review_note: Documenta os atalhos diretos de Prazos e o vínculo de cliente antes da Venda a prazo no Guia, Lista Geral, Busca e áudio.

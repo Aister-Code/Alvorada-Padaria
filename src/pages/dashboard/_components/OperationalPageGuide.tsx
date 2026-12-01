@@ -46,6 +46,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: ListChecks, label: "Ações e andamento do pedido", text: "Os três pontos mostram as ações que ainda não estão disponíveis na ficha. Em Recebidos, veja a hora de entrada, o tempo decorrido e a faixa prevista, quando configurada, na linha Andamento do menu. Quando o relógio da ficha abre o detalhe, use esse atalho. Retornar etapa aparece quando há destino anterior disponível." },
+        { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
+        { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },

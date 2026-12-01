@@ -13,6 +13,7 @@ import { getFunctionName } from "convex/server";
 import { ConvexError } from "convex/values";
 import type { ReactNode } from "react";
 import type { ServiceSummary } from "@/convex/operations/dineInContracts";
+import { defaultCreditPlans } from "@/convex/clients/creditModel";
 import { OrderActionsMenu, type OrderActionScope } from "./OrderActionsMenu";
 import {
   OrderSummaryCard,
@@ -38,11 +39,17 @@ const transport = vi.hoisted(() => ({
   nonce: 0,
   mobile: false,
   ownCancellation: false,
+  customers: [] as unknown[],
 }));
 vi.mock("../chat/ChatMedia", () => ({
   ChatMedia: ({ file }: { file: File }) => <p>Prévia: {file.name}</p>,
 }));
 vi.mock("convex/react", () => ({
+  usePaginatedQuery: (_ref: unknown, args: unknown) => ({
+    results: args === "skip" ? [] : transport.customers,
+    status: "Exhausted",
+    loadMore: vi.fn(),
+  }),
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
     if (args === "skip") return undefined;
     if (getFunctionName(ref) === "operations/cancellations:options")
@@ -72,6 +79,7 @@ vi.mock("../clientes/clientRequests", () => ({
       transport.write(getFunctionName(ref), args),
   }),
   clientRequestId: () => (++transport.nonce).toString(16).padStart(64, "0"),
+  clientErrorMessage: () => "Não foi possível vincular. Tente novamente.",
 }));
 vi.mock("../catalog/page", () => ({
   HeaderSurfaceCloseButton: ({ onClose }: { onClose: () => void }) => (
@@ -475,6 +483,7 @@ beforeEach(() => {
   transport.nonce = 0;
   transport.mobile = false;
   transport.ownCancellation = false;
+  transport.customers = [];
   availability = {
     ...availabilityBase,
     targets: [...availabilityBase.targets],
@@ -2101,6 +2110,156 @@ function openActions() {
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
   return screen.getByRole("dialog", { name: "Ações do pedido" });
 }
+describe("DEC-CATALOGO-710 abertura de Prazos e Venda a prazo", () => {
+  function renderOrder(role: string) {
+    transport.mobile = true;
+    return render(
+      <OperatorContext.Provider value={{
+        operator: { operatorId: "owner", name: "Operador de teste", role, units: ["matriz"] },
+        credential: scope.credential, ready: true, login: vi.fn(), logout: vi.fn(),
+      }}>
+        <OrderSummaryCard operational counterSheet title="Pedido #000008"
+          actions={<OrderActionsMenu scope={scope} order={order} />} />
+      </OperatorContext.Provider>,
+    );
+  }
+
+  it.each(["proprietaria", "gerente"])("abre o formulário de prazos pela ficha com o perfil %s", role => {
+    const original = transport.read.getMockImplementation()!;
+    transport.read.mockImplementation((name, args) => name === "operations/deliveryEstimates:settings"
+      ? { version: 0, periods: [], categories: [], products: [], rules: { categories: [], products: [], minutesPerQueuedOrder: 2 } }
+      : original(name, args));
+    renderOrder(role);
+    fireEvent.click(within(openActions()).getByRole("button", { name: "Prazos por etapa" }));
+    const form = within(screen.getByRole("dialog", { name: "Prazos por etapa" }));
+    expect(form.getByRole("button", { name: "Salvar prazos" })).toBeTruthy();
+    expect(form.getByLabelText("Aceite / confirmação (min)")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Ações do pedido" })).toBeNull();
+    expect(transport.read).toHaveBeenCalledWith("operations/deliveryEstimates:settings", {
+      credential: scope.credential, unit: "matriz",
+    });
+    expect(transport.write).not.toHaveBeenCalled();
+  });
+
+  it("abre e salva prazos quando o servidor ainda devolve somente as faixas anteriores", async () => {
+    const original = transport.read.getMockImplementation()!;
+    const period = {
+      id: "day", startMinute: 480, endMinute: 1020, preparationMinutes: 15,
+      conferenceMinutes: 5, travelMinMinutes: 10, travelMaxMinutes: 20,
+    };
+    transport.read.mockImplementation((name, args) => name === "operations/deliveryEstimates:settings"
+      ? { version: 2, periods: [period] }
+      : original(name, args));
+    renderOrder("gerente");
+    fireEvent.click(within(openActions()).getByRole("button", { name: "Prazos por etapa" }));
+    const form = within(screen.getByRole("dialog", { name: "Prazos por etapa" }));
+    expect(form.getByRole("status").textContent).toContain("configuração anterior");
+    fireEvent.change(form.getByLabelText("Preparo (min)"), { target: { value: "18" } });
+    fireEvent.click(form.getByRole("button", { name: "Salvar prazos" }));
+    await waitFor(() => expect(transport.write).toHaveBeenCalledExactlyOnceWith(
+      "operations/deliveryEstimates:save",
+      { credential: scope.credential, unit: "matriz", expectedVersion: 2,
+        periods: [{ ...period, preparationMinutes: 18 }] },
+    ));
+  });
+
+  it("mantém a ficha utilizável quando a consulta dos prazos é recusada", () => {
+    const original = transport.read.getMockImplementation()!;
+    transport.read.mockImplementation((name, args) => {
+      if (name === "operations/deliveryEstimates:settings") throw new ConvexError({ code: "FORBIDDEN" });
+      return original(name, args);
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      renderOrder("gerente");
+      fireEvent.click(within(openActions()).getByRole("button", { name: "Prazos por etapa" }));
+      const form = within(screen.getByRole("dialog", { name: "Prazos por etapa" }));
+      expect(form.getByRole("alert").textContent).toContain("Não foi possível carregar os prazos");
+      fireEvent.click(form.getByRole("button", { name: "Fechar painel" }));
+      expect(openActions()).toBeTruthy();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it("abre as condições do cliente vinculado usando o acesso autorizado do Caixa", () => {
+    mockCustomerReads("client");
+    renderOrder("caixa");
+    openCredit();
+    expect(screen.getByRole("dialog", { name: "Venda a prazo" })).toBeTruthy();
+    expect(transport.read).toHaveBeenCalledWith("clients/credit:order", {
+      credential: scope.credential, unit: "matriz", mode: "caixa", order,
+    });
+    expect(transport.write).not.toHaveBeenCalled();
+  });
+
+  it("oferece cadastro e seleção sem cliente e abre as condições só após vincular", async () => {
+    mockCustomerReads(null);
+    transport.customers = [{ _id: "client", code: 2, name: "Cliente de teste", phone: "92999999999",
+      kind: "catalog", complete: true }];
+    let finishLink: () => void = () => {};
+    transport.write.mockImplementationOnce(() => new Promise<void>(resolve => { finishLink = resolve; }));
+    renderOrder("atendente");
+    openCredit();
+    const picker = within(screen.getByRole("dialog", { name: "Vincular cliente para vender a prazo" }));
+    expect(picker.getByRole("textbox", { name: "Buscar cliente" })).toBeTruthy();
+    expect(picker.getByRole("button", { name: "Novo cliente" })).toBeTruthy();
+    const client = picker.getByRole("button", { name: /Cliente de teste/ });
+    fireEvent.click(client);
+    fireEvent.click(client);
+    expect(transport.write).toHaveBeenCalledExactlyOnceWith("clients/orderCustomer:link", {
+      credential: scope.credential, unit: "matriz", order, clientId: "client",
+      expectedId: null, expectedName: "Consumidor final", expectedPhone: "",
+    });
+    expect(screen.queryByRole("dialog", { name: "Venda a prazo" })).toBeNull();
+    expect(transport.read.mock.calls.some(([name]) => name === "clients/credit:order")).toBe(false);
+    await act(async () => { finishLink(); });
+    expect(screen.getByRole("dialog", { name: "Venda a prazo" })).toBeTruthy();
+    expect(transport.read).toHaveBeenCalledWith("clients/credit:order", expect.objectContaining({ mode: "atendimento" }));
+    expect(transport.write).toHaveBeenCalledTimes(1);
+  });
+
+  it("cadastra e vincula o cliente novo antes de abrir a venda a prazo", async () => {
+    mockCustomerReads(null);
+    transport.write.mockResolvedValueOnce({
+      _id: "client", code: 2, name: "Cliente de teste", phone: "92999999999", kind: "catalog", complete: false,
+    }).mockResolvedValueOnce(undefined);
+    renderOrder("atendente");
+    openCredit();
+    fireEvent.click(screen.getByRole("button", { name: "Novo cliente" }));
+    const editor = within(screen.getByRole("dialog", { name: "Novo cliente" }));
+    fireEvent.change(editor.getByRole("textbox", { name: "Nome" }), { target: { value: "Cliente de teste" } });
+    fireEvent.change(editor.getByRole("textbox", { name: "Telefone" }), { target: { value: "92999999999" } });
+    fireEvent.click(editor.getByRole("button", { name: "Cadastrar e selecionar" }));
+    await screen.findByRole("dialog", { name: "Venda a prazo" });
+    expect(transport.write.mock.calls.map(([name]) => name)).toEqual([
+      "clients/manage:save", "clients/orderCustomer:link",
+    ]);
+  });
+
+  function openCredit() {
+    const actions = within(openActions());
+    fireEvent.click(actions.getByRole("button", { name: "Cliente" }));
+    fireEvent.click(actions.getByRole("button", { name: "Venda a prazo / convênio" }));
+  }
+
+  function mockCustomerReads(clientId: string | null) {
+    const original = transport.read.getMockImplementation()!;
+    transport.read.mockImplementation((name, args) => {
+      if (name === "clients/orderCustomer:context") return {
+        source: { id: clientId, name: "Consumidor final", phone: "" },
+        clientId, complete: Boolean(clientId), canManage: true, canReceive: true,
+      };
+      if (name === "clients/credit:order") return {
+        clientId: "client", name: "Cliente de teste", plans: defaultCreditPlans, contracts: [],
+        baseTotalCents: 2700, totalCents: 2700, receivedCents: 0,
+        canGrant: true, canConfigure: false,
+      };
+      return original(name, args);
+    });
+  }
+});
+
 function openReturn() {
   if (!screen.queryByRole("button", { name: /^Retornar (preparo|para )/ }))
     fireEvent.click(screen.getByRole("button", { name: /^Ações do pedido/ }));

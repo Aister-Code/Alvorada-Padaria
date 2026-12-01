@@ -8,6 +8,8 @@ import type { StageEstimateRules } from "@/convex/operations/deliveryEstimatesMo
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
+import { isManagerRole } from "@/convex/auth/rolePermissions";
 import { useClientRequests } from "../clientes/clientRequests";
 import {
   catalogReadingTextClassName,
@@ -15,8 +17,19 @@ import {
 } from "../catalog/_components/CatalogChoicePrimitives";
 
 type Scope = { credential: string; unit: string };
+export function canManageDeliveryEstimates(
+  operator: { role: string; units?: string[] } | null | undefined,
+  unit: string,
+  delegated?: boolean,
+) {
+  return Boolean(!delegated && isManagerRole(operator?.role) && unit && unit !== "*" &&
+    (operator?.units?.includes(unit) || operator?.units?.includes("*")));
+}
 type Api = ApiFromModules<{ estimates: typeof DeliveryEstimates }>["estimates"];
-type SettingsData = Api["settings"]["_returnType"];
+type EstimateCatalogFields = "rules" | "categories" | "products";
+type CurrentSettings = Api["settings"]["_returnType"];
+type SettingsData = Omit<CurrentSettings, EstimateCatalogFields> &
+  Partial<Pick<CurrentSettings, EstimateCatalogFields>>;
 const settingsRef = makeFunctionReference<"query", Api["settings"]["_args"], SettingsData>("operations/deliveryEstimates:settings");
 const saveRef = makeFunctionReference<"mutation", Api["save"]["_args"], Api["save"]["_returnType"]>("operations/deliveryEstimates:save");
 const clock = (minute: number) =>
@@ -59,7 +72,11 @@ export function DeliveryEstimateSettings({ scope, openFromMenu, onClose }: {
         onClose={close}
         title="Prazos por etapa"
       >
-        {visible && <Settings scope={scope} onSaved={close} />}
+        {visible && <OperationalActionReadBoundary
+          fallback={<p role="alert">Não foi possível carregar os prazos desta unidade. Confira se a sessão de gestão está ativa e abra a opção novamente.</p>}
+        >
+          <Settings scope={scope} onSaved={close} />
+        </OperationalActionReadBoundary>}
       </OperationalDialog>
     </>
   );
@@ -83,6 +100,7 @@ function Form({
 }) {
   const http = useClientRequests();
   const inFlight = useRef(false);
+  const supportsStageRules = initial.rules != null;
   const [drafts, setDrafts] = useState<Draft[]>(() =>
     (["day", "night"] as const).map((id) => {
       const period = initial.periods.find((p) => p.id === id);
@@ -99,7 +117,8 @@ function Form({
       };
     }),
   );
-  const [rules, setRules] = useState(initial.rules);
+  const [rules, setRules] = useState<StageEstimateRules>(() =>
+    initial.rules ?? { categories: [], products: [], minutesPerQueuedOrder: 2 });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const update = <K extends keyof Draft,>(id: Draft["id"], key: K, value: Draft[K]) =>
@@ -123,13 +142,13 @@ function Form({
               id: row.id,
               startMinute: minute(row.from),
               endMinute: minute(row.through),
-              confirmationMinutes: Number(row.confirm),
+              ...(supportsStageRules && { confirmationMinutes: Number(row.confirm) }),
               preparationMinutes: Number(row.prep),
               conferenceMinutes: Number(row.check),
               travelMinMinutes: Number(row.min),
               travelMaxMinutes: Number(row.max),
             })),
-            rules,
+            ...(supportsStageRules && { rules }),
           });
           onSaved();
         } catch (reason) {
@@ -150,6 +169,9 @@ function Form({
       <p>
         Configure os minutos de cada etapa por turno.
       </p>
+      {!supportsStageRules && (
+        <p role="status">Este ambiente usa a configuração anterior. A atualização do servidor libera os campos de aceite e os ajustes por produto e categoria.</p>
+      )}
       {drafts.map((row) => (
         <fieldset
           key={row.id}
@@ -190,7 +212,7 @@ function Form({
                 { key: "min", label: "Deslocamento mínimo", min: 1, max: 240 },
                 { key: "max", label: "Deslocamento máximo", min: 1, max: 240 },
               ] as const
-            ).map((field) => (
+            ).filter(field => supportsStageRules || field.key !== "confirm").map((field) => (
               <label key={field.key}>
                 {field.label}
                 <Input
@@ -207,17 +229,17 @@ function Form({
           </div>}
         </fieldset>
       ))}
-      <fieldset className="space-y-3 rounded-xl border border-border p-3" disabled={busy}>
+      {supportsStageRules && <fieldset className="space-y-3 rounded-xl border border-border p-3" disabled={busy}>
         <legend className={catalogSectionTitleClassName}>Ajustes de preparo</legend>
-        <PreparationOverrides title="Categoria" options={initial.categories} rows={rules.categories}
+        <PreparationOverrides title="Categoria" options={initial.categories ?? []} rows={rules.categories}
           onChange={categories => setRules(current => ({ ...current, categories }))} />
-        <PreparationOverrides title="Produto" options={initial.products} rows={rules.products}
+        <PreparationOverrides title="Produto" options={initial.products ?? []} rows={rules.products}
           onChange={products => setRules(current => ({ ...current, products }))} />
         <label className="block">Minutos extras por pedido na fila da cozinha
           <Input type="number" min={0} max={30} step={1} required value={rules.minutesPerQueuedOrder}
             onChange={event => setRules(current => ({ ...current, minutesPerQueuedOrder: event.target.valueAsNumber }))} />
         </label>
-      </fieldset>
+      </fieldset>}
       {error && (
         <p role="alert" className="text-red-700 dark:text-red-200">
           {error}

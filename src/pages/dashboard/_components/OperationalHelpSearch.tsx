@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { hasProductionFunction } from "../_lib/modules";
 import { OperationalDialog } from "./OperationalDialog";
 import { operationalHelpEntries, searchOperationalHelp, type HelpEntry } from "./operationalHelpEntries";
+import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "../../operations/DeliveryEstimateSettings";
 
 export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral" }: {
   unit?: string;
@@ -21,6 +22,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const delegation = useContext(OperatorDelegationContext);
   const navigation = useContext(OperationalNavigationContext);
   const [open, setOpen] = useState(false);
+  const [estimateOpen, setEstimateOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [description, setDescription] = useState("");
   const [searched, setSearched] = useState("");
@@ -28,11 +30,14 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const [error, setError] = useState("");
   useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
   const operator = access?.operator;
-  const activeUnit = unit ?? operator?.units.find((value) => value !== "*") ?? "matriz";
+  const units = operator?.units ?? [];
+  const activeUnit = unit ?? units.find((value) => value !== "*") ?? "matriz";
   if (!navigation || !access?.ready || !access.credential || !operator ||
-      (!operator.units.includes(activeUnit) && !operator.units.includes("*"))) return null;
+      (!units.includes(activeUnit) && !units.includes("*"))) return null;
+  const canOpenEstimates = canManageDeliveryEstimates(operator, activeUnit, Boolean(delegation?.active));
   const entries = operationalHelpEntries.filter(({ matriz, roles, target }) => {
     if (matriz && activeUnit !== "matriz") return false;
+    if ("deliveryEstimates" in target) return canOpenEstimates;
     if ("team" in target || ("settings" in target && target.settings === "catalogo"))
       return !delegation?.active && isManagerRole(operator.role);
     if ("page" in target && target.page === "producao") {
@@ -63,7 +68,8 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     if (!navigation) return;
     close();
     const target = entry.target;
-    if ("cash" in target) navigation.openCashSection?.(activeUnit, target.cash);
+    if ("deliveryEstimates" in target) setEstimateOpen(true);
+    else if ("cash" in target) navigation.openCashSection?.(activeUnit, target.cash);
     else if ("settings" in target) navigation.openReceivingSettings?.(activeUnit, target.settings);
     else if ("central" in target) navigation.openHistory?.();
     else if ("team" in target) navigation.openTeam?.(activeUnit, target.team);
@@ -118,5 +124,9 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
         </div>) : <p>Nenhuma opção encontrada para o seu acesso nesta unidade.</p>}
       </div>}
     </OperationalDialog>
+    {estimateOpen && canOpenEstimates && (
+      <DeliveryEstimateSettings scope={{ credential: access.credential, unit: activeUnit }}
+        openFromMenu onClose={() => setEstimateOpen(false)} />
+    )}
   </>;
 }

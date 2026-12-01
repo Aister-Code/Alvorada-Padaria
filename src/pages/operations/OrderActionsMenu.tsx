@@ -54,7 +54,7 @@ import {
   Clock3,
   UserRound,
 } from "lucide-react";
-import { OperatorContext } from "@/auth/sessionCredential";
+import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCredential";
 import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { api } from "@/convex/_generated/api";
 import type * as ReturnApi from "@/convex/operations/returns";
@@ -109,7 +109,7 @@ import { FulfillmentForm } from "./OrderFulfillmentControl";
 import { DepartureTerminalControl } from "./TerminalPanel";
 import { ReadyDeliveryCorrection, ReadyProblemFlag } from "../catalog-reception/ReadyDeliveryCorrection";
 import { ReceivedDeliveryCorrections } from "../catalog-reception/ReceivedDelivery";
-import { DeliveryEstimateSettings } from "./DeliveryEstimateSettings";
+import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "./DeliveryEstimateSettings";
 
 type Functions = ApiFromModules<{
   "operations/returns": typeof ReturnApi;
@@ -195,6 +195,7 @@ export function OrderActionsMenu({
   ) => ReactNode;
 }) {
   const access = useContext(OperatorContext);
+  const delegation = useContext(OperatorDelegationContext);
   const card = useOrderCardControls();
   const feedback = useCatalogOperationFeedback();
   const returnSource = useRef<HTMLElement | null>(null);
@@ -410,7 +411,8 @@ export function OrderActionsMenu({
     card.printHost && card.protocol && card.secondaryTools && printOrder &&
     canReadAttendancePrints(access?.operator, scope.unit) && !disabled);
   const menuTools = printInHeader ? undefined : card?.secondaryTools;
-  const estimateSettingsAvailable = commercial && !editing && !readOnly && !disabled && isManagerRole(access?.operator?.role);
+  const estimateSettingsAvailable = commercial && !editing && !readOnly && !disabled &&
+    canManageDeliveryEstimates(access?.operator, scope.unit, Boolean(delegation?.active));
   const changes = useQuery(
     api.operations.changes.detail,
     readActive && commercial ? { ...financeScope, order: basketOrder } : "skip",
@@ -472,7 +474,6 @@ export function OrderActionsMenu({
     unit: scope.unit,
     order: integrated && commercial && resolvedOrder ? resolvedOrder : null,
     choose,
-    mode: scope.mode,
   });
   if (scope.unit !== "matriz") return null;
   if ((placement === "section" || placement === "primary") && !sectionEligible)
@@ -1234,6 +1235,7 @@ export function OrderActionsMenu({
               returning ||
               serviceOpen ||
               estimateOpen ||
+              customerControl.overlayOpen ||
               terminalOpen ||
               settlementDialog ||
               readyReportOpen ||

@@ -4,6 +4,7 @@ import type { ReceivingSection } from "./ReceivingSettings";
 type Target =
   | { cash: CashHelpSection }
   | { settings: ReceivingSection }
+  | { deliveryEstimates: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
   | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" };
@@ -36,7 +37,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: manager, target: { settings: "catalogo" }, matriz: true },
   { name: "Configurar prazos por etapa e previsão no carrinho", path: "Gestão › Catálogo Online e APIs › Prazos por etapa",
     terms: "previsão prazo tempo aceite confirmação preparo categoria produto separação conferência entrega deslocamento demanda fila cozinha",
-    roles: manager, target: { settings: "catalogo" }, matriz: true },
+    roles: manager, target: { deliveryEstimates: true }, matriz: true },
   { name: "Consultar andamento e previsão do pedido", path: "Delivery › ficha › relógio ou Ações do pedido › Andamento",
     terms: "relógio hora entrada tempo decorrido previsão acompanhamento prazo recebidos a confirmar ações três pontos",
     roles: ["gerente", "atendente"], target: { page: "delivery" }, matriz: true },
