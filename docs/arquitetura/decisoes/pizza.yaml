@@ -9583,6 +9583,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
     statement: "Confirmar o Pix antes de entrar na fila, centralizar a política e as integrações do catálogo e avisar o cliente a cada etapa autorizada da jornada."
 
+  - id: DEC-ERP-709
+    status: approved_later
+    title: Administração Técnica RondonIA Apps, Checklist Vivo e revisão obrigatória dos Guias
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+    statement: "Isolar a administração técnica, versionar a implantação por ambiente e unidade, combinar telemetria e aceite manual e exigir revisão do checklist e dos guias em cada entrega."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

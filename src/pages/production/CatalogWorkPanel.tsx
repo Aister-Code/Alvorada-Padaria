@@ -129,6 +129,7 @@ function Work({
           <OperationalPageHeader
             level="h2"
             title={scope.sector === "cozinha" ? "Produção" : "Separação"}
+            guideId={scope.sector === "cozinha" ? "production" : "separation"}
             unit={scope.unit}
             onBack={onExit}
             backLabel="Voltar"

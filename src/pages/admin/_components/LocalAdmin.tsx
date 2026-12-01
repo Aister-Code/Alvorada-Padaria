@@ -11,6 +11,10 @@ import { formatRoleLabel } from "../../dashboard/_lib/roleLabel";
 import { operationalUnitLabel } from "../../dashboard/_lib/unitLabel";
 import type * as LocalAccess from "@/convex/admin/localAccess";
 import "./LocalAdmin.css";
+import { TechnicalDeployment } from "./TechnicalDeployment";
+import type { ComponentProps } from "react";
+
+type Shortcuts = Pick<ComponentProps<typeof TechnicalDeployment>, "onOpenShortcut" | "canOpenShortcut">;
 
 const api = (anyApi as unknown as ApiFromModules<{ "admin/localAccess": typeof LocalAccess }>).admin.localAccess;
 const storageKey = "rondonia_local_admin_session";
@@ -258,7 +262,7 @@ function OperatorAccess({ credential, operator, unit, onClose }: {
   </section>;
 }
 
-function Portal({ credential, email, onLogout }: { credential: string; email: string; onLogout: () => void }) {
+function Portal({ credential, email, onLogout, ...shortcuts }: { credential: string; email: string; onLogout: () => void } & Shortcuts) {
   const [section, setSection] = useState<Section>("systems");
   const [unit, setUnit] = useState("matriz");
   const [showOther, setShowOther] = useState(false);
@@ -346,6 +350,7 @@ function Portal({ credential, email, onLogout }: { credential: string; email: st
           {!workspace.events.length && <p>Nenhuma alteração registrada.</p>}
         </>}
         {workspace && section === "management" && <>
+          <TechnicalDeployment access={{ mode: "local", credential }} {...shortcuts} />
           <div className="rda-row"><h1>Gestão da RondônIA Apps</h1><span className="rda-status">Em planejamento</span></div>
           <div className="rda-panel rda-management">
             <details open><summary>Clientes e contratos</summary><p>Cliente, sistema contratado, vigência e renovação.</p></details>
@@ -358,7 +363,7 @@ function Portal({ credential, email, onLogout }: { credential: string; email: st
   </div>;
 }
 
-export default function LocalAdmin() {
+export default function LocalAdmin(shortcuts: Shortcuts) {
   const [credential, setCredential] = useState(readCredential);
   const session = useQuery(api.sessionInfo, credential ? { credential } : "skip");
 
@@ -380,7 +385,7 @@ export default function LocalAdmin() {
   }, [credential, session]);
 
   return <div className="rda-shell">
-    {credential && session ? <Portal credential={credential} email={session.email} onLogout={() => updateCredential(null)} />
+    {credential && session ? <Portal credential={credential} email={session.email} onLogout={() => updateCredential(null)} {...shortcuts} />
       : credential && session === undefined ? <p role="status">Carregando acesso…</p>
       : <AdminLogin onLogin={updateCredential} />}
   </div>;

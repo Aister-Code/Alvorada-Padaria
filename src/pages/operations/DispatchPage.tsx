@@ -236,6 +236,7 @@ function DispatchSurface({
           requestTabs={!courierHome}
           home={!visit && !courierHome}
           title={courierHome ? operatorName : title}
+          guideId={mode === "delivery" ? "entregas" : "delivery"}
           unit={unit}
           onBack={courierHome ? undefined : onBack}
           backLabel={visit ? "Voltar à pesquisa" : undefined}

@@ -1,4 +1,5 @@
 import { parseDecisions, parseTaskContract, pass, fail } from "./lib.mjs";
+import { documentationErrors } from "./check-delivery-documentation.mjs";
 
 const contract = parseTaskContract();
 const decisions = parseDecisions();
@@ -29,5 +30,6 @@ if (!Array.isArray(contract.references) || contract.references.length === 0) {
   errors.push("references must point to documents, lines or screenshots.");
 }
 
+if (!errors.length) errors.push(...documentationErrors(contract));
 if (errors.length) fail("invalid task contract", errors);
-pass("task contract is present and references active decisions");
+pass("task contract references active decisions and documents both delivery reviews");

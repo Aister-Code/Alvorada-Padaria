@@ -41,7 +41,7 @@ async function resolve(ctx: Context, credential: string) {
   return admin?.pinHash && admin.version === session.version && admin.key === "owner" ? { admin, session } : null;
 }
 
-async function requireAdmin(ctx: Context, credential: string) {
+export async function requireAdmin(ctx: Context, credential: string) {
   const access = await resolve(ctx, credential);
   if (!access) throw new ConvexError("local_admin_unauthorized");
   return access;

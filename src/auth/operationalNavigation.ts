@@ -8,9 +8,11 @@ export const OperationalNavigationContext = createContext<{
   openCorrectedOrder?: (unit: string, order: BasketOrder) => void;
   openReceivingSettings?: (unit: string, section?: ReceivingSection) => void;
   openCashSection?: (unit: string, section: CashHelpSection) => void;
+  openTeam?: (unit: string, tab: "people" | "schedule" | "permissions") => void;
   navigate: (
     page:
       | "dashboard"
+      | "clientes"
       | "entregas"
       | "venda"
       | "caixa"

@@ -1,0 +1,46 @@
+type Shortcut = "printing" | "catalog" | "team";
+type AutomaticProbe = "convex" | "printer" | "pix" | "whatsapp" | "push";
+type Item = {
+  id: string;
+  revision: number;
+  title: string;
+  instruction: string;
+  shortcut?: Shortcut;
+  links?: readonly { label: string; href: string }[];
+} & ({ kind: "automatic"; probe: AutomaticProbe } | { kind: "manual" } | { kind: "planned" });
+
+type Phase = { title: string; items: readonly Item[] };
+
+export const deploymentCatalog: readonly Phase[] = [
+  { title: "Servidor e APIs", items: [
+    { id: "convex", revision: 1, kind: "automatic", probe: "convex", title: "Resposta do Convex", instruction: "Confira se esta unidade está aberta no ambiente esperado.", links: [{ label: "Convex", href: "https://dashboard.convex.dev/" }] },
+    { id: "access", revision: 1, kind: "manual", title: "Conta técnica e acessos da equipe", instruction: "Valide a conta técnica com MFA ou passkey. Entre com um colaborador de teste e confira os setores que ele pode usar.", shortcut: "team" },
+    { id: "public-web", revision: 1, kind: "manual", title: "Publicação e HTTPS", instruction: "Abra o ERP e o catálogo pelo endereço HTTPS final, na loja e pelos dados móveis.", links: [{ label: "Cloudflare Pages", href: "https://dash.cloudflare.com/" }, { label: "Vercel", href: "https://vercel.com/dashboard" }] },
+    { id: "pix", revision: 1, kind: "automatic", probe: "pix", title: "Pix online", instruction: "O indicador verifica a configuração. Homologue uma cobrança do início à confirmação antes de ativar.", shortcut: "catalog", links: [{ label: "Portal Sicoob", href: "https://developers.sicoob.com.br/" }] },
+    { id: "whatsapp", revision: 1, kind: "automatic", probe: "whatsapp", title: "WhatsApp da jornada", instruction: "Confira se o fluxo e os modelos estão configurados. Teste o recebimento em um telefone autorizado.", shortcut: "catalog", links: [{ label: "Meta para Desenvolvedores", href: "https://developers.facebook.com/apps/" }] },
+    { id: "checkout", revision: 1, kind: "manual", title: "Homologar catálogo e recebimentos", instruction: "Teste horário, taxa de entrega, troco e Pix confirmado antes de mandar o catálogo para os clientes.", shortcut: "catalog" },
+    { id: "online-card", revision: 1, kind: "planned", title: "Cartão online", instruction: "Homologue o gateway e a confirmação de pagamento quando a integração estiver disponível.", shortcut: "catalog" },
+  ] },
+  { title: "Notebook do Caixa", items: [
+    { id: "windows", revision: 1, kind: "manual", title: "Windows, rede e PWA", instruction: "Atualize o navegador, instale o ERP como aplicativo e teste o acesso depois de reiniciar o notebook." },
+    { id: "station", revision: 1, kind: "automatic", probe: "printer", title: "Estação Elgin i9", instruction: "O indicador usa o sinal do agente. Confirme a impressão e o corte em um cupom de teste.", shortcut: "printing" },
+    { id: "receipt", revision: 1, kind: "manual", title: "Impressão e inicialização", instruction: "Instale o driver e o agente, configure a inicialização do Windows e teste impressão e corte após reiniciar.", shortcut: "printing" },
+    { id: "local-network", revision: 1, kind: "manual", title: "Acesso na rede da loja", instruction: "Se houver servidor local, valide DNS, HTTPS e certificados nos aparelhos. Confira as regras de rede e mantenha a impressora acessível só na rede autorizada." },
+  ] },
+  { title: "Celulares", items: [
+    { id: "mobile-install", revision: 1, kind: "manual", title: "Instalar no Android e iPhone", instruction: "Abra o endereço HTTPS. No Android use Instalar aplicativo. No iPhone, abra no Safari e use Compartilhar › Adicionar à Tela de Início." },
+    { id: "push", revision: 1, kind: "automatic", probe: "push", title: "Notificações push", instruction: "A configuração do servidor aparece aqui. Abra o aplicativo instalado e teste a autorização e o recebimento em cada aparelho." },
+    { id: "media", revision: 1, kind: "manual", title: "Câmera, microfone e anexos", instruction: "Autorize câmera e microfone no aparelho. Grave áudio, vídeo e foto em uma orientação de teste.", shortcut: "team" },
+  ] },
+  { title: "Backup", items: [
+    { id: "backup-five", revision: 1, kind: "manual", title: "Backup incremental a cada 5 minutos", instruction: "Marque após configurar a tarefa e conferir duas execuções seguidas com registro de sucesso." },
+    { id: "backup-daily", revision: 1, kind: "manual", title: "Cópia diária e restauração", instruction: "Confirme o envio ao Drive e restaure uma cópia de teste antes de concluir.", links: [{ label: "Google Drive", href: "https://drive.google.com/" }] },
+  ] },
+  { title: "Guias e entregas", items: [
+    { id: "internal-guide", revision: 1, kind: "manual", title: "Guias para a equipe", instruction: "Abra o Guia da Página, a Lista Geral e a Busca com cada perfil. Confira se o áudio lê as instruções atualizadas." },
+    { id: "lot-2b", revision: 1, kind: "planned", title: "Lote 2B · Mesas, Pagamentos e Agenda", instruction: "Incluir recuperação de rascunhos e conciliação de pagamentos na homologação." },
+    { id: "stock", revision: 1, kind: "planned", title: "Bloco 3 · Estoque e inventário", instruction: "Incluir inventário inicial, unidades de medida e baixa vinculada à venda." },
+    { id: "cost", revision: 1, kind: "planned", title: "Bloco 4 · Custos e Gestão", instruction: "Incluir verificação da ficha técnica e dos custos por produto." },
+    { id: "future", revision: 1, kind: "planned", title: "Expansões · Fiscal e Câmeras", instruction: "Registrar pré-requisitos e testes de implantação quando esses módulos forem entregues." },
+  ] },
+];

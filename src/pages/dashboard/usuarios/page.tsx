@@ -38,14 +38,15 @@ type OperatorSession = {
 type Props = {
   operator: OperatorSession;
   onBack: () => void;
+  initial?: { unit: string; tab: "people" | "schedule" | "permissions" };
 };
 
-export default function UsuariosPage({ operator, onBack }: Props) {
+export default function UsuariosPage({ operator, onBack, initial }: Props) {
   const { credential } = useOperatorAccess();
   const units = operator.units?.includes("*") ? ["matriz", "filial-1"]
     : operator.units?.filter(value => value !== "*") ?? [];
-  const [unit, setUnit] = useState(units[0] ?? "matriz");
-  const [tab, setTab] = useState<"people" | "schedule" | "permissions">("people");
+  const [unit, setUnit] = useState(initial && units.includes(initial.unit) ? initial.unit : units[0] ?? "matriz");
+  const [tab, setTab] = useState<"people" | "schedule" | "permissions">(initial?.tab ?? "people");
   const [filter, setFilter] = useState<OperatorFilter>("active");
   const [newOperator, setNewOperator] = useState(false);
   const [scheduledPerson, setScheduledPerson] = useState<Pick<Doc<"operators">, "_id" | "name"> | null>(null);
@@ -82,6 +83,7 @@ export default function UsuariosPage({ operator, onBack }: Props) {
         <OperationalPageHeader
           home
           title="Usuários e Permissões"
+          guideId={tab}
           unit={unit}
           onBack={onBack}
           backLabel="Voltar"

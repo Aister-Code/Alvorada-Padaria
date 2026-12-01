@@ -52,7 +52,7 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
   const data = useQuery(read, scope);
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
-      <OperationalPageHeader title={section === "catalogo" ? sections.catalogo : "Empresa e recebimentos"} unit={scope.unit} onBack={onBack} />
+      <OperationalPageHeader title={section === "catalogo" ? sections.catalogo : "Empresa e recebimentos"} guideId={section === "catalogo" ? "onlineCatalog" : undefined} unit={scope.unit} onBack={onBack} />
       <main className="mx-auto w-full max-w-2xl space-y-4 overflow-y-auto p-3">
         <label className="block space-y-1 font-semibold">
           Seção

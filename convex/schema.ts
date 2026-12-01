@@ -1441,6 +1441,16 @@ export default defineSchema({
     unit: v.optional(v.string()),
     at: v.number(),
   }).index("by_admin_time", ["adminId", "at"]),
+  rondoniaDeploymentChecks: defineTable({
+    environment: v.union(v.literal("local"), v.literal("staging"), v.literal("production")),
+    unit: v.string(),
+    itemId: v.string(),
+    revision: v.number(),
+    confirmed: v.boolean(),
+    actor: v.string(),
+    actorLabel: v.string(),
+    at: v.number(),
+  }).index("by_requirement", ["environment", "unit", "itemId", "revision"]),
   operatorSessions: defineTable({
     credentialHash: v.string(),
     operatorRef: v.id("operators"),

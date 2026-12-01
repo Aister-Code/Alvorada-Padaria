@@ -28,6 +28,14 @@ Este repositorio opera em modo fail-closed. Quando houver duvida, ausencia de fo
 
 ## Guards
 
+### Revisão obrigatória dos guias e da implantação
+
+- Toda entrega revisa o Checklist de Implantação RondonIA Apps e o Guia da Página `(i)`, incluindo a Lista Geral, a Busca `?` e os textos usados pelo áudio.
+- Registre no contrato `checklist_review`, `checklist_evidence` e `checklist_review_note`, além de `guide_review`, `guide_evidence` e `guide_review_note`. Use `updated` com os arquivos efetivamente alterados ou `no_impact` com fontes verificáveis e justificativa específica.
+- Para requisito novo ou alterado, registre a etapa no catálogo de implantação. Mantenha o ID estável e aumente a revisão quando a conferência anterior deixar de valer. Use indicadores automáticos onde houver fonte real e confirmação manual no restante.
+- Ao mudar comandos, telas, permissões ou fluxos, revise o guia contextual e o resultado correspondente na Lista Geral e na Busca. O áudio deve ler a mesma instrução exibida.
+- `guard:all` valida os dois registros de revisão antes do fechamento da entrega.
+
 Antes de concluir qualquer tarefa com alteracao, execute:
 
 ```bash

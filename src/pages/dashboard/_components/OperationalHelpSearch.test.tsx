@@ -6,6 +6,31 @@ import { OperationalNavigationContext } from "@/auth/operationalNavigation";
 import { OperationalHelpSearch } from "./OperationalHelpSearch";
 
 afterEach(cleanup);
+
+it.each([["gerente", true], ["proprietaria", true], ["atendente", false]] as const)(
+  "encontra a Escala no acesso %s e mantém a administração técnica fora da busca",
+  (role, canManage) => {
+    const openTeam = vi.fn();
+    render(<OperatorContext.Provider value={{
+      operator: { operatorId: "1", name: "Operador", role, units: ["matriz"] },
+      ready: true, credential: "teste", login: vi.fn(), logout: vi.fn(),
+    }}>
+      <OperationalNavigationContext.Provider value={{ page: "dashboard", navigate: vi.fn(), openTeam }}>
+        <OperationalHelpSearch unit="matriz" />
+      </OperationalNavigationContext.Provider>
+    </OperatorContext.Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "Busca geral" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "administração técnica rondonia" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar opções" }));
+    expect(screen.queryByRole("button", { name: /RondonIA/i })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "escala" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar opções" }));
+    const match = screen.queryByRole("button", { name: "Abrir Escala de colaboradores" });
+    expect(Boolean(match)).toBe(canManage);
+    if (match) fireEvent.click(match);
+    if (canManage) expect(openTeam).toHaveBeenCalledWith("matriz", "schedule");
+  },
+);
 it.each([false, true])("foca o campo ao abrir e reabrir a busca (rótulo visível: %s)", (showLabel) => {
   render(<OperatorContext.Provider value={{
     operator: { operatorId: "1", name: "Operador", role: "caixa", units: ["matriz"] },

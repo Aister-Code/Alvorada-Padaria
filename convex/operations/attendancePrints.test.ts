@@ -548,7 +548,7 @@ it("DEC524 — pedido recebido pelo catálogo usa os mesmos documentos e recibo 
     bagQuoteId: bag.quoteId,
     deliveryQuoteId: delivery.quoteId,
     expectedTotalCents: bag.subtotalCents! + delivery.amountCents,
-    payment: { method: "pix", cashChange: null, cashTenderCents: null },
+    payment: { method: "credit", cashChange: null, cashTenderCents: null },
   });
   await f.t.mutation(api.catalog.attendanceOrders.accept, {
     ...f.scope,

@@ -23,7 +23,7 @@ import {
 } from "./OperationalRequestNavigation";
 import { OperationalSectorContext, OperationalSectorSwitcher } from "./OperationalSectorSwitcher";
 import { HomeSectionMenuContext, HomeSectorCardsContext, HomeSectorMenuHostContext } from "./OperationalHome";
-import { OperationalPageGuide } from "./OperationalPageGuide";
+import { OperationalPageGuide, type GuideKey } from "./OperationalPageGuide";
 
 const QueueViewHostContext = createContext<HTMLDivElement | null>(null);
 export const useOperationalHeaderViewHost = () =>
@@ -101,6 +101,7 @@ function SectorTitle({
 
 export function OperationalPageHeader({
   title,
+  guideId,
   onBack,
   backLabel = "Voltar ao Centro de Operações",
   unit,
@@ -124,6 +125,7 @@ export function OperationalPageHeader({
   inlineHome = false,
 }: {
   title: string;
+  guideId?: GuideKey;
   onBack?: () => void;
   backLabel?: string;
   unit?: string;
@@ -233,7 +235,7 @@ export function OperationalPageHeader({
               className="flex shrink-0 items-center [&_svg]:size-6!"
             >
               {actions}
-              <OperationalPageGuide title={title} unit={unit} />
+              <OperationalPageGuide title={title} unit={unit} guideId={guideId} />
               {showHelpSearch && <OperationalHelpSearch unit={unit} />}
               {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
             </div>
@@ -335,7 +337,7 @@ export function OperationalPageHeader({
           )}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 [&_svg]:size-6!">
             {actions}
-            <OperationalPageGuide title={title} unit={unit} />
+            <OperationalPageGuide title={title} unit={unit} guideId={guideId} />
             {showHelpSearch && <OperationalHelpSearch unit={unit} />}
             {navigationActions ?? <OperationalAppearanceMenu unit={unit} />}
           </div>

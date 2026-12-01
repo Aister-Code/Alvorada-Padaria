@@ -18,6 +18,7 @@ import {
   orderItemDetailLabelClassName,
 } from "./_components/OrderItemDetailText";
 import { CatalogPanelHeader } from "./_components/CatalogPanelHeader";
+import { CatalogCheckoutHelp, type CatalogCheckoutTopic } from "./_components/CatalogCheckoutHelp";
 import { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
 export { HeaderSurfaceCloseButton } from "./_components/HeaderSurfaceCloseButton";
 import { CatalogFooterHelp } from "./_components/CatalogFooterHelp";
@@ -1304,6 +1305,7 @@ function CatalogContent({
     }
   };
   const [helpOpen, setHelpOpen] = useState(false);
+  const [checkoutHelpTopic, setCheckoutHelpTopic] = useState<CatalogCheckoutTopic>();
   const [installSheetOpen, setInstallSheetOpen] = useState(false);
   const [installPromptEvent, setInstallPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -1549,6 +1551,7 @@ function CatalogContent({
   };
   const openHelp = (trigger: HTMLButtonElement) => {
     lastHelpTriggerRef.current = trigger;
+    setCheckoutHelpTopic(trigger.closest<HTMLElement>("[data-catalog-checkout-topic]")?.dataset.catalogCheckoutTopic as CatalogCheckoutTopic | undefined);
     setInstallSheetOpen(false);
     setHelpOpen(true);
   };
@@ -2904,6 +2907,7 @@ function CatalogContent({
         )}
         <CatalogHelpSheet
           open={helpOpen}
+          checkoutTopic={checkoutHelpTopic}
           textScale={textScale}
           isDark={isDark}
           onClose={closeHelp}
@@ -2964,6 +2968,7 @@ function CatalogHelpTrigger({
 
 function CatalogHelpSheet({
   open,
+  checkoutTopic,
   textScale,
   isDark,
   onClose,
@@ -2972,6 +2977,7 @@ function CatalogHelpSheet({
   onOpenChat,
 }: {
   open: boolean;
+  checkoutTopic?: CatalogCheckoutTopic;
   textScale: CatalogTextScale;
   isDark: boolean;
   onClose: () => void;
@@ -3000,7 +3006,7 @@ function CatalogHelpSheet({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 18 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[81] w-[min(27rem,calc(100vw-15.6px))] -translate-x-1/2 overflow-hidden rounded-[16px] border border-[#ded9cf] bg-[#fffdfa] text-[#27251f] shadow-[0_18px_40px_rgba(25,25,20,0.22)] dark:border-white/12 dark:bg-[#171712] dark:text-[#f4eee4]"
+            className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.65rem)] left-1/2 z-[81] max-h-[85dvh] w-[min(27rem,calc(100vw-15.6px))] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-[16px] border border-[#ded9cf] bg-[#fffdfa] text-[#27251f] shadow-[0_18px_40px_rgba(25,25,20,0.22)] dark:border-white/12 dark:bg-[#171712] dark:text-[#f4eee4]"
           >
             <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
               <div className="min-w-0">
@@ -3014,6 +3020,7 @@ function CatalogHelpSheet({
               <HeaderSurfaceCloseButton onClose={onClose} />
             </div>
 
+            {checkoutTopic && <CatalogCheckoutHelp topic={checkoutTopic} />}
             <button
               type="button"
               onClick={onOpenChat}
@@ -3945,6 +3952,9 @@ function VisualBagSheet({
               showCheckoutAction ? "full-screen" : "sheet"
             }
             data-catalog-help-surface="bag"
+            data-catalog-checkout-topic={charge ? "pix" : receipt ? "receipt" :
+              showSavedRequest || checkoutStep === "review" ? "review" : checkoutStep === "payment" ?
+                "payment" : checkoutOpen ? "address" : undefined}
             role="dialog"
             aria-modal="true"
             aria-labelledby="visual-bag-title"

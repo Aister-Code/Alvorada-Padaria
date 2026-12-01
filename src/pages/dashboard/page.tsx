@@ -30,6 +30,7 @@ import {
   Undo2,
 } from "lucide-react";
 import DashboardHeader from "./_components/DashboardHeader.tsx";
+import { TechnicalManagementLink } from "@/pages/admin/page";
 import { CashierHomeModules, CashierHomeShortcut } from "./_components/CashierHomeModules";
 import { cashierName, isMarcosCashier, pendingCashHandoff, useCashShiftWorkspace } from "../caixa/_lib/cashierPresentation";
 import { ManagerDashboard } from "./_components/ManagerDashboard";
@@ -1141,6 +1142,7 @@ export default function DashboardPage({
                 ))}
                 {(isManager || administrativeActions.length > 0) &&
                   <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("admin")}>Administração da unidade</Button>}
+                <TechnicalManagementLink />
               </div>
             )}
           </OperationalDialog>
@@ -1152,6 +1154,7 @@ export default function DashboardPage({
               initialGroup="Gestão"
               onClose={() => setManagementOpen(false)}
             />
+            <TechnicalManagementLink />
           </OperationalDialog>
         )}
         {configuration}

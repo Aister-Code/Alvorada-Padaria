@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { CircleHelp, ImagePlus } from "lucide-react";
-import { OperatorContext } from "@/auth/sessionCredential";
+import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCredential";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
-import { hasOperationalRole } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { channelPermission } from "@/convex/production/functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   title?: string;
 }) {
   const access = useContext(OperatorContext);
+  const delegation = useContext(OperatorDelegationContext);
   const navigation = useContext(OperationalNavigationContext);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -32,6 +33,8 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
       (!operator.units.includes(activeUnit) && !operator.units.includes("*"))) return null;
   const entries = operationalHelpEntries.filter(({ matriz, roles, target }) => {
     if (matriz && activeUnit !== "matriz") return false;
+    if ("team" in target || ("settings" in target && target.settings === "catalogo"))
+      return !delegation?.active && isManagerRole(operator.role);
     if ("page" in target && target.page === "producao") {
       return hasProductionFunction(operator, activeUnit);
     }
@@ -63,6 +66,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     if ("cash" in target) navigation.openCashSection?.(activeUnit, target.cash);
     else if ("settings" in target) navigation.openReceivingSettings?.(activeUnit, target.settings);
     else if ("central" in target) navigation.openHistory?.();
+    else if ("team" in target) navigation.openTeam?.(activeUnit, target.team);
     else navigation.navigate(target.page);
   }
   return <>

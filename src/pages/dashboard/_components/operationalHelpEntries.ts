@@ -4,8 +4,9 @@ import type { ReceivingSection } from "./ReceivingSettings";
 type Target =
   | { cash: CashHelpSection }
   | { settings: ReceivingSection }
+  | { team: "people" | "schedule" | "permissions" }
   | { central: true }
-  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" };
+  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" };
 export type HelpEntry = {
   name: string;
   path: string;
@@ -17,12 +18,22 @@ export type HelpEntry = {
 const cashRoles = ["caixa", "gerente"];
 const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
-  { name: "Acompanhar o pagamento do pedido", path: "Delivery › ficha › Pagamento", terms: "pix caiu pendente cliente receber cobrança saldo",
+  { name: "Acompanhar o pagamento do pedido", path: "Delivery › ficha › Pagamento", terms: "pix caiu pago online pendente cliente receber cobrança saldo",
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
   { name: "Solicitar alteração em preparo", path: "Delivery › Em preparo › Alterações", terms: "trocar pizza sabor corrigir item gerente editar",
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
   { name: "Autorizações pontuais", path: "Histórico e central › Solicitações", terms: "liberar revogar tirar autorização permissão validade ligar desligar",
     roles: manager, target: { central: true } },
+  { name: "Colaboradores", path: "Gestão › Usuários e Escala › Colaboradores", terms: "cadastro pessoa equipe entregador entregadores pin código telefone ativo inativo",
+    roles: manager, target: { team: "people" } },
+  { name: "Escala de colaboradores", path: "Gestão › Usuários e Escala › Escala", terms: "trabalho turno dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
+    roles: manager, target: { team: "schedule" } },
+  { name: "Operação Enxuta / Turno Sozinho", path: "Gestão › Usuários e Escala › Permissões", terms: "permissões multitarefa multitarefas sozinho autorização função unidade sachê cofre",
+    roles: manager, target: { team: "permissions" } },
+  { name: "Consultar clientes e pedidos", path: "Início › Clientes", terms: "cadastro telefone endereço contas fiado histórico quitados",
+    roles: ["atendente", "caixa", "gerente"], target: { page: "clientes" } },
+  { name: "Catálogo Online e APIs", path: "Gestão › Catálogo Online e APIs", terms: "checkout catálogo pagar online pix cartão whatsapp taxas horário funcionamento",
+    roles: manager, target: { settings: "catalogo" }, matriz: true },
   { name: "Conferir recebimento Pix", path: "Caixa › Conferência", terms: "pix caiu banco pendente confirmar recebimento",
     roles: cashRoles, target: { cash: "check" }, matriz: true },
   { name: "Vincular maquineta ao entregador", path: "Caixa › Expedição › Antes da saída", terms: "maquininha máquina não aparece aparelho terminal troco",
@@ -37,7 +48,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["producao"], target: { page: "producao" }, matriz: true },
   { name: "Conferir e liberar pedido", path: "Separação › pedidos", terms: "lacre embalagem conferência item faltando pronto retirada",
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
-  { name: "Checklist antes de sair", path: "Minhas entregas › Antes de sair", terms: "rota endereço troco equipamento maquininha maquineta",
+  { name: "Minhas entregas e checklist antes de sair", path: "Minhas entregas › Antes de sair", terms: "rota endereço troco equipamento maquininha maquineta entregador pago online saldo",
     roles: ["delivery", "gerente"], target: { page: "entregas" }, matriz: true },
   { name: "Consultar estoque e disponibilidade", path: "Gestão › Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
     roles: ["estoque", "atendente", "caixa", "gerente"], target: { page: "estoque" } },

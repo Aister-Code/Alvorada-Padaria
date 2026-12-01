@@ -765,6 +765,22 @@ describe("checkout payment and review checkpoint", () => {
     ).toBeNull();
     expect(useMutationMock).not.toHaveBeenCalled();
   });
+  it("oferece guia de pagamento e busca na Lista Geral sem alterar o checkout", async () => {
+    await openCheckout();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Retirada no balcão" }));
+    await clickCheckoutAction("Continuar");
+    const payment = screen.getByRole("dialog", { name: "Pagamento" });
+    fireEvent.click(await within(payment).findByRole("button", { name: "Abrir ajuda" }));
+    const guide = await screen.findByRole("dialog", { name: "Ajuda" });
+    expect(within(guide).getByRole("heading", { name: "Formas de pagamento" })).toBeTruthy();
+    fireEvent.click(within(guide).getByRole("button", { name: "Lista Geral" }));
+    fireEvent.change(within(guide).getByRole("searchbox"), { target: { value: "QR Code" } });
+    expect(within(guide).getByRole("heading", { name: "Pagar com Pix" })).toBeTruthy();
+    expect(within(guide).queryByRole("heading", { name: "Formas de pagamento" })).toBeNull();
+    fireEvent.click(within(guide).getByRole("button", { name: "Fechar painel" }));
+    expect(within(payment).getByRole("checkbox", { name: "Dinheiro" })).toBeTruthy();
+  });
+
   it("separates online and in-person methods and keeps selections across back and edit", async () => {
     await openCheckout();
     fireEvent.click(

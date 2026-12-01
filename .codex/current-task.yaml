@@ -1,59 +1,54 @@
 schema_version: 1
-task_id: catalogo-708-checkout-online
-summary: Implementar checkout público pago antes da fila, painel de configuração e avisos da jornada.
+task_id: erp-709-rondonia-implantacao
+summary: Implantar administração técnica privada, checklist vivo e revisão obrigatória dos guias.
 propostas_novas: false
 decision_ids:
-  - DEC-CATALOGO-708
+  - DEC-ERP-709
 allowed_files:
+  - AGENTS.md
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+  - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
+  - scripts/guards/check-task-contract.mjs
+  - scripts/guards/check-delivery-documentation*
   - convex/schema.ts
-  - convex/catalog/checkoutOnline*.ts
-  - convex/catalog/requests.ts
-  - convex/catalog/requests.test.ts
-  - convex/catalog/requestContracts.ts
-  - convex/catalog/tracking.ts
-  - convex/catalog/attendanceOrders.ts
-  - convex/business/receivingSetup.ts
-  - convex/business/catalogCheckout*.ts
-  - convex/operations/deliveryPixProvider.ts
-  - convex/operations/finance.ts
-  - convex/operations/financeHelpers.ts
-  - convex/operations/orderCardContracts.ts
-  - convex/operations/orderCardHelpers.ts
-  - convex/operations/whatsappConfig.ts
-  - convex/operations/orderNotifications*.ts
+  - convex/admin/**
+  - convex/operations/attendancePrints.test.ts
+  - convex/auth/technicalAccess*
+  - convex/auth/sessionUtils.ts
   - src/App.tsx
+  - src/auth/operationalNavigation.ts
+  - src/pages/admin/*
+  - src/pages/admin/_components/*
+  - src/pages/auth/Callback.tsx
   - src/pages/dashboard/page.tsx
-  - src/pages/dashboard/_components/CatalogOnlineSettings*.tsx
+  - src/pages/dashboard/_components/OperationalPageGuide*
+  - src/pages/dashboard/_components/operationalPageGuide*
+  - src/pages/dashboard/_components/OperationalPageHeader*
+  - src/pages/dashboard/_components/DashboardHeader*
+  - src/pages/dashboard/_components/DashboardHelpPanel*
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/dashboard/_components/OperationalHelpSearch*
   - src/pages/dashboard/_components/ReceivingSettings.tsx
+  - src/pages/dashboard/usuarios/page.tsx
+  - src/pages/clientes/page.tsx
   - src/pages/catalog/page.tsx
+  - src/pages/catalog/_components/CatalogCheckoutHelp*
   - src/pages/catalog/checkout.test.tsx
-  - src/pages/catalog/customerContext.test.tsx
-  - src/pages/catalog/_components/CatalogContactFields*.tsx
-  - src/pages/catalog/_components/CheckoutCustomerStep.tsx
-  - src/pages/catalog/_components/CheckoutPaymentStep*.tsx
-  - src/pages/catalog/_components/CheckoutReviewSummary*.tsx
-  - src/pages/catalog/_components/CheckoutOnline*.tsx
-  - src/pages/catalog/_components/useCheckoutSubmission.ts
-  - src/pages/catalog/_components/checkoutSubmission.ts
-  - src/pages/catalog/_components/checkoutPayment*.ts
-  - src/pages/catalog/_components/OperationalOrderFacts*.tsx
-  - src/pages/catalog/_components/OrderDeliveryPayment*.tsx
-  - src/pages/catalog/_components/OrderSummaryCard*.tsx
-  - src/pages/catalog/_components/OrderTracking*.tsx
+  - src/pages/operations/DispatchPage.tsx
+  - src/pages/production/ProductionBoard.tsx
+  - src/pages/production/CatalogWorkPanel.tsx
 protected_files:
-  - AGENTS.md
   - .env*
   - .aws/**
   - .convex/**
   - convex.json
   - convex/_generated/**
-  - convex/auth/**
   - convex/agenda/**
-  - src/auth/**
+  - src/auth/OperatorSessionProvider*
+  - src/auth/sessionCredential*
   - src/pages/chat/**
   - src/pages/operations/Courier*
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
@@ -61,8 +56,22 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+  - dist-ssr/visualize/rondonia-apps-implantacao.html
+  - convex/admin/localAccess.ts
+  - convex/auth/sessionUtils.ts
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
   - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
-  - dist-ssr/visualize/checkout-online-e-gestao.html
-  - convex/catalog/requests.ts
-  - convex/operations/deliveryPixProvider.ts
-  - convex/business/receivingSetup.ts
+
+checklist_review: updated
+checklist_evidence:
+  - convex/admin/deploymentCatalog.ts
+  - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
+checklist_review_note: Requisitos por etapa, indicadores existentes e confirmação manual versionada por unidade e ambiente.
+guide_review: updated
+guide_evidence:
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/catalog/_components/CatalogCheckoutHelp.tsx
+guide_review_note: Revisão das nove lacunas aprovadas na DEC-ERP-709 no guia, lista por acesso e busca.

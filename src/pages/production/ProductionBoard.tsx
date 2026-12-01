@@ -124,6 +124,7 @@ function AuthorizedBoard({
           requestTabs={separation}
           home
           title={separation ? "Separação e conferência" : "Produção"}
+          guideId={separation ? "separation" : "production"}
           stageLabel={separation ? "Pedidos" : undefined}
           unit="matriz"
           onBack={onBack}

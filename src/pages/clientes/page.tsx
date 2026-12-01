@@ -70,6 +70,7 @@ export default function ClientesPage({
         <OperationalPageHeader
           home
           title="Clientes"
+          guideId="customers"
           unit={unit}
           onBack={onBack}
           backLabel="Voltar"

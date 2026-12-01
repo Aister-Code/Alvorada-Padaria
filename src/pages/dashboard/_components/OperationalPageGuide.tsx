@@ -5,14 +5,14 @@ import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCreden
 import { useOperatorAppearance } from "@/components/providers/operatorAppearance";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { hasSoloShiftAuthorization } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, hasSoloShiftAuthorization, isManagerRole } from "@/convex/auth/rolePermissions";
 import { canReceiveCatalog } from "@/pages/catalog-reception/access";
-import { getModulesForRole, getQuickSectors, type QuickSectorPage } from "../_lib/modules";
+import { getModulesForRole, getQuickSectors, hasProductionFunction, type QuickSectorPage } from "../_lib/modules";
 import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-type GuideKey = "inicio" | QuickSectorPage;
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "production" | "separation";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -25,12 +25,15 @@ const guides: Record<GuideKey, GuideDefinition> = {
     sections: [
       { title: "Cabeçalho e busca", items: [
         { icon: UserRound, label: "Perfil e turno", text: "Mostra o operador, a unidade e quem está no turno." },
-        { icon: Search, label: "Lupa", text: "Procura pedidos que seu perfil pode consultar." },
-        { icon: Menu, label: "Menu", text: "Reúne ações do sistema e a chave Exibir Guia da Página." },
+        { icon: Search, label: "Lupa e Busca geral", text: "A Lupa encontra fichas. A Busca geral do guia encontra funções disponíveis para o seu perfil e unidade." },
+        { icon: Menu, label: "Preferências", text: "O menu do Início reúne a aparência, o zoom e a chave Exibir Guia da Página." },
       ] },
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
         { icon: NotebookPen, label: "Pedidos", text: "Mostra o total que você pode consultar e quantos desses pedidos têm novidades." },
+        { icon: ListChecks, label: "Rodapé", text: "Pedidos, Agenda, Atenção e Clientes aparecem conforme seu acesso. Atenção reúne pendências e informativos." },
+        { icon: Wallet, label: "Gestão", text: "Quem tem acesso encontra vendas, equipe, estoque, saúde do sistema e administração da unidade." },
+        { icon: UserRound, label: "Multitarefas", text: "Quando ativa na unidade, a Operação Enxuta facilita alternar setores e concluir as etapas autorizadas com o mesmo login." },
       ] },
     ],
   },
@@ -43,6 +46,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
+        { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },
     ],
   },
@@ -73,9 +77,11 @@ const guides: Record<GuideKey, GuideDefinition> = {
     sections: [
       { title: "Topo e filtros", items: [
         { icon: Wallet, label: "Recebimentos", text: "Reúne pagamentos a tratar. Abra o registro para conferir os valores." },
+        { icon: Receipt, label: "Pix do catálogo", text: "Confira a indicação Pago online na ficha e cobre apenas o saldo exibido. Use a conferência para os recebimentos ainda pendentes." },
       ] },
       { title: "Ações da rotina", items: [
         { icon: ListChecks, label: "Turno do caixa", text: "Abra os lançamentos e as ações autorizadas para o turno." },
+        { icon: Wallet, label: "Envio ao cofre", text: "Com Operação Enxuta autorizada, o titular pode registrar e confirmar o fechamento com envio ao cofre. Repasse exige outro responsável." },
       ] },
     ],
   },
@@ -109,8 +115,79 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: ListChecks, label: "Saída e retorno", text: "Abra a ficha para confirmar o recebimento, registrar a saída e verificar as ações de retorno ou acerto disponíveis." },
+        { icon: Wallet, label: "Valor a cobrar", text: "Confira o saldo e a forma de pagamento no pedido. Quando estiver pago online, siga a entrega de acordo com a ficha." },
       ] },
     ],
+  },
+  people: {
+    name: "Colaboradores", title: "Guia de Colaboradores", description: "Cadastro e acessos da equipe",
+    sections: [
+      { title: "Buscar e filtrar", items: [
+        { icon: Search, label: "Nome, código, cargo e unidade", text: "Use a busca e os filtros para encontrar a pessoa. O botão Colaboradores reúne Ativos, Inativos e Todos." },
+      ] },
+      { title: "Ações na ficha", items: [
+        { icon: UserRound, label: "Novo operador e edição", text: "Cadastre pelo botão ao lado da busca. Use o lápis para atualizar os dados, redefinir o PIN e confirmar a ativação ou a inativação." },
+        { icon: ListChecks, label: "Escala e permissões", text: "O calendário abre a escala da pessoa. O escudo abre as permissões dela na unidade." },
+      ] },
+    ],
+  },
+  schedule: {
+    name: "Escala", title: "Guia da Escala", description: "Turnos e funções da equipe",
+    sections: [
+      { title: "Unidade, data e turno", items: [
+        { icon: ListChecks, label: "Dia, Semana, Mês e Histórico", text: "Dia abre por padrão. Na Semana, abra o dia e o turno pela seta. O total de pessoas permanece visível. Use Mês para consultar datas e Histórico para meses encerrados." },
+      ] },
+      { title: "Montagem e cobertura", items: [
+        { icon: UserRound, label: "Escalar e conciliar funções", text: "Use Escalar colaborador para vincular a pessoa ao turno. No menu da ficha, concilie outra função com horário, troque o colaborador ou remova a função sem escolher substituto." },
+        { icon: NotebookPen, label: "Tarefas e orientações", text: "Solicitar tarefa leva os dados da escala para a Agenda. Enviar correção ou orientação aceita texto, áudio, vídeo, foto e anexos." },
+        { icon: Info, label: "Ajuste retroativo", text: "Meses encerrados são somente consulta. Para mudar uma data passada do mês vigente, confirme com PIN de Gerente ou Dono. O histórico do turno registra o responsável." },
+      ] },
+    ],
+  },
+  permissions: {
+    name: "Permissões", title: "Guia de Permissões", description: "Funções, autorizações e Turno Sozinho",
+    sections: [
+      { title: "Funções e autorizações", items: [
+        { icon: UserRound, label: "Unidade e setor principal", text: "Escolha a unidade e expanda o setor principal. Abra o colaborador para ajustar suas funções adicionais e autorizações." },
+        { icon: ListChecks, label: "Operação Enxuta / Turno Sozinho", text: "Dono e Gerente têm autorização nativa. Para os demais, use a chave da pessoa na unidade. Quem tem a autorização pode preparar e conferir sachês, e o titular pode confirmar o envio ao cofre. O repasse continua exigindo outro responsável." },
+      ] },
+    ],
+  },
+  customers: {
+    name: "Clientes", title: "Guia de Clientes", description: "Cadastro, pedidos e contas",
+    sections: [
+      { title: "Busca e unidade", items: [
+        { icon: Search, label: "Código, nome ou telefone", text: "Busque pelo cadastro e escolha a unidade quando houver mais de uma disponível." },
+      ] },
+      { title: "Ações na ficha", items: [
+        { icon: UserRound, label: "Editar", text: "Atualize o cadastro, o celular e o endereço de entrega conforme seu acesso." },
+        { icon: Receipt, label: "Pedidos e Contas", text: "Pedidos abre o histórico da unidade, incluindo pedidos quitados. Contas aparece para os perfis autorizados e segue as regras financeiras da Matriz." },
+      ] },
+    ],
+  },
+  onlineCatalog: {
+    name: "Catálogo Online e APIs", title: "Guia de Catálogo Online e APIs", description: "Checkout, horários e integrações",
+    sections: [
+      { title: "Pagamentos e funcionamento", items: [
+        { icon: Wallet, label: "Exigir pagamento 100% online", text: "A chave remove pagamentos na entrega e na retirada. O Pix entra na fila após confirmação. Confira a disponibilidade do Pix e o status do cartão online antes de ativar." },
+        { icon: Map, label: "Taxas e horário", text: "Revise as taxas de entrega e configure o horário do catálogo. Fora da faixa cadastrada, o sistema bloqueia novos envios." },
+        { icon: Info, label: "Homologação e WhatsApp", text: "Confira o status das integrações e faça testes autorizados de cobrança e mensagens da jornada, até a entrega ou retirada." },
+      ] },
+    ],
+  },
+  production: {
+    name: "Produção", title: "Guia de Produção", description: "Postos, itens e preparo",
+    sections: [{ title: "Fila e fichas", items: [
+      { icon: ListChecks, label: "Itens e personalizações", text: "Abra o pedido no seu posto e confira quantidade, adicionais e observações antes de avançar o preparo." },
+      { icon: Wallet, label: "Pix online", text: "Pedidos públicos pagos com Pix entram no fluxo depois da confirmação do banco. Siga as tarefas de preparo da ficha." },
+    ] }],
+  },
+  separation: {
+    name: "Separação e conferência", title: "Guia de Separação e conferência", description: "Itens, correções e liberação",
+    sections: [{ title: "Conferência do pedido", items: [
+      { icon: ListChecks, label: "Conferido e Devolver", text: "Confira cada item. Se faltar preparo, devolva a ficha com o motivo para quem precisa corrigir. A indicação A corrigir aparece na etapa Em preparo." },
+      { icon: Wallet, label: "Pagamento", text: "Confira na ficha se o pedido já foi pago online ou se há saldo a receber na entrega ou retirada." },
+    ] }],
   },
 };
 
@@ -164,8 +241,9 @@ export function PageGuidePreference() {
   </div>;
 }
 
-export function OperationalPageGuide({ title, sector, unit, sectors, onOpenHelp }: {
+export function OperationalPageGuide({ title, guideId, sector, unit, sectors, onOpenHelp }: {
   title: string;
+  guideId?: GuideKey;
   sector?: string;
   unit?: string;
   sectors?: readonly GuideSector[];
@@ -179,7 +257,7 @@ export function OperationalPageGuide({ title, sector, unit, sectors, onOpenHelp 
 
   const operator = access?.operator;
   const activeUnit = unit ?? operator?.units.find((item) => item !== "*");
-  const current = currentGuide(sector ?? title, navigation?.active);
+  const current = guideId ? guides[guideId] : currentGuide(sector ?? title, navigation?.active);
   const entries: GuideEntry[] = [];
   if (access?.ready && operator && activeUnit && operator.units.some((item) => item === activeUnit || item === "*")) {
     if (delegation?.active) {
@@ -193,9 +271,19 @@ export function OperationalPageGuide({ title, sector, unit, sectors, onOpenHelp 
         getQuickSectors(operator, activeUnit, catalogAvailable, solo, true);
       if (!courier) entries.push({ id: "inicio", icon: House });
       entries.push(...authorizedSectors.map(({ page, icon }) => ({ id: page, icon })));
+      const modules = getModulesForRole(operator, { unit: activeUnit, production: false });
       if (!entries.some(({ id }) => id === "estoque") &&
-          getModulesForRole(operator, { unit: activeUnit, production: false }).some(({ id }) => id === "estoque")) {
+          modules.some(({ id }) => id === "estoque")) {
         entries.push({ id: "estoque", icon: Package });
+      }
+      if (modules.some(({ id }) => id === "clientes")) entries.push({ id: "customers", icon: UserRound });
+      if (isManagerRole(operator.role)) {
+        entries.push({ id: "people", icon: UserRound }, { id: "schedule", icon: ListChecks }, { id: "permissions", icon: Info });
+        if (activeUnit === "matriz") entries.push({ id: "onlineCatalog", icon: Wallet });
+      }
+      if (activeUnit === "matriz") {
+        if (hasProductionFunction(operator, activeUnit)) entries.push({ id: "production", icon: ListChecks });
+        if (hasOperationalRole(operator, ["separacao", "atendente", "caixa", "gerente"], activeUnit)) entries.push({ id: "separation", icon: Receipt });
       }
     }
   }

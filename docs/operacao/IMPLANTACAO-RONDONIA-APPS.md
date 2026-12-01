@@ -1,0 +1,42 @@
+# Implantação RondonIA Apps
+
+O checklist interativo em **Administração Técnica · RondonIA Apps** lê o catálogo de requisitos em `convex/admin/deploymentCatalog.ts`. Uma confirmação vale para a unidade, o ambiente e a revisão daquele item. O Convex registra quem marcou ou desmarcou e quando. Ao mudar o procedimento de conferência, mantenha o ID e aumente a revisão para abrir uma nova confirmação.
+
+## Conta técnica e publicação
+
+1. No provedor OIDC já aceito pelo Convex, provisione uma conta técnica nominal com MFA ou passkey. Habilite a emissão de `sub`, `iss`, `auth_time` em segundos e `amr` com o método realizado. Se o provedor usar uma classe de autenticação, configure um valor `acr` que comprove o desafio forte concluído. Confira a correspondência no ambiente de homologação. O painel exige autenticação forte nas últimas duas horas.
+2. Configure no Convex os valores do provedor OIDC e as variáveis técnicas da tabela abaixo. Cadastre os identificadores imutáveis das contas técnicas autorizadas. Para revogar, retire o identificador da configuração e revogue as sessões no provedor.
+3. Publique o backend no ambiente escolhido do Convex Cloud e confirme a URL desse ambiente. Gere o frontend com `npm run build` e publique `dist/` em Cloudflare Pages ou Vercel, com fallback de SPA para `index.html` nas rotas como `/admin`, `/catalogo` e `/auth/callback`. Registre o retorno HTTPS exato no provedor OIDC. Valide o arquivo SW e o manifesto na mesma origem.
+4. Acesse `/admin` com a conta técnica. Em uma sessão com acesso operacional separado, o atalho autorizado aparece na Gestão. Verifique o bloqueio com Dono, Gerente, sessão delegada e sessão técnica expirada. O PIN existente é restrito ao endereço local HTTPS `padaria.local` com backend em loopback. A credencial de ativação é individual e o backend local limita tentativas de PIN.
+
+## Variáveis por destino
+
+| Destino | Variáveis e uso |
+| --- | --- |
+| Build do frontend | `VITE_CONVEX_URL`, `VITE_HERCULES_OIDC_AUTHORITY`, `VITE_HERCULES_OIDC_CLIENT_ID`. Opções do cliente OIDC quando exigidas pelo provedor: `VITE_HERCULES_OIDC_REDIRECT_URI`, `VITE_HERCULES_OIDC_SCOPE`, `VITE_HERCULES_OIDC_PROMPT`, `VITE_HERCULES_OIDC_RESPONSE_TYPE`. |
+| Convex e autenticação | `HERCULES_OIDC_AUTHORITY`, `HERCULES_OIDC_CLIENT_ID`, `RONDONIA_TECHNICAL_ISSUER` (emissor exato), `RONDONIA_TECHNICAL_SUBJECTS` (lista de `sub` por vírgula), `RONDONIA_TECHNICAL_ENVIRONMENT` (`staging` ou `production`), `RONDONIA_TECHNICAL_MFA_ACR` (opcional, classe de autenticação forte). `CONVEX_CLOUD_URL` e `CONVEX_SITE_URL` são URLs fornecidas pela implantação. Use a chave de publicação do Convex exclusivamente no processo de publicação autorizado, quando aplicável. |
+| Pix Sicoob | `DELIVERY_PIX_CLIENT_ID`, `DELIVERY_PIX_CERT_B64`, `DELIVERY_PIX_KEY_B64`, `DELIVERY_PIX_RECEIVER_KEY`, `DELIVERY_PIX_ACCOUNT_LABEL`, `DELIVERY_PIX_API_URL`. Conforme contratação, `DELIVERY_PIX_TOKEN_URL`, `DELIVERY_PIX_CLIENT_SECRET`. A ponte opcional para a maquineta usa `DELIVERY_PIX_TERMINAL_URL`, `DELIVERY_PIX_TERMINAL_TOKEN`, `DELIVERY_PIX_TERMINAL_NUMBERS`. Cadastre a mesma chave recebedora na Matriz e ative após homologação. |
+| WhatsApp na Matriz | `ALVORADA_WHATSAPP_ENABLED`, `META_WHATSAPP_PHONE_NUMBER_ID`, `META_WHATSAPP_APP_SECRET`, `META_WHATSAPP_VERIFY_TOKEN`, `META_WHATSAPP_ACCESS_TOKEN`, `META_GRAPH_VERSION`. Cadastre o webhook HTTPS `/integrations/whatsapp` da implantação. Configure os modelos `META_WHATSAPP_RECEIVED_TEMPLATE`, `META_WHATSAPP_ACCEPTED_TEMPLATE`, `META_WHATSAPP_PREPARING_TEMPLATE`, `META_WHATSAPP_SEPARATING_TEMPLATE`, `META_WHATSAPP_READY_TEMPLATE`, `META_WHATSAPP_DEPARTED_TEMPLATE`, `META_WHATSAPP_DELIVERED_TEMPLATE`, `META_WHATSAPP_PICKED_UP_TEMPLATE`. |
+| Notificações | `DELIVERY_PUSH_ORIGIN` (origem HTTPS definitiva, sem barra final), `DELIVERY_PUSH_VAPID_PUBLIC_KEY`, `DELIVERY_PUSH_VAPID_PRIVATE_KEY`, `DELIVERY_PUSH_VAPID_SUBJECT` e `DELIVERY_PUSH_ENABLED`. |
+| Próximos blocos | Cartão online, Fiscal e Câmeras precisam de contratação e credenciais próprias quando escolhidos. O checklist os mantém planejados. |
+
+Mantenha segredos, certificados de cliente, chaves de integração e tokens nas configurações privadas do backend ou do processo de implantação. Variáveis `VITE_*` entram no build público. As rotas privadas de mídia exigem credencial e autorização ativas no Convex.
+
+## Notebook do Caixa
+
+1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.
+2. Instale o Node.js conforme [o manual da estação](../../scripts/printing/README.md). Configure nome e vias no ERP e obtenha o ID e a chave de conexão da estação. Execute `scripts/printing/install-cashier.ps1` na conta Windows do caixa. O instalador protege a chave local e instala a tarefa `AlvoradaERP-Impressao-Caixa` para o início da sessão. Reinicie e teste o sinal do agente, a impressão e o corte.
+3. Instale o ERP como PWA pelo navegador do caixa. Faça login, recarregue, teste impressão e confira o retorno após reiniciar o Windows.
+4. Use saída HTTPS na porta 443 para a implantação Cloud. O agente de impressão inicia as conexões e dispensa porta de entrada. Se usar a implantação local, configure DNS, certificado confiável e Caddy. O modelo usa `ERP_HOST`, `ERP_DIST` e frontend com `VITE_CONVEX_URL=/__convex`. O proxy local acessa 3210 para Convex e 3211 para HTTP/mídia. A porta 5173 pertence ao ambiente de desenvolvimento. Confira o acesso na LAN e fora dela antes de marcar a instalação.
+
+## Celulares
+
+1. No Android, abra o ERP no Chrome e escolha **Instalar aplicativo**. No iPhone, abra no Safari, use **Compartilhar → Adicionar à Tela de Início** e depois abra pelo ícone.
+2. Entre com o perfil autorizado. Em **Notificações de entrega**, ative no próprio aparelho e aceite a permissão. Faça um teste completo com Wi-Fi e dados móveis, inclusive com a tela bloqueada.
+3. Ao usar o compositor em uma orientação, permita câmera e microfone. Grave um áudio e um vídeo, tire uma foto e confira se a pessoa autorizada consegue abrir os anexos. Repita a verificação em cada modelo efetivamente usado.
+
+## Backup e validação
+
+O agente Windows imprime e guarda o diário de tentativas. As rotinas de backup incremental a cada cinco minutos e cópia diária ao Google Drive constam como itens manuais a provisionar. Antes de confirmar, escolha a origem e o destino autorizados, valide as tarefas agendadas, monitore duas execuções incrementais, confira a cópia diária e restaure em um ambiente de teste. Um backup só atende à loja quando a restauração também funciona.
+
+O painel exibe a resposta do Convex, o sinal recente e a prontidão reportada pela estação, e a configuração real de Pix, WhatsApp e push. Confirme separadamente o cupom físico, o pagamento confirmado pelo banco e o aviso entregue ao aparelho. Atualize o checklist, a ajuda e a Busca a cada entrega conforme `AGENTS.md`.

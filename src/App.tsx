@@ -41,6 +41,7 @@ import DashboardPage from "./pages/dashboard/page.tsx";
 import UsuariosPage from "./pages/dashboard/usuarios/page.tsx";
 import VendaPage from "./pages/venda/page.tsx";
 import AdminPage from "./pages/admin/page.tsx";
+import type { DeploymentShortcut } from "./pages/admin/_components/TechnicalDeployment";
 import AcompanhamentoPage from "./pages/acompanhamento/page.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import CaixaPage from "./pages/caixa/page.tsx";
@@ -211,6 +212,7 @@ type AppNavigation = {
   encomendaStage?: EncomendaStage;
   agenda?: boolean;
   receiving?: { unit: string; section?: ReceivingSection };
+  team?: { unit: string; tab: "people" | "schedule" | "permissions"; revision: number };
   cashHelp?: { unit: string; section?: CashHelpSection; receiveHandoff?: boolean; revision: number };
 };
 
@@ -241,6 +243,7 @@ function CatalogRoute() {
 
 function AppRoutes() {
   const location = useLocation();
+  const navigateRoute = useNavigate();
   const mobile = useIsMobile();
   useEffect(() => {
     const catalog =
@@ -445,6 +448,20 @@ function AppRoutes() {
       },
     });
   };
+  const canOpenTechnicalShortcut = (target: DeploymentShortcut, unit: string) =>
+    ready && Boolean(credential && !delegation?.active && !workDisabled && requestUnits.includes(unit) &&
+      isManagerRole(operator?.role) && (target !== "catalog" || unit === "matriz"));
+  const openTeam = (unit: string, tab: "people" | "schedule" | "permissions") => {
+    if (cashBusyGuard.current || delegation?.active || !isManagerRole(operator?.role) || !requestUnits.includes(unit)) return;
+    setNavigation({ credential, page: "usuarios", team: { unit, tab, revision: ++destinationRevision.current } });
+  };
+  const openTechnicalShortcut = (target: DeploymentShortcut, unit: string) => {
+    if (!canOpenTechnicalShortcut(target, unit) || cashBusyGuard.current) return;
+    if (target === "team") openTeam(unit, "schedule");
+    else if (target === "catalog") openReceivingSettings(unit, "catalogo");
+    else openReceivingSettings(unit, "fiscal");
+    navigateRoute("/");
+  };
   const canManageWork = Boolean(operator && isManagerRole(operator.role) && workModes.length);
   const workDisabled = cashBusy || decisionBusy || administrativeOpen || Boolean(correctedOrder);
   const switchWork = (id: WorkMode["id"], alternate = false) => {
@@ -538,8 +555,9 @@ function AppRoutes() {
             </div>
           ) : currentPage === "usuarios" && isManagerRole(operator.role) ? (
             <UsuariosPage
-              key={operator.operatorId}
+              key={`${operator.operatorId}:${navigation.team?.revision ?? 0}`}
               operator={operator}
+              initial={navigation.team}
               onBack={() => navigate("dashboard")}
             />
           ) : currentPage === "clientes" ? (
@@ -762,6 +780,12 @@ function AppRoutes() {
     </>
   );
 
+  if (location.pathname.replace(/\/+$/, "") === "/admin") {
+    return <OperatorContext.Provider value={routeAccess}>
+      <AdminPage canOpenShortcut={canOpenTechnicalShortcut} onOpenShortcut={openTechnicalShortcut} />
+    </OperatorContext.Provider>;
+  }
+
   return (
     <AdministrativeArrivalProvider
       key={credential ?? "anonymous"}
@@ -773,6 +797,7 @@ function AppRoutes() {
           navigate,
           openReceivingSettings,
           openCashSection,
+          openTeam,
           openHistory: () => openAdministrative(),
           openCorrectedOrder: (unit, order) => {
             if (!credential) return;
@@ -841,7 +866,6 @@ function AppRoutes() {
                   path="/entregas/aviso/:alertId"
                   element={<DeliveryPushLanding />}
                 />
-                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/cardapio" element={<CatalogRoute />} />
                 <Route path="/catalogo" element={<CatalogRoute />} />
                 <Route path="*" element={<NotFound />} />
