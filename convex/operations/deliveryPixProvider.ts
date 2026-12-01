@@ -57,7 +57,9 @@ function httpsJson(
   });
 }
 
-async function bankCharge(charge: Doc<"deliveryPixCharges">) {
+type BankCharge = Pick<Doc<"deliveryPixCharges">, "unit" | "receiverKey" | "txid" | "state" | "expiresAt" | "amountCents" | "payload">;
+
+async function bankCharge(charge: BankCharge) {
   if (!deliveryPixConfigured(charge.unit) || charge.receiverKey !== process.env.DELIVERY_PIX_RECEIVER_KEY)
     throw new Error("Pix account configuration unavailable");
   const tls = {
@@ -90,7 +92,7 @@ async function bankCharge(charge: Doc<"deliveryPixCharges">) {
   return created.json;
 }
 
-function observation(charge: Doc<"deliveryPixCharges">, bank: Record<string, unknown>): Observation {
+function observation<T>(charge: BankCharge & { _id: T; requested: { at: number } }, bank: Record<string, unknown>): Omit<Observation, "id"> & { id: T } {
   const id = charge._id;
   const amount = bank.valor as { original?: unknown } | undefined;
   if (bank.txid !== charge.txid || bank.chave !== charge.receiverKey || pixCents(amount?.original) !== charge.amountCents)
@@ -138,6 +140,31 @@ export const sync = internalAction({
       // The finance transaction rolls back completely. Keep the bank receipt for review.
       if (result.kind !== "paid") throw error;
       await ctx.runMutation(observe, { ...result, kind: "review" });
+    }
+  },
+});
+
+type CatalogChargeId = { id: Id<"catalogCheckoutPayments"> };
+const catalogLoad = makeFunctionReference<"query", CatalogChargeId, Doc<"catalogCheckoutPayments"> | null>("catalog/checkoutOnline:load");
+const catalogObserve = makeFunctionReference<"mutation", Omit<Observation, "id"> & CatalogChargeId>("catalog/checkoutOnline:observe");
+
+export const syncCatalogCheckout = internalAction({
+  args: { id: v.id("catalogCheckoutPayments") },
+  handler: async (ctx, { id }) => {
+    const row = await ctx.runQuery(catalogLoad, { id });
+    if (!row || (row.state !== "creating" && row.state !== "pending")) return;
+    const charge = { ...row, unit: row.snapshot.unit, requested: { at: row.snapshot.submittedAt } };
+    let result: Omit<Observation, "id"> & CatalogChargeId;
+    try {
+      result = observation(charge, await bankCharge(charge));
+    } catch {
+      result = { id, kind: Date.now() > charge.expiresAt + 24 * 60 * 60_000 ? "review" : "retry" };
+    }
+    try {
+      await ctx.runMutation(catalogObserve, result);
+    } catch (error) {
+      if (result.kind !== "paid") throw error;
+      await ctx.runMutation(catalogObserve, { ...result, kind: "review" });
     }
   },
 });

@@ -18,6 +18,9 @@ export const watch = internalAction({
       await ctx.runAction(internal.operations.orderNotificationsSender.send, {
         id: next.id,
       });
+    for (const id of next.ids ?? []) {
+      await ctx.runAction(internal.operations.orderNotificationsSender.send, { id });
+    }
     if (!next.finished)
       await ctx.scheduler.runAfter(
         60_000,

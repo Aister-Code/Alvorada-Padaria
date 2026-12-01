@@ -2,7 +2,10 @@ import { v, type Infer } from "convex/values";
 
 export const whatsappFlow = v.union(v.literal("odoo"), v.literal("delivery"));
 export type WhatsAppFlow = Infer<typeof whatsappFlow>;
-export type WhatsAppMilestone = "received" | "preparing" | "ready" | "departed";
+export const whatsappMilestone = v.union(v.literal("received"), v.literal("accepted"),
+  v.literal("preparing"), v.literal("separating"), v.literal("ready"),
+  v.literal("departed"), v.literal("delivered"), v.literal("picked_up"));
+export type WhatsAppMilestone = import("convex/values").Infer<typeof whatsappMilestone>;
 
 export const whatsappMilestones = {
   odoo: ["received", "ready"],
@@ -11,14 +14,24 @@ export const whatsappMilestones = {
 
 export const whatsappWebhookPath = "/integrations/whatsapp";
 export const whatsappUnit = "matriz";
+export const catalogWhatsAppMilestones = ["received", "accepted", "preparing", "separating", "ready", "departed", "delivered", "picked_up"] as const;
 
 export function whatsappTemplate(stage: WhatsAppMilestone) {
   return {
     received: process.env.META_WHATSAPP_RECEIVED_TEMPLATE,
+    accepted: process.env.META_WHATSAPP_ACCEPTED_TEMPLATE,
     preparing: process.env.META_WHATSAPP_PREPARING_TEMPLATE,
+    separating: process.env.META_WHATSAPP_SEPARATING_TEMPLATE,
     ready: process.env.META_WHATSAPP_READY_TEMPLATE,
     departed: process.env.META_WHATSAPP_DEPARTED_TEMPLATE,
+    delivered: process.env.META_WHATSAPP_DELIVERED_TEMPLATE,
+    picked_up: process.env.META_WHATSAPP_PICKED_UP_TEMPLATE,
   }[stage]?.trim();
+}
+
+export function catalogWhatsAppProviderReady(unit: string) {
+  return unit === whatsappUnit && Boolean(whatsappInbound() && whatsappOutbound()) &&
+    catalogWhatsAppMilestones.every((stage) => Boolean(whatsappTemplate(stage)));
 }
 
 export function whatsappAccount() {

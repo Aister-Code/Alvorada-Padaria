@@ -24,6 +24,7 @@ export function CheckoutReviewSummary({
   onEditPayment,
   showTitle = true,
   sections = "all",
+  onlinePix = false,
 }: {
   customer: CheckoutCustomerDraft;
   payment: CheckoutPaymentDraft;
@@ -31,6 +32,7 @@ export function CheckoutReviewSummary({
   onEditPayment?: () => void;
   showTitle?: boolean;
   sections?: "all" | "customer" | "payment";
+  onlinePix?: boolean;
 }) {
   const address = customer.addresses.find(
     (entry) => entry.id === customer.selectedAddressId,
@@ -102,7 +104,7 @@ export function CheckoutReviewSummary({
                 ? "Pagamento dividido"
                 : payment.method && checkoutPaymentLabel(payment.method)}{" "}
               ·{" "}
-              {customer.fulfillment === "delivery" ? "na entrega" : "no balcão"}
+              {onlinePix ? "online" : customer.fulfillment === "delivery" ? "na entrega" : "no balcão"}
             </p>
             {payment.portions?.map((part, index) => (
               <p key={index}>

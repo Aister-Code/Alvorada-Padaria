@@ -184,6 +184,7 @@ export function OperationalOrderFacts({
               >
                 {compact && <span className="font-semibold">Pagamento</span>}
                 <span className="block font-semibold">
+                  {payment.onlinePaidAt !== undefined ? "Pago online" : <>
                   {deliverySummaryProvided
                     ? "Pagamento"
                     : (paymentNames[payment.method] ??
@@ -191,10 +192,11 @@ export function OperationalOrderFacts({
                         (compact ? "A definir" : "Pagamento")))}
                   {!deliverySummaryProvided &&
                     (payment.collectionAt === "delivery"
-                      ? " · na entrega"
+                      ? payment.publicCheckout ? " · A receber na entrega" : " · na entrega"
                       : payment.collectionAt === "counter"
                         ? " · no balcão"
                         : null)}
+                  </>}
                 </span>
                 {payment.receivedCents !== undefined &&
                   !financialSummaryProvided && (

@@ -806,6 +806,8 @@ function receivedPaymentLabel(facts: OrderCardSummary | undefined) {
   const payment = facts?.payment;
   const method = payment?.method;
   if (facts?.deliveryPayment?.status === "attention") return "Conferir pagamento";
+  if (payment?.onlinePaidAt !== undefined)
+    return (payment.balanceCents ?? 0) > 0 ? "Pago online · A receber" : "Pago online";
   if (method === "mixed" || (payment?.portions?.length ?? 0) > 1) return "Pagamento dividido";
   if (!method) return "A definir";
   const label =
@@ -815,7 +817,8 @@ function receivedPaymentLabel(facts: OrderCardSummary | undefined) {
     method === "dinheiro" ? checkoutPaymentLabel("cash") :
     method;
   if (facts?.deliveryPayment?.status === "paid") return `${label} · Pago`;
-  if (payment?.collectionAt !== "delivery") return label;
+  if (payment?.publicCheckout && payment.collectionAt === "delivery") return `${label} · A receber na entrega`;
+  if (payment?.collectionAt !== "delivery") return payment?.collectionAt === "counter" ? `${label} · A receber` : label;
   return method === "credit" || method === "debit" || method === "cartao_credito" || method === "cartao_debito"
     ? "Cartão na entrega"
     : `${label} na entrega`;
@@ -2079,7 +2082,7 @@ function OrderSummaryCardBody({
                         <div data-preparing-payment-row className="flex min-w-0 flex-wrap items-center">
                           {preparingDeliverySummary && preparingPaidPix ? (
                             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                              <span className="font-semibold text-emerald-800 dark:text-emerald-200">Pix recebido</span>
+                              <span className="font-semibold text-emerald-800 dark:text-emerald-200">{facts?.payment?.onlinePaidAt !== undefined ? "Pago online" : "Pix recebido"}</span>
                               <span ref={setCounterPaymentStatusHost} className="contents" />
                             </div>
                           ) : <OrderPreparationPayment payment={preparingDeliverySummary && deliveryMethods && deliveryMethods.totalCents !== totalCents

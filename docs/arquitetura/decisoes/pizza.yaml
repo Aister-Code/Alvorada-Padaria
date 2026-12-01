@@ -9576,6 +9576,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-707-fonte.md
     statement: "Persistir rascunhos de PDV e Balcão por unidade, operador, contexto e versão no IndexedDB. Gravar um registro de venda confirmada por unidade e pedido na mesma transação do fechamento, com ID e quantidade de cada item ativo."
 
+  - id: DEC-CATALOGO-708
+    status: approved_later
+    title: Checkout público com pagamento online prévio, Gestão centralizada e avisos da jornada
+    sources:
+      - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
+    statement: "Confirmar o Pix antes de entrar na fila, centralizar a política e as integrações do catálogo e avisar o cliente a cada etapa autorizada da jornada."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

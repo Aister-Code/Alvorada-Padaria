@@ -326,6 +326,7 @@ export async function operationalCardSummary(
       receipt = financial.receipt;
     payment = {
       method: paymentSetMethod(parts, receipt.method),
+      ...(source?.payment?.onlinePaidAt !== undefined ? { onlinePaidAt: source.payment.onlinePaidAt } : {}),
       portions: parts,
       receivedCents: netReceived(financial),
       balanceCents: (source?.totalCents ?? 0) - netReceived(financial),
@@ -355,6 +356,7 @@ export async function operationalCardSummary(
     };
   } else if (payment?.portions?.length)
     payment = { ...payment, method: "mixed" };
+  if (order.kind === "catalog" && payment) payment = { ...payment, publicCheckout: true };
   let productionForwarded =
     source && "productionCancelled" in source && source.productionCancelled
       ? false

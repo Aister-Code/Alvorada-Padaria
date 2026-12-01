@@ -1,5 +1,6 @@
 import { CATALOG_STORE_TIME_ZONE } from "../catalog/merchandisingUtils";
 import type { DeliveryEstimate } from "./deliveryEstimatesModel";
+import type { WhatsAppMilestone } from "./whatsappConfig";
 
 export function whatsappPhone(value: string) {
   let digits = value.replace(/[+\s().-]/g, "");
@@ -19,14 +20,18 @@ export function estimateText(estimate: DeliveryEstimate | null) {
 export function orderStatusMessage(input: {
   customer: string;
   protocol: string;
-  stage: "received" | "preparing" | "ready" | "departed";
+  stage: WhatsAppMilestone;
   estimate: DeliveryEstimate | null;
 }) {
   const action = {
     received: `Recebemos seu pedido ${input.protocol}.`,
+    accepted: `Seu pedido ${input.protocol} foi aceito.`,
     preparing: `Recebemos seu pedido ${input.protocol} e já começamos a preparar.`,
+    separating: `Estamos separando e conferindo seu pedido ${input.protocol}.`,
     ready: `Seu pedido ${input.protocol} está pronto e aguarda a saída.`,
     departed: `Seu pedido ${input.protocol} saiu para entrega.`,
+    delivered: `Seu pedido ${input.protocol} foi entregue.`,
+    picked_up: `A retirada do pedido ${input.protocol} foi concluída.`,
   }[input.stage];
   return `Olá, ${input.customer.trim() || "cliente"}! ${action}${estimateText(input.estimate)}`;
 }

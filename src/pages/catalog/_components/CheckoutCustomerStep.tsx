@@ -195,12 +195,14 @@ export function CheckoutAddressFields({
 export function CheckoutCustomerStep({
   draft,
   onChange,
+  onSaveAddress,
   canSaveAddress,
   busy = false,
   showTitle = true,
 }: {
   draft: CheckoutCustomerDraft;
   onChange: (draft: CheckoutCustomerDraft) => void;
+  onSaveAddress: (draft: CheckoutCustomerDraft) => void;
   canSaveAddress: boolean;
   busy?: boolean;
   showTitle?: boolean;
@@ -224,7 +226,7 @@ export function CheckoutCustomerStep({
       complemento: editor.values.complemento.trim(),
       referencia: editor.values.referencia.trim(),
     };
-    onChange({
+    onSaveAddress({
       ...draft,
       addresses: editor.id
         ? draft.addresses.map((existing) =>
@@ -365,15 +367,6 @@ export function CheckoutCustomerStep({
                   onChange({ ...draft, addressEditor: { ...editor, values } })
                 }
               />
-              <div className="mt-2.5 flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onChange({ ...draft, addressEditor: null })}
-                  className="h-9 rounded-[10px] bg-[#f2eadb] px-3 text-[length:var(--catalog-text-body)] font-bold text-[#6b5f33] transition-colors hover:bg-[#eadfc9] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 dark:bg-white/10 dark:text-foreground/80 dark:hover:bg-white/15"
-                >
-                  Cancelar
-                </button>
-              </div>
             </form>
           ) : (
             <button

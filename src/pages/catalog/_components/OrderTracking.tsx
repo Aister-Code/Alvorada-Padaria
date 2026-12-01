@@ -1502,5 +1502,5 @@ function receiptPayment(receipt: CatalogRequestReceipt) {
 function receiptFacts(
   receipt: CatalogRequestReceipt,
 ): Pick<OrderCardSummary, "phone" | "payment"> {
-  return { phone: receipt.contact.phone, payment: { ...receipt.payment } };
+  return { phone: receipt.contact.phone, payment: { ...receipt.payment, publicCheckout: true } };
 }

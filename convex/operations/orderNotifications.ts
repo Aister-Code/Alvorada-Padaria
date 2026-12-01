@@ -13,10 +13,11 @@ import { basketOrder, type BasketOrder } from "./basketContracts";
 import { authorizeDispatch, ownsDispatch } from "./dispatchAccess";
 import { dispatchForOrder, dispatchKey } from "./dispatchContracts";
 import { currentReceipt } from "../catalog/requests";
+import { projectCustomerProgress } from "../catalog/tracking";
 import { readOrderHistoryPrelude } from "./orderHistoryPrelude";
 import { estimateForOrder } from "./deliveryEstimates";
 import { activeWhatsAppFlow } from "../business/receivingSetup";
-import { whatsappMilestones, type WhatsAppFlow } from "./whatsappConfig";
+import { catalogWhatsAppProviderReady, whatsappMilestones, type WhatsAppFlow, type WhatsAppMilestone } from "./whatsappConfig";
 import {
   estimateText,
   orderStatusMessage,
@@ -94,6 +95,30 @@ export function whatsappNoticeStage(
   if (draft.milestoneAt === null) return null;
   return whatsappMilestones[flow].some((stage) => stage === draft.stage) ? draft.stage : null;
 }
+
+async function catalogJourneyDrafts(ctx: QueryCtx, unit: string, order: BasketOrder) {
+  if (order.kind !== "catalog") return null;
+  const row = await ctx.db.get(order.requestId);
+  if (!row || row.unit !== unit || row.cancelled) return null;
+  const progress = await projectCustomerProgress(ctx, row);
+  const stageFor = {
+    submitted: "received", accepted: "accepted", preparing: "preparing",
+    separating: "separating", ready: "ready", pickup_ready: "ready",
+    en_route: "departed", delivered: "delivered", picked_up: "picked_up",
+  } satisfies Partial<Record<(typeof progress.steps)[number]["kind"], WhatsAppMilestone>>;
+  const phone = whatsappPhone(row.contact.phone);
+  const protocol = "#" + String(row.protocolNumber ?? 0).padStart(6, "0");
+  const drafts = progress.steps.flatMap((step) => {
+    const stage = stageFor[step.kind as keyof typeof stageFor];
+    const milestoneAt = ["preparing", "separating", "en_route"].includes(step.kind)
+      ? step.startedAt : step.completedAt;
+    return stage && milestoneAt !== null ? [{
+      stage, milestoneAt, phone, protocol, name: row.contact.name,
+      estimate: stage === "delivered" || stage === "picked_up" ? null : progress.estimate ?? null,
+    }] : [];
+  });
+  return { phone, drafts };
+}
 export const preview = query({
   args: {
     credential: v.string(),
@@ -134,25 +159,28 @@ async function consentFor(
 
 async function recordConsent(
   ctx: MutationCtx,
-  args: { unit: string; order: BasketOrder; confirmedPhone: string },
+  args: { unit: string; order: BasketOrder; confirmedPhone: string; catalogJourney?: boolean },
   operatorId?: Doc<"operators">["_id"],
 ): Promise<boolean> {
   const flow = await activeWhatsAppFlow(ctx, args.unit);
   if (!flow) return false;
-  const draft = await statusDraft(ctx, args.unit, args.order);
-  if (!draft?.phone || draft.phone !== whatsappPhone(args.confirmedPhone))
+  if (args.catalogJourney && !catalogWhatsAppProviderReady(args.unit)) return false;
+  const result = args.catalogJourney ? await catalogJourneyDrafts(ctx, args.unit, args.order)
+    : await statusDraft(ctx, args.unit, args.order);
+  if (!result?.phone || result.phone !== whatsappPhone(args.confirmedPhone))
     throw new ConvexError("whatsapp_recipient_invalid");
   const prior = await consentFor(ctx, args.unit, args.order);
-  if (prior?.active && prior.phone === draft.phone) return true;
+  if (prior?.active && prior.phone === result.phone) return true;
   const next = {
     unit: args.unit,
     order: args.order,
     orderKey: dispatchKey(args.order),
-    phone: draft.phone,
+    phone: result.phone,
     active: true,
     grantedAt: Date.now(),
     version: (prior?.version ?? 0) + 1,
     flow: prior?.flow ?? (prior ? "delivery" : flow),
+    catalogJourney: prior?.catalogJourney ?? args.catalogJourney,
     ...(operatorId ? { operatorId } : {}),
   };
   const id =
@@ -166,7 +194,7 @@ async function recordConsent(
   return true;
 }
 export const grantConsent = internalMutation({
-  args: { unit: v.string(), order: basketOrder, confirmedPhone: v.string() },
+  args: { unit: v.string(), order: basketOrder, confirmedPhone: v.string(), catalogJourney: v.optional(v.boolean()) },
   handler: (ctx, args): Promise<boolean> => recordConsent(ctx, args),
 });
 async function removeConsent(ctx: MutationCtx, unit: string, order: BasketOrder) {
@@ -199,7 +227,7 @@ async function prepareStatusEvent(
   ctx: MutationCtx,
   unit: string,
   order: BasketOrder,
-  draft: NonNullable<Awaited<ReturnType<typeof statusDraft>>>,
+  draft: Pick<NonNullable<Awaited<ReturnType<typeof statusDraft>>>, "phone" | "milestoneAt" | "name" | "protocol" | "estimate"> & { stage: WhatsAppMilestone },
   optedInAt: number,
 ) {
   if (!draft.phone || draft.milestoneAt === null) return null;
@@ -242,11 +270,22 @@ export const nextForConsent = internalMutation({
     if (
       !consent?.active ||
       consent.version !== args.version ||
-      Date.now() - consent.grantedAt > 6 * 60 * 60_000
+      Date.now() - consent.grantedAt > (consent.catalogJourney ? 48 : 6) * 60 * 60_000
     )
       return null;
     const active = await activeWhatsAppFlow(ctx, consent.unit);
     if (!active) return { finished: false };
+    if (consent.catalogJourney) {
+      if (!catalogWhatsAppProviderReady(consent.unit)) return { finished: false };
+      const journey = await catalogJourneyDrafts(ctx, consent.unit, consent.order);
+      if (!journey || journey.phone !== consent.phone) return null;
+      const ids: Doc<"orderStatusNotifications">["_id"][] = [];
+      for (const draft of journey.drafts) {
+        const id = await prepareStatusEvent(ctx, consent.unit, consent.order, draft, consent.grantedAt);
+        if (id) ids.push(id);
+      }
+      return { ids, finished: journey.drafts.some(({ stage }) => stage === "delivered" || stage === "picked_up") };
+    }
     if (active !== (consent.flow ?? "delivery")) return null;
     const draft = await statusDraft(ctx, consent.unit, consent.order);
     if (!draft || draft.phone !== consent.phone) return null;
@@ -277,11 +316,20 @@ export const claim = internalMutation({
     const consent = await consentFor(ctx, row.unit, row.order);
     if (
       !consent?.active ||
-      (consent.flow ?? "delivery") !== flow ||
+      (!consent.catalogJourney && (consent.flow ?? "delivery") !== flow) ||
       consent.phone !== row.phone ||
       consent.grantedAt !== row.optedInAt
     )
       return null;
+    if (consent.catalogJourney) {
+      if (!catalogWhatsAppProviderReady(row.unit)) return null;
+      const journey = await catalogJourneyDrafts(ctx, row.unit, row.order);
+      if (journey?.phone !== row.phone ||
+          !journey.drafts.some((draft) => draft.stage === row.stage && draft.milestoneAt === row.at))
+        return null;
+      await ctx.db.patch(row._id, { status: "sending" });
+      return row;
+    }
     const draft = await statusDraft(ctx, row.unit, row.order);
     if (
       !draft ||

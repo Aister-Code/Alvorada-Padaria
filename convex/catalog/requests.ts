@@ -1,7 +1,8 @@
 import { ConvexError, convexToJson, v } from "convex/values";
 import { makeFunctionReference } from "convex/server";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { checkoutSettings, openAt } from "../business/catalogCheckout";
 import { findCustomerContext } from "./customerContexts";
 import { requireConfirmedBagQuote } from "./bag";
 import { campaignAttribution, claimCampaignClicks } from "./campaignAttribution";
@@ -9,6 +10,7 @@ import { requireConfirmedDeliveryQuote } from "./delivery";
 import { validatePaymentPreference } from "../operations/paymentPlan";
 import { activeWhatsAppFlow, readChannelPolicy, requireReceivingMethods } from "../business/receivingSetup";
 import { whatsappPhone } from "../operations/orderNotificationsModel";
+import { catalogWhatsAppProviderReady } from "../operations/whatsappConfig";
 import {
   requestPaymentInput,
   requestReceiptValidator,
@@ -16,12 +18,12 @@ import {
   type CatalogRequestReceipt,
 } from "./requestContracts";
 
-const validOperation = (id: string) => /^[a-f0-9]{64}$/.test(id);
+export const validOperation = (id: string) => /^[a-f0-9]{64}$/.test(id);
 const grantWhatsAppConsent = makeFunctionReference<"mutation", {
   unit: string; order: { kind: "catalog"; requestId: Id<"catalogOrderRequests"> };
-  confirmedPhone: string;
+  confirmedPhone: string; catalogJourney?: boolean;
 }>("operations/orderNotifications:grantConsent");
-async function owner(ctx: QueryCtx, credential: string) {
+export async function owner(ctx: QueryCtx, credential: string) {
   const context = await findCustomerContext(ctx, credential);
   return context?.revokedAt === undefined && context?.unit === "matriz"
     ? context
@@ -66,8 +68,7 @@ function payment(
   };
 }
 
-export const submit = mutation({
-  args: {
+export const requestArgs = {
     credential: v.string(),
     operationId: v.string(),
     expectedContextVersion: v.number(),
@@ -76,26 +77,36 @@ export const submit = mutation({
     expectedTotalCents: v.number(),
     payment: requestPaymentInput,
     notifyByWhatsApp: v.optional(v.boolean()),
-  },
+};
+
+type SubmitArgs = import("convex/values").ObjectType<typeof requestArgs>;
+
+export function requestFingerprint(args: SubmitArgs) {
+  return JSON.stringify(convexToJson([
+    args.expectedContextVersion, args.bagQuoteId, args.deliveryQuoteId,
+    args.expectedTotalCents, args.payment.method, args.payment.cashChange,
+    args.payment.cashTenderCents,
+    ...(args.payment.portions ? [args.payment.portions] : []),
+    ...(args.notifyByWhatsApp ? ["whatsapp_notices"] : []),
+  ]));
+}
+
+export async function checkoutBlockingPayment(ctx: QueryCtx, contextId: Id<"catalogCustomerContexts">) {
+  return ctx.db.query("catalogCheckoutPayments")
+    .withIndex("by_context", (q) => q.eq("contextId", contextId))
+    .filter((q) => q.or(q.eq(q.field("state"), "creating"), q.eq(q.field("state"), "pending"), q.eq(q.field("state"), "review")))
+    .first();
+}
+
+export const submit = mutation({
+  args: requestArgs,
   returns: requestReceiptValidator,
   handler: async (ctx, args) => {
     if (!validOperation(args.operationId))
       throw new ConvexError("request_invalid_operation");
     const context = await owner(ctx, args.credential);
     if (!context) throw new ConvexError("customer_context_unavailable");
-    const fingerprint = JSON.stringify(
-      convexToJson([
-        args.expectedContextVersion,
-        args.bagQuoteId,
-        args.deliveryQuoteId,
-        args.expectedTotalCents,
-        args.payment.method,
-        args.payment.cashChange,
-        args.payment.cashTenderCents,
-        ...(args.payment.portions ? [args.payment.portions] : []),
-        ...(args.notifyByWhatsApp ? ["whatsapp_notices"] : []),
-      ]),
-    );
+    const fingerprint = requestFingerprint(args);
     const previous = await ctx.db
       .query("catalogRequestOperations")
       .withIndex("by_operation", (q) =>
@@ -132,6 +143,24 @@ export const submit = mutation({
       });
       return receipt(existingReview);
     }
+    if (await checkoutBlockingPayment(ctx, context._id))
+      throw new ConvexError("catalog_payment_in_progress");
+    const snapshot = await prepareCheckout(ctx, args, context, "in_person");
+    return createRequest(ctx, { ...args, contextId: context._id,
+      registrationId: context.registrationId, fingerprint, snapshot });
+  },
+});
+
+export async function prepareCheckout(
+  ctx: MutationCtx,
+  args: SubmitArgs,
+  context: Doc<"catalogCustomerContexts">,
+  channel: "pix" | "in_person",
+) {
+    const settings = await checkoutSettings(ctx, context.unit);
+    if (!openAt(settings?.hours, Date.now())) throw new ConvexError("catalog_checkout_closed");
+    if (channel === "in_person" && settings?.onlineOnly)
+      throw new ConvexError("catalog_checkout_online_required");
     if (context.version !== args.expectedContextVersion)
       throw new ConvexError("customer_context_conflict");
     if (!context.contact.name.trim() || !context.contact.phone.trim())
@@ -170,10 +199,35 @@ export const submit = mutation({
       totalCents,
       delivery.fulfillment,
     );
+    const methods = selectedPayment.portions?.map((part) => part.method) ?? [selectedPayment.method];
+    if (channel === "pix" ? Boolean(args.payment.portions) || args.payment.method !== "pix" || totalCents < 1
+      : methods.includes("pix")) throw new ConvexError("catalog_pix_online_required");
     requireReceivingMethods(
       await readChannelPolicy(ctx, context.unit, delivery.fulfillment === "delivery" ? "delivery" : "counter"),
-      selectedPayment.portions?.map((part) => part.method) ?? [selectedPayment.method],
+      methods,
     );
+    return {
+      contractVersion: "catalog-order-request-v1", version: 1, unit: "matriz",
+      status: "aguardando_atendente", contextVersion: context.version,
+      contact: { ...context.contact }, bag, delivery, subtotalCents: bag.subtotalCents,
+      deliveryCents: delivery.amountCents, totalCents, payment: selectedPayment,
+      origin: "catalog", submittedAt: Date.now(),
+    } as const;
+}
+
+export async function createRequest(ctx: MutationCtx, input: {
+  contextId: Id<"catalogCustomerContexts">;
+  registrationId?: Id<"clientRegistrations">;
+  bagQuoteId: Id<"catalogBagQuotes">;
+  deliveryQuoteId: Id<"catalogDeliveryQuotes">;
+  operationId: string;
+  fingerprint: string;
+  snapshot: Omit<CatalogRequestReceipt, "requestId" | "protocol">;
+  notifyByWhatsApp?: boolean;
+  onlinePaymentId?: Id<"catalogCheckoutPayments">;
+}) {
+    const { contextId, registrationId, bagQuoteId, deliveryQuoteId, operationId,
+      fingerprint, snapshot, notifyByWhatsApp, onlinePaymentId } = input;
     const submittedAt = Date.now();
     const sequence = await ctx.db
       .query("catalogRequestSequences")
@@ -197,36 +251,23 @@ export const submit = mutation({
         nextNumber: protocolNumber + 1,
         updatedAt: submittedAt,
       });
-    const campaignMatches = await campaignAttribution(ctx, context.unit, bag);
+    const campaignMatches = await campaignAttribution(ctx, snapshot.unit, snapshot.bag);
     const requestId = await ctx.db.insert("catalogOrderRequests", {
+      ...snapshot,
       protocolNumber,
-      contractVersion: "catalog-order-request-v1",
-      version: 1,
-      unit: "matriz",
-      status: "aguardando_atendente",
-      contextId: context._id,
-      contextVersion: context.version,
-      ...(context.registrationId
-        ? { registrationId: context.registrationId }
-        : {}),
-      contact: { ...context.contact },
-      bag,
+      contextId,
+      ...(registrationId ? { registrationId } : {}),
+      ...(onlinePaymentId ? { onlinePaymentId } : {}),
       ...(campaignMatches.length ? { campaignItems: campaignMatches.map(match => match.item) } : {}),
-      delivery,
-      subtotalCents: bag.subtotalCents,
-      deliveryCents: delivery.amountCents,
-      totalCents,
-      payment: selectedPayment,
-      origin: "catalog",
       submittedAt,
-      bagQuoteId: args.bagQuoteId,
-      deliveryQuoteId: args.deliveryQuoteId,
+      bagQuoteId,
+      deliveryQuoteId,
       fingerprint,
     });
     await claimCampaignClicks(ctx, requestId, campaignMatches);
     await ctx.db.insert("catalogRequestOperations", {
-      contextId: context._id,
-      operationId: args.operationId,
+      contextId,
+      operationId,
       fingerprint,
       requestId,
       timestamp: submittedAt,
@@ -235,7 +276,7 @@ export const submit = mutation({
       requestId,
       unit: "matriz",
       origin: "catalog",
-      actor: { kind: "customer_context", contextId: context._id },
+      actor: { kind: "customer_context", contextId },
       kind: "request_submitted",
       version: 1,
       timestamp: submittedAt,
@@ -244,16 +285,16 @@ export const submit = mutation({
     });
     const saved = await ctx.db.get(requestId);
     if (!saved) throw new ConvexError("customer_context_unavailable");
-    if (args.notifyByWhatsApp && delivery.fulfillment === "delivery" &&
-        whatsappPhone(context.contact.phone) && await activeWhatsAppFlow(ctx, context.unit)) {
+    if (notifyByWhatsApp && catalogWhatsAppProviderReady(snapshot.unit) &&
+        whatsappPhone(snapshot.contact.phone) && await activeWhatsAppFlow(ctx, snapshot.unit)) {
       await ctx.scheduler.runAfter(0, grantWhatsAppConsent, {
-        unit: context.unit, order: { kind: "catalog", requestId },
-        confirmedPhone: context.contact.phone,
+        unit: snapshot.unit, order: { kind: "catalog", requestId },
+        confirmedPhone: snapshot.contact.phone,
+        catalogJourney: true,
       });
     }
     return receipt(saved);
-  },
-});
+}
 export const read = query({
   args: { credential: v.string(), requestId: v.id("catalogOrderRequests") },
   returns: v.union(requestReceiptValidator, v.null()),

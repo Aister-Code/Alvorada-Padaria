@@ -1,34 +1,49 @@
 schema_version: 1
-task_id: erp-707-lote-2a
-summary: Implementar rascunhos locais de PDV e Balcão e evento atômico de venda confirmada.
+task_id: catalogo-708-checkout-online
+summary: Implementar checkout público pago antes da fila, painel de configuração e avisos da jornada.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-707
+  - DEC-CATALOGO-708
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-707-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
   - convex/schema.ts
-  - convex/caixa/vendas.ts
-  - convex/caixa/vendas.test.ts
+  - convex/catalog/checkoutOnline*.ts
+  - convex/catalog/requests.ts
+  - convex/catalog/requests.test.ts
+  - convex/catalog/requestContracts.ts
+  - convex/catalog/tracking.ts
+  - convex/catalog/attendanceOrders.ts
+  - convex/business/receivingSetup.ts
+  - convex/business/catalogCheckout*.ts
+  - convex/operations/deliveryPixProvider.ts
+  - convex/operations/finance.ts
   - convex/operations/financeHelpers.ts
-  - convex/operations/finance.test.ts
-  - convex/operations/saleConfirmation.ts
-  - src/lib/localDrafts.ts
-  - src/lib/localDrafts.test.ts
-  - src/pages/venda/page.tsx
-  - src/pages/venda/quickStart.test.tsx
-  - src/pages/venda/draftResume.test.tsx
-  - src/pages/venda/_components/OrderReviewEditor.tsx
-  - src/pages/venda/_components/OrderReviewEditor.test.tsx
-  - src/pages/venda/_components/useSaleDraft.ts
-  - src/pages/venda/_components/useSaleDraft.test.tsx
-  - src/pages/catalog/_components/OperationalSaleReceipt.tsx
-  - src/pages/catalog/_components/OperationalItemEditor.tsx
-  - src/pages/catalog/_components/OperationalSaleEntry.tsx
-  - src/pages/catalog/_components/ProductSheet.tsx
-  - src/pages/catalog/_components/PizzaBuilder.tsx
+  - convex/operations/orderCardContracts.ts
+  - convex/operations/orderCardHelpers.ts
+  - convex/operations/whatsappConfig.ts
+  - convex/operations/orderNotifications*.ts
+  - src/App.tsx
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/_components/CatalogOnlineSettings*.tsx
+  - src/pages/dashboard/_components/ReceivingSettings.tsx
+  - src/pages/catalog/page.tsx
+  - src/pages/catalog/checkout.test.tsx
+  - src/pages/catalog/customerContext.test.tsx
+  - src/pages/catalog/_components/CatalogContactFields*.tsx
+  - src/pages/catalog/_components/CheckoutCustomerStep.tsx
+  - src/pages/catalog/_components/CheckoutPaymentStep*.tsx
+  - src/pages/catalog/_components/CheckoutReviewSummary*.tsx
+  - src/pages/catalog/_components/CheckoutOnline*.tsx
+  - src/pages/catalog/_components/useCheckoutSubmission.ts
+  - src/pages/catalog/_components/checkoutSubmission.ts
+  - src/pages/catalog/_components/checkoutPayment*.ts
+  - src/pages/catalog/_components/OperationalOrderFacts*.tsx
+  - src/pages/catalog/_components/OrderDeliveryPayment*.tsx
+  - src/pages/catalog/_components/OrderSummaryCard*.tsx
+  - src/pages/catalog/_components/OrderTracking*.tsx
 protected_files:
   - AGENTS.md
   - .env*
@@ -38,18 +53,16 @@ protected_files:
   - convex/_generated/**
   - convex/auth/**
   - convex/agenda/**
-  - convex/venda/mesas.ts
   - src/auth/**
   - src/pages/chat/**
-  - src/pages/presencial/TablesPanel.tsx
-  - src/pages/operations/PaymentControl.tsx
-  - src/pages/dashboard/_components/TodayAgendaCard.tsx
   - src/pages/operations/Courier*
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-707-fonte.md
-  - src/pages/venda/page.tsx
-  - convex/operations/financeHelpers.ts
+  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
+  - dist-ssr/visualize/checkout-online-e-gestao.html
+  - convex/catalog/requests.ts
+  - convex/operations/deliveryPixProvider.ts
+  - convex/business/receivingSetup.ts

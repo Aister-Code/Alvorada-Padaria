@@ -7,7 +7,8 @@ import { validCnpj } from "./contracts";
 import { remainingPaymentPlan } from "../operations/paymentPlan";
 import type { Doc } from "../_generated/dataModel";
 import { deliveryPixConfigured } from "../operations/deliveryPixContracts";
-import { whatsappCallbackUrl, whatsappFlow, whatsappProviderReady, type WhatsAppFlow } from "../operations/whatsappConfig";
+import { checkoutPixReady, checkoutSettings, openAt } from "./catalogCheckout";
+import { catalogWhatsAppProviderReady, whatsappCallbackUrl, whatsappFlow, whatsappProviderReady, type WhatsAppFlow } from "../operations/whatsappConfig";
 import {
   bankDestination, channelPolicy, receivingService, receivingMethods, receivingServices,
   type ChannelPolicy, type ReceivingMethod, type ReceivingService,
@@ -110,9 +111,25 @@ export const catalogOptions = query({
   args: { fulfillment: v.union(v.literal("delivery"), v.literal("pickup")) },
   handler: async (ctx, args) => {
     const { methods, split } = await readChannelPolicy(ctx, "matriz", args.fulfillment === "delivery" ? "delivery" : "counter");
+    return { methods, split,
+      ...(args.fulfillment === "delivery" && await activeWhatsAppFlow(ctx, "matriz") ? { whatsappNotices: true as const } : {}),
+    };
+  },
+});
+
+export const catalogPublicOptions = query({
+  args: { fulfillment: v.union(v.literal("delivery"), v.literal("pickup")), clockBucket: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const { methods, split } = await readChannelPolicy(ctx, "matriz", args.fulfillment === "delivery" ? "delivery" : "counter");
+    const settings = await checkoutSettings(ctx, "matriz");
     return {
-      methods, split,
-      ...(args.fulfillment === "delivery" && await activeWhatsAppFlow(ctx, "matriz")
+      methods: settings?.onlineOnly ? [] : methods.filter((method) => method !== "pix"),
+      split: !settings?.onlineOnly && split,
+      pixOnline: methods.includes("pix") && await checkoutPixReady(ctx, "matriz"),
+      cardOnline: false as boolean,
+      onlineOnly: settings?.onlineOnly ?? false,
+      open: openAt(settings?.hours, Date.now()),
+      ...(catalogWhatsAppProviderReady("matriz") && await activeWhatsAppFlow(ctx, "matriz")
         ? { whatsappNotices: true as const } : {}),
     };
   },
@@ -132,7 +149,8 @@ export const read = query({
       bank: row?.bank ?? null,
       bankProposal: row?.bankProposal ?? null,
       channels: row?.channels ?? [],
-      whatsapp: { flow, callbackUrl: args.unit === "matriz" ? whatsappCallbackUrl() : null },
+      whatsapp: { flow, callbackUrl: args.unit === "matriz" ? whatsappCallbackUrl() : null,
+        catalogJourneyReady: catalogWhatsAppProviderReady(args.unit) && Boolean(await activeWhatsAppFlow(ctx, args.unit)) },
       services: receivingServices.map((service) => ({
         service,
         providerReady: providerReady(args.unit, service, flow) &&
@@ -183,6 +201,9 @@ export const change = mutation({
       next.whatsappFlow = input.flow;
       action += ":" + input.flow;
     } else if (input.kind === "channel") {
+      if ((input.policy.channel === "delivery" || input.policy.channel === "counter") &&
+          !input.policy.methods.includes("pix") && (await checkoutSettings(ctx, args.unit))?.onlineOnly)
+        throw new ConvexError("catalog_checkout_online_required");
       const methods = [...new Set(input.policy.methods)];
       if (methods.length === 0) throw new ConvexError("receiving_setup_invalid");
       next.channels = [...next.channels.filter((policy) => policy.channel !== input.policy.channel),
@@ -209,7 +230,9 @@ export const change = mutation({
         for (const state of ["creating", "pending", "review"] as const) {
           const open = await ctx.db.query("deliveryPixCharges").withIndex("by_unit_state", (q) =>
             q.eq("unit", args.unit).eq("state", state)).first();
-          if (open) throw new ConvexError("receiving_bank_has_open_charges");
+          const catalogOpen = args.unit === "matriz" && await ctx.db.query("catalogCheckoutPayments").withIndex("by_unit_state", (q) =>
+            q.eq("snapshot.unit", "matriz").eq("state", state)).first();
+          if (open || catalogOpen) throw new ConvexError("receiving_bank_has_open_charges");
         }
         next.services = [...next.services.filter(({ service }) => service !== "pix" && service !== "terminal"),
           { service: "pix", state: "paused", evidence: "", fact },

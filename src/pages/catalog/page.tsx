@@ -54,6 +54,7 @@ import {
 } from "./_components/catalogPizzaProducts";
 import { useQuery } from "convex/react";
 import { makeFunctionReference } from "convex/server";
+import { ConvexError } from "convex/values";
 import type { ReceivingMethod } from "@/convex/business/receivingSetupContracts";
 import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api.js";
@@ -116,6 +117,7 @@ import {
   type CheckoutCustomerDraft,
 } from "./_components/CheckoutCustomerStep";
 import { CheckoutPaymentStep } from "./_components/CheckoutPaymentStep";
+import { CheckoutOnlinePayment, useOnlineCheckout } from "./_components/CheckoutOnlinePayment";
 import {
   CheckoutReviewSummary,
   CheckoutReviewTotals,
@@ -3332,9 +3334,22 @@ function VisualBagSheet({
   const checkoutBodyRef = useRef<HTMLDivElement | null>(null);
   const resumeReviewAfterEditRef = useRef(false);
   const customerSavePendingRef = useRef(false);
-  const receipt = showSavedRequest ? submission.receipt : null;
+  const online = useOnlineCheckout(customerContext.access?.credential);
+  const charge = online.status && !online.status.receipt ? online.status : null;
+  const receipt = online.status?.receipt ?? (showSavedRequest ? submission.receipt : null);
+  const handledOnlineReceipt = useRef("");
+  useEffect(() => {
+    const paid = online.status?.receipt;
+    if (!open || !paid || handledOnlineReceipt.current === paid.requestId) return;
+    handledOnlineReceipt.current = paid.requestId;
+    onSubmitted(paid);
+  }, [online.status?.receipt, open, onSubmitted]);
+  const closeCheckout = () => {
+    if (online.status?.receipt) online.clear();
+    onClose();
+  };
   const submissionLocked =
-    submission.busy || submission.pending || Boolean(receipt);
+    submission.busy || online.busy || submission.pending || Boolean(receipt) || Boolean(charge);
   const receiptCustomer: CheckoutCustomerDraft | null = receipt
     ? {
         ...receipt.contact,
@@ -3418,18 +3433,35 @@ function VisualBagSheet({
           : null,
   );
   const canContinueCustomer = canContinueCheckoutCustomer(checkoutDraft);
+  const [checkoutClock, setCheckoutClock] = useState(() => Math.floor(Date.now() / 60_000));
+  useEffect(() => {
+    if (!open || !checkoutOpen) return;
+    const update = () => setCheckoutClock(Math.floor(Date.now() / 60_000));
+    update();
+    const id = window.setInterval(update, 10_000);
+    return () => window.clearInterval(id);
+  }, [open, checkoutOpen]);
   const receivingPolicy = useQuery(makeFunctionReference<"query",
-    { fulfillment: "delivery" | "pickup" }, { methods: ReceivingMethod[]; split: boolean; whatsappNotices?: true }
-  >("business/receivingSetup:catalogOptions"),
-    checkoutOpen && checkoutDraft?.fulfillment ? { fulfillment: checkoutDraft.fulfillment } : "skip");
-  const showWhatsAppConsent = checkoutDraft?.fulfillment === "delivery" && Boolean(receivingPolicy?.whatsappNotices);
+    { fulfillment: "delivery" | "pickup"; clockBucket: number }, { methods: ReceivingMethod[]; split: boolean; whatsappNotices?: true;
+      pixOnline?: boolean; cardOnline?: boolean; onlineOnly?: boolean; open?: boolean }
+  >("business/receivingSetup:catalogPublicOptions"),
+    checkoutOpen && checkoutDraft?.fulfillment ? { fulfillment: checkoutDraft.fulfillment, clockBucket: checkoutClock } : "skip");
+  const showWhatsAppConsent = Boolean(receivingPolicy?.whatsappNotices);
+  const publicCheckout = {
+    pixOnline: receivingPolicy?.pixOnline === true,
+    cardOnline: receivingPolicy?.cardOnline === true,
+    onlineOnly: receivingPolicy?.onlineOnly === true,
+    open: receivingPolicy?.open !== false,
+  };
   const paymentMatchesPolicy = !receivingPolicy || (
-    (!checkoutPayment.method || receivingPolicy.methods.includes(checkoutPayment.method)) &&
+    (!checkoutPayment.method || (checkoutPayment.method === "pix"
+      ? publicCheckout.pixOnline && !checkoutPayment.portions
+      : receivingPolicy.methods.includes(checkoutPayment.method))) &&
     (!checkoutPayment.portions || (receivingPolicy.split &&
       checkoutPayment.portions.every(({ method }) => receivingPolicy.methods.includes(method))))
   );
   const canContinuePayment =
-    paymentMatchesPolicy &&
+    publicCheckout.open && paymentMatchesPolicy &&
     checkoutTotals.totalCents !== null &&
     !delivery.conflict &&
     !bag.conflict &&
@@ -3449,12 +3481,12 @@ function VisualBagSheet({
     ),
   );
   const checkoutBusy =
-    submission.busy || customerContext.busy || delivery.busy || bag.busy;
+    submission.busy || online.busy || customerContext.busy || delivery.busy || bag.busy;
   const showCheckoutAction = Boolean(
-    checkoutOpen || receipt || submission.pending || showSavedRequest,
+    checkoutOpen || receipt || charge || submission.pending || showSavedRequest,
   );
   const checkoutActionDisabled =
-    checkoutBusy ||
+    charge ? charge.state !== "expired" : checkoutBusy ||
     (receipt
       ? false
       : submission.pending
@@ -3476,16 +3508,18 @@ function VisualBagSheet({
                     !bag.confirmed ||
                     !delivery.confirmed ||
                     items.length === 0);
-  const checkoutActionLabel = submission.sending
+  const checkoutActionLabel = charge ? (charge.state === "expired" ? "Escolher pagamento" : "Aguardando confirmação")
+    : online.busy ? "Gerando Pix…"
+    : submission.sending
     ? "Enviando pedido…"
     : receipt
       ? "Acompanhar pedido"
       : submission.pending || (showSavedRequest && !receipt)
         ? "Tentar novamente"
         : checkoutAddressEditor
-          ? "Salvar"
+          ? "Salvar endereço"
           : checkoutStep === "review"
-            ? "Enviar pedido"
+            ? (checkoutPayment.method === "pix" ? "Gerar Pix" : "Enviar pedido")
             : checkoutStep === "payment"
               ? "Revisar pedido"
               : checkoutOpen && checkoutStep === "customer"
@@ -3648,8 +3682,32 @@ function VisualBagSheet({
   };
   const returnCheckoutStep = () => {
     if (submissionLocked || showSavedRequest) return;
+    if (checkoutAddressEditor && checkoutDraft) {
+      setCheckoutDraft({ ...checkoutDraft, addressEditor: null });
+      return;
+    }
     if (checkoutStep === "customer") returnToBag();
     else setCheckoutStep(checkoutStep === "review" ? "payment" : "customer");
+  };
+  const saveAndAdvanceToPayment = async (draft: CheckoutCustomerDraft) => {
+    const saved = await persistCustomerDraft(draft);
+    if (!saved || !draft.fulfillment) return;
+    try {
+      await delivery.create(saved, draft.fulfillment, saved.selectedAddressId, false);
+      const quotedBag = await bag.create(saved, false);
+      if (quotedBag.issues.length) {
+        toast.info(`${bagUnavailableMessage} ${quotedBag.issues.map((issue) => issue.productName).join(", ")}`);
+        returnToBag();
+        return;
+      }
+      if (quotedBag.priceChanged) {
+        setExpandedProductKeys(new Set(items.map((item) => String(item.product.cartKey ?? item.product._id))));
+        toast.info(bagReviewMessage);
+      }
+      setCheckoutStep("payment");
+    } catch (error) {
+      reportDeliveryIssue(error);
+    }
   };
   const advanceCheckout = async () => {
     if (
@@ -3657,11 +3715,17 @@ function VisualBagSheet({
       delivery.busy ||
       bag.busy ||
       submission.busy ||
+      online.busy ||
       customerSavePendingRef.current
     )
       return;
     if (receipt) {
       onTrackRequest(receipt);
+      if (online.status?.receipt) online.clear();
+      return;
+    }
+    if (charge) {
+      if (charge.state === "expired") online.clear();
       return;
     }
     if (showSavedRequest && !submission.pending) {
@@ -3687,6 +3751,10 @@ function VisualBagSheet({
                 ...(showWhatsAppConsent && notifyByWhatsApp ? { notifyByWhatsApp: true } : {}),
               }
             : undefined;
+        if (!submission.pending && input && checkoutPayment.method === "pix") {
+          await online.begin(input);
+          return;
+        }
         const sent = await submission.submit(input);
         if (sent) {
           setNotifyByWhatsApp(false);
@@ -3694,6 +3762,17 @@ function VisualBagSheet({
           onSubmitted(sent);
         }
       } catch (error) {
+        const code = error instanceof ConvexError ? error.data : null;
+        if (code === "catalog_checkout_closed" || code === "catalog_checkout_online_required" ||
+            code === "catalog_pix_unavailable" || code === "catalog_pix_online_required" ||
+            code === "catalog_payment_in_progress") {
+          setCheckoutStep("payment");
+          toast.info(code === "catalog_checkout_closed" ? "O catálogo está fechado no momento."
+            : code === "catalog_payment_in_progress" ? "Já existe uma cobrança em andamento."
+              : code === "catalog_pix_unavailable" ? "Pix indisponível no momento."
+                : "Escolha uma opção de pagamento online.");
+          return;
+        }
         const issue = submissionIssue(error);
         if (issue === "customer" || issue === "unavailable") {
           setCheckoutStep("customer");
@@ -3718,38 +3797,7 @@ function VisualBagSheet({
     if (items.length === 0) return;
     if (!checkoutOpen) return startCheckout();
     if (checkoutStep === "customer" && canContinueCustomer) {
-      const saved = await persistCustomerDraft(checkoutDraft!);
-      if (saved && checkoutDraft?.fulfillment) {
-        try {
-          await delivery.create(
-            saved,
-            checkoutDraft.fulfillment,
-            saved.selectedAddressId,
-            false,
-          );
-          const quotedBag = await bag.create(saved, false);
-          if (quotedBag.issues.length) {
-            toast.info(
-              `${bagUnavailableMessage} ${quotedBag.issues.map((issue) => issue.productName).join(", ")}`,
-            );
-            returnToBag();
-            return;
-          }
-          if (quotedBag.priceChanged) {
-            setExpandedProductKeys(
-              new Set(
-                items.map((item) =>
-                  String(item.product.cartKey ?? item.product._id),
-                ),
-              ),
-            );
-            toast.info(bagReviewMessage);
-          }
-          setCheckoutStep("payment");
-        } catch (error) {
-          reportDeliveryIssue(error);
-        }
-      }
+      await saveAndAdvanceToPayment(checkoutDraft!);
     } else if (
       checkoutStep === "payment" &&
       canContinueCustomer &&
@@ -3922,7 +3970,7 @@ function VisualBagSheet({
               if (event.key === "Escape") {
                 event.stopPropagation();
                 if (receipt || showSavedRequest) {
-                  if (!submission.busy) onClose();
+                  if (!submission.busy) closeCheckout();
                 } else returnCheckoutStep();
               }
               if (event.key !== "Tab") return;
@@ -3948,7 +3996,7 @@ function VisualBagSheet({
           >
             <CatalogPanelHeader
               title={
-                receipt
+                charge ? "Pagar com Pix" : receipt
                   ? "Confirmação"
                   : submission.sending
                     ? "Envio do pedido"
@@ -3965,15 +4013,15 @@ function VisualBagSheet({
               titleId="visual-bag-title"
               titleRef={checkoutTitleRef}
               onBack={
-                checkoutOpen && !submissionLocked && !showSavedRequest
+                charge ? onClose : checkoutOpen && !submissionLocked && !showSavedRequest
                   ? returnCheckoutStep
                   : () => {
-                      if (!submission.busy) onClose();
+                      if (!submission.busy) closeCheckout();
                     }
               }
               backLabel={
-                checkoutOpen && !submissionLocked && !showSavedRequest
-                  ? checkoutStep === "customer"
+                charge ? "Fechar Pix" : checkoutOpen && !submissionLocked && !showSavedRequest
+                  ? checkoutAddressEditor ? "Voltar para seus dados" : checkoutStep === "customer"
                     ? "Voltar para a sacola"
                     : checkoutStep === "payment"
                       ? "Voltar para seus dados"
@@ -3991,8 +4039,8 @@ function VisualBagSheet({
               {...checkoutFieldScroll}
               className={`min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pt-3 pb-3 ${checkoutOpen ? "overscroll-contain scroll-py-3" : ""}`}
             >
-              {submission.sending && <CheckoutSubmissionStatus />}
-              {!submission.sending && (
+              {!charge && (submission.sending || online.busy) && <CheckoutSubmissionStatus />}
+              {charge ? <CheckoutOnlinePayment key={charge.id} charge={charge} /> : !submission.sending && !online.busy && (
                 <>
                   {receipt && receiptCustomer && receiptPayment && (
                     <>
@@ -4016,7 +4064,7 @@ function VisualBagSheet({
                         </dd>
                         <dt className="text-muted-foreground">Pagamento</dt>
                         <dd className="text-right font-semibold">
-                          {
+                          {receipt.payment.onlinePaidAt !== undefined ? "Pago online · Pix" :
                             {
                               credit: "Crédito",
                               debit: "Débito",
@@ -4048,6 +4096,7 @@ function VisualBagSheet({
                           <CheckoutReviewSummary
                             customer={receiptCustomer}
                             payment={receiptPayment}
+                            onlinePix={receipt.payment.onlinePaidAt !== undefined}
                           />
                         </div>
                       )}
@@ -4092,6 +4141,7 @@ function VisualBagSheet({
                         busy={customerContext.busy}
                         draft={checkoutDraft}
                         onChange={updateCheckoutDraft}
+                        onSaveAddress={(draft) => { void saveAndAdvanceToPayment(draft); }}
                         canSaveAddress={canSaveCheckoutAddress}
                       />
                     )}
@@ -4102,6 +4152,7 @@ function VisualBagSheet({
                     checkoutStep === "payment" && (
                       <CheckoutPaymentStep
                         policy={receivingPolicy}
+                        publicCheckout={publicCheckout}
                         showTitle={false}
                         showTotal={false}
                         draft={checkoutPayment}
@@ -4122,6 +4173,7 @@ function VisualBagSheet({
                         <CheckoutReviewSummary
                           customer={checkoutDraft}
                           payment={checkoutPayment}
+                          onlinePix={checkoutPayment.method === "pix"}
                           showTitle={false}
                           onEditCustomer={
                             submissionLocked
@@ -4516,7 +4568,7 @@ function VisualBagSheet({
               data-catalog-bottom-dock="bag"
               className="border-t border-[#e6dfd5] bg-[#fbfaf7] px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 dark:border-border/50 dark:bg-card"
             >
-              {checkoutOpen &&
+              {!charge && checkoutOpen &&
                 !receipt &&
                 !submission.pending &&
                 !showSavedRequest &&
@@ -4532,7 +4584,7 @@ function VisualBagSheet({
               {receipt && (
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={closeCheckout}
                   className="mb-2 min-h-11 w-full text-center text-[length:var(--catalog-text-body)] font-semibold text-muted-foreground"
                 >
                   Voltar ao cardápio
@@ -4550,14 +4602,14 @@ function VisualBagSheet({
                 <motion.button
                   ref={checkoutActionRef}
                   type={
-                    checkoutOpen && checkoutAddressEditor ? "submit" : "button"
+                    !charge && checkoutOpen && checkoutAddressEditor ? "submit" : "button"
                   }
                   form={
-                    checkoutOpen && checkoutAddressEditor
+                    !charge && checkoutOpen && checkoutAddressEditor
                       ? "checkout-address-form"
                       : undefined
                   }
-                  onClick={checkoutAddressEditor ? undefined : advanceCheckout}
+                  onClick={!charge && checkoutAddressEditor ? undefined : advanceCheckout}
                   disabled={checkoutActionDisabled}
                   aria-busy={checkoutBusy}
                   className={catalogPrimaryActionClassName}

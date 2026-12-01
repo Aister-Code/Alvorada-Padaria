@@ -63,7 +63,8 @@ import {
 import { productionStation } from "./production/contracts";
 import { functionRole } from "./production/functions";
 import { defineSchema, defineTable } from "convex/server";
-import { whatsappFlow } from "./operations/whatsappConfig";
+import { catalogHoursWindow } from "./business/catalogCheckoutContracts";
+import { whatsappFlow, whatsappMilestone } from "./operations/whatsappConfig";
 import {
   erpChatThreadFields,
   erpChatMessageFields,
@@ -711,11 +712,12 @@ export default defineSchema({
     unit: v.string(), order: basketOrder, orderKey: v.string(),
     phone: v.string(), grantedAt: v.number(), active: v.boolean(), version: v.number(),
     flow: v.optional(whatsappFlow),
+    catalogJourney: v.optional(v.boolean()),
     operatorId: v.optional(v.id("operators")),
   }).index("by_order", ["unit", "orderKey"]),
   orderStatusNotifications: defineTable({
     unit: v.string(), order: basketOrder, eventKey: v.string(),
-    stage: v.union(v.literal("received"), v.literal("preparing"), v.literal("ready"), v.literal("departed")),
+    stage: whatsappMilestone,
     at: v.number(), phone: v.string(), customer: v.string(), protocol: v.string(), forecast: v.string(),
     optedInAt: v.optional(v.number()),
     status: v.union(v.literal("prepared"), v.literal("sending"), v.literal("accepted"), v.literal("uncertain")),
@@ -1017,8 +1019,41 @@ export default defineSchema({
     at: v.number(),
     requestId: v.optional(v.id("catalogOrderRequests")),
   }),
+  catalogCheckoutSettings: defineTable({
+    unit: v.string(),
+    version: v.number(),
+    onlineOnly: v.boolean(),
+    hours: v.optional(v.array(catalogHoursWindow)),
+    updated: basketFact,
+  }).index("by_unit", ["unit"]),
+  catalogCheckoutPayments: defineTable({
+    contextId: v.id("catalogCustomerContexts"),
+    registrationId: v.optional(v.id("clientRegistrations")),
+    operationId: v.string(),
+    fingerprint: v.string(),
+    bagQuoteId: v.id("catalogBagQuotes"),
+    deliveryQuoteId: v.id("catalogDeliveryQuotes"),
+    snapshot: v.object(requestSnapshotFields),
+    provider: v.literal("pix"),
+    authorizedBy: basketFact.fields.actor,
+    receiverKey: v.string(),
+    txid: v.string(),
+    amountCents: v.number(),
+    expiresAt: v.number(),
+    state: v.union(v.literal("creating"), v.literal("pending"), v.literal("paid"), v.literal("expired"), v.literal("review")),
+    payload: v.optional(v.string()),
+    endToEndId: v.optional(v.string()),
+    paidAt: v.optional(v.number()),
+    requestId: v.optional(v.id("catalogOrderRequests")),
+    notifyByWhatsApp: v.optional(v.boolean()),
+  })
+    .index("by_context", ["contextId"])
+    .index("by_operation", ["contextId", "operationId"])
+    .index("by_unit_state", ["snapshot.unit", "state"])
+    .index("by_end_to_end", ["endToEndId"]),
   catalogOrderRequests: defineTable({
     fulfillmentAdjustment: v.optional(deliveryQuoteValidator),
+    onlinePaymentId: v.optional(v.id("catalogCheckoutPayments")),
     ...requestSnapshotFields,
     campaignItems: v.optional(v.array(campaignItem)),
     cancelled: v.optional(basketFact),

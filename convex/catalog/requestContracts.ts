@@ -24,6 +24,7 @@ export const requestPaymentSnapshot = v.object({
   ...requestPaymentInput.fields,
   collectionAt: v.union(v.literal("delivery"), v.literal("counter")),
   changeCents: v.union(v.number(), v.null()),
+  onlinePaidAt: v.optional(v.number()),
 });
 export const requestSnapshotFields = {
   contractVersion: v.literal("catalog-order-request-v1"),

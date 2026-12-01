@@ -337,7 +337,7 @@ const progressValidator = v.union(
   }),
   v.null(),
 );
-async function projectCustomerProgress(
+export async function projectCustomerProgress(
   ctx: QueryCtx,
   row: Doc<"catalogOrderRequests">,
 ) {

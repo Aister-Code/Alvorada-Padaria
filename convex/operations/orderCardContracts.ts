@@ -27,6 +27,8 @@ export const orderCardDeliveryAddress = v.object({
 /** DEC-CATALOGO-335: a short operational projection, never a public receipt. */
 export const orderCardPayment = v.object({
   method: v.string(),
+  publicCheckout: v.optional(v.literal(true)),
+  onlinePaidAt: v.optional(v.number()),
   portions: v.optional(v.array(paymentPortion)),
   receivedCents: v.optional(v.number()),
   balanceCents: v.optional(v.number()),

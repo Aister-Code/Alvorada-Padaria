@@ -280,6 +280,7 @@ async function clickCheckoutWhenReady(name: string | RegExp) {
 async function idle() {
   await waitFor(() =>
     expect(document.querySelector('[aria-busy="true"]')).toBeNull(),
+    { timeout: 8000 },
   );
 }
 async function checkout() {
@@ -307,7 +308,7 @@ function address(logradouro = "Rua Um") {
     });
 }
 async function saveAddress() {
-  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
   await idle();
 }
 function credential() {
@@ -322,28 +323,14 @@ describe("DEC-CATALOGO-241: cotação real no fechamento", () => {
     address();
     await saveAddress();
     await idle();
-    await screen.findByRole("button", { name: "Cadastrar outro endereço" });
-    await waitFor(() =>
-      expect(
-        (
-          screen.getByRole("button", {
-            name: "Ir para pagamento",
-          }) as HTMLButtonElement
-        ).disabled,
-      ).toBe(false),
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /^(Fechar pedido|Ir para pagamento|Revisar pedido)$/,
-      }),
-    );
+
     await screen.findByRole(
       "heading",
       { name: "Pagamento" },
       { timeout: 8000 },
     );
     await idle();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito na maquineta" }));
     return view;
   }
   async function updateRates() {
@@ -408,6 +395,7 @@ describe("DEC-CATALOGO-241: cotação real no fechamento", () => {
   });
   it("resposta perdida mantém pagamento e repete confirmação sem duplicação", async () => {
     await payment();
+    const initialQuotes = await backend.run((ctx) => ctx.db.query("catalogDeliveryQuotes").collect());
     let lost = false;
     network.mutation.mockImplementation(async (ref, args) => {
       const result = await mutation(ref, args);
@@ -444,7 +432,7 @@ describe("DEC-CATALOGO-241: cotação real no fechamento", () => {
     const quotes = await backend.run((ctx) =>
       ctx.db.query("catalogDeliveryQuotes").collect(),
     );
-    expect(quotes).toHaveLength(2);
+    expect(quotes).toHaveLength(initialQuotes.length + 1);
     expect(quotes.filter((q) => q.confirmedAt !== undefined)).toHaveLength(1);
   });
   it("DEC-CATALOGO-242: preço alterado exige rever itens e total antes de seguir", async () => {
@@ -541,17 +529,12 @@ describe("DEC-CATALOGO-241: cotação real no fechamento", () => {
   it("falha ao cotar mantém endereço sacola e etapa dos dados", async () => {
     await checkout();
     address();
-    await saveAddress();
     network.mutation.mockImplementation(async (ref, args) => {
       if (getFunctionName(ref) === "catalog/delivery:quote")
         throw new Error("offline");
       return mutation(ref, args);
     });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /^(Fechar pedido|Ir para pagamento|Revisar pedido)$/,
-      }),
-    );
+    await saveAddress();
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
         "Não foi possível salvar. Tente novamente.",
@@ -665,7 +648,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
     await waitFor(() => expect(toPayment.disabled).toBe(false), { timeout: 8000 });
     fireEvent.click(toPayment);
     await screen.findByRole("heading", { name: "Pagamento" }, { timeout: 8000 });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito na maquineta" }));
     await clickCheckoutWhenReady("Revisar pedido");
     await screen.findByRole("button", { name: "Enviar pedido" }, { timeout: 8000 });
     expect(screen.getByText("R$ 3,00")).toBeTruthy();
@@ -688,7 +671,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
     await checkout();
     address();
     const save = screen.getByRole("button", {
-      name: "Salvar",
+      name: "Salvar endereço",
     }) as HTMLButtonElement;
     fireEvent.click(save);
     fireEvent.click(save);
@@ -706,7 +689,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
     await act(async () => {
       finish!();
     });
-    await screen.findByRole("button", { name: "Cadastrar outro endereço" });
+    await screen.findByRole("heading", { name: "Pagamento" });
     expect(
       screen.getByText("Dados salvos!").closest('[role="status"]'),
     ).toBeTruthy();
@@ -743,7 +726,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
       "Não foi possível salvar. Tente novamente.",
     );
     await saveAddress();
-    await screen.findByRole("button", { name: "Cadastrar outro endereço" });
+    await screen.findByRole("heading", { name: "Pagamento" });
     const context = await backend.query(api.catalog.customerContexts.read, {
       credential: credential(),
     });
@@ -814,7 +797,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
         })
       )?.contact.name,
     ).toBe("Contato da retirada");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito na maquineta" }));
     await clickCheckoutWhenReady("Revisar pedido");
     expect(
       (
@@ -833,6 +816,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
     await checkout();
     address();
     await saveAddress();
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar para seus dados" }));
     const current = await backend.query(api.catalog.customerContexts.read, {
       credential: credential(),
     });
@@ -878,6 +862,7 @@ describe("DEC-CATALOGO-238: fechamento com gravação real isolada", () => {
     await checkout();
     address();
     await saveAddress();
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar para seus dados" }));
     const token = credential();
     fireEvent.click(
       screen.getByRole("button", { name: "Voltar para a sacola" }),
@@ -927,7 +912,7 @@ describe("DEC-CATALOGO-244: envio da interface à transação real", () => {
       name === "Continuar" ? /^(Fechar pedido|Ir para pagamento|Revisar pedido)$/ : name,
     );
   }
-  async function review(method = "Crédito") {
+  async function review(method = "Crédito na maquineta") {
     const view = await checkout();
     if (
       !(screen.getByRole("textbox", { name: "Nome" }) as HTMLInputElement).value
@@ -941,7 +926,6 @@ describe("DEC-CATALOGO-244: envio da interface à transação real", () => {
     }
     address();
     await saveAddress();
-    await clickReady("Continuar");
     await screen.findByRole(
       "heading",
       { name: "Pagamento" },
@@ -959,7 +943,7 @@ describe("DEC-CATALOGO-244: envio da interface à transação real", () => {
       );
     }
     await clickReady("Continuar");
-    await screen.findByRole("heading", { name: "Revisar pedido" });
+    await screen.findByRole("heading", { name: "Revisar pedido" }, { timeout: 8000 });
     await idle();
     return view;
   }

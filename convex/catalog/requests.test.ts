@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
-import type { FunctionArgs } from "convex/server";
+import { makeFunctionReference, type FunctionArgs } from "convex/server";
 import schema from "../schema";
 import { api } from "../_generated/api";
-import type { TableNames } from "../_generated/dataModel";
+import type { Id, TableNames } from "../_generated/dataModel";
+import { openAt } from "../business/catalogCheckout";
 import type { BagInput } from "./bagContracts";
 import type { CatalogCustomerSnapshot } from "./customerContextContracts";
 import type { RequestPaymentInput } from "./requestContracts";
@@ -16,6 +17,8 @@ const modules = {
   "./catalog/bag.ts": () => import("./bag"),
   "./catalog/delivery.ts": () => import("./delivery"),
   "./catalog/requests.ts": () => import("./requests"),
+  "./catalog/checkoutOnline.ts": () => import("./checkoutOnline"),
+  "./operations/deliveryPixProvider.ts": () => import("../operations/deliveryPixProvider"),
 };
 const customer = "a".repeat(64),
   other = "b".repeat(64);
@@ -128,6 +131,79 @@ async function counts(t: TestDb) {
     events: (await ctx.db.query("catalogOrderRequestEvents").collect()).length,
   }));
 }
+describe("DEC-CATALOGO-708 — pagamento e funcionamento do catálogo", () => {
+  async function seedCatalogSettings(t: TestDb, onlineOnly: boolean, hours?: {
+    days: number[]; startMinute: number; endMinute: number;
+  }[]) {
+    await t.run(async (ctx) => {
+      const operatorId = await ctx.db.insert("operators", {
+        operatorId: "CAT-708", active: true, name: "Proprietária de teste",
+        role: "proprietario", units: ["matriz"], pinHash: "pin_1234",
+      });
+      const updated = { at: Date.now(), actor: { operatorId, name: "Proprietária de teste", role: "proprietario" } };
+      await ctx.db.insert("catalogCheckoutSettings", { unit: "matriz", version: 1, onlineOnly, hours, updated });
+      await ctx.db.insert("receivingSetup", { unit: "matriz", version: 1, channels: [],
+        bank: { bank: "Teste", holder: "Teste", document: "00000000000000", agency: "1", account: "1",
+          pixKey: "sandbox-key", sipag: "", cielo: "" },
+        services: [{ service: "pix", state: "active", evidence: "Teste de integração", fact: updated }],
+      });
+    });
+  }
+
+  it("bloqueia Pix presencial e a confirmação presencial quando o catálogo exige online", async () => {
+    const { t, context, input } = await fixture();
+    const q = await quotes(t, context, input);
+    await expect(t.mutation(api.catalog.requests.submit,
+      submission(context, q, 100, { ...credit, method: "pix" }))).rejects.toThrow("catalog_pix_online_required");
+    await seedCatalogSettings(t, true);
+    await expect(t.mutation(api.catalog.requests.submit, submission(context, q, 101))).rejects.toThrow("catalog_checkout_online_required");
+    expect((await counts(t)).requests).toBe(0);
+  });
+
+  it("bloqueia novos pedidos fora de horário e respeita a faixa que atravessa a meia-noite", async () => {
+    const { t, context, input } = await fixture();
+    const q = await quotes(t, context, input);
+    await seedCatalogSettings(t, false, []);
+    await expect(t.mutation(api.catalog.requests.submit, submission(context, q))).rejects.toThrow("catalog_checkout_closed");
+    const friday = [{ days: [5], startMinute: 1080, endMinute: 120 }];
+    expect(openAt(friday, Date.parse("2026-12-04T17:59:00-04:00"))).toBe(false);
+    expect(openAt(friday, Date.parse("2026-12-04T18:00:00-04:00"))).toBe(true);
+    expect(openAt(friday, Date.parse("2026-12-05T01:59:00-04:00"))).toBe(true);
+    expect(openAt(friday, Date.parse("2026-12-05T02:00:00-04:00"))).toBe(false);
+  });
+
+  it("libera só após o Pix confirmado e recupera o mesmo pedido sob toque duplo e reenvio", async () => {
+    vi.useFakeTimers();
+    for (const key of ["CLIENT_ID", "CERT_B64", "KEY_B64", "ACCOUNT_LABEL", "API_URL", "RECEIVER_KEY"])
+      vi.stubEnv("DELIVERY_PIX_" + key, "sandbox-key");
+    try {
+      const { t, context, input } = await fixture();
+      const q = await quotes(t, context, input);
+      await seedCatalogSettings(t, true);
+      type PixId = Id<"catalogCheckoutPayments">;
+      const start = makeFunctionReference<"mutation", FunctionArgs<typeof api.catalog.requests.submit>, PixId>("catalog/checkoutOnline:startPix");
+      const observe = makeFunctionReference<"mutation", { id: PixId; kind: "paid" | "pending";
+        endToEndId?: string; paidAt?: number; payload?: string; expiresAt?: number }>("catalog/checkoutOnline:observe");
+      const args = submission(context, q, 100, { ...credit, method: "pix" });
+      const id = await t.mutation(start, args);
+      expect(await t.mutation(start, { ...args, operationId: nonce(101) })).toBe(id);
+      await t.mutation(observe, { id, kind: "pending", payload: "000201teste", expiresAt: Date.now() + 60_000 });
+      expect(await counts(t)).toEqual({ requests: 0, operations: 0, events: 0 });
+      const verified = { id, kind: "paid" as const, endToEndId: "E" + "b".repeat(31), paidAt: Date.now() };
+      await t.mutation(observe, verified);
+      await t.mutation(observe, verified);
+      expect(await counts(t)).toEqual({ requests: 1, operations: 1, events: 1 });
+      const saved = await t.query(api.catalog.requests.recover, { credential: customer, operationId: args.operationId });
+      expect(saved?.payment).toMatchObject({ method: "pix", onlinePaidAt: verified.paidAt });
+      expect(await t.mutation(start, args)).toBe(id);
+      await expect(t.mutation(start, { ...args, operationId: nonce(102) })).rejects.toThrow("request_review_required");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("DEC-CATALOGO-243 — solicitação privada e protocolo", () => {
   it("DEC-CATALOGO-244: falha não consome número e repetição conserva o contador", async () => {
     const { t, context, input } = await fixture(),
@@ -258,7 +334,7 @@ describe("DEC-CATALOGO-243 — solicitação privada e protocolo", () => {
     });
     expect(await counts(t)).toEqual({ requests: 1, operations: 1, events: 1 });
   });
-  it.each(["credit", "debit", "pix"] as const)(
+  it.each(["credit", "debit"] as const)(
     "%s é preferência presencial, inclusive para retirada",
     async (method) => {
       const { t, context, input } = await fixture(),

@@ -38,6 +38,7 @@ export function CheckoutPaymentStep({
   showCollectionAt = true,
   deliveryCardEditor = false,
   policy,
+  publicCheckout,
 }: {
   draft: CheckoutPaymentDraft;
   fulfillment: CheckoutFulfillment;
@@ -50,26 +51,45 @@ export function CheckoutPaymentStep({
   showCollectionAt?: boolean;
   deliveryCardEditor?: boolean;
   policy?: { methods: ReceivingMethod[]; split: boolean };
+  publicCheckout?: { pixOnline: boolean; cardOnline: boolean; onlineOnly: boolean; open: boolean };
 }) {
   const issue = getCheckoutPaymentIssue(draft, minimumCents);
   const available = (deliveryCardEditor ? deliveryCardChoices : choices)
-    .filter(([method]) => !policy || policy.methods.includes(method));
+    .filter(([method]) => (!policy || policy.methods.includes(method)) && (!publicCheckout || method !== "pix"));
   const firstMethod = available.find(([method]) => method === draft.method)?.[0] ?? available[0]?.[0];
   const secondMethod = available.find(([method]) => method === (firstMethod === "pix" ? "credit" : "pix"))?.[0] ??
     available.find(([method]) => method !== firstMethod)?.[0];
   const invalidSelection = Boolean(policy && (
-    (draft.method && !policy.methods.includes(draft.method)) ||
+    (draft.method && !(draft.method === "pix" && publicCheckout?.pixOnline && !draft.portions) && !policy.methods.includes(draft.method)) ||
     (draft.portions && (!policy.split || draft.portions.some(({ method }) => !policy.methods.includes(method))))
   ));
   const id = useId(),
     cashMinimum = checkoutCashCents(draft, minimumCents);
   return (
     <div className="space-y-4">
-      <section aria-label="Pagamento">
+      {publicCheckout && !publicCheckout.open && <p role="status">O catálogo está fechado no momento. A sacola continua disponível.</p>}
+      {publicCheckout && <section aria-label="Pagar online agora">
+        <h3 className={catalogSectionTitleClassName}>Pagar online agora</h3>
+        <div className="mt-2 grid">
+          <button type="button" role="checkbox" aria-checked={draft.method === "pix" && !draft.portions}
+            disabled={!publicCheckout.pixOnline || !publicCheckout.open}
+            className={`flex items-center gap-3 ${catalogChoiceRowClassName}`}
+            onClick={() => onChange({ method: "pix", cashChange: null, cashAmount: "" })}>
+            <CatalogChoiceMarker active={draft.method === "pix" && !draft.portions} />
+            <span>Pix · {publicCheckout.pixOnline ? "QR Code ou Pix Copia e Cola" : "Indisponível no momento"}</span>
+          </button>
+          <p className={catalogProductDescriptionToneClassName}>Cartão online · Indisponível no momento</p>
+        </div>
+      </section>}
+      {(!publicCheckout?.onlineOnly && (!publicCheckout || available.length > 0)) && <section
+        aria-label={publicCheckout ? (fulfillment === "delivery" ? "Pagar na entrega" : "Pagar na retirada") : "Pagamento"}>
+        {publicCheckout && <h3 className={catalogSectionTitleClassName}>
+          {fulfillment === "delivery" ? "Pagar na entrega" : "Pagar na retirada"}
+        </h3>}
         {showTitle && (
           <h3 className={catalogSectionTitleClassName}>Pagamento</h3>
         )}
-        {showCollectionAt && (
+        {showCollectionAt && !publicCheckout && (
           <p
             className={`mt-1 ${catalogReadingTextClassName} ${catalogProductDescriptionToneClassName}`}
           >
@@ -93,7 +113,8 @@ export function CheckoutPaymentStep({
                 className={`flex items-center gap-3 ${catalogChoiceRowClassName}`}
               >
                 <CatalogChoiceMarker active={draft.method === method} />
-                <CatalogChoiceLabel>{label}</CatalogChoiceLabel>
+                <CatalogChoiceLabel>{publicCheckout && method === "credit" ? "Crédito na maquineta" :
+                  publicCheckout && method === "debit" ? "Débito na maquineta" : label}</CatalogChoiceLabel>
               </button>
             ))}
           </div>
@@ -113,7 +134,7 @@ export function CheckoutPaymentStep({
             />
           </CheckoutMethodAvailability.Provider>
         )}
-        {!deliveryCardEditor && !draft.portions && firstMethod && secondMethod && policy?.split !== false && (
+        {!deliveryCardEditor && (!publicCheckout || draft.method !== "pix") && !draft.portions && firstMethod && secondMethod && policy?.split !== false && (
           <Button
             type="button"
             variant="outline"
@@ -137,8 +158,8 @@ export function CheckoutPaymentStep({
             Dividir pagamento
           </Button>
         )}
-      </section>
-      {(cashMinimum > 0 || draft.method === "cash") && (
+      </section>}
+      {(!publicCheckout?.onlineOnly && (cashMinimum > 0 || draft.method === "cash")) && (
         <section className="border-t border-[#e6dfd5] pt-3 dark:border-border/50">
           <h3 className={catalogSectionTitleClassName}>Troco</h3>
           <div className="mt-2 grid">

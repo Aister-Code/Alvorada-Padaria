@@ -45,15 +45,15 @@ export function OrderPreparationPayment({
   const divided = methods.size > 1 || (payment?.status !== "paid" &&
     ((chosen?.portions?.length ?? 0) > 1 || preference?.method === "mixed"));
   const label = divided ? "Dividido" : method ? (inline ? names : preparationMethodNames)[method] : "Pagamento a definir";
-  const status = statusOverride ?? payment?.status ?? "pending";
+  const status = statusOverride ?? payment?.status ?? (preference?.onlinePaidAt !== undefined ? "paid" : "pending");
   const stateLabel = status === "attention" ? "Conferir"
     : status === "partial" ? "Parcial"
-      : status === "paid" ? "Pago"
+      : status === "paid" ? (preference?.onlinePaidAt !== undefined ? "Pago online" : "Pago")
         : !method && !divided ? null
           : divided ? "A receber"
             : method === "pix" && preference?.collectionAt !== "delivery" ? "Aguardando"
               : preference?.collectionAt === "counter" ? "A receber"
-                : "Na entrega";
+                : preference?.publicCheckout ? "A receber na entrega" : "Na entrega";
   const Icon = divided || !method ? Wallet
     : method === "cash" ? Banknote
       : method === "pix" ? Smartphone : CreditCard;

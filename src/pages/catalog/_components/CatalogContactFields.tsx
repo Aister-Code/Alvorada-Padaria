@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { CatalogChoiceLabel } from "./CatalogChoicePrimitives";
+import { formatExistingBrazilianPhone, maskBrazilianPhone } from "@/lib/brazilianPhone";
 
 export const catalogContactFieldClassName =
   "min-h-11 w-full rounded-[11px] border border-[#e1ded5] bg-white px-3 text-[length:var(--catalog-choice-label)] font-semibold text-[#28251f] outline-none transition-shadow focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-destructive dark:border-[var(--catalog-control-border)] dark:bg-[var(--catalog-control-surface)] dark:text-foreground";
@@ -71,8 +72,8 @@ export function CatalogContactFields({
         )}
         <input
           id={`${idPrefix}-phone`}
-          value={phone}
-          onChange={(event) => onPhoneChange(event.target.value)}
+          value={formatExistingBrazilianPhone(phone)}
+          onChange={(event) => onPhoneChange(maskBrazilianPhone(event.target.value))}
           className={catalogContactFieldClassName}
           placeholder="(69) 99999-9999"
           aria-required={showRequiredLabels || undefined}

@@ -52,6 +52,10 @@ const rejected = new Set([
   "request_invalid_operation",
   "request_operation_conflict",
   "request_protocol_unavailable",
+  "catalog_checkout_closed",
+  "catalog_checkout_online_required",
+  "catalog_pix_online_required",
+  "catalog_payment_in_progress",
 ]);
 
 export class CheckoutSubmissionClient {

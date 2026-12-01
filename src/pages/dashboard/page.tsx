@@ -112,7 +112,7 @@ type OperatorSession = {
 };
 
 type Props = {
-  onOpenReceivingSettings?: (unit: string) => void;
+  onOpenReceivingSettings?: (unit: string, section?: "catalogo") => void;
   onOpenStockSachets?: () => void;
   onOpenAdministrative?: () => void;
   onOpenCancellations?: () => void;
@@ -486,6 +486,10 @@ export default function DashboardPage({
                       label: "Empresa e recebimentos",
                       onClick: () => onOpenReceivingSettings(unit),
                     },
+                    ...(unit === "matriz" ? [{
+                      label: "Catálogo Online e APIs",
+                      onClick: () => onOpenReceivingSettings(unit, "catalogo"),
+                    }] : []),
                   ]
                 : []),
               {

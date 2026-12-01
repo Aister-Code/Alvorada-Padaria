@@ -167,6 +167,8 @@ vi.mock("convex/react", () => ({
     args: "skip" | { credential?: string; items?: BagInput[] },
   ) => {
     switch (getFunctionName(query)) {
+      case "business/receivingSetup:catalogPublicOptions":
+        return { methods: ["credit", "debit", "cash"], split: true, pixOnline: true, open: true };
       case "catalog/delivery:getRates":
         return initialDeliveryRates;
       case "catalog/bag:preview": {
@@ -311,9 +313,9 @@ async function enterAddress(address: string, number: string, locality: string) {
     screen.getByRole("textbox", { name: "Bairro ou localidade" }),
     { target: { value: locality } },
   );
-  await clickCheckoutAction("Salvar");
+  await clickCheckoutAction("Salvar endereço");
 }
-async function clickCheckoutAction(name: "Salvar" | "Continuar") {
+async function clickCheckoutAction(name: "Salvar endereço" | "Continuar") {
   await waitFor(() =>
     expect(document.querySelector('[aria-busy="true"]')).toBeNull(),
   );
@@ -328,6 +330,12 @@ async function clickCheckoutAction(name: "Salvar" | "Continuar") {
   await waitFor(() =>
     expect(document.querySelector('[aria-busy="true"]')).toBeNull(),
   );
+}
+
+async function returnToCustomerFromPayment() {
+  const payment = await screen.findByRole("dialog", { name: "Pagamento" });
+  fireEvent.click(within(payment).getByRole("button", { name: "Voltar para seus dados" }));
+  await screen.findByRole("dialog", { name: "Seus dados" });
 }
 
 describe("first checkout checkpoint", () => {
@@ -377,7 +385,7 @@ describe("first checkout checkpoint", () => {
         within(payment).queryByRole("button", { name: "Continuar" }),
       ).toBeNull();
       fireEvent.click(
-        within(payment).getByRole("checkbox", { name: "Crédito" }),
+        within(payment).getByRole("checkbox", { name: "Crédito na maquineta" }),
       );
       await clickCheckoutAction("Continuar");
       const review = await screen.findByRole("dialog", {
@@ -507,14 +515,15 @@ describe("first checkout checkpoint", () => {
       screen.getByRole("textbox", { name: "Bairro ou localidade" }),
       { target: { value: "Centro" } },
     );
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
+    await returnToCustomerFromPayment();
     expect(
       screen.getByRole("checkbox", {
         name: "Rua de teste, Sem número, Centro",
       }),
     ).toBeTruthy();
     expect(name.value).toBe("Cliente de teste");
-    expect(phone.value).toBe("69999990000");
+    expect(phone.value).toBe("(69) 99999-0000");
   });
 
   it("reuses saved contact, leaves fulfillment unselected and preserves bag on return", async () => {
@@ -532,7 +541,7 @@ describe("first checkout checkpoint", () => {
           name: "Celular (DDD)",
         }) as HTMLInputElement
       ).value,
-    ).toBe(contact.phone);
+    ).toBe("(69) 99999-0000");
     expect(
       within(dialog)
         .getByRole("checkbox", { name: "Entrega" })
@@ -580,14 +589,16 @@ describe("first checkout checkpoint", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     expect(screen.queryByRole("textbox", { name: /Cidade|UF|CEP/ })).toBeNull();
     expect(
-      (screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "Salvar endereço" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
     await enterAddress("Rua Um", "10", "Centro");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("button", { name: "Cadastrar outro endereço" }),
     );
     await enterAddress("Linha 12, Travessão Dois", "20", "Zona rural");
+    await returnToCustomerFromPayment();
     expect(
       screen
         .getByRole("checkbox", {
@@ -613,7 +624,8 @@ describe("first checkout checkpoint", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Número" }), {
       target: { value: "11" },
     });
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
+    await returnToCustomerFromPayment();
     expect(
       screen
         .getByRole("checkbox", { name: "Rua Um, 11, Centro" })
@@ -637,7 +649,7 @@ describe("first checkout checkpoint", () => {
     ).toBe("true");
   });
 
-  it("handles an address without number and keeps unsaved edits when closing and reopening", async () => {
+  it("returns from the address using the header and saves the corrected address without a number", async () => {
     await openCheckout();
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Endereço" }), {
@@ -652,20 +664,11 @@ describe("first checkout checkpoint", () => {
       (screen.getByRole("textbox", { name: "Número" }) as HTMLInputElement)
         .disabled,
     ).toBe(true);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Voltar para a sacola" }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Fechar sacola" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: /Ver sacola: 01 item/ }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Fechar pedido" }),
-    );
-    expect(
-      (screen.getByRole("textbox", { name: "Endereço" }) as HTMLInputElement)
-        .value,
-    ).toBe("Travessão Três");
-    await clickCheckoutAction("Salvar");
+    fireEvent.click(screen.getByRole("button", { name: "Voltar para seus dados" }));
+    expect(screen.queryByRole("textbox", { name: "Endereço" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar outro endereço" }));
+    await enterAddress("Travessão Três", "Sem número", "Linha rural");
+    await returnToCustomerFromPayment();
     expect(
       screen.getByRole("checkbox", {
         name: "Travessão Três, Sem número, Linha rural",
@@ -751,9 +754,9 @@ describe("checkout payment and review checkpoint", () => {
     expect(
       screen.queryByText("Toque em Revisar pedido para continuar"),
     ).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Pix" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Pix ·/ }));
     await clickCheckoutAction("Continuar");
-    expect(screen.getByRole("button", { name: "Enviar pedido" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Gerar Pix" })).toBeTruthy();
     const review = screen.getByRole("dialog", { name: "Revisar pedido" });
     expect(review.dataset.catalogCheckoutLayout).toBe("full-screen");
     expect(review.style.height).toBe(`${window.innerHeight}px`);
@@ -762,13 +765,13 @@ describe("checkout payment and review checkpoint", () => {
     ).toBeNull();
     expect(useMutationMock).not.toHaveBeenCalled();
   });
-  it("offers only in-person methods and keeps explicit selections across back and edit", async () => {
+  it("separates online and in-person methods and keeps selections across back and edit", async () => {
     await openCheckout();
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Retirada no balcão" }),
     );
     await clickCheckoutAction("Continuar");
-    expect(screen.getByText("No balcão")).toBeTruthy();
+    expect(screen.getByText("Pagar na retirada")).toBeTruthy();
     expect(
       screen.getByText("Entrega", { selector: "dt" }).nextElementSibling
         ?.textContent,
@@ -776,7 +779,7 @@ describe("checkout payment and review checkpoint", () => {
     expect(
       screen.queryByText("Revise o pagamento antes de enviar."),
     ).toBeNull();
-    for (const name of ["Crédito", "Débito", "Pix", "Dinheiro"]) {
+    for (const name of ["Crédito na maquineta", "Débito na maquineta", /^Pix ·/, "Dinheiro"]) {
       expect(
         screen.getByRole("checkbox", { name }).getAttribute("aria-checked"),
       ).toBe("false");
@@ -791,7 +794,7 @@ describe("checkout payment and review checkpoint", () => {
     expect(
       screen.queryByRole("textbox", { name: /cartão|senha|CVV/i }),
     ).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito na maquineta" }));
     await clickCheckoutAction("Continuar");
     expect(screen.getByText("Revisar pedido")).toBeTruthy();
     expect(
@@ -828,17 +831,17 @@ describe("checkout payment and review checkpoint", () => {
     await clickCheckoutAction("Continuar");
     expect(
       screen
-        .getByRole("checkbox", { name: "Crédito" })
+        .getByRole("checkbox", { name: "Crédito na maquineta" })
         .getAttribute("aria-checked"),
     ).toBe("true");
     await clickCheckoutAction("Continuar");
     expect(screen.getByText("Nome atualizado")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Editar pagamento" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Pix" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Pix ·/ }));
     await clickCheckoutAction("Continuar");
-    expect(screen.getByText("Pix · no balcão")).toBeTruthy();
+    expect(screen.getByText("Pix · online")).toBeTruthy();
     const send = screen.getByRole("button", {
-      name: "Enviar pedido",
+      name: "Gerar Pix",
     }) as HTMLButtonElement;
     expect(send.disabled).toBe(false);
     expect(useMutationMock).not.toHaveBeenCalled();
@@ -918,7 +921,7 @@ describe("checkout payment and review checkpoint", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Débito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Débito na maquineta" }));
     expect(
       screen.queryByRole("textbox", { name: "Valor para troco" }),
     ).toBeNull();
@@ -933,12 +936,12 @@ describe("checkout payment and review checkpoint", () => {
     await openCheckout();
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     await enterAddress("Rua Um", "10", "Centro");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("button", { name: "Cadastrar outro endereço" }),
     );
     await enterAddress("Linha 12", "Sem número", "Localidade Dois");
-    await clickCheckoutAction("Continuar");
-    expect(screen.getByText("Na entrega")).toBeTruthy();
+    expect(screen.getByText("Pagar na entrega")).toBeTruthy();
     await waitFor(() =>
       expect(
         screen.getByText("Entrega", { selector: "dt" }).nextElementSibling
@@ -988,7 +991,7 @@ describe("checkout payment and review checkpoint", () => {
 describe("customer delivery fee and browser addresses", () => {
   async function reviewWithCredit() {
     await clickCheckoutAction("Continuar");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crédito na maquineta" }));
     await clickCheckoutAction("Continuar");
   }
 
@@ -1006,8 +1009,6 @@ describe("customer delivery fee and browser addresses", () => {
     await openCheckout();
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     await enterAddress("Avenida Brasil", "10", "Centro");
-    expect(screen.getByRole("dialog", { name: "Seus dados" })).toBeTruthy();
-    await clickCheckoutAction("Continuar");
     const payment = screen.getByRole("dialog", { name: "Pagamento" });
     const dock = payment.querySelector('[data-catalog-bottom-dock="bag"]')!;
     const fee = within(dock as HTMLElement).getByText("Entrega", {
@@ -1057,10 +1058,12 @@ describe("customer delivery fee and browser addresses", () => {
     await openCheckout();
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     await enterAddress("Rua Um", "10", "Centro");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("button", { name: "Cadastrar outro endereço" }),
     );
     await enterAddress("Linha 12", "Sem número", "Localidade");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Rua Um, 10, Centro" }),
     );
@@ -1076,7 +1079,8 @@ describe("customer delivery fee and browser addresses", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Endereço" }), {
       target: { value: "Rua Dois" },
     });
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Rua Um, 10, Centro" }),
     );
@@ -1105,6 +1109,7 @@ describe("customer delivery fee and browser addresses", () => {
     await openCheckout();
     fireEvent.click(screen.getByRole("checkbox", { name: "Entrega" }));
     await enterAddress("Chácara São José", "Sem número", "Localidade");
+    await returnToCustomerFromPayment();
     const savedBefore = window.localStorage.getItem(
       checkoutAddressBookStorageKey,
     );
@@ -1160,13 +1165,15 @@ describe("customer delivery fee and browser addresses", () => {
       },
     );
     await enterAddress("Loteamento Centro", "10", "Centro");
+    await returnToCustomerFromPayment();
     fireEvent.click(
       screen.getByRole("button", { name: "Cadastrar outro endereço" }),
     );
     fireEvent.change(screen.getByRole("textbox", { name: "Endereço" }), {
       target: { value: "Linha 12" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar para seus dados" }));
     await reviewWithCredit();
     expectTotals("3,00", "12,00");
     const saved = JSON.parse(
@@ -1186,7 +1193,7 @@ describe("customer delivery fee and browser addresses", () => {
       });
     await enterAddress("Linha 12", "Sem número", "Localidade");
     expect(screen.getByRole("textbox", { name: "Endereço" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Salvar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Salvar endereço" })).toBeTruthy();
     expect(
       window.localStorage.getItem(checkoutAddressBookStorageKey),
     ).toBeNull();
@@ -1194,7 +1201,7 @@ describe("customer delivery fee and browser addresses", () => {
       "Não foi possível salvar. Tente novamente.",
     );
     blocked.mockRestore();
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
     expect(screen.queryByRole("textbox", { name: "Endereço" })).toBeNull();
     expect(
       JSON.parse(window.localStorage.getItem(checkoutAddressBookStorageKey)!)
@@ -1291,7 +1298,7 @@ describe("checkout progressive field scrolling", () => {
     expect(document.activeElement).toBe(field);
     expect((field as HTMLInputElement).value).toBe("Centro");
     expect(window.scrollTo).not.toHaveBeenCalled();
-    expect(body.contains(screen.getByRole("button", { name: "Salvar" }))).toBe(
+    expect(body.contains(screen.getByRole("button", { name: "Salvar endereço" }))).toBe(
       false,
     );
 
@@ -1328,7 +1335,7 @@ describe("checkout progressive field scrolling", () => {
     act(() => locality.focus());
     fireEvent.keyDown(locality, { key: "Enter" });
     expect(document.activeElement).toBe(complement);
-    expect(screen.getByRole("button", { name: "Salvar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Salvar endereço" })).toBeTruthy();
     expect(
       screen.queryByRole("checkbox", { name: "Rua de teste, 10, Centro" }),
     ).toBeNull();
@@ -1341,7 +1348,8 @@ describe("checkout progressive field scrolling", () => {
     expect(complement.getAttribute("enterkeyhint")).toBe("next");
     expect(reference.getAttribute("enterkeyhint")).toBe("done");
     fireEvent.change(reference, { target: { value: "Portão de teste" } });
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
+    await returnToCustomerFromPayment();
     expect(
       screen.getByRole("checkbox", { name: "Rua de teste, 10, Centro" }),
     ).toBeTruthy();
@@ -1393,7 +1401,8 @@ describe("checkout progressive field scrolling", () => {
         target: { value: "Localidade" },
       },
     );
-    await clickCheckoutAction("Salvar");
+    await clickCheckoutAction("Salvar endereço");
+    await returnToCustomerFromPayment();
     expect(
       screen
         .getByRole("checkbox", {

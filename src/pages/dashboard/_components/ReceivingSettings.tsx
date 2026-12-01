@@ -13,6 +13,7 @@ import { CashPrintStationPanel } from "../../operations/CashPrintStationPanel";
 import { DeliveryPaymentSettings } from "../../operations/DeliveryPaymentSettings";
 import { useClientRequests } from "../../clientes/clientRequests";
 import { OperationalPageHeader } from "./OperationalPageHeader";
+import { CatalogOnlineSettings } from "./CatalogOnlineSettings";
 
 type Api = ApiFromModules<{ "business/receivingSetup": typeof ReceivingApi }>["business"]["receivingSetup"];
 type Data = FunctionReturnType<Api["read"]>;
@@ -23,6 +24,7 @@ const sections = {
   empresa: "Dados da empresa", banco: "Contas bancárias", formas: "Formas de pagamento",
   pix: "Pix e conexão bancária", cartao: "Cartões e maquinetas", concilia: "Conciliação e relatórios",
   whatsapp: "WhatsApp e comprovantes", fiscal: "Impressão e fiscal", implantacao: "Implantação e acessos",
+  catalogo: "Catálogo Online e APIs",
 };
 export type ReceivingSection = keyof typeof sections;
 const serviceLabels: Record<ReceivingService, string> = {
@@ -50,7 +52,7 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
   const data = useQuery(read, scope);
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
-      <OperationalPageHeader title="Empresa e recebimentos" unit={scope.unit} onBack={onBack} />
+      <OperationalPageHeader title={section === "catalogo" ? sections.catalogo : "Empresa e recebimentos"} unit={scope.unit} onBack={onBack} />
       <main className="mx-auto w-full max-w-2xl space-y-4 overflow-y-auto p-3">
         <label className="block space-y-1 font-semibold">
           Seção
@@ -58,7 +60,12 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
             {Object.entries(sections).map(([id, label], index) => <option key={id} value={id}>{index + 1}. {label}</option>)}
           </select>
         </label>
-        {data ? <ReceivingSectionPanel key={section} {...{ scope, data, section, openReport }} />
+        {data ? section === "catalogo" ? <CatalogOnlineSettings scope={scope}
+          pix={<><ReceivingSectionPanel {...{ scope, data, openReport }} section="pix" />
+            <Button type="button" variant="outline" onClick={() => setSection("banco")}>Conta recebedora</Button></>}
+          whatsapp={<ReceivingSectionPanel {...{ scope, data, openReport }} section="whatsapp" />}
+          whatsappReady={data.whatsapp.catalogJourneyReady} />
+          : <ReceivingSectionPanel key={section} {...{ scope, data, section, openReport }} />
           : <p role="status">Carregando configurações da unidade…</p>}
       </main>
     </div>
