@@ -67,9 +67,9 @@ function saveError(error: unknown) {
     : "Não foi possível salvar. Confira o período, os entregadores e os horários.";
 }
 
-export function CourierRecurringPeriods({ scope, frequency, frequencyField, hours, version, onSaved }: {
+export function CourierRecurringPeriods({ scope, frequency, frequencyField, hours, schedules, cardClassName, onSaved }: {
   scope: Scope; frequency: "daily" | "weekly"; frequencyField: ReactNode; hours?: CourierShiftHours;
-  version?: number; onSaved: (selection: CourierScheduleSelection) => void;
+  schedules?: Schedules; cardClassName: string; onSaved: (selection: CourierScheduleSelection) => void;
 }) {
   const people = useQuery(api.operations.dispatch.couriers, { ...scope, mode: "atendimento" });
   const http = useClientRequests();
@@ -84,6 +84,7 @@ export function CourierRecurringPeriods({ scope, frequency, frequencyField, hour
   const [status, setStatus] = useState("");
   const flight = useRef(false);
   const retry = useRef<{ payload: string; id: string } | undefined>(undefined);
+  const version = schedules?.version;
   const time = shift === "custom" ? custom : hours?.[shift];
   const valid = version !== undefined && !!time && validCourierHours(time) && !!selected.length &&
     !!startsOn && (!endsOn || endsOn >= startsOn) && (frequency === "daily" || !!days.length);
@@ -117,8 +118,12 @@ export function CourierRecurringPeriods({ scope, frequency, frequencyField, hour
 
   const wholeWeek = days.length === weekdays.length;
   const partialWeek = days.length > 0 && !wholeWeek;
+  const today = todayForCourierPeriod();
+  const activeSchedules = schedules?.rows.filter(row => row.frequency === frequency && (!row.endsOn || row.endsOn >= today));
   return (
-    <div className="space-y-3">
+    <>
+    <section className={cardClassName} aria-label="Formulário de lançamento">
+      <h3 className="font-semibold">Formulário de lançamento</h3>
       <fieldset disabled={busy} className="min-w-0 space-y-3" onChange={() => setStatus("")}>
         <div className="grid grid-cols-2 gap-2">
           {frequencyField}
@@ -202,7 +207,25 @@ export function CourierRecurringPeriods({ scope, frequency, frequencyField, hour
           {busy ? "Salvando…" : "Salvar escala"}
         </Button>
       </footer>
-    </div>
+    </section>
+    <section className={cardClassName} aria-label="Períodos ativos">
+      <h3 className="font-semibold">Períodos ativos</h3>
+      {!activeSchedules ? <p role="status">Carregando escalas…</p> : activeSchedules.length ? (
+        <ul className="divide-y divide-border">
+          {activeSchedules.map(row => (
+            <li key={row._id} className="py-2">
+              <p className="font-semibold">{row.courierIds.map(id => people?.find(person => person.id === id)?.name ?? "Entregador").join(", ")}</p>
+              <p className="text-sm text-muted-foreground">
+                {row.timing.kind === "business" ? "Expediente completo" : `${row.timing.hours.start}–${row.timing.hours.end}`}
+                {" · "}{row.startsOn.split("-").reverse().join("/")}
+                {row.endsOn && ` → ${row.endsOn.split("-").reverse().join("/")}`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-muted-foreground">Nenhum período ativo.</p>}
+    </section>
+    </>
   );
 }
 

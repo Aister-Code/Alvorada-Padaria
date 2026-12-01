@@ -9604,6 +9604,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
     statement: "Fixar Lista apenas no Delivery, rotular Conversas e WhatsApp e Turnos e horas dos entregadores. Mostrar custódia e pedidos por maquineta e manter retorno à loja e recebimento físico como ações independentes."
 
+  - id: DEC-ERP-712
+    status: approved_later
+    title: Maquinetas, Turnos de entregadores e filtros da Escala
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
+    statement: "Organizar os dados e ações de custódia, separar lançamento de períodos e abrir a Escala no dia atual com filtros recolhidos."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

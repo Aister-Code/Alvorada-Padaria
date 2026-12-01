@@ -50,7 +50,14 @@ afterEach(() => {
 it("DEC-ERP-706 abre o Dia e reserva Histórico aos meses encerrados, sem edição", () => {
   render(<StaffSchedule scope={scope} directory={directory} query="" role="" />);
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-11-30" });
+  expect(screen.getByRole("heading", { name: "Hoje · 30/11" })).toBeTruthy();
+  const filters = screen.getByRole("button", { name: "Filtros e período" });
+  expect(filters.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("button", { name: "Semana" })).toBeNull();
+  expect(screen.queryByLabelText("Turno")).toBeNull();
+  expect(screen.getByRole("article", { name: "Operador 01" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Escalar colaborador" })).toBeTruthy();
+  fireEvent.click(filters);
   fireEvent.click(screen.getByRole("button", { name: "Semana" }));
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-12-06" });
   fireEvent.click(screen.getByRole("button", { name: "Mês" }));
@@ -99,6 +106,7 @@ it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o c
 
 it("DEC-ERP-706 expande dois dias da Semana sem navegar e mantém os estados dos turnos independentes", async () => {
   render(<StaffSchedule scope={scope} directory={directory} />);
+  fireEvent.click(screen.getByRole("button", { name: "Filtros e período" }));
   const week = screen.getByRole("button", { name: "Semana" });
   fireEvent.click(week);
   const monday = screen.getByRole("button", { name: /30\/11.*1 pessoa/ });
@@ -128,6 +136,19 @@ it("DEC-ERP-706 expande dois dias da Semana sem navegar e mantém os estados dos
   await waitFor(() => expect(state.writes).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
     date: "2026-12-01", shift: "night", removeId: "p2",
   })));
+});
+
+it("DEC-ERP-712 preserva a busca por nome ou código ao recolher os filtros", () => {
+  render(<StaffSchedule scope={scope} directory={directory} />);
+  const filters = screen.getByRole("button", { name: "Filtros e período" });
+  fireEvent.click(filters);
+  const search = screen.getByRole("searchbox", { name: "Nome ou código" });
+  fireEvent.change(search, { target: { value: "sem correspondência" } });
+  expect(screen.queryByRole("article", { name: "Operador 01" })).toBeNull();
+  fireEvent.change(search, { target: { value: directory.find(person => person.name === "Operador 01")!.code } });
+  fireEvent.click(filters);
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  expect(screen.getByRole("article", { name: "Operador 01" })).toBeTruthy();
 });
 
 it("DEC-ERP-706 recolhe as fichas no Dia e mantém o total e o atalho de auditoria", () => {

@@ -1,5 +1,5 @@
 import { catalogContactFieldClassName } from "../catalog/_components/CatalogContactFields";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { Bike } from "lucide-react";
@@ -50,6 +50,7 @@ type Scope = { credential: string; unit: string };
 type ActiveWindow = NonNullable<Api["activeWindow"]["_returnType"]>;
 type Period = Api["list"]["_returnType"]["page"][number];
 type PeriodEdit = { id: Period["_id"]; version: number };
+const periodCard = "min-w-0 space-y-3 rounded-xl border border-border bg-card p-3";
 export function CourierPeriodsControl({
   scope: { credential, unit },
   presentation = "inline",
@@ -99,21 +100,21 @@ function PeriodWorkspace({ scope }: { scope: Scope }) {
   );
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="min-w-0 space-y-3">
-      <Tabs.List aria-label="Configuração de entregadores" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted p-1">
+      <Tabs.List aria-label="Configuração de entregadores" className="grid grid-cols-3 gap-1 border-b border-border pb-2">
         <Tabs.Trigger value="new" className={periodTabClassName}>Nova escala</Tabs.Trigger>
         <Tabs.Trigger value="exceptions" className={periodTabClassName}>Exceções e acerto</Tabs.Trigger>
         <Tabs.Trigger value="hours" className={periodTabClassName}>Horários</Tabs.Trigger>
       </Tabs.List>
       <Tabs.Content value="new" forceMount hidden={tab !== "new"} className="min-w-0 space-y-3">
-        {frequency === "once" ? <>{frequencyField}<PeriodForm scope={scope} /></> : (
-          <CourierRecurringPeriods key={frequency} {...{ scope, frequency, frequencyField }}
-            hours={settings?.hours} version={schedules?.version} onSaved={setSelection} />
+        {frequency === "once" ? <PeriodForm scope={scope} frequencyField={frequencyField} /> : (
+          <CourierRecurringPeriods key={frequency} {...{ scope, frequency, frequencyField, schedules }}
+            cardClassName={periodCard} hours={settings?.hours} onSaved={setSelection} />
         )}
       </Tabs.Content>
-      <Tabs.Content value="exceptions" className="min-w-0">
+      <Tabs.Content value="exceptions" className={periodCard}>
         <CourierScheduleExceptions {...{ scope, schedules, selection }} onSelectionChange={setSelection} />
       </Tabs.Content>
-      <Tabs.Content value="hours" className="min-w-0">
+      <Tabs.Content value="hours" className={periodCard}>
         {settings ? <ShiftHoursForm scope={scope} settings={settings} /> : <p role="status">Carregando horários…</p>}
       </Tabs.Content>
     </Tabs.Root>
@@ -138,11 +139,13 @@ export function AddCouriersToShift({
 
 function PeriodForm({
   scope,
+  frequencyField,
   initialWindow,
   excluded = [],
   onSaved,
 }: {
   scope: Scope;
+  frequencyField?: ReactNode;
   initialWindow?: ActiveWindow;
   excluded?: readonly Id<"operators">[];
   onSaved?: () => void;
@@ -254,106 +257,113 @@ function PeriodForm({
   }
   return (
     <div className={`space-y-3 ${catalogReadingTextClassName}`}>
-      <p>
-        Escolha um período para preencher o horário ou informe início e fim.
-        Com mais de um entregador disponível, escolha no cartão do pedido.
-      </p>
-      <fieldset disabled={busy} className="space-y-3">
-        <fieldset className="min-w-0 space-y-1">
-          <legend className="font-semibold">Entregadores do turno</legend>
-          {people === undefined ? (
-            <p role="status">Carregando entregadores…</p>
-          ) : !choices.length ? (
-            <p>Nenhum entregador habilitado para adicionar.</p>
-          ) : choices.map((person) => {
-            const checked = couriers.includes(person.id);
-            return (
-              <button
-                key={person.id}
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
-                className={`flex w-full items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
-                onClick={() => setCouriers((current) => current.includes(person.id)
-                  ? current.filter((id) => id !== person.id)
-                  : [...current, person.id])}
+      <section className={frequencyField ? periodCard : undefined} aria-label={frequencyField ? "Formulário de lançamento" : undefined}>
+        {frequencyField && <h3 className="font-semibold">Formulário de lançamento</h3>}
+        <fieldset disabled={busy} className="space-y-3">
+          <div className={frequencyField ? "grid grid-cols-2 gap-2" : undefined}>
+            {frequencyField}
+            <label className="block font-semibold">
+              Período
+              <select
+                className={`mt-1 w-full ${catalogContactFieldClassName}`}
+                value={shift}
+                onChange={(event) => {
+                  const value = event.target.value as CourierShift | "";
+                  setShift(value);
+                  if (value) fillShift(value, day);
+                }}
               >
-                <CatalogChoiceMarker active={checked} />
-                {person.name}
-              </button>
-            );
-          })}
-        </fieldset>
-        <label className="block font-semibold">
-          Período
-          <select
-            className={`mt-1 w-full ${catalogContactFieldClassName}`}
-            value={shift}
-            onChange={(event) => {
-              const value = event.target.value as CourierShift | "";
-              setShift(value);
-              if (value) fillShift(value, day);
-            }}
+                <option value="">Personalizado</option>
+                {courierShifts.map((value) => (
+                  <option key={value} value={value} disabled={!shiftSettings}>
+                    {courierShiftNames[value]} · {shiftHours[value].start}–{shiftHours[value].end}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {shift && (
+            <label className="block font-semibold">
+              Data do período
+              <input
+                type="date"
+                className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+                value={day}
+                onChange={(event) => {
+                  setDay(event.target.value);
+                  fillShift(shift, event.target.value);
+                }}
+              />
+            </label>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block min-w-0 font-semibold">
+              Início
+              <input
+                type="datetime-local"
+                className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+                value={start}
+                onChange={(event) => {
+                  setStart(event.target.value);
+                  if (event.target.value) setDay(event.target.value.slice(0, 10));
+                }}
+              />
+            </label>
+            <label className="block min-w-0 font-semibold">
+              Fim
+              <input
+                type="datetime-local"
+                className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+              />
+            </label>
+          </div>
+          <fieldset className="min-w-0 space-y-1">
+            <legend className="font-semibold">Entregadores do turno</legend>
+            {people === undefined ? (
+              <p role="status">Carregando entregadores…</p>
+            ) : !choices.length ? (
+              <p>Nenhum entregador habilitado para adicionar.</p>
+            ) : choices.map((person) => {
+              const checked = couriers.includes(person.id);
+              return (
+                <button
+                  key={person.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  className={`flex w-full items-center gap-2 font-semibold ${catalogChoiceRowClassName}`}
+                  onClick={() => setCouriers((current) => current.includes(person.id)
+                    ? current.filter((id) => id !== person.id)
+                    : [...current, person.id])}
+                >
+                  <CatalogChoiceMarker active={checked} />
+                  {person.name}
+                </button>
+              );
+            })}
+          </fieldset>
+          <Button
+            type="button"
+            variant={frequencyField ? "orderPrimary" : "default"}
+            className={frequencyField ? "w-full" : undefined}
+            disabled={!current || !selected.length || !start || !end || busy}
+            onClick={() => void save()}
           >
-            <option value="">Personalizado</option>
-            {courierShifts.map((value) => (
-              <option key={value} value={value} disabled={!shiftSettings}>
-                {courierShiftNames[value]} · {shiftHours[value].start}–{shiftHours[value].end}
-              </option>
-            ))}
-          </select>
-        </label>
-        {shift && (
-          <label className="block font-semibold">
-            Data do período
-            <input
-              type="date"
-              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
-              value={day}
-              onChange={(event) => {
-                setDay(event.target.value);
-                fillShift(shift, event.target.value);
-              }}
-            />
-          </label>
+            {busy ? "Salvando…" : "Salvar período"}
+          </Button>
+        </fieldset>
+        {feedback.node}
+        {error && (
+          <p role="alert" className="text-red-700 dark:text-red-300">
+            {error}
+          </p>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block min-w-0 font-semibold">
-            Início
-            <input
-              type="datetime-local"
-              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
-              value={start}
-              onChange={(event) => {
-                setStart(event.target.value);
-                if (event.target.value) setDay(event.target.value.slice(0, 10));
-              }}
-            />
-          </label>
-          <label className="block min-w-0 font-semibold">
-            Fim
-            <input
-              type="datetime-local"
-              className={`mt-1 w-full min-w-0 ${catalogContactFieldClassName}`}
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          </label>
-        </div>
-        <Button
-          disabled={!current || !selected.length || !start || !end || busy}
-          onClick={() => void save()}
-        >
-          {busy ? "Salvando…" : "Salvar período"}
-        </Button>
-      </fieldset>
-      {feedback.node}
-      {error && (
-        <p role="alert" className="text-red-700 dark:text-red-300">
-          {error}
-        </p>
-      )}
-      {!onSaved && <PeriodsPage
+      </section>
+      {!onSaved && <section className={periodCard} aria-label="Períodos ativos">
+        <h3 className="font-semibold">Períodos ativos</h3>
+        <PeriodsPage
         scope={scope}
         busy={busy || !current}
         now={Date.now()}
@@ -370,7 +380,8 @@ function PeriodForm({
           feedback.show({ kind: "success", message: "Período atualizado." });
         }}
         onCancel={(row) => void save(row)}
-      />}
+        />
+      </section>}
     </div>
   );
 }
@@ -575,13 +586,14 @@ function PeriodsPage(props: PeriodsPageProps) {
     }),
     [more, setMore] = useState<string | null>(null);
   if (!data) return <p role="status">Carregando períodos…</p>;
-  return (
-    <>
-      <ul className="space-y-2">
-        {data.page.map((row) => (
-          <li key={row._id} className="rounded-xl border border-border p-3">
+  const active = data.page.filter(row => !row.cancelled && row.endAt > now);
+  const past = data.page.filter(row => row.cancelled || row.endAt <= now);
+  const renderPeriods = (rows: Period[]) => (
+      <ul className="divide-y divide-border">
+        {rows.map((row) => (
+          <li key={row._id} className="space-y-1 py-2">
             <p className="font-bold">{row.name}{row.shift && ` · ${courierShiftNames[row.shift]}`}</p>
-            <p>
+            <p className="text-muted-foreground">
               {courierPeriodTime(row.startAt)} → {courierPeriodTime(row.endAt)}
             </p>
             {editing?.id === row._id ? (
@@ -602,6 +614,18 @@ function PeriodsPage(props: PeriodsPageProps) {
           </li>
         ))}
       </ul>
+  );
+  return (
+    <>
+      {active.length > 0 ? renderPeriods(active)
+        : !cursor && data.isDone && <p className="text-muted-foreground">Nenhum período ativo.</p>}
+      {past.length > 0 && (
+        <div className="border-t border-border">
+          <OperationalMenuGroup title="Períodos encerrados ou removidos" summary={past.length}>
+            {renderPeriods(past)}
+          </OperationalMenuGroup>
+        </div>
+      )}
       {more ? (
         <PeriodsPage {...props} cursor={more} />
       ) : !data.isDone ? (

@@ -1,34 +1,29 @@
 schema_version: 1
-task_id: catalogo-711-menu-delivery-maquinetas
-summary: Salvar as abas aprovadas dos turnos de entregadores e corrigir a abertura do menu Delivery.
+task_id: erp-712-maquinetas-turnos-escala
+summary: Aplicar o visual aprovado de Maquinetas e dos Turnos e recolher os filtros da Escala.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-691
   - DEC-CATALOGO-711
+  - DEC-ERP-706
+  - DEC-ERP-709
+  - DEC-ERP-712
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
-  - convex/operations/terminals.ts
-  - convex/operations/terminals.test.ts
-  - src/pages/catalog-reception/page.tsx
-  - src/pages/catalog-reception/page.test.tsx
-  - src/pages/catalog/_components/OperationalStageConversations.tsx
-  - src/pages/catalog/_components/OrderQueueLayout.tsx
-  - src/pages/catalog/_components/ReceptionFlow420.test.tsx
-  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/dashboard/usuarios/_components/StaffSchedule.tsx
+  - src/pages/dashboard/usuarios/_components/StaffSchedule.test.tsx
   - src/pages/operations/TerminalPanel.tsx
   - src/pages/operations/TerminalPanel.test.tsx
   - src/pages/operations/CourierPeriodsControl.tsx
   - src/pages/operations/CourierPeriodsControl.test.tsx
   - src/pages/operations/CourierRecurringPeriods.tsx
-  - src/pages/operations/DispatchPanel.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -39,22 +34,25 @@ protected_files:
   - convex/agenda/**
   - src/auth/**
   - src/pages/chat/**
+  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
   - AGENTS.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
+  - dist-ssr/visualize/maquinetas-turnos-escala.html
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
-  - dist-ssr/visualize/menu-delivery-e-maquinetas.html
-  - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Inclui a validação da abertura do menu quando a leitura do contador falha.
-guide_review: no_impact
+checklist_review_note: Inclui a verificação do layout de Maquinetas, da separação dos Turnos e da Escala com filtros recolhidos.
+guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: A correção recupera o acesso já documentado no Guia, Lista Geral, áudio e Busca. Os rótulos, o caminho de acesso e as permissões seguem a DEC-CATALOGO-711.
+guide_review_note: Atualiza o Guia, Lista Geral, áudio e Busca para Maquinetas, Turnos e Escala.

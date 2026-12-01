@@ -16,7 +16,10 @@ const state = vi.hoisted(() => ({
   read: vi.fn(),
   write: vi.fn(),
   show: vi.fn(),
-  schedules: [] as Array<{ _id: string; frequency: "weekly"; days: number[]; courierIds: string[]; startsOn: string }>,
+  schedules: [] as Array<{
+    _id: string; frequency: "weekly"; days: number[]; courierIds: string[]; startsOn: string;
+    timing: { kind: "fixed"; shift: "night"; hours: { start: string; end: string } };
+  }>,
   periods: [] as Array<{ _id: string; courierId: string; name: string; startAt: number; endAt: number; cancelled?: boolean }>,
   nonce: 0,
 }));
@@ -75,7 +78,12 @@ it("DEC702 abre o período futuro preenchido e salva as alterações no mesmo pe
   }];
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} presentation="menu" />);
   fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
-  fireEvent.click(screen.getByRole("button", { name: "Editar período" }));
+  const form = within(screen.getByRole("region", { name: "Formulário de lançamento" }));
+  expect(form.getByRole("combobox", { name: "Frequência" })).toBeTruthy();
+  expect(form.queryByText(/Escolha um período para preencher o horário/)).toBeNull();
+  const periods = within(screen.getByRole("region", { name: "Períodos ativos" }));
+  expect(form.queryByRole("button", { name: "Editar período" })).toBeNull();
+  fireEvent.click(periods.getByRole("button", { name: "Editar período" }));
   const editor = within(screen.getByRole("group", { name: "Editar período" }));
   expect(editor.getByLabelText<HTMLSelectElement>("Entregador").value).toBe("a");
   expect(editor.getByLabelText<HTMLInputElement>("Início").value).toBe("2026-11-30T18:00");
@@ -118,6 +126,7 @@ it("DEC691 registra uma equipe semanal e aponta a configuração de expediente n
     state.schedules = [{
       _id: "escala-teste", frequency: "weekly", days: [1, 2, 3, 4, 5, 6],
       courierIds: ["a", "b"], startsOn: "2026-11-30",
+      timing: { kind: "fixed", shift: "night", hours: { start: "18:00", end: "00:00" } },
     }];
     return "escala-teste";
   });
@@ -134,6 +143,7 @@ it("DEC691 registra uma equipe semanal e aponta a configuração de expediente n
     timing: { kind: "fixed", shift: "night", hours: { start: "18:00", end: "00:00" } },
   })));
   expect(await screen.findByText("Escala salva.")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Períodos ativos" })).getByText("Ana, Bruno")).toBeTruthy();
   fireEvent.mouseDown(screen.getByRole("tab", { name: "Exceções e acerto" }), { button: 0 });
   const exceptions = within(screen.getByRole("tabpanel", { name: "Exceções e acerto" }));
   expect(exceptions.getByLabelText<HTMLSelectElement>("Escala para exceção ou acerto").value).toBe("escala-teste");

@@ -9,6 +9,7 @@ import { staffCalendarDate, staffCalendarDates, staffNameMatches, type StaffShif
 import { Button } from "@/components/ui/button";
 import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
 import { OperationalDialog } from "../../_components/OperationalDialog";
+import { OperationalMenuGroup } from "../../_components/OperationalMenuSection";
 import { CorrectionCoverage } from "./CorrectionCoverage";
 import {
   assignmentLabel, staffShiftLabel, StaffScheduleCommunication, StaffScheduleEditor,
@@ -62,6 +63,7 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
   const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>({});
   const [coverageOpen, setCoverageOpen] = useState(false);
   const [shiftFilter, setShiftFilter] = useState<StaffShift | "">("");
+  const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<StaffEditor | null>(null);
   const [communication, setCommunication] = useState<{ kind: "task" | "media"; rows: StaffEntry[] } | null>(null);
   const [openMenu, setOpenMenu] = useState<string>();
@@ -95,9 +97,10 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
     : monthLabel.format(scheduleDateEpoch(anchor));
   const visible = (date: string) => roster.filter(row => {
     if (row.date !== date || shiftFilter && row.shift !== shiftFilter) return false;
-    if (operatorId) return row.id === operatorId;
+    if (operatorId && row.id !== operatorId) return false;
     const person = people.get(row.id);
     return staffNameMatches(query, row.name, person?.code) &&
+      staffNameMatches(search, row.name, person?.code) &&
       (!role || role === row.function || person?.role === role || person?.functions.some(fn => fn === role));
   });
   function navigate(direction: number) {
@@ -185,41 +188,40 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
   }
 
   return <section aria-label="Escala de colaboradores" className="space-y-3">
-    <div role="group" aria-label="Visão da escala" className="grid grid-cols-4 gap-1 rounded-xl bg-muted p-1">
-      {modes.map(([key, label]) => <Button key={key} type="button" variant={mode === key ? "default" : "ghost"}
-        className="min-h-11 min-w-0 px-0 text-xs sm:text-sm" aria-pressed={mode === key} onClick={() => selectMode(key)}>{label}</Button>)}
+    <div className="rounded-xl border border-border bg-card">
+      <OperationalMenuGroup title="Filtros e período">
+        <div className="space-y-3 border-t border-border px-3 pb-3 pt-2">
+          <div role="group" aria-label="Visão da escala" className="grid grid-cols-4 gap-1 rounded-xl bg-muted p-1">
+            {modes.map(([key, label]) => <Button key={key} type="button" variant={mode === key ? "default" : "ghost"}
+              className="min-h-11 min-w-0 px-0 text-xs sm:text-sm" aria-pressed={mode === key} onClick={() => selectMode(key)}>{label}</Button>)}
+          </div>
+          <label className="block min-w-0 font-semibold">Nome ou código
+            <input type="search" className={`mt-1 ${field}`} placeholder="Buscar colaborador" value={search}
+              onChange={event => setSearch(event.target.value)} />
+          </label>
+          <div className={unitControl ? "grid grid-cols-2 gap-2" : ""}>
+            {unitControl}
+            <label className="block min-w-0 font-semibold">Turno
+              <select className={`mt-1 ${field}`} value={shiftFilter} onChange={event => setShiftFilter(event.target.value as StaffShift | "")}>
+                <option value="">Todos</option>
+                {courierShifts.map(shift => <option key={shift} value={shift}>{staffShiftLabel(shift)}</option>)}
+                <option value="custom">Outros horários</option>
+              </select>
+            </label>
+          </div>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+            <Button variant="outline" type="button" className="min-h-11" aria-label="Período anterior" onClick={() => navigate(-1)}><ChevronLeft /></Button>
+            <span className="min-w-0 text-center text-sm font-semibold capitalize">{dateTitle}</span>
+            <Button variant="outline" type="button" className="min-h-11" aria-label="Próximo período"
+              disabled={mode === "history" && anchor.slice(0, 7) >= pastMonth.slice(0, 7)} onClick={() => navigate(1)}><ChevronRight /></Button>
+          </div>
+        </div>
+      </OperationalMenuGroup>
     </div>
-    <div className={unitControl ? "grid grid-cols-2 gap-2" : ""}>
-      {unitControl}
-      <label className="block min-w-0 font-semibold">Turno
-        <select className={`mt-1 ${field}`} value={shiftFilter} onChange={event => setShiftFilter(event.target.value as StaffShift | "")}>
-          <option value="">Todos</option>
-          {courierShifts.map(shift => <option key={shift} value={shift}>{staffShiftLabel(shift)}</option>)}
-          <option value="custom">Outros horários</option>
-        </select>
-      </label>
-    </div>
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-      <Button variant="outline" type="button" className="min-h-11" aria-label="Período anterior" onClick={() => navigate(-1)}><ChevronLeft /></Button>
-      <p className="min-w-0 text-center font-semibold capitalize">{dateTitle}</p>
-      <Button variant="outline" type="button" className="min-h-11" aria-label="Próximo período"
-        disabled={mode === "history" && anchor.slice(0, 7) >= pastMonth.slice(0, 7)} onClick={() => navigate(1)}><ChevronRight /></Button>
-    </div>
+    <h2 className="font-semibold capitalize" aria-live="polite">{dateTitle}</h2>
     {locked ? <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm"><Lock size={16} /> Somente consulta · mês encerrado</p>
       : <>
         {retroactive && <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"><History size={16} /> Ajuste retroativo · requer PIN</p>}
-        <div className="flex flex-wrap items-stretch gap-2">
-          <Button type="button" variant="orderPrimary" className="min-h-11 flex-1" disabled={!data}
-            onClick={() => openEditor("add", anchor, shiftFilter || "morning")}><Plus />Escalar colaborador</Button>
-          <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
-            aria-label="Disponibilidade e substituições" aria-expanded={coverageOpen}
-            aria-controls={scheduleId + "-coverage"} onClick={() => setCoverageOpen(open => !open)}>
-            <Settings2 aria-hidden="true" /> Cobertura
-          </Button>
-        </div>
-        <div id={scheduleId + "-coverage"} hidden={!coverageOpen}>
-          {coverageOpen && <CorrectionCoverage {...scope} />}
-        </div>
       </>}
     <p role="status" className={feedback ? "font-semibold text-primary" : "sr-only"}>{feedback}</p>
     {!data ? <p role="status">Carregando escala…</p> : <>
@@ -256,6 +258,20 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
         })}
       </div>}
       {(mode === "day" || mode === "history") && renderDay(anchor, visible(anchor))}
+    </>}
+    {!locked && <>
+      <div className="flex flex-wrap items-stretch gap-2">
+        <Button type="button" variant="orderPrimary" className="min-h-11 flex-1" disabled={!data}
+          onClick={() => openEditor("add", anchor, shiftFilter || "morning")}><Plus />Escalar colaborador</Button>
+        <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
+          aria-label="Disponibilidade e substituições" aria-expanded={coverageOpen}
+          aria-controls={scheduleId + "-coverage"} onClick={() => setCoverageOpen(open => !open)}>
+          <Settings2 aria-hidden="true" /> Cobertura
+        </Button>
+      </div>
+      <div id={scheduleId + "-coverage"} hidden={!coverageOpen}>
+        {coverageOpen && <CorrectionCoverage {...scope} />}
+      </div>
     </>}
     {editor && data && !isLocked(editor.date) && <StaffScheduleEditor scope={scope} editor={editor} data={data} directory={directory} today={today}
       preferredId={operatorId} onClose={() => setEditor(null)} onSaved={saveNotice} />}
