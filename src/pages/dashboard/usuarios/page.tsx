@@ -1,11 +1,9 @@
 import { CatalogReadingSurface } from "@/pages/catalog/page";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
-import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
-import { operationalMenuRowClassName } from "@/pages/dashboard/_components/OperationalMenuSection";
 import { Button } from "@/components/ui/button";
 import { motion } from "motion/react";
-import { CalendarClock, ChevronRight, UserPlus, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { UserPlus, X } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { makeFunctionReference, type ApiFromModules } from "convex/server";
 import { useOperatorAccess } from "@/auth/sessionCredential";
@@ -15,7 +13,6 @@ import { functionNames } from "@/convex/production/functions";
 import { operationalUnitLabel } from "../_lib/unitLabel";
 import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
 import { ProductionAssignments } from "./_components/ProductionAssignments";
-import { CorrectionCoverage } from "./_components/CorrectionCoverage";
 import OperatorList, { type OperatorFilter } from "./_components/OperatorList.tsx";
 import type { Doc } from "@/convex/_generated/dataModel";
 import StaffSchedule from "./_components/StaffSchedule";
@@ -55,13 +52,10 @@ export default function UsuariosPage({ operator, onBack }: Props) {
   const [permissionEntry, setPermissionEntry] = useState<{ id: Doc<"operators">["_id"]; visit: number }>();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("");
-  const [coverageOpen, setCoverageOpen] = useState(false);
-  const [coverageRequest, setCoverageRequest] = useState(0);
   const searchId = useId();
   const permissionsId = useId();
   const scheduleTrigger = useRef<HTMLButtonElement>(null);
   const permissionsTrigger = useRef<HTMLButtonElement>(null);
-  const coverageRef = useRef<HTMLButtonElement>(null);
   const directory = useQuery(staffDirectoryRef, credential ? { credential, unit } : "skip");
   const byId = new Map(directory?.map(person => [person.id, person]));
   const isPeople = tab === "people";
@@ -69,25 +63,11 @@ export default function UsuariosPage({ operator, onBack }: Props) {
   const isPermissions = tab === "permissions";
   const tabClass = "h-auto min-h-11 w-full min-w-0 gap-0.5 rounded-lg px-1 text-[13px] leading-tight font-semibold whitespace-normal sm:text-sm";
 
-  useEffect(() => {
-    if (!coverageRequest) return;
-    const target = coverageRef.current;
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ block: "start" });
-  }, [coverageRequest]);
-
-  function openCoverage() {
-    setTab("people");
-    setCoverageOpen(true);
-    setCoverageRequest(previous => previous + 1);
-  }
-
   const unitSelector = (
     <label className="block min-w-0 text-sm font-semibold">Unidade
       <select className={`mt-1 min-w-0 ${field}`} value={unit} onChange={event => {
         setScheduledPerson(null);
         setNewOperator(false);
-        setCoverageOpen(false);
         setUnit(event.target.value);
       }}>
         {(units.length ? units : [unit]).map(value => <option key={value} value={value}>{operationalUnitLabel(value)}</option>)}
@@ -105,17 +85,7 @@ export default function UsuariosPage({ operator, onBack }: Props) {
           unit={unit}
           onBack={onBack}
           backLabel="Voltar"
-          navigationActions={credential ? (
-            <OperationalAppearanceMenu contextOnly title="Menu · Usuários e Permissões"
-              context={operationalUnitLabel(unit)} unit={unit}>
-              <Button type="button" variant="ghost" className={operationalMenuRowClassName}
-                onClick={openCoverage}>
-                <CalendarClock aria-hidden="true" />
-                <span className="min-w-0 flex-1">Disponibilidade e substituições</span>
-                <ChevronRight aria-hidden="true" />
-              </Button>
-            </OperationalAppearanceMenu>
-          ) : <></>}
+          navigationActions={<></>}
         />
 
         {/* Conteúdo */}
@@ -184,13 +154,6 @@ export default function UsuariosPage({ operator, onBack }: Props) {
                     setTab("permissions");
                     permissionsTrigger.current?.focus();
                   }} />
-                {credential && <div className="mt-4">
-                  <Button ref={coverageRef} type="button" variant="contextual" className="min-h-12 scroll-mt-4"
-                    aria-expanded={coverageOpen} onClick={() => setCoverageOpen(!coverageOpen)}>
-                    Disponibilidade e substituições
-                  </Button>
-                  {coverageOpen && <CorrectionCoverage key={unit} credential={credential} unit={unit} />}
-                </div>}
               </div>
               {isSchedule && credential && <div className="space-y-3">
                 {scheduledPerson && <div className="flex items-center justify-between rounded-lg bg-muted pl-3">

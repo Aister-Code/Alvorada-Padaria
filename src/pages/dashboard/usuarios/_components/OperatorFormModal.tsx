@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
+import { formatExistingBrazilianPhone, maskBrazilianPhone } from "@/lib/brazilianPhone";
 import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
 import { Button } from "@/components/ui/button";
 import { OperationalDialog } from "../../_components/OperationalDialog";
@@ -14,28 +15,6 @@ import PinResetModal from "./PinResetModal.tsx";
 
 function hashPin(pin: string): string {
   return `pin_${pin}`;
-}
-
-function nationalDigits(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return (digits.length === 12 || digits.length === 13) && digits.startsWith("55")
-    ? digits.slice(2)
-    : digits;
-}
-
-function maskPhone(value: string) {
-  const digits = nationalDigits(value).slice(0, 11);
-  if (!digits) return "";
-  if (digits.length < 3) return "(" + digits;
-  const local = digits.slice(2);
-  const prefixLength = local.length > 8 ? 5 : 4;
-  const suffix = local.slice(prefixLength);
-  return "(" + digits.slice(0, 2) + ") " + local.slice(0, prefixLength) + (suffix ? "-" + suffix : "");
-}
-
-function initialPhone(value = "") {
-  const length = nationalDigits(value).length;
-  return length === 10 || length === 11 ? maskPhone(value) : value;
 }
 
 type OperatorData = {
@@ -60,7 +39,7 @@ export default function OperatorFormModal({ open, onClose, mode, initial, sessio
   const formId = useId();
   const [name, setName] = useState(initial?.name ?? "");
   const [role, setRole] = useState(initial?.role ?? "caixa");
-  const [phone, setPhone] = useState(initialPhone(initial?.phone));
+  const [phone, setPhone] = useState(formatExistingBrazilianPhone(initial?.phone));
   const [pin, setPin] = useState("1234");
   const [loading, setLoading] = useState(false);
   const [resetPinOpen, setResetPinOpen] = useState(false);
@@ -84,7 +63,8 @@ export default function OperatorFormModal({ open, onClose, mode, initial, sessio
     if (!canSave || saving.current || !credential) return;
     saving.current = true;
     setLoading(true);
-    const editedPhone = initial && phone === initialPhone(initial.phone) ? initial.phone : phone.trim() || undefined;
+    const editedPhone = initial && phone === formatExistingBrazilianPhone(initial.phone)
+      ? initial.phone : phone.trim() || undefined;
     const fields = { credential, unit, name, role, phone: editedPhone };
     try {
       if (mode === "create") {
@@ -122,7 +102,7 @@ export default function OperatorFormModal({ open, onClose, mode, initial, sessio
         </div>
         <label className="block text-sm font-semibold">Telefone
           <input className={`mt-1 ${field}`} type="tel" inputMode="tel" autoComplete="tel" placeholder="(69) 99999-9999"
-            value={phone} onChange={event => setPhone(maskPhone(event.target.value))} disabled={loading} />
+            value={phone} onChange={event => setPhone(maskBrazilianPhone(event.target.value))} disabled={loading} />
         </label>
         {mode === "create" && <label className="block text-sm font-semibold">PIN inicial
           <input className={`mt-1 ${field}`} type="password" inputMode="numeric" autoComplete="new-password"

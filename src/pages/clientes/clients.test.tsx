@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
@@ -12,6 +13,7 @@ import { ConvexError } from "convex/values";
 import type { ClientProfile, ClientSummary } from "./clientRequests";
 import CustomerEditor from "./CustomerEditor";
 import CustomerPicker from "./CustomerPicker";
+import ClientesPage from "./page";
 import { toast } from "sonner";
 
 const state = vi.hoisted(() => ({
@@ -20,6 +22,11 @@ const state = vi.hoisted(() => ({
   profile: undefined as ClientProfile | undefined,
   rows: [] as ClientSummary[],
   loadMore: vi.fn(),
+  orderRead: vi.fn(),
+  orderMore: vi.fn(),
+  native: [] as { key: string; at: number; number: string; channel: string; status: string; totalCents: number }[],
+  catalog: [] as { key: string; at: number; number: string; channel: string; status: string; totalCents: number }[],
+  moreNative: false,
 }));
 vi.mock("convex/browser", () => ({
   ConvexHttpClient: class {
@@ -47,11 +54,22 @@ vi.mock("convex/react", () => ({
             complete: true,
           },
         },
-  usePaginatedQuery: () => ({
-    results: state.rows,
-    status: "CanLoadMore",
-    loadMore: state.loadMore,
-  }),
+  usePaginatedQuery: (query: Parameters<typeof getFunctionName>[0], args: "skip" | { unit: string; source?: "native" | "catalog" }) => {
+    if (getFunctionName(query) === "clients/manage:orders") {
+      state.orderRead(args);
+      return {
+        results: args === "skip" ? [] : args.source === "catalog" ? state.catalog : state.native,
+        status: args !== "skip" && args.source === "native" && state.moreNative ? "CanLoadMore" : "Exhausted",
+        isLoading: false,
+        loadMore: state.orderMore,
+      };
+    }
+    return {
+      results: args === "skip" ? [] : state.rows.filter(row => row.unit === args.unit),
+      status: "CanLoadMore",
+      loadMore: state.loadMore,
+    };
+  },
 }));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
@@ -72,10 +90,54 @@ beforeEach(() => {
   state.manager = false;
   state.profile = undefined;
   state.rows = [];
+  state.native = [];
+  state.catalog = [];
+  state.moreNative = false;
   state.mutation.mockResolvedValue(client);
   HTMLElement.prototype.scrollTo = vi.fn();
 });
 afterEach(cleanup);
+it("DEC-CATALOGO-240 lista pedidos paginados no cadastro e mantém as contas restritas à Matriz", async () => {
+  state.rows = [client, { ...client, _id: "branch-client" as ClientSummary["_id"], unit: "filial-1", name: "Cliente Filial" }];
+  state.native = Array.from({ length: 20 }, (_, i) => ({
+    key: "native-" + i, number: String(100 + i), at: 1700000000000 - i * 1000, channel: "Mesas",
+    status: i === 0 ? "Quitado" : "Em aberto", totalCents: 1000,
+  }));
+  state.catalog = [{
+    key: "catalog-1", number: "000007", at: 1700000000500, channel: "Cardápio · Retirada", status: "Aceito", totalCents: 900,
+  }];
+  state.moreNative = true;
+  const operator = { operatorId: "011", name: "Caixa", role: "caixa", units: ["matriz", "filial-1"] };
+  const page = <ClientesPage operator={operator} onBack={() => {}} />;
+  const view = render(page);
+  expect(screen.getByRole("button", { name: "Contas do cliente Cliente teste" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Pedidos de Cliente Filial" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Pedidos de Cliente teste" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Pedidos do cliente" }));
+  const orders = within(dialog.getByRole("list", { name: "Pedidos do cliente" }));
+  expect(orders.getAllByRole("listitem")).toHaveLength(20);
+  expect(orders.getAllByRole("listitem")[0].textContent).toContain("Pedido 000007");
+  expect(orders.getByText("Quitado")).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Ver mais pedidos" }));
+  await waitFor(() => expect(state.orderMore).toHaveBeenCalledWith(20));
+  state.native = [...state.native, {
+    key: "native-extra", number: "120", at: 1699999970000, channel: "Balcão", status: "Quitado", totalCents: 2000,
+  }];
+  state.moreNative = false;
+  view.rerender(<ClientesPage operator={operator} onBack={() => {}} />);
+  expect(dialog.getByText("Pedido 120")).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Fechar painel" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Unidade" }), { target: { value: "filial-1" } });
+  expect(screen.queryByRole("button", { name: /Contas/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Pedidos de Cliente teste" })).toBeNull();
+  state.orderRead.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "Pedidos de Cliente Filial" }));
+  expect(state.orderRead).toHaveBeenCalledWith(expect.objectContaining({
+    unit: "filial-1", clientId: "branch-client", source: "native",
+  }));
+  expect(state.orderRead).not.toHaveBeenCalledWith(expect.objectContaining({ source: "catalog" }));
+});
+
 function fill() {
   fireEvent.change(screen.getByLabelText("Nome"), {
     target: { value: client.name },

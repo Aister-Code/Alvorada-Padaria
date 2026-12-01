@@ -1,5 +1,4 @@
-import { EditIconButton } from "@/components/ui/EditIconButton";
-import { isManagerRole } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { CatalogReadingSurface } from "@/pages/catalog/page";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { useState } from "react";
@@ -13,8 +12,11 @@ import { useOperatorAccess } from "@/auth/sessionCredential";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatClientCode } from "@/convex/clients/contracts";
-import { ChevronRight, Wallet } from "lucide-react";
+import { formatExistingBrazilianPhone } from "@/lib/brazilianPhone";
+import { operationalUnitLabel } from "@/pages/dashboard/_lib/unitLabel";
+import { Pencil, ReceiptText, Wallet } from "lucide-react";
 import CustomerEditor from "./CustomerEditor";
+import ClientOrderHistory from "./ClientOrderHistory";
 import ClientIssues from "./ClientIssues";
 import { ClientReceivableLookup } from "../operations/ClientReceivableLookup";
 import { clientReceivableScope } from "../operations/clientFinanceReferences";
@@ -27,8 +29,15 @@ export default function ClientesPage({
   onBack: () => void;
 }) {
   const { credential } = useOperatorAccess();
-  const unit = operator.units?.find((value) => value !== "*") ?? "matriz";
+  const recordedUnits = operator.units?.filter(value => value !== "*") ?? [];
+  const units = operator.units?.includes("*")
+    ? [...new Set(["matriz", "filial-1", ...recordedUnits])]
+    : [...new Set(recordedUnits)];
+  const [selectedUnit, setSelectedUnit] = useState(units[0] ?? "matriz");
+  const unit = units.includes(selectedUnit) ? selectedUnit : units[0] ?? "matriz";
+  const multipleUnits = units.length > 1;
   const receivableScope = clientReceivableScope(credential, operator, unit);
+  const canViewOrders = Boolean(credential && hasOperationalRole(operator, ["gerente", "atendente", "caixa"], unit));
   const [search, setSearch] = useState("");
   const [receivables, setReceivables] = useState<{
     clientId?: Id<"clientRegistrations">;
@@ -36,6 +45,7 @@ export default function ClientesPage({
   const [editing, setEditing] = useState<
     Id<"clientRegistrations"> | "new" | null
   >(null);
+  const [historyClient, setHistoryClient] = useState<{ id: Id<"clientRegistrations">; name: string } | null>(null);
   const registry = useQuery(
     api.clients.manage.registryState,
     credential ? { credential, unit } : "skip",
@@ -64,86 +74,69 @@ export default function ClientesPage({
           onBack={onBack}
           backLabel="Voltar"
         />
-        <main className="max-w-2xl w-full mx-auto px-4 md:px-6 py-6 space-y-5">
-          {receivableScope && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-auto min-h-14 w-full justify-start gap-3 rounded-xl border-emerald-200 bg-emerald-50 px-3 py-2 text-left whitespace-normal text-emerald-950 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/45 dark:text-emerald-100 dark:hover:bg-emerald-950"
-              onClick={() => setReceivables({})}
-            >
-              <Wallet className="size-5 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <strong className="block">Contas a receber</strong>
-                <span className="block text-sm font-normal">
-                  Buscar pelo cliente
-                </span>
-              </span>
-              <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
-            </Button>
-          )}
-          <div className="flex gap-3">
+        <main className="max-w-2xl w-full mx-auto px-3 md:px-6 py-4 space-y-3">
+          <div className="flex items-end gap-2">
             <Input
+              type="search"
+              className="min-h-11 min-w-0 flex-1"
               aria-label="Buscar clientes"
               placeholder="Código, nome ou telefone"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            <Button onClick={() => setEditing("new")}>Novo cliente</Button>
+            {multipleUnits ? (
+              <label className="grid w-[7.5rem] shrink-0 gap-1 text-xs font-semibold">Unidade
+                <select className="min-h-11 w-full rounded-lg border border-input bg-background px-2 text-sm"
+                  value={unit} onChange={event => {
+                    setSelectedUnit(event.target.value);
+                    setEditing(null);
+                    setReceivables(null);
+                    setHistoryClient(null);
+                  }}>
+                  {units.map(value => <option key={value} value={value}>{operationalUnitLabel(value)}</option>)}
+                </select>
+              </label>
+            ) : <Button type="button" className="min-h-11" onClick={() => setEditing("new")}>Novo cliente</Button>}
           </div>
+          {(multipleUnits || receivableScope) && <div className="flex flex-wrap justify-end gap-2">
+            {receivableScope && <Button type="button" variant="outline" className="min-h-11" onClick={() => setReceivables({})}>
+              <Wallet aria-hidden="true" /> Contas a receber
+            </Button>}
+            {multipleUnits && <Button type="button" className="min-h-11" onClick={() => setEditing("new")}>Novo cliente</Button>}
+          </div>}
           <NameSearchResults rows={rows} rank={clients.rank}>
             {(matches) => (
               <div className="space-y-2">
                 {matches.map((client) => (
                   <article
                     key={client._id}
-                    className="space-y-2 rounded-xl border border-border bg-card px-4 py-3"
+                      className="space-y-2 rounded-xl border border-border bg-card px-3 py-2"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          {formatClientCode(client.code)} · {client.name}
-                        </p>
-                        {client.phone && (
-                          <p className="text-sm text-muted-foreground">
-                            {client.phone}
-                          </p>
-                        )}
-                        {client.kind !== "general" && (
-                          <p className="text-sm text-muted-foreground">
-                            {client.complete
-                              ? "Cadastro completo"
-                              : "Cadastro incompleto"}
-                            {client.ruralCustomer && " · Zona rural"}
-                          </p>
-                        )}
-                      </div>
-                      {(client.kind !== "general" ||
-                        isManagerRole(operator.role)) &&
-                        (client.kind === "general" ? (
-                          <Button
-                            variant="ghost"
-                            onClick={() => setEditing(client._id)}
-                          >
-                            Histórico
-                          </Button>
-                        ) : (
-                          <EditIconButton
-                            label={`Editar cliente ${client.name}`}
-                            onClick={() => setEditing(client._id)}
-                          />
-                        ))}
+                    <h2 className="break-words text-sm font-bold">{formatClientCode(client.code)} · {client.name}</h2>
+                    {client.phone && <p className="text-sm text-muted-foreground">{formatExistingBrazilianPhone(client.phone)}</p>}
+                    {client.kind !== "general" && <p className="text-xs text-muted-foreground">
+                      {client.complete ? "Cadastro completo" : "Cadastro incompleto"}{client.ruralCustomer && " · Zona rural"}
+                    </p>}
+                    <div className="flex flex-wrap gap-1">
+                      {client.kind !== "general" && <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
+                        aria-label={`Editar cliente ${client.name}`} onClick={() => setEditing(client._id)}>
+                        <Pencil aria-hidden="true" /> Editar
+                      </Button>}
+                      {canViewOrders && (client.kind !== "general" || isManagerRole(operator.role)) &&
+                        <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
+                          aria-label={`Pedidos de ${client.name}`}
+                          onClick={() => setHistoryClient({ id: client._id, name: client.name })}>
+                          <ReceiptText aria-hidden="true" /> Pedidos
+                        </Button>}
+                      {receivableScope && client.kind !== "general" && <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
+                        aria-label={`Contas do cliente ${client.name}`} onClick={() => setReceivables({ clientId: client._id })}>
+                        <Wallet aria-hidden="true" /> Contas
+                      </Button>}
+                      {client.kind === "general" && isManagerRole(operator.role) &&
+                        <Button type="button" variant="ghost" className="min-h-11 px-2 text-xs" onClick={() => setEditing(client._id)}>
+                          Histórico
+                        </Button>}
                     </div>
-                    {receivableScope && client.kind !== "general" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="min-h-11"
-                        onClick={() => setReceivables({ clientId: client._id })}
-                      >
-                        Contas do cliente
-                      </Button>
-                    )}
                   </article>
                 ))}
               </div>
@@ -174,6 +167,9 @@ export default function ClientesPage({
             onSaved={() => undefined}
           />
         )}
+        {historyClient && credential && canViewOrders && <ClientOrderHistory key={unit + ":" + historyClient.id}
+          credential={credential} unit={unit} clientId={historyClient.id} name={historyClient.name}
+          onClose={() => setHistoryClient(null)} />}
       </div>
     </CatalogReadingSurface>
   );

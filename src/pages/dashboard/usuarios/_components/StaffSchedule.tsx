@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
 import { makeFunctionReference, type ApiFromModules } from "convex/server";
-import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, History, Lock, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, History, Lock, Plus, Settings2 } from "lucide-react";
 import type * as StaffApi from "@/convex/operations/staffSchedules";
 import { courierShifts } from "@/convex/operations/courierShiftHours";
 import { dayMillis, scheduleDateEpoch, unitScheduleDay } from "@/convex/operations/courierScheduleRules";
@@ -9,6 +9,7 @@ import { staffCalendarDate, staffCalendarDates, staffNameMatches, type StaffShif
 import { Button } from "@/components/ui/button";
 import { catalogContactFieldClassName as field } from "@/pages/catalog/_components/CatalogContactFields";
 import { OperationalDialog } from "../../_components/OperationalDialog";
+import { CorrectionCoverage } from "./CorrectionCoverage";
 import {
   assignmentLabel, staffShiftLabel, StaffScheduleCommunication, StaffScheduleEditor,
   type StaffEditor, type StaffEntry, type StaffPerson, type StaffScheduleData, type StaffScope,
@@ -59,6 +60,7 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
   const [anchor, setAnchor] = useState(today);
   const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
   const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>({});
+  const [coverageOpen, setCoverageOpen] = useState(false);
   const [shiftFilter, setShiftFilter] = useState<StaffShift | "">("");
   const [editor, setEditor] = useState<StaffEditor | null>(null);
   const [communication, setCommunication] = useState<{ kind: "task" | "media"; rows: StaffEntry[] } | null>(null);
@@ -206,8 +208,18 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
     {locked ? <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm"><Lock size={16} /> Somente consulta · mês encerrado</p>
       : <>
         {retroactive && <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"><History size={16} /> Ajuste retroativo · requer PIN</p>}
-        <Button type="button" variant="orderPrimary" className="min-h-11 w-full" disabled={!data}
-          onClick={() => openEditor("add", anchor, shiftFilter || "morning")}><Plus />Escalar colaborador</Button>
+        <div className="flex flex-wrap items-stretch gap-2">
+          <Button type="button" variant="orderPrimary" className="min-h-11 flex-1" disabled={!data}
+            onClick={() => openEditor("add", anchor, shiftFilter || "morning")}><Plus />Escalar colaborador</Button>
+          <Button type="button" variant="outline" className="min-h-11 px-2 text-xs"
+            aria-label="Disponibilidade e substituições" aria-expanded={coverageOpen}
+            aria-controls={scheduleId + "-coverage"} onClick={() => setCoverageOpen(open => !open)}>
+            <Settings2 aria-hidden="true" /> Cobertura
+          </Button>
+        </div>
+        <div id={scheduleId + "-coverage"} hidden={!coverageOpen}>
+          {coverageOpen && <CorrectionCoverage {...scope} />}
+        </div>
       </>}
     <p role="status" className={feedback ? "font-semibold text-primary" : "sr-only"}>{feedback}</p>
     {!data ? <p role="status">Carregando escala…</p> : <>

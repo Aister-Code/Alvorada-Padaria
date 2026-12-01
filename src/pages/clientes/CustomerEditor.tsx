@@ -8,6 +8,7 @@ import { ConvexError } from "convex/values";
 import { OperationalDialog } from "@/pages/dashboard/_components/OperationalDialog";
 import { catalogContactFieldClassName } from "@/pages/catalog/_components/CatalogContactFields";
 import { toast } from "@/components/providers/operationToast";
+import { formatExistingBrazilianPhone, maskBrazilianPhone } from "@/lib/brazilianPhone";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useOperatorAccess } from "@/auth/sessionCredential";
@@ -116,7 +117,8 @@ function EditorForm({
   const http = useClientRequests();
   const manager = isManagerRole(operator?.role);
   const [name, setName] = useState(initial?.name ?? "");
-  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [phone, setPhone] = useState(formatExistingBrazilianPhone(initial?.phone));
+  const [originalPhone, setOriginalPhone] = useState(initial?.phone ?? "");
   const [cpf, setCpf] = useState(initial?.cpf ?? "");
   const [addresses, setAddresses] = useState<ClientAddress[]>(
     initial?.addresses ?? [],
@@ -146,7 +148,7 @@ function EditorForm({
       unit,
       clientId: initial?._id,
       expectedVersion,
-      profile: { name, phone, addresses },
+      profile: { name, phone: phone === formatExistingBrazilianPhone(originalPhone) ? originalPhone : phone, addresses },
       cpf,
       ...(manager && ruralTouched ? { ruralOverride: rural } : {}),
       ...(manager && authorizationTouched
@@ -234,8 +236,9 @@ function EditorForm({
                   className={catalogContactFieldClassName + " min-h-11"}
                   aria-label="Telefone"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  onChange={(event) => setPhone(maskBrazilianPhone(event.target.value))}
                   type="tel"
+                  inputMode="tel"
                   placeholder="(69) 99999-9999"
                   required
                   autoComplete="tel"
@@ -396,7 +399,8 @@ function EditorForm({
                 disabled={loading}
                 onClick={() => {
                   setName(latest.name);
-                  setPhone(latest.phone);
+                  setOriginalPhone(latest.phone);
+                  setPhone(formatExistingBrazilianPhone(latest.phone));
                   setCpf(latest.cpf);
                   setAddresses(latest.addresses);
                   setRural(latest.ruralCustomer);

@@ -1,5 +1,13 @@
 # DEC-CATALOGO-240 — Clientes, condição rural e cadastro completo
 
+## Fechamento do Bloco 1
+
+O usuário aprovou na conversa os últimos ajustes do cadastro de Clientes e pediu o checkpoint do pacote na branch `feature/m005-caixa`.
+
+- O editor compartilhado por Clientes, PDV e Mesas usa a mesma máscara de telefone dos operadores, com teclado de telefone e suporte a números nacionais de dez ou onze dígitos.
+- A tela oferece junto à busca um seletor quando o operador tem mais de uma unidade autorizada. Contas continua seguindo as regras financeiras da Matriz.
+- A ficha reúne nome, telefone e situação, com os atalhos Editar, Pedidos e Contas conforme permissões. Pedidos pagina registros do catálogo e de vendas internas vinculados ao cadastro pelo ID na unidade selecionada, incluindo pedidos quitados. A lista ordena os resultados por data e o acesso ao cadastro genérico segue a regra gerencial.
+
 ## Fontes de autorização na conversa local
 
 Após a base 5.2D1, o usuário pediu “excelente, pode seguir para o proximo passo”. A proposta 5.2D2 apresentou lista de clientes com busca, Editar, Zona rural, Motivo e Salvar, auditoria e preservação da taxa dos pedidos recebidos. A resposta confirmou: “a escolha do gerente deve prevalecer”.

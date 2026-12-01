@@ -116,7 +116,7 @@ it("DEC-ERP-705 confirma a ativação antes de enviar a alteração de estado", 
   }));
 });
 
-it("DEC-ERP-704 mantém as funções na aba própria e a disponibilidade no menu", () => {
+it("DEC-ERP-704 mantém as funções na aba própria e retira o menu local de Usuários", () => {
   render(<UsuariosPage operator={session} onBack={() => {}} />);
   expect(screen.queryByRole("region", { name: "Permissões" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Permissões" }));
@@ -125,19 +125,8 @@ it("DEC-ERP-704 mantém as funções na aba própria e a disponibilidade no menu
   fireEvent.change(within(permissions).getByRole("combobox", { name: "Colaborador" }), { target: { value: "padeiro" } });
   expect(within(permissions).getByRole("switch", { name: "Atendimento" }).getAttribute("aria-checked")).toBe("false");
 
-  const trigger = screen.getByRole("button", { name: "Menu · Usuários e Permissões" });
-  fireEvent.click(trigger);
-  const menu = screen.getByRole("dialog", { name: "Menu · Usuários e Permissões" });
-  const actions = within(menu).getByRole("region", { name: "Nesta tela" });
-  expect(within(actions).getAllByRole("button").map(button => button.textContent)).toEqual([
-    "Disponibilidade e substituições",
-  ]);
-  expect(within(menu).queryByRole("region", { name: "Geral" })).toBeNull();
-  expect(within(menu).queryByRole("region", { name: "Preferências" })).toBeNull();
-  fireEvent.click(within(menu).getByRole("button", { name: "Disponibilidade e substituições" }));
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.queryByRole("region", { name: "Permissões" })).toBeNull();
-  const coverage = screen.getByRole("button", { name: "Disponibilidade e substituições" });
-  expect(coverage.getAttribute("aria-expanded")).toBe("true");
-  expect(document.activeElement).toBe(coverage);
+  expect(screen.queryByRole("button", { name: "Menu · Usuários e Permissões" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Disponibilidade e substituições" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Colaboradores" }));
+  expect(screen.queryByRole("button", { name: "Disponibilidade e substituições" })).toBeNull();
 });

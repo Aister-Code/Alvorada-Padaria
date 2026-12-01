@@ -14,6 +14,7 @@ const after = [{ id: "p2", name: "Operador 01", startAt: at, endAt: at + 3600000
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
     state.reads(getFunctionName(ref), args);
+    if (getFunctionName(ref) === "production/stations:correctionCoverage") return { people: [], rows: [] };
     return {
       hours: defaultCourierShiftHours, version: 3, today: "2026-11-30",
       entries: [
@@ -58,6 +59,19 @@ it("DEC-ERP-706 abre o Dia e reserva Histórico aos meses encerrados, sem ediç�
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-10-01", to: "2026-10-31" });
   expect(screen.getByRole("button", { name: "Próximo período" }).hasAttribute("disabled")).toBe(true);
   expect(screen.queryByRole("button", { name: "Escalar colaborador" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Disponibilidade e substituições" })).toBeNull();
+});
+
+it("DEC-ERP-704 abre a cobertura da unidade em Escala, ao lado de Escalar colaborador", () => {
+  render(<StaffSchedule scope={{ ...scope, unit: "filial-1" }} directory={directory} />);
+  const coverage = screen.getByRole("button", { name: "Disponibilidade e substituições" });
+  expect(coverage.parentElement).toBe(screen.getByRole("button", { name: "Escalar colaborador" }).parentElement);
+  fireEvent.click(coverage);
+  expect(coverage.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("region", { name: "Disponibilidade para correções" })).toBeTruthy();
+  expect(state.reads).toHaveBeenCalledWith("production/stations:correctionCoverage", { ...scope, unit: "filial-1" });
+  fireEvent.click(coverage);
+  expect(screen.queryByRole("region", { name: "Disponibilidade para correções" })).toBeNull();
 });
 
 it("DEC-ERP-704 o ícone abre antes/depois, autoria e data e a troca mantém o contexto do turno", async () => {

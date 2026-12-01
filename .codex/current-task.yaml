@@ -1,23 +1,31 @@
 schema_version: 1
-task_id: erp-705-colaboradores-e-permissoes
-summary: "Aplicar o Visualize aprovado de Colaboradores e Permissões e a máscara brasileira no cadastro de operador."
+task_id: catalogo-240-fechamento-bloco-1
+summary: "Concluir Clientes com máscara compartilhada, seleção de unidade e pedidos paginados, e mover cobertura para Escala."
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-705
-  - DEC-ERP-701
+  - DEC-CATALOGO-240
+  - DEC-CATALOGO-544
   - DEC-ERP-704
+  - DEC-ERP-705
+  - DEC-ERP-706
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-240-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-704-fonte.md
+  - convex/clients/manage.ts
+  - convex/clients/manage.test.ts
+  - src/lib/brazilianPhone.ts
+  - src/pages/clientes/CustomerEditor.tsx
+  - src/pages/clientes/CustomerEditor.test.tsx
+  - src/pages/clientes/ClientOrderHistory.tsx
+  - src/pages/clientes/clients.test.tsx
+  - src/pages/clientes/page.tsx
   - src/pages/dashboard/usuarios/page.tsx
   - src/pages/dashboard/usuarios/page.test.tsx
-  - src/pages/dashboard/usuarios/_components/OperatorRow.tsx
+  - src/pages/dashboard/usuarios/_components/StaffSchedule.tsx
+  - src/pages/dashboard/usuarios/_components/StaffSchedule.test.tsx
   - src/pages/dashboard/usuarios/_components/OperatorFormModal.tsx
-  - src/pages/dashboard/usuarios/_components/RoleSelect.tsx
-  - src/pages/dashboard/usuarios/_components/CredentialPin.test.tsx
-  - src/pages/dashboard/usuarios/_components/ProductionAssignments.tsx
-  - src/pages/dashboard/usuarios/_components/ProductionAssignments.test.tsx
 protected_files:
   - AGENTS.md
   - .env.local
@@ -36,7 +44,8 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-701-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-240-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-544-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-704-fonte.md
-  - dist-ssr/visualize/colaboradores-e-permissoes-bloco-1.html
+  - docs/arquitetura/decisoes/DEC-ERP-705-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md

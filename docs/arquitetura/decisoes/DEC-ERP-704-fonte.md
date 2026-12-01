@@ -24,7 +24,7 @@ Aprovação explícita: “gostei, pode implementar conforme o Visualize, com ap
 
 Referência [Menu local e Início por perfil](../../../dist-ssr/visualize/menu-local-e-inicio-por-perfil.html).
 
-- O ☰ de Usuários e Permissões leva a Disponibilidade e substituições e expande o painel da unidade em uso. O acesso a Funções e permissões passou para a aba própria aprovada abaixo.
+- No fechamento do Bloco 1, o usuário aprovou mover Disponibilidade e substituições para o botão Cobertura, ao lado de Escalar colaborador, na aba Escala. O botão abre o painel da unidade em uso nas visões editáveis. O menu local de Usuários e Permissões foi retirado. O acesso a Funções e permissões fica na aba própria.
 - O ☰ do Início móvel reúne Guia passo a passo, pendências, informativos, aparência e zoom, Guia da Página e alertas de autorização, conforme os acessos existentes. As preferências duplicadas saem do seletor de perfil desse Início.
 
 ## Aba de funções e permissões por setor

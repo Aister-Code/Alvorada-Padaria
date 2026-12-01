@@ -29,6 +29,8 @@ import {
 import { getRuralCustomerCondition } from "../catalog/deliveryFeeUtils";
 import { bagInputValidator } from "../catalog/bagContracts";
 import { event as orderEvent } from "../venda/presencialUtils";
+import { effectiveReceipt } from "../operations/changesHelpers";
+import { financialRecord } from "../operations/financeHelpers";
 import {
   rankNameMatch,
   nameSearchPhase,
@@ -714,6 +716,76 @@ export const history = query({
       .withIndex("by_client", (q) => q.eq("clientId", args.clientId))
       .order("desc")
       .paginate(args.paginationOpts);
+  },
+});
+
+const clientOrderStatus: Record<string, string> = {
+  aberto: "Em aberto",
+  em_preparo: "Em preparo",
+  pronto: "Pronto",
+  em_entrega: "Em entrega",
+  entregue: "Entregue",
+  fechado: "Fechado",
+};
+
+export const orders = query({
+  args: {
+    ...accessArgs,
+    clientId: v.id("clientRegistrations"),
+    source: v.union(v.literal("native"), v.literal("catalog")),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args) => {
+    const operator = await authorize(ctx, args);
+    const client = await getClient(ctx, args.clientId, args.unit);
+    if (client.kind === "general" && !hasOperationalRole(operator, ["gerente"], args.unit))
+      throw new ConvexError("client_forbidden");
+    const options = {
+      ...args.paginationOpts,
+      numItems: Math.min(30, Math.max(1, args.paginationOpts.numItems)),
+      maximumRowsRead: 120,
+      maximumBytesRead: 1_000_000,
+    };
+    if (args.source === "catalog") {
+      if (args.unit !== "matriz") return { page: [], isDone: true, continueCursor: "" };
+      const result = await ctx.db.query("catalogOrderRequests")
+        .withIndex("by_client", q => q.eq("unit", "matriz").eq("registrationId", client._id))
+        .order("desc").paginate(options);
+      const page = await Promise.all(result.page.map(async order => {
+        const receipt = effectiveReceipt(order);
+        const finance = await financialRecord(ctx, args.unit, { kind: "catalog", requestId: order._id });
+        return {
+          key: order._id as string,
+          at: order.submittedAt,
+          number: order.protocolNumber === undefined ? null : String(order.protocolNumber).padStart(6, "0"),
+          channel: receipt.delivery.fulfillment === "pickup" ? "Cardápio · Retirada" : "Cardápio · Delivery",
+          status: order.cancelled ? "Cancelado" : finance?.finalized ? "Quitado" :
+            order.attendanceState === "aceito" ? "Aceito" : "Aguardando atendimento",
+          totalCents: receipt.totalCents,
+        };
+      }));
+      return { ...result, page };
+    }
+    const result = await ctx.db.query("pedidos")
+      .withIndex("by_registered_client", q => q.eq("unit", args.unit).eq("clientRegistrationId", client._id))
+      .filter(q => q.or(q.eq(q.field("statusEntidade"), "ativo"), q.neq(q.field("adjustmentCancelled"), undefined)))
+      .order("desc").paginate(options);
+    const page = await Promise.all(result.page.map(async order => {
+      const at = Date.parse(order.dataAbertura);
+      const finance = await financialRecord(ctx, args.unit, { kind: "presencial", pedidoId: order._id });
+      return {
+        key: order._id as string,
+        at: Number.isFinite(at) ? at : order._creationTime,
+        number: order.numero,
+        channel: order.modalidadeAtendimento === "mesa" ? "Mesas"
+          : order.modalidadeAtendimento === "delivery" ? "Delivery"
+          : order.modalidadeAtendimento === "retirada" ? "Retirada" : "Balcão",
+        status: order.status === "cancelado" || order.adjustmentCancelled ? "Cancelado"
+          : order.status === "pago" || finance?.finalized ? "Quitado" : (clientOrderStatus[order.status] ?? "Pedido registrado"),
+        totalCents: Math.round(order.totalLiquido * 100),
+      };
+    }));
+    return { ...result, page };
   },
 });
 

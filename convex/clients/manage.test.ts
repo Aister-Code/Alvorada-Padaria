@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../schema";
 import { api, internal } from "../_generated/api";
-import type { FunctionArgs } from "convex/server";
+import { makeFunctionReference, type ApiFromModules, type FunctionArgs } from "convex/server";
 import { sessionDigest } from "../auth/sessionUtils";
 import {
   defaultClientCep,
@@ -48,6 +48,8 @@ const publicAddress = {
 };
 const request = (value: number) => value.toString(16).padStart(64, "0");
 const paginationOpts = { numItems: 20, cursor: null };
+type Orders = ApiFromModules<{ clients: typeof import("./manage") }>["clients"]["orders"];
+const ordersRef = makeFunctionReference<"query", Orders["_args"], Orders["_returnType"]>("clients/manage:orders");
 async function fixture() {
   const t = convexTest(schema, modules);
   const ids = await t.run(async (ctx) => {
@@ -94,6 +96,68 @@ async function create(
   });
 }
 describe("DEC-CATALOGO-240: clientes privados e gerência", () => {
+  it("pagina pedidos por ID e unidade, inclui quitados e controla o acesso ao consumidor final", async () => {
+    const { t, ids } = await fixture();
+    const client = await create(t);
+    const other = await create(t, 2);
+    const general = (await t.query(api.clients.manage.registryState, cashier)).general!;
+    await t.run(async ({ db }) => {
+      for (const [number, clientId, unit, status] of [
+        ["1", client._id, "matriz", "pago"],
+        ["2", client._id, "matriz", "aberto"],
+        ["3", other._id, "matriz", "pago"],
+        ["4", client._id, "filial-1", "pago"],
+        ["5", general._id, "matriz", "pago"],
+      ] as const) {
+        await db.insert("pedidos", {
+          unit, numero: number, clientRegistrationId: clientId, canalOrigem: "balcao", modalidadeAtendimento: "mesa",
+          status, statusEntidade: "ativo", operadorAberturaId: ids[0], operadorAberturaNomeSnapshot: "Teste",
+          clienteNomeSnapshot: profile.name, totalBruto: 15, totalLiquido: 15,
+          dataAbertura: new Date(1700000000000 + Number(number) * 1000).toISOString(),
+        });
+      }
+      const contact = { name: profile.name, phone: profile.phone };
+      const contextId = await db.insert("catalogCustomerContexts", {
+        credentialHash: "fixture", unit: "matriz", version: 1, contact, addresses: [], selectedAddressId: null,
+        ruralCustomer: false, createdAt: 1, updatedAt: 1,
+      });
+      const bag = {
+        contractVersion: "catalog-checkout-bag-v2" as const, unit: "matriz" as const, contextVersion: 1,
+        items: [], issues: [], subtotalCents: 900, conditionsHash: "fixture", priceChanged: false,
+      };
+      const quote = { contextId, requestId: "fixture", fingerprint: "fixture", issuedAt: 1, confirmedAt: 1 };
+      const bagQuoteId = await db.insert("catalogBagQuotes", { ...bag, ...quote, inputs: [] });
+      const delivery = {
+        unit: "matriz" as const, contextVersion: 1, ratesVersion: 1, fulfillment: "pickup" as const,
+        destination: null, rule: "pickup" as const, ruleSource: "pickup" as const, amountCents: 0,
+      };
+      const deliveryQuoteId = await db.insert("catalogDeliveryQuotes", { ...delivery, ...quote });
+      await db.insert("catalogOrderRequests", {
+        contractVersion: "catalog-order-request-v1", version: 1, unit: "matriz", status: "aguardando_atendente",
+        contextVersion: 1, contact, bag: { ...bag, quoteId: bagQuoteId, issuedAt: 1, confirmedAt: 1 },
+        delivery: { ...delivery, quoteId: deliveryQuoteId, issuedAt: 1, confirmedAt: 1 },
+        subtotalCents: 900, deliveryCents: 0, totalCents: 900,
+        payment: { method: "pix", cashChange: null, cashTenderCents: null, changeCents: null, collectionAt: "counter" },
+        origin: "catalog", submittedAt: 1700000002500, contextId, bagQuoteId, deliveryQuoteId,
+        registrationId: client._id, fingerprint: "fixture", protocolNumber: 7,
+      });
+    });
+    const scope = { ...cashier, clientId: client._id, source: "native" as const };
+    const first = await t.query(ordersRef, { ...scope, paginationOpts: { numItems: 1, cursor: null } });
+    expect(first.page).toMatchObject([{ number: "2", channel: "Mesas", status: "Em aberto" }]);
+    expect(first.isDone).toBe(false);
+    const second = await t.query(ordersRef, { ...scope, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
+    expect(second.page).toMatchObject([{ number: "1", status: "Quitado", totalCents: 1500 }]);
+    expect((await t.query(ordersRef, { ...scope, paginationOpts })).page).toHaveLength(2);
+    expect((await t.query(ordersRef, { ...scope, source: "catalog", paginationOpts })).page)
+      .toMatchObject([{ number: "000007", channel: "Cardápio · Retirada", totalCents: 900 }]);
+    await expect(t.query(ordersRef, { ...scope, ...branch, paginationOpts })).rejects.toThrow("client_unavailable");
+    await expect(t.query(ordersRef, { ...scope, unit: "filial-1", paginationOpts })).rejects.toThrow("client_forbidden");
+    await expect(t.query(ordersRef, { ...scope, clientId: general._id, paginationOpts })).rejects.toThrow("client_forbidden");
+    expect((await t.query(ordersRef, { ...scope, ...manager, clientId: general._id, paginationOpts })).page)
+      .toMatchObject([{ number: "5", status: "Quitado" }]);
+  });
+
   it("nega consultas anônimas, unidades alheias e autorização pelo caixa", async () => {
     const { t } = await fixture();
     const client = await create(t);

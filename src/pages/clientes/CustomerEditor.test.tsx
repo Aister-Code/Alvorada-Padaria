@@ -73,6 +73,19 @@ function fill() {
   });
 }
 describe("cadastro canônico do PDV", () => {
+  it("aplica a máscara de telefone ao colar o código do país e envia o número nacional", async () => {
+    render(view("atendente", vi.fn(), vi.fn()));
+    fill();
+    const phone = screen.getByRole<HTMLInputElement>("textbox", { name: "Telefone" });
+    expect(phone.inputMode).toBe("tel");
+    fireEvent.change(phone, { target: { value: "+55 (69) 98765-4321" } });
+    expect(phone.value).toBe("(69) 98765-4321");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(transport.save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      profile: expect.objectContaining({ phone: "(69) 98765-4321" }),
+    })));
+  });
+
   it("DEC451 erro de CPF aparece no campo e não concede exceção nem perde o preenchimento", async () => {
     const saved = vi.fn(),
       close = vi.fn();
