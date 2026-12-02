@@ -13,6 +13,7 @@ import { operationalHelpEntries, searchOperationalHelp, type HelpEntry } from ".
 import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "../../operations/DeliveryEstimateSettings";
 import { EquipmentWorkspace } from "../../operations/EquipmentWorkspace";
 import { ProductReviewWorkspace } from "./ProductReviewWorkspace";
+import { useOpenOperationalAgenda } from "./OperationalRequestsFooter";
 
 export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral" }: {
   unit?: string;
@@ -23,6 +24,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const access = useContext(OperatorContext);
   const delegation = useContext(OperatorDelegationContext);
   const navigation = useContext(OperationalNavigationContext);
+  const openAgenda = useOpenOperationalAgenda();
   const [open, setOpen] = useState(false);
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
@@ -44,6 +46,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     if ("deliveryEstimates" in target) return canOpenEstimates;
     if ("equipment" in target) return !delegation?.active && hasOperationalRole(operator, roles, activeUnit);
     if ("productReviews" in target) return !delegation?.active && isManagerRole(operator.role);
+    if ("agenda" in target && !openAgenda) return false;
     if ("team" in target || ("settings" in target && target.settings === "catalogo"))
       return !delegation?.active && isManagerRole(operator.role);
     if ("page" in target && target.page === "producao") {
@@ -77,6 +80,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     if ("deliveryEstimates" in target) setEstimateOpen(true);
     else if ("equipment" in target) setEquipmentOpen(true);
     else if ("productReviews" in target) setProductReviewsOpen(true);
+    else if ("agenda" in target) openAgenda?.();
     else if ("cash" in target) navigation.openCashSection?.(activeUnit, target.cash);
     else if ("settings" in target) navigation.openReceivingSettings?.(activeUnit, target.settings);
     else if ("central" in target) navigation.openHistory?.();

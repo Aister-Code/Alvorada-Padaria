@@ -1,16 +1,47 @@
 schema_version: 1
-task_id: erp-715-ajuste-visual-atencao
-summary: Alinhar o topo de Pendências do turno e compactar o indicador de prioridade.
+task_id: erp-717-lote-2b
+summary: Recuperar rascunhos de Mesas, Pagamentos e Agenda e encaminhar o QR de Mesa ao preparo.
 propostas_novas: false
 decision_ids:
+  - DEC-ERP-707
   - DEC-ERP-709
-  - DEC-ERP-715
+  - DEC-CATALOGO-525
+  - DEC-ERP-717
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-ERP-715-fonte.md
-  - src/pages/dashboard/_components/AttentionBlocksPanel.tsx
-  - src/pages/dashboard/_components/AttentionBlocksPanel.test.tsx
+  - convex/schema.ts
+  - convex/admin/deploymentCatalog.ts
+  - convex/operations/finance.ts
+  - convex/operations/finance.test.ts
+  - convex/operations/dineIn.ts
+  - convex/operations/dineInContracts.ts
+  - convex/operations/dineIn.test.ts
+  - convex/operations/orderNotifications.ts
+  - docs/arquitetura/decisoes/pizza.yaml
+  - docs/arquitetura/decisoes/DEC-ERP-717-fonte.md
+  - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
+  - src/lib/localDrafts.ts
+  - src/pages/venda/_components/useSaleDraft.ts
+  - src/pages/catalog/_components/OperationalSaleReceipt.tsx
+  - src/pages/catalog/_components/OperationalSaleEntry.tsx
+  - src/pages/catalog/_components/DineInGuest.tsx
+  - src/pages/catalog/_components/DineInGuest.test.tsx
+  - src/pages/presencial/TablesPanel.tsx
+  - src/pages/presencial/TablesPanel.test.tsx
+  - src/pages/operations/PaymentControl.tsx
+  - src/pages/operations/ReceiptPaymentFields.tsx
+  - src/pages/operations/ReceiptPaymentFields.test.tsx
+  - src/pages/operations/OperationalAccountPayment.test.tsx
+  - src/pages/dashboard/_components/TodayAgendaCard.tsx
+  - src/pages/dashboard/_components/TodayAgendaCard.test.tsx
+  - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/_components/OperationalRequestsFooter.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+  - src/pages/operations/OrderPaymentDetails.test.tsx
+  - src/pages/operations/ItemPaymentSelector.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -18,6 +49,7 @@ protected_files:
   - convex.json
   - convex/_generated/**
   - convex/auth/**
+  - convex/agenda/**
   - src/auth/**
   - src/pages/dashboard/usuarios/**
   - AGENTS.md
@@ -25,15 +57,19 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-715-fonte.md
-  - src/pages/dashboard/_components/AttentionBlocksPanel.tsx
-  - src/pages/dashboard/_components/OperationalQueueBadge.tsx
-checklist_review: no_impact
+  - docs/arquitetura/decisoes/DEC-ERP-717-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-707-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-525-fonte.md
+  - convex/operations/dineIn.ts
+  - convex/operations/finance.ts
+  - src/lib/localDrafts.ts
+checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
-checklist_review_note: A etapa attention-blocks continua validando os mesmos filtros, perfis e ações. O alinhamento é conferido na interface e não muda a implantação.
-guide_review: no_impact
+  - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
+checklist_review_note: Homologar recuperação de edições no aparelho, reenvio de pagamentos com consulta e QR de Mesa com preparo e WhatsApp consentido.
+guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: As instruções do Centro de Atenção, da Lista Geral, da Busca e do áudio continuam válidas com os mesmos rótulos, permissões e ações.
+guide_review_note: Documentar os dois indicadores do Auto-Save, conflitos e reenvio e a comunicação do QR de Mesa.

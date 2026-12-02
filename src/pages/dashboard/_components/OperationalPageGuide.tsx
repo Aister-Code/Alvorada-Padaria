@@ -12,7 +12,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "attention" | "productReviews" | "production" | "separation";
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "attention" | "productReviews" | "production" | "separation" | "agenda";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -75,6 +75,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: NotebookPen, label: "Comandas", text: "Escolha a mesa e abra a comanda para consultar os itens registrados." },
+        { icon: ListChecks, label: "Rascunho da rodada", text: "Reabra a comanda no mesmo aparelho para retomar item, quantidade ou observação. Salvo neste aparelho indica uma edição local. Confirmado no servidor indica que a gravação foi aceita." },
+        { icon: Package, label: "QR da mesa", text: "O pedido vai direto para o preparo. O cliente recebe a confirmação na tela e pode optar pelo aviso por WhatsApp quando o serviço estiver disponível. O QR do Balcão mantém a confirmação do atendente." },
       ] },
     ],
   },
@@ -84,6 +86,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Topo e filtros", items: [
         { icon: Wallet, label: "Recebimentos", text: "Reúne pagamentos a tratar. Abra o registro para conferir os valores." },
         { icon: Receipt, label: "Pix do catálogo", text: "Confira a indicação Pago online na ficha e cobre apenas o saldo exibido. Use a conferência para os recebimentos ainda pendentes." },
+        { icon: Wallet, label: "Retomar recebimento", text: "Os valores, as formas e o troco em edição ficam salvos no aparelho. Se a conexão cair durante o envio, toque em Tentar novamente para consultar se a mesma tentativa já foi confirmada. Só cobre um novo valor depois de conferir o saldo." },
       ] },
       { title: "Ações da rotina", items: [
         { icon: ListChecks, label: "Turno do caixa", text: "Abra os lançamentos, consulte o saldo esperado na gaveta e confira o fundo de troco com cada entregador. As ações de abertura e fechamento seguem disponíveis no Turno." },
@@ -91,6 +94,13 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Wallet, label: "Envio ao cofre", text: "Com Operação Enxuta autorizada, o titular pode registrar e confirmar o fechamento com envio ao cofre. Repasse exige outro responsável." },
       ] },
     ],
+  },
+  agenda: {
+    name: "Agenda", title: "Guia da Agenda", description: "Compromissos e rascunhos do aparelho",
+    sections: [{ title: "Edição de compromissos", items: [
+      { icon: NotebookPen, label: "Retomar rascunho da Agenda", text: "Abra a Agenda no mesmo aparelho e na mesma unidade para retomar uma edição. Salvo neste aparelho indica um rascunho. Confirmado no servidor aparece depois de salvar o compromisso." },
+      { icon: ListChecks, label: "Revisar na versão atual", text: "Se o compromisso mudou em outra sessão, confira os dados preservados e escolha Revisar na versão atual antes de salvar novamente." },
+    ] }],
   },
   venda: {
     name: "PDV", title: "Guia do PDV", description: "Novo pedido",
@@ -330,6 +340,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
         getQuickSectors(operator, activeUnit, catalogAvailable, solo, true);
       if (!courier) entries.push({ id: "inicio", icon: House });
       if (!courier) entries.push({ id: "attention", icon: ListChecks });
+      entries.push({ id: "agenda", icon: NotebookPen });
       entries.push(...authorizedSectors.map(({ page, icon }) => ({ id: page, icon })));
       const modules = getModulesForRole(operator, { unit: activeUnit, production: false });
       if (!entries.some(({ id }) => id === "estoque") &&

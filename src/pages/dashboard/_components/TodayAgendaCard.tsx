@@ -23,6 +23,7 @@ import { agendaDate, type AgendaView } from "../_lib/agenda";
 import { OperationalDialog } from "./OperationalDialog";
 import { ClientReceivables } from "../../operations/ClientReceivables";
 import { clientReceivableScope } from "../../operations/clientFinanceReferences";
+import { useOperationalDraft } from "../../venda/_components/useSaleDraft";
 import type { InterfaceScale } from "./InterfaceScalePopover";
 import { assignmentLabel, staffAgendaDetailsRef, staffShiftLabel } from "../usuarios/_components/StaffScheduleActions";
 
@@ -130,6 +131,16 @@ function ScheduledTaskDetails({ credential, unit, taskId }: { credential: string
   </section>;
 }
 
+type AgendaDraft = {
+  task: Pick<TodayAgendaItem, "_id" | "version"> | null;
+  titulo: string;
+  date: string;
+  time: string;
+  owner: string;
+  priority: "info" | "attention" | "critical";
+  attemptId?: string;
+};
+
 export default function TodayAgendaCard(props: Props) {
   const { credential, operator } = useOperatorAccess();
   const receivableScope = clientReceivableScope(
@@ -139,14 +150,12 @@ export default function TodayAgendaCard(props: Props) {
   );
   const [accountsClient, setAccountsClient] =
     useState<Id<"clientRegistrations"> | null>(null);
-  const [form, setForm] = useState<null | {
-    task: TodayAgendaItem | null;
-    titulo: string;
-    date: string;
-    time: string;
-    owner: string;
-    priority: "info" | "attention" | "critical";
-  }>(null);
+  const [form, setForm] = useState<AgendaDraft | null>(null);
+  const draft = useOperationalDraft<AgendaDraft>(props.unit, operator?.operatorId ?? props.currentOperatorId ?? "", "agenda", "formulario");
+  const [confirmed, setConfirmed] = useState(false);
+  const currentTask = form?.task && props.items.find(item => item._id === form.task?._id);
+  const [serverConflict, setServerConflict] = useState(false);
+  const conflict = serverConflict || Boolean(currentTask && currentTask.version !== form?.task?.version);
   const [selected, setSelected] = useState<TodayAgendaItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -176,8 +185,14 @@ export default function TodayAgendaCard(props: Props) {
     setSelected(null);
     setError(null);
     operation.current = null;
+    setConfirmed(false);
+    setServerConflict(false);
+    if (draft.record && draft.record.value.task?._id === task?._id) {
+      setForm(draft.record.value);
+      return;
+    }
     setForm({
-      task,
+      task: task ? { _id: task._id, version: task.version } : null,
       titulo: task?.titulo ?? "",
       date: task?.dataReferencia ?? agendaDate(),
       time: task?.horario ?? "",
@@ -188,6 +203,11 @@ export default function TodayAgendaCard(props: Props) {
           : (task?.prioridade ?? "info"),
     });
   };
+  function editForm(next: AgendaDraft) {
+    const value = { ...next, attemptId: undefined };
+    setForm(value);
+    draft.save(value, String(value.task?.version ?? "novo"));
+  }
   const operationId = (fingerprint: string) => {
     if (operation.current?.fingerprint !== fingerprint)
       operation.current = { fingerprint, id: crypto.randomUUID() };
@@ -195,7 +215,7 @@ export default function TodayAgendaCard(props: Props) {
   };
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form || saving || !form.owner || !form.titulo.trim()) return;
+    if (!form || saving || (conflict && !form.attemptId) || !form.owner || !form.titulo.trim()) return;
     const data = {
       titulo: form.titulo,
       dataReferencia: form.date,
@@ -203,7 +223,7 @@ export default function TodayAgendaCard(props: Props) {
       responsavelId: form.owner as Id<"operators">,
       prioridade: form.priority,
     };
-    const operationIdValue = operationId(
+    const operationIdValue = form.attemptId ?? operationId(
       JSON.stringify({
         ...data,
         task: form.task?._id,
@@ -212,7 +232,10 @@ export default function TodayAgendaCard(props: Props) {
     );
     setSaving(true);
     setError(null);
+    const submitted = { ...form, attemptId: operationIdValue };
+    setForm(submitted);
     try {
+      await draft.save(submitted, String(form.task?.version ?? "novo"), operationIdValue).saved;
       if (form.task)
         await props.onUpdateAgenda({
           ...data,
@@ -222,7 +245,9 @@ export default function TodayAgendaCard(props: Props) {
         });
       else
         await props.onCreateAgenda({ ...data, operationId: operationIdValue });
+      await draft.clear(operationIdValue);
       toast.success("Compromisso salvo.");
+      setConfirmed(true);
       setForm(null);
     } catch (cause) {
       const data = (cause as { data?: { code?: string } })?.data;
@@ -231,6 +256,10 @@ export default function TodayAgendaCard(props: Props) {
           ? "Compromisso alterado. Revise antes de salvar."
           : "Não foi possível salvar o compromisso.";
       setError(message);
+      if (data?.code === "VERSION_CONFLICT") {
+        setServerConflict(true);
+      }
+      if (data?.code) editForm(form);
       toast.error(message);
     } finally {
       setSaving(false);
@@ -268,6 +297,13 @@ export default function TodayAgendaCard(props: Props) {
         props.className,
       )}
     >
+      {confirmed && !form && <p role="status" className="mb-2 text-sm text-muted-foreground">Confirmado no servidor</p>}
+      {!form && draft.record && <Button type="button" variant="outline" className="mb-2" onClick={() => {
+        setError(null);
+        setServerConflict(false);
+        setConfirmed(false);
+        setForm(draft.record!.value);
+      }}>Retomar rascunho da Agenda</Button>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-1">
         <div>
           {!props.full && (
@@ -433,7 +469,7 @@ export default function TodayAgendaCard(props: Props) {
             type="submit"
             form="agenda-task-form"
             className={cn(buttonClass, "w-full bg-[#f04a2a] text-white")}
-            disabled={saving || !form?.owner || !form?.titulo.trim()}
+            disabled={saving || (conflict && !form?.attemptId) || !form?.owner || !form?.titulo.trim()}
           >
             {saving ? "Salvando…" : "Salvar"}
           </button>
@@ -441,101 +477,113 @@ export default function TodayAgendaCard(props: Props) {
       >
         {form && (
           <form id="agenda-task-form" onSubmit={save} className="space-y-4">
-            <label className="block font-semibold">
-              Compromisso *
-              <textarea
-                required
-                autoFocus
-                maxLength={300}
-                value={form.titulo}
-                onChange={(event) =>
-                  setForm({ ...form, titulo: event.target.value })
-                }
-                className={inputClass}
-                rows={2}
-              />
-            </label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="block min-w-0 font-semibold">
-                Data *
-                <input
-                  type="date"
+            {draft.status === "saved" && <p role="status" className="text-sm text-muted-foreground">Salvo neste aparelho</p>}
+            {conflict && <div role="status" className="space-y-2">
+              <p>O compromisso mudou. Seus dados digitados foram preservados.</p>
+              {currentTask && currentTask.version !== form.task?.version && <Button type="button" variant="outline" disabled={saving} onClick={() => {
+                setServerConflict(false);
+                operation.current = null;
+                editForm({ ...form, task: { _id: currentTask._id, version: currentTask.version } });
+              }}>Revisar na versão atual</Button>}
+            </div>}
+            {form.attemptId && !saving && <p role="status" className="text-sm text-muted-foreground">Toque em Salvar para confirmar a tentativa anterior.</p>}
+            <fieldset className="space-y-4" disabled={saving || Boolean(form.attemptId)}>
+              <label className="block font-semibold">
+                Compromisso *
+                <textarea
                   required
-                  value={form.date}
+                  autoFocus
+                  maxLength={300}
+                  value={form.titulo}
                   onChange={(event) =>
-                    setForm({ ...form, date: event.target.value })
+                    editForm({ ...form, titulo: event.target.value })
                   }
-                  className={cn(inputClass, "min-w-0")}
+                  className={inputClass}
+                  rows={2}
                 />
               </label>
-              <label className="block min-w-0 font-semibold">
-                Horário
-                <input
-                  type="time"
-                  value={form.time}
-                  onChange={(event) =>
-                    setForm({ ...form, time: event.target.value })
-                  }
-                  className={cn(inputClass, "min-w-0")}
-                />
-              </label>
-            </div>
-            <fieldset>
-              <legend className={catalogSectionTitleClassName}>
-                Colaborador *
-              </legend>
-              <div
-                role="group"
-                aria-label="Colaborador"
-                className="mt-2 max-h-44 overflow-y-auto overscroll-contain rounded-[12px] border border-[#e6dfd5] dark:border-white/10"
-              >
-                {(props.collaborators ?? []).map((person) => (
-                  <button
-                    type="button"
-                    aria-pressed={form.owner === person._id}
-                    key={person._id}
-                    onClick={() => setForm({ ...form, owner: person._id })}
-                    disabled={
-                      !props.canCreateForOthers && person._id !== form.owner
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block min-w-0 font-semibold">
+                  Data *
+                  <input
+                    type="date"
+                    required
+                    value={form.date}
+                    onChange={(event) =>
+                      editForm({ ...form, date: event.target.value })
                     }
-                    className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left disabled:opacity-50"
-                  >
-                    <CatalogChoiceMarker active={form.owner === person._id} />
-                    <span className="min-w-0 break-words">
-                      {person.name} · {person.operatorId}
-                      {person._id === props.currentOperatorId
-                        ? " · Para mim"
-                        : ""}
-                    </span>
-                  </button>
-                ))}
+                    className={cn(inputClass, "min-w-0")}
+                  />
+                </label>
+                <label className="block min-w-0 font-semibold">
+                  Horário
+                  <input
+                    type="time"
+                    value={form.time}
+                    onChange={(event) =>
+                      editForm({ ...form, time: event.target.value })
+                    }
+                    className={cn(inputClass, "min-w-0")}
+                  />
+                </label>
               </div>
-              <p className={cn("mt-1", catalogProductDescriptionToneClassName)}>
-                {props.currentOperatorName}
-              </p>
-            </fieldset>
-            <fieldset>
-              <legend className={catalogSectionTitleClassName}>
-                Prioridade
-              </legend>
-              <div role="group" className="mt-1 flex flex-wrap gap-2">
-                {(["info", "attention", "critical"] as const).map(
-                  (priority) => (
+              <fieldset>
+                <legend className={catalogSectionTitleClassName}>
+                  Colaborador *
+                </legend>
+                <div
+                  role="group"
+                  aria-label="Colaborador"
+                  className="mt-2 max-h-44 overflow-y-auto overscroll-contain rounded-[12px] border border-[#e6dfd5] dark:border-white/10"
+                >
+                  {(props.collaborators ?? []).map((person) => (
                     <button
                       type="button"
-                      aria-pressed={form.priority === priority}
-                      key={priority}
-                      className="flex min-h-11 items-center gap-2 px-1"
-                      onClick={() => setForm({ ...form, priority })}
+                      aria-pressed={form.owner === person._id}
+                      key={person._id}
+                      onClick={() => editForm({ ...form, owner: person._id })}
+                      disabled={
+                        !props.canCreateForOthers && person._id !== form.owner
+                      }
+                      className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left disabled:opacity-50"
                     >
-                      <CatalogChoiceMarker
-                        active={form.priority === priority}
-                      />
-                      {priorityLabels[priority]}
+                      <CatalogChoiceMarker active={form.owner === person._id} />
+                      <span className="min-w-0 break-words">
+                        {person.name} · {person.operatorId}
+                        {person._id === props.currentOperatorId
+                          ? " · Para mim"
+                          : ""}
+                      </span>
                     </button>
-                  ),
-                )}
-              </div>
+                  ))}
+                </div>
+                <p className={cn("mt-1", catalogProductDescriptionToneClassName)}>
+                  {props.currentOperatorName}
+                </p>
+              </fieldset>
+              <fieldset>
+                <legend className={catalogSectionTitleClassName}>
+                  Prioridade
+                </legend>
+                <div role="group" className="mt-1 flex flex-wrap gap-2">
+                  {(["info", "attention", "critical"] as const).map(
+                    (priority) => (
+                      <button
+                        type="button"
+                        aria-pressed={form.priority === priority}
+                        key={priority}
+                        className="flex min-h-11 items-center gap-2 px-1"
+                        onClick={() => editForm({ ...form, priority })}
+                      >
+                        <CatalogChoiceMarker
+                          active={form.priority === priority}
+                        />
+                        {priorityLabels[priority]}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </fieldset>
             </fieldset>
             {error && (
               <p role="alert" className="text-red-700 dark:text-red-300">

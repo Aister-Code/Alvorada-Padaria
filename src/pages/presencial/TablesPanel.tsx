@@ -57,7 +57,8 @@ import {
   catalogSectionTitleClassName,
   catalogProductDescriptionToneClassName,
 } from "../catalog/_components/CatalogChoicePrimitives";
-import { OperationalSaleEntry } from "../catalog/_components/OperationalSaleEntry";
+import { OperationalSaleEntry, type SaleEntryDraft } from "../catalog/_components/OperationalSaleEntry";
+import { useOperationalDraft } from "../venda/_components/useSaleDraft";
 import { BasketHistory } from "../operations/BasketControl";
 import { PaymentControl, PaymentHistory } from "../operations/PaymentControl";
 import { useOperatorAccess } from "@/auth/sessionCredential";
@@ -114,6 +115,7 @@ function useActions(scope: Scope) {
       version: number;
     }) => void,
     feedbackOwner: "panel" | "caller" | "dialog" = "panel",
+    operationId?: string,
   ) {
     if (inFlight.current) {
       if (feedbackOwner !== "panel")
@@ -130,7 +132,7 @@ function useActions(scope: Scope) {
       const result = await http.mutation(reference, {
         ...scope,
         ...data,
-        requestId: pending.current.requestId,
+        requestId: operationId ?? pending.current.requestId,
       });
       pending.current = null;
       if (feedbackOwner !== "caller")
@@ -1033,9 +1035,19 @@ function Comanda({
     registered: boolean;
   } | null>(null);
   const [entryPending, setEntryPending] = useState(false);
-  const configuredPending = useRef<{ intent: string; version: number } | null>(
-    null,
+  const entryDraft = useOperationalDraft<TableEntryDraft>(scope.unit, operator?.operatorId ?? "", "mesa", `${id}:rodada`);
+  const lineDraft = useOperationalDraft<{ itemId: string; quantity: string; note: string }>(
+    scope.unit, operator?.operatorId ?? "", "mesa", `${id}:item`,
   );
+  const restoredEntry = useRef(false);
+  const fallbackEntry = useRef<{ fingerprint: string; version: number } | null>(null);
+  const [confirmedDraft, setConfirmedDraft] = useState(false);
+  const pendingEntryWrite = Boolean(entryDraft.record?.value.attempt);
+  useEffect(() => {
+    if (!entryDraft.ready || !data || restoredEntry.current) return;
+    restoredEntry.current = true;
+    if (entryDraft.record) setAdding(true);
+  }, [data, entryDraft.ready, entryDraft.record, setAdding]);
   if (!data)
     return (
       <p role="status" className={reading}>
@@ -1101,25 +1113,32 @@ function Comanda({
   const consumptionEditor = (adding || (!accountOpen && active.length > 0)) &&
     continuing && (
       <Products
+        draft={entryDraft}
         onPendingChange={setEntryPending}
         data={data}
         busy={actions.busy}
-        add={async (items) => {
-          const intent = JSON.stringify(items);
-          if (configuredPending.current?.intent !== intent)
-            configuredPending.current = { intent, version: data.version };
+        add={async (items, version, operationId) => {
+          let expectedVersion = version;
+          if (!operationId) {
+            const fingerprint = JSON.stringify(items);
+            if (fallbackEntry.current?.fingerprint !== fingerprint)
+              fallbackEntry.current = { fingerprint, version };
+            expectedVersion = fallbackEntry.current.version;
+          }
           await actions.run(
             api.venda.mesas.addConfiguredItems,
             {
               comandaId: id,
-              expectedVersion: configuredPending.current.version,
+              expectedVersion,
               items,
             },
             "Item adicionado.",
             undefined,
             "caller",
+            operationId,
           );
-          configuredPending.current = null;
+          fallbackEntry.current = null;
+          setConfirmedDraft(true);
           setAdding(false);
         }}
       />
@@ -1241,6 +1260,7 @@ function Comanda({
         </Button>
       )}
       {consumptionEditor}
+      {confirmedDraft && !entryDraft.record && !lineDraft.record && <p role="status" className="text-sm text-muted-foreground">Confirmado no servidor</p>}
       {accountOpen &&
         continuing &&
         account?.addItemsHost &&
@@ -1248,7 +1268,7 @@ function Comanda({
           <Button
             variant="contextual"
             className={`${actionClass} w-full gap-2 text-[length:var(--catalog-choice-label,14px)]`}
-            disabled={actions.busy || entryPending}
+            disabled={actions.busy || entryPending || pendingEntryWrite}
             onClick={() => setAdding(!adding)}
           >
             {!adding && <Plus className="size-5 shrink-0" aria-hidden="true" />}
@@ -1306,7 +1326,11 @@ function Comanda({
             line={editingLine.line}
             disabled={actions.busy}
             onClose={() => setEditingLine(null)}
+            initialDraft={lineDraft.record?.originVersion === String(editingLine.version) &&
+              lineDraft.record.value.itemId === editingLine.line.key ? lineDraft.record.value : undefined}
+            onDraftChange={(value) => lineDraft.save({ ...value, itemId: editingLine.line.key }, String(editingLine.version))}
             onSave={async (quantity, note) => {
+              const draftId = lineDraft.record?.value.itemId === editingLine.line.key ? lineDraft.record.id : undefined;
               await actions.run(
                 api.venda.mesas.updateLine,
                 {
@@ -1323,6 +1347,8 @@ function Comanda({
                 },
                 "dialog",
               );
+              if (draftId) await lineDraft.clear(draftId);
+              setConfirmedDraft(true);
             }}
             onRemove={async () => {
               await actions.run(
@@ -1341,8 +1367,14 @@ function Comanda({
                 },
                 "dialog",
               );
+              if (lineDraft.record?.value.itemId === editingLine.line.key) await lineDraft.clear(lineDraft.record.id);
+              setConfirmedDraft(true);
             }}
-          />
+          >
+            {lineDraft.status === "saved" && lineDraft.record?.value.itemId === editingLine.line.key &&
+              <p role="status" className="text-sm text-muted-foreground">{lineDraft.record.originVersion === String(editingLine.version)
+                ? "Salvo neste aparelho" : "O item mudou. Confira a quantidade e a observação antes de editar."}</p>}
+          </OperationalSaleLineDialog>
         ))}
       {!active.length && <p className={reading}>Nenhum consumo registrado.</p>}
       {continuing &&
@@ -1351,7 +1383,7 @@ function Comanda({
           <Button
             data-order-card-primary-action
             className={`${actionClass} w-full`}
-            disabled={actions.busy || entryPending}
+            disabled={actions.busy || entryPending || pendingEntryWrite}
             onClick={() =>
               void actions.run(
                 api.venda.mesas.registerRound,
@@ -1418,25 +1450,86 @@ function Comanda({
     </>
   );
 }
+type TableEntryDraft = { entry?: SaleEntryDraft; attempt?: { items: BagInput[]; version: number } };
+
 function Products({
   data,
   busy,
   add,
   onPendingChange,
+  draft,
 }: {
   data: Detail;
   busy: boolean;
-  add: (items: BagInput[]) => Promise<void>;
+  add: (items: BagInput[], version: number, id?: string) => Promise<void>;
   onPendingChange?: (pending: boolean) => void;
+  draft: ReturnType<typeof useOperationalDraft<TableEntryDraft>>;
 }) {
+  const [retrying, setRetrying] = useState(false);
+  const [including, setIncluding] = useState(false);
+  const [error, setError] = useState("");
+  const { record } = draft;
+  const version = `${data.currentRound}:${data.version}`;
+  const attempt = record?.value.attempt;
+  async function include(items: BagInput[]) {
+    if (typeof indexedDB === "undefined") {
+      await add(items, data.version);
+      return;
+    }
+    setIncluding(true);
+    const id = clientRequestId();
+    try {
+      const saved = await draft.save({ entry: record?.value.entry, attempt: { items, version: data.version } }, version, id).saved;
+      if (!saved) throw new ConvexError("mesas_local_draft_unavailable");
+      await add(items, data.version, id);
+      await draft.clear(id);
+    } catch (reason) {
+      if (reason instanceof ConvexError) {
+        if (record?.value.entry) await draft.save({ entry: record.value.entry }, version).saved;
+        else await draft.clear(id);
+      }
+      throw reason;
+    } finally {
+      setIncluding(false);
+    }
+  }
+  async function retry() {
+    if (!attempt || !record || retrying || busy) return;
+    setRetrying(true);
+    setError("");
+    try {
+      await add(attempt.items, attempt.version, record.id);
+      await draft.clear(record.id);
+    } catch (reason) {
+      if (reason instanceof ConvexError) {
+        if (record.value.entry) await draft.save({ entry: record.value.entry }, version).saved;
+        else await draft.clear(record.id);
+      }
+      setError(failure(reason));
+    } finally {
+      setRetrying(false);
+    }
+  }
   return (
     <section aria-label={`Lançamento · Rodada ${data.currentRound}`}>
-      <OperationalSaleEntry
+      {draft.status === "saved" && <p role="status" className="text-sm text-muted-foreground">Salvo neste aparelho</p>}
+      {draft.status === "unavailable" && <p role="status" className="text-sm text-muted-foreground">O rascunho não pôde ser salvo neste aparelho.</p>}
+      {attempt && !including ? <Button type="button" variant="outline" disabled={retrying || busy} onClick={() => void retry()}>
+        Confirmar envio pendente
+      </Button> : draft.ready && <OperationalSaleEntry
         onPendingChange={onPendingChange}
         focusKey={data.id}
         disabled={busy}
-        onInclude={add}
-      />
+        initialDraft={record?.value.entry}
+        onDraftChange={entry => {
+          if (entry) draft.save({ entry }, version);
+          else if (record && !record.value.attempt) void draft.clear(record.id);
+        }}
+        onInclude={include}
+      />}
+      {record && !attempt && record.originVersion !== version &&
+        <p role="status" className="text-sm text-muted-foreground">A rodada mudou. Confira o item antes de adicionar.</p>}
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

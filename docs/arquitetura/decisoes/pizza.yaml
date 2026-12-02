@@ -9639,6 +9639,15 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-716-fonte.md
     statement: "Exibir pendências operacionais por bloco e manter a fila de revisão completa de produtos na Gestão. Validar aprovação e avanço no servidor."
 
+  - id: DEC-ERP-717
+    status: approved_later
+    title: Lote 2B com Auto-Save e preparo pelo QR de Mesa
+    supersedes_in_table_qr_acceptance_scope:
+      - DEC-CATALOGO-525 somente aceite manual do QR de Mesa
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-717-fonte.md
+    statement: "Recuperar rascunhos de Mesas, Pagamentos e Agenda no IndexedDB, consultar tentativas de pagamento antes de reenviar e encaminhar o QR de Mesa diretamente ao preparo com aviso na tela e WhatsApp quando houver consentimento."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

@@ -158,6 +158,11 @@ describe("DEC506 recebimentos explícitos e atômicos", () => {
       api.operations.finance.receivePayments,
       args,
     );
+    const recovery = { ...f.manager.scope, order, operationId: args.operationId };
+    expect(await f.t.query(api.operations.finance.paymentAttemptStatus, recovery)).toEqual(first);
+    expect(await f.t.query(api.operations.finance.paymentAttemptStatus, { ...recovery, operationId: nonce(50620) })).toBeNull();
+    const anotherOrder = await f.order({ modalidadeAtendimento: "consumo_local" });
+    await expect(f.t.query(api.operations.finance.paymentAttemptStatus, { ...recovery, order: anotherOrder })).rejects.toThrow("finance_operation_conflict");
     expect(
       await f.t.mutation(api.operations.finance.receivePayments, args),
     ).toEqual(first);
@@ -1431,7 +1436,7 @@ describe("DEC-274: venda vinculada à solicitação real do Cardápio", () => {
       bagQuoteId: bag.quoteId,
       deliveryQuoteId: delivery.quoteId,
       expectedTotalCents: bag.subtotalCents! + delivery.amountCents,
-      payment: { method: "pix", cashChange: null, cashTenderCents: null },
+      payment: { method: "cash", cashChange: "exact", cashTenderCents: null },
     });
     const order = { kind: "catalog" as const, requestId: submitted.requestId };
     const accepted = await f.t.mutation(api.catalog.attendanceOrders.accept, {

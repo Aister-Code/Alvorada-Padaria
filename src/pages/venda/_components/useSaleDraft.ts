@@ -8,13 +8,13 @@ type State<T> = {
   status: "empty" | "saving" | "saved" | "unavailable";
 };
 
-export function useSaleDraft<T>(unit: string, operatorId: string, target: string) {
+export function useOperationalDraft<T>(unit: string, operatorId: string, context: LocalDraftScope["context"], target: string) {
   const scope = useMemo<LocalDraftScope>(
-    () => ({ unit, operatorId, context: "pedido", target }),
-    [unit, operatorId, target],
+    () => ({ unit, operatorId, context, target }),
+    [unit, operatorId, context, target],
   );
   const key = JSON.stringify(scope);
-  const available = typeof indexedDB !== "undefined";
+  const available = Boolean(operatorId && target) && typeof indexedDB !== "undefined";
   const empty: State<T> = { key, ready: !available, status: "empty" };
   const [state, setState] = useState<State<T>>(empty);
   const activeKey = useRef(key);
@@ -74,4 +74,8 @@ export function useSaleDraft<T>(unit: string, operatorId: string, target: string
   }
 
   return { ...current, save, clear };
+}
+
+export function useSaleDraft<T>(unit: string, operatorId: string, target: string) {
+  return useOperationalDraft<T>(unit, operatorId, "pedido", target);
 }

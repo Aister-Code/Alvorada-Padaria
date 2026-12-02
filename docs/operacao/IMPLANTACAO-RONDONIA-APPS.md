@@ -72,6 +72,13 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 - Salve um rascunho e reabra a ficha. Confirme o bloqueio da aprovação com preço zerado, foto ausente ou indisponibilidade sem motivo. Use duas sessões para testar a proteção contra alteração concorrente.
 - Aprove um produto e confira o avanço na mesma fila. Verifique que a condição corrigida consta no histórico. Cadastros ativos legados entram na fila gerencial para revisão enquanto continuam operando conforme a disponibilidade já registrada.
 
+### Mesas, Pagamentos e Agenda
+
+- Na mesma unidade e com o mesmo operador, feche e reabra o app com quantidade e observação em edição em uma comanda. Confira **Salvo neste aparelho** e, após a gravação, **Confirmado no servidor**. Troque de operador e confirme que o rascunho anterior não aparece.
+- Digite forma, valor e troco no pagamento e recarregue. Simule a perda da resposta após a gravação. Ao tocar em **Tentar novamente**, confira o resultado da tentativa original e um único recebimento no histórico.
+- Na Agenda, reabra um rascunho e simule a edição do compromisso em outra sessão. Confirme que os campos digitados permanecem disponíveis e que a gravação só prossegue depois de revisar a versão atual.
+- Pelo QR de Mesa, envie uma rodada e confira a entrada na fila de preparo e a confirmação no celular. Repita o mesmo envio e confira uma única rodada. Teste o QR de Balcão com aceite manual. Com o WhatsApp habilitado e o modelo de preparo aprovado, confirme um aviso por rodada com consentimento. Confira que o pedido entra no preparo mesmo sem opção de WhatsApp disponível.
+
 ## Notebook do Caixa
 
 1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.

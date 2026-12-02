@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
 import type { ReactNode } from "react";
-import { DineInGuestProvider, DineInGuestBanner } from "./DineInGuest";
+import { DineInGuestProvider, DineInGuestBanner, DineInGuestCheckout } from "./DineInGuest";
 const transport526 = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
@@ -17,14 +17,17 @@ vi.mock("../../dashboard/_components/OperationalDialog", () => ({
     open,
     title,
     children,
+    footer,
   }: {
     open: boolean;
     title: string;
     children: ReactNode;
+    footer?: ReactNode;
   }) =>
     open ? (
       <section role="dialog" aria-label={title}>
         {children}
+        {footer}
       </section>
     ) : null,
 }));
@@ -33,6 +36,26 @@ afterEach(() => {
   vi.clearAllMocks();
   history.replaceState(null, "", "/");
   localStorage.clear();
+});
+
+it("DEC-ERP-717 confirma o preparo na tela após resposta do QR e envia telefone só com consentimento", async () => {
+  history.replaceState(null, "", `/?local=${"a".repeat(64)}`);
+  const product = { _id: "misto" as never, name: "Misto", price: 12 };
+  transport526.read.mockImplementation((name: string) => {
+    if (name.endsWith(":publicLocation")) return { label: "Mesa 7", automatic: true, whatsappAvailable: true };
+    if (name.endsWith(":guestPreview")) return { conditionsHash: "current", issues: [], subtotalCents: 1200,
+      items: [{ ...product, itemKey: "misto", unitCents: 1200, totalCents: 1200, quantity: 1, complements: [] }] };
+    return { label: "Mesa 7", automatic: true, items: [], requests: [] };
+  });
+  transport526.write.mockResolvedValue({ preparing: true });
+  render(<DineInGuestProvider><DineInGuestCheckout open items={[{ product, quantity: 1 }]}
+    onClose={vi.fn()} onSent={vi.fn()} onEdit={vi.fn()} onRemove={vi.fn()} /></DineInGuestProvider>);
+  expect(screen.queryByRole("textbox", { name: "Celular (DDD)" })).toBeNull();
+  fireEvent.click(screen.getByRole("checkbox", { name: /avis(o|os) de preparo/ }));
+  fireEvent.change(screen.getByLabelText("Celular (DDD)"), { target: { value: "92999990101" } });
+  fireEvent.click(screen.getByRole("button", { name: "Enviar à cozinha" }));
+  expect(await screen.findByText("A cozinha recebeu seu pedido e já está preparando.")).toBeTruthy();
+  expect(transport526.write.mock.calls[0][1]).toMatchObject({ whatsappOptInPhone: "(92) 99999-0101" });
 });
 it("DEC526 QR comunica só o consumo retornado e usa a mensagem sem previsão", () => {
   history.replaceState(null, "", `/?local=${"a".repeat(64)}`);

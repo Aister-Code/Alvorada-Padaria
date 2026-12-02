@@ -1,8 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { convexTest } from "convex-test";
 import { anyApi } from "convex/server";
 import schema from "../schema";
 import { api } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import type { BagInput } from "../catalog/bagContracts";
 import { resolveOperationalItem } from "../catalog/bagResolver";
 import { configuredItemFields } from "../venda/configuredItems";
@@ -14,6 +15,8 @@ const modules = {
   "./_generated/server.js": () => import("../_generated/server"),
   "./auth/operators.ts": () => import("../auth/operators"),
   "./operations/dineIn.ts": () => import("./dineIn"),
+  "./operations/orderNotifications.ts": () => import("./orderNotifications"),
+  "./operations/orderNotificationsSender.ts": () => import("./orderNotificationsSender"),
   "./operations/itemPayments.ts": () => import("./itemPayments"),
   "./operations/finance.ts": () => import("./finance"),
   "./operations/fulfillment.ts": () => import("./fulfillment"),
@@ -109,7 +112,7 @@ async function fixture() {
     expectedUnitCents: 1000,
     pizza: null,
   };
-  async function submit(phone: number, operation: number, quantity = 3) {
+  async function submit(phone: number, operation: number, quantity = 3, whatsappOptInPhone?: string) {
     const items = [{ ...input, quantity }],
       quote = await t.query(dine.guestPreview, {
         token: where.token,
@@ -122,6 +125,7 @@ async function fixture() {
       operationId: key(operation),
       items,
       expectedConditionsHash: quote.conditionsHash,
+      ...(whatsappOptInPhone ? { whatsappOptInPhone } : {}),
     });
   }
   async function native() {
@@ -302,11 +306,21 @@ describe("DEC525 QR e consumos", () => {
     expect(JSON.stringify(own)).not.toContain(b.requestId);
     expect(
       await f.t.run((ctx) => ctx.db.query("pedidos").collect()),
-    ).toHaveLength(0);
+    ).toHaveLength(1);
   });
-  it("mantém um envio no reenvio e confirma só pelo responsável, criando uma rodada por celular", async () => {
+  it("DEC-ERP-717 encaminha cada rodada da mesa no mesmo envio e não duplica no reenvio", async () => {
     const f = await fixture();
     const a = await f.submit(1, 11);
+    expect(a.preparing).toBe(true);
+    const first = await f.t.run(async ctx => ({
+      round: await ctx.db.query("presencialRounds").unique(),
+      item: await ctx.db.query("itensPedido").unique(),
+      request: await ctx.db.get(a.requestId as Id<"dineInRequests">),
+    }));
+    expect(first.round?.registeredAt).toBeGreaterThan(0);
+    expect(first.item?.presencialSentAt).toBeGreaterThan(0);
+    expect(first.request).toMatchObject({ state: "accepted", guestAcceptedAt: expect.any(Number) });
+    expect(first.request?.decision).toBeUndefined();
     expect(await f.submit(1, 11)).toEqual(a);
     expect(await f.t.query(dine.inbox, { credential: f.other })).toHaveLength(
       0,
@@ -332,6 +346,7 @@ describe("DEC525 QR e consumos", () => {
       accept: true,
     });
     const b = await f.submit(2, 12, 1);
+    expect(b.preparing).toBe(true);
     const second = await f.t.mutation(dine.decide, {
       ...f.scope,
       credential: f.attendant,
@@ -349,6 +364,34 @@ describe("DEC525 QR e consumos", () => {
     expect(own.items).toHaveLength(1);
     expect(own.items[0].quantity).toBe(3);
     expect(new Set(items.map((i) => i.presencialRoundId)).size).toBe(2);
+  });
+  it("DEC-ERP-717 prepara um aviso privado somente com consentimento, sem repetir no reenvio", async () => {
+    vi.useFakeTimers();
+    for (const [name, value] of Object.entries({
+      ALVORADA_WHATSAPP_ENABLED: "true", META_WHATSAPP_PHONE_NUMBER_ID: "123", META_WHATSAPP_ACCESS_TOKEN: "test",
+      META_GRAPH_VERSION: "v1.0", META_WHATSAPP_APP_SECRET: "test", META_WHATSAPP_VERIFY_TOKEN: "test",
+      META_WHATSAPP_PREPARING_TEMPLATE: "preparo", META_WHATSAPP_DEPARTED_TEMPLATE: "saída",
+    })) vi.stubEnv(name, value);
+    try {
+      const f = await fixture();
+      await f.t.run(ctx => ctx.db.insert("receivingSetup", {
+        unit: "matriz", version: 1, channels: [], whatsappFlow: "delivery",
+        services: [{ service: "whatsapp", state: "active", evidence: "Homologação",
+          fact: { at: Date.now(), actor: { operatorId: f.managerId, name: "Gestora fictícia", role: "gerente" } } }],
+      }));
+      expect(await f.t.query(dine.publicLocation, { token: f.where.token })).toMatchObject({ whatsappAvailable: true });
+      expect((await f.submit(1, 20)).preparing).toBe(true);
+      const sent = await f.submit(2, 21, 1, "(92) 99999-0101");
+      expect(await f.submit(2, 21, 1, "(92) 99999-0101")).toEqual(sent);
+      const notifications = await f.t.run(ctx => ctx.db.query("orderStatusNotifications").collect());
+      expect(notifications).toHaveLength(1);
+      expect(notifications[0]).toMatchObject({ stage: "preparing", phone: "5592999990101", dineInRequestId: sent.requestId });
+      const another = await f.t.query(dine.guestRead, { token: f.where.token, credential: key(1) });
+      expect(JSON.stringify(another)).not.toContain("5592999990101");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+    }
   });
   it("rejeita QR desativado e não permite configurar prazos a um atendente", async () => {
     const f = await fixture();

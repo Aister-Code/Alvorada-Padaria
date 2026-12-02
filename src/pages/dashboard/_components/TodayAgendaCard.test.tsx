@@ -11,6 +11,12 @@ import { OperatorContext } from "@/auth/sessionCredential";
 import type { Id } from "@/convex/_generated/dataModel";
 import TodayAgendaCard, { type TodayAgendaItem } from "./TodayAgendaCard";
 const feedback = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const drafts = vi.hoisted(() => new Map<string, { id: string; value: unknown }>());
+vi.mock("@/lib/localDrafts", () => ({
+  readLocalDraft: async (scope: unknown) => drafts.get(JSON.stringify(scope)),
+  writeLocalDraft: async (scope: unknown, record: { id: string; value: unknown }) => { drafts.set(JSON.stringify(scope), structuredClone(record)); },
+  removeLocalDraft: async (scope: unknown, id: string) => drafts.get(JSON.stringify(scope))?.id === id && drafts.delete(JSON.stringify(scope)),
+}));
 vi.mock("sonner", () => ({ toast: feedback }));
 vi.mock("convex/react", () => ({
   useQuery: () => ({ page: [], isDone: true, continueCursor: "" }),
@@ -102,6 +108,27 @@ function view(
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  drafts.clear();
+});
+
+it("DEC-ERP-717 retoma o rascunho, mostra conflito e salva só depois de revisar a versão atual", async () => {
+  vi.stubGlobal("indexedDB", {});
+  view({ items: [task] });
+  fireEvent.click(screen.getByRole("button", { name: /Conferir estoque/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Ajustar" }));
+  fireEvent.change(screen.getByLabelText("Compromisso *"), { target: { value: "Conferir freezer" } });
+  await screen.findByText("Salvo neste aparelho");
+  cleanup();
+  const { update } = view({ items: [{ ...task, version: 4 }] });
+  fireEvent.click(await screen.findByRole("button", { name: "Retomar rascunho da Agenda" }));
+  expect(screen.getByLabelText("Compromisso *")).toHaveProperty("value", "Conferir freezer");
+  expect(screen.getByRole("button", { name: "Salvar" })).toHaveProperty("disabled", true);
+  fireEvent.click(screen.getByRole("button", { name: "Revisar na versão atual" }));
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  await screen.findByText("Confirmado no servidor");
+  expect(update.mock.calls[0][0]).toMatchObject({ expectedVersion: 4, titulo: "Conferir freezer" });
+  expect(drafts.size).toBe(0);
 });
 describe("DEC-CATALOGO-257 — fluxo real da Agenda", () => {
   it("agenda vazia não mostra exemplos e carregamento é distinto", () => {

@@ -47,6 +47,12 @@ type Row = {
   accountVersion?: number;
   exactCash: boolean;
 };
+export type ReceiptEntryDraft = {
+  rows: Row[];
+  leaveChange: Record<number, "balance" | "tip" | undefined>;
+  totalKey: number | null;
+  participantId?: string;
+};
 
 /** Actual receipts only. Checkout preferences retain their complete-plan contract. */
 export function ReceiptPaymentFields({
@@ -66,6 +72,8 @@ export function ReceiptPaymentFields({
   integratedPix = false,
   terminalResolution,
   confirmDelivery = false,
+  initialDraft,
+  onDraftChange,
 }: {
   data: Details;
   availableCents: number;
@@ -83,6 +91,8 @@ export function ReceiptPaymentFields({
   integratedPix?: boolean;
   terminalResolution?: ReactNode;
   confirmDelivery?: boolean;
+  initialDraft?: ReceiptEntryDraft;
+  onDraftChange?: (value: ReceiptEntryDraft) => void;
 }) {
   const plannedMethod =
     remainingPaymentPlan(data.paymentPlan, data.record)?.[0]?.method ??
@@ -108,7 +118,8 @@ export function ReceiptPaymentFields({
     accountId: "",
     exactCash: true,
   });
-  const [rows, setRows] = useState<Row[]>(() => [
+  const restored = initialDraft?.participantId === participantId ? initialDraft : undefined;
+  const [rows, setRows] = useState<Row[]>(() => restored?.rows ?? [
     create(
       0,
       targetCents === undefined
@@ -118,12 +129,21 @@ export function ReceiptPaymentFields({
   ]);
   const [leaveChange, setLeaveChange] = useState<
     Record<number, "balance" | "tip" | undefined>
-  >({});
+  >(restored?.leaveChange ?? {});
   const id = useId();
   const submitDisabled = Boolean(submitBlockers?.length);
   const feedbackId = submitDisabled ? `${id}-submit-feedback` : undefined;
   const form = useRef<HTMLDivElement>(null);
-  const [totalKey, setTotalKey] = useState<number | null>(null);
+  const [totalKey, setTotalKey] = useState<number | null>(restored?.totalKey ?? null);
+  const draftChange = useRef(onDraftChange);
+  draftChange.current = onDraftChange;
+  const lastDraft = useRef(JSON.stringify([rows, leaveChange, totalKey]));
+  useEffect(() => {
+    const next = JSON.stringify([rows, leaveChange, totalKey]);
+    if (next === lastDraft.current) return;
+    lastDraft.current = next;
+    draftChange.current?.({ rows, leaveChange, totalKey, participantId });
+  }, [rows, leaveChange, totalKey, participantId]);
   const effectiveRows = rows.map((row) => {
     if (row.key !== totalKey) return row;
     const other = rows

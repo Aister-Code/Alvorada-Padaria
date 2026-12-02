@@ -16,9 +16,11 @@ import { useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { toast } from "@/components/providers/operationToast";
 import type { FunctionReturnType, FunctionArgs } from "convex/server";
+import { makeFunctionReference } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import { isManagerRole } from "@/convex/auth/rolePermissions";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
+import { dispatchKey } from "@/convex/operations/dispatchContracts";
 import type { Id } from "@/convex/_generated/dataModel";
 import {
   formatPaymentCents as money,
@@ -46,15 +48,18 @@ import { Banknote, ClipboardCheck, ReceiptText } from "lucide-react";
 import {
   ReceiptPaymentFields,
   type ReceiptPayment,
+  type ReceiptEntryDraft,
 } from "./ReceiptPaymentFields";
 import { revealPaymentStart } from "./paymentViewport";
 import { useContext } from "react";
 import { CashWorkspaceContext } from "./paymentCashVisit";
 import { PaymentCashLink } from "./PaymentPageTools";
 import { paymentPrintOffer } from "./PaymentPrintOffer";
-import { ItemPaymentSelector } from "./ItemPaymentSelector";
+import { ItemPaymentSelector, type ItemPaymentCommand, type ItemPaymentDraft } from "./ItemPaymentSelector";
+import { receiveItemsRef } from "./dineInReferences";
 import { CashChangeHandoff } from "./CashChangeHandoff";
 import { DeliveryPixCharge, DeliveryPixStatus, useDeliveryPix } from "./DeliveryPixCharge";
+import { useOperationalDraft } from "../venda/_components/useSaleDraft";
 
 export type FinanceScope = {
   credential: string;
@@ -63,6 +68,18 @@ export type FinanceScope = {
 };
 type Details = FunctionReturnType<typeof api.operations.finance.detail>;
 type PaymentControlAction = Exclude<FinanceAction, "fund">;
+type PaymentChange = Omit<FunctionArgs<typeof api.operations.finance.change>, keyof FinanceScope | "order" | "operationId">;
+type PaymentAttempt = { operationId: string } & (
+  | { kind: "change"; command: PaymentChange }
+  | { kind: "items"; command: ItemPaymentCommand }
+  | { kind: "receipt"; payments: ReceiptPayment[]; expectedVersion: number; firstAction: "receive" | "receive_supplement"; deliveryVersion?: number }
+);
+type PaymentFieldsDraft = {
+  participantId: string; partAmount: string; method: (typeof methods)[number][0]; tender: string; change: string;
+  terminal: "Sipag" | "Cielo"; equipmentId: string; equipmentVersion?: number; reference: string;
+  paymentByItems?: boolean;
+};
+const paymentAttemptStatus = makeFunctionReference<"query", FinanceScope & { order: BasketOrder; operationId: string }, { version: number } | null>("operations/finance:paymentAttemptStatus");
 const panel =
   "space-y-3 rounded-[14px] border border-[#e6dfd5] bg-white p-3 dark:border-border/50 dark:bg-card";
 const field = `mt-2 min-h-11 w-full rounded-[10px] border border-[#ded9cf] bg-background px-3 py-2 ${catalogReadingTextClassName}`;
@@ -143,14 +160,16 @@ function ScopedPaymentControl({
   reporter.current = onBusyChange;
   const [busy, setBusy] = useState(false);
   const retainedFormVersion = useRef<number | null>(null);
-  const receiptAttempt = useRef<{
-    payments: ReceiptPayment[];
-    expectedVersion: number;
-    firstAction: "receive" | "receive_supplement";
-    operationId: string;
-    deliveryVersion?: number;
-  } | null>(null);
+  const { operator } = useOperatorAccess();
+  const actorKey = serviceOnly ? "" : operator?.operatorId ?? "";
+  const target = `pagamento:${dispatchKey(order)}`;
+  const attemptDraft = useOperationalDraft<PaymentAttempt>(scope.unit, actorKey, "pedido", `${target}:envio`);
+  const receiptDraft = useOperationalDraft<ReceiptEntryDraft>(scope.unit, actorKey, "pedido", `${target}:parcelas`);
+  const fieldsDraft = useOperationalDraft<PaymentFieldsDraft>(scope.unit, actorKey, "pedido", `${target}:campos`);
+  const itemDraft = useOperationalDraft<ItemPaymentDraft>(scope.unit, actorKey, "pedido", `${target}:itens`);
+  const receiptAttempt = useRef<PaymentAttempt | null>(null);
   const [retryReceipt, setRetryReceipt] = useState(false);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [confirmedVersion, setConfirmedVersion] = useState<number | null>(null);
   const [guidedVersion, setGuidedVersion] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -196,12 +215,15 @@ function ScopedPaymentControl({
     if (!data.record?.issue && !data.cancelled)
       registered.current?.({ balanceCents, version });
   }, [busy, confirmedVersion, data]);
-  async function registerReceipt(payments?: ReceiptPayment[]) {
+  async function registerReceipt(payments?: ReceiptPayment[], command?: PaymentChange, itemsCommand?: ItemPaymentCommand) {
     if (inFlight.current || !data) return;
+    const existing = receiptAttempt.current ?? attemptDraft.record?.value;
     const attempt =
-      receiptAttempt.current ??
-      (payments
+      existing ??
+      (itemsCommand ? { kind: "items" as const, command: itemsCommand, operationId: clientRequestId() } :
+        command ? { kind: "change" as const, command, operationId: clientRequestId() } : payments
         ? {
+            kind: "receipt" as const,
             payments,
             expectedVersion: data.record?.version ?? 0,
             firstAction: data.record?.receipt
@@ -212,19 +234,37 @@ function ScopedPaymentControl({
           }
         : null);
     if (!attempt) return;
+    const expectedVersion = attempt.kind === "receipt" ? attempt.expectedVersion : attempt.command.expectedVersion;
+    const receiptDraftId = receiptDraft.record?.id;
+    const fieldsDraftId = fieldsDraft.record?.id;
+    const itemDraftId = itemDraft.record?.id;
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.current?.contains(active))
       active.blur();
     receiptAttempt.current = attempt;
     inFlight.current = true;
     reportBusy(true);
+    setPaymentConfirmed(false);
     const token = feedback.show({
       kind: "loading",
       message: "Registrando recebimento...",
     });
     try {
-      const result =
-        attempt.payments.length === 1 && attempt.deliveryVersion === undefined
+      if (!existing) {
+        const saved = await attemptDraft.save(attempt, String(expectedVersion), attempt.operationId).saved;
+        if (!saved && actorKey && typeof indexedDB !== "undefined") {
+          receiptAttempt.current = null;
+          await attemptDraft.clear(attempt.operationId);
+          feedback.show({ kind: "error", message: "Não foi possível salvar a tentativa neste aparelho. O pagamento não foi enviado." });
+          return false;
+        }
+      }
+      const confirmed = existing ? await http.query(paymentAttemptStatus, { ...scope, order, operationId: attempt.operationId }) : null;
+      const result = confirmed ?? (attempt.kind === "items"
+        ? await http.mutation(receiveItemsRef, { ...scope, order, ...attempt.command, operationId: attempt.operationId })
+        : attempt.kind === "change"
+        ? await http.mutation(api.operations.finance.change, { ...scope, order, ...attempt.command, operationId: attempt.operationId })
+        : attempt.payments.length === 1 && attempt.deliveryVersion === undefined
           ? await http.mutation(api.operations.finance.change, {
               ...scope,
               order,
@@ -236,30 +276,45 @@ function ScopedPaymentControl({
           : await http.mutation(api.operations.finance.receivePayments, {
               ...scope,
               order,
-              ...attempt,
-            });
+              expectedVersion,
+              payments: attempt.payments,
+              firstAction: attempt.firstAction,
+              operationId: attempt.operationId,
+              ...(attempt.deliveryVersion === undefined ? {} : { deliveryVersion: attempt.deliveryVersion }),
+            }));
       receiptAttempt.current = null;
+      await attemptDraft.clear(attempt.operationId);
+      if (receiptDraftId) await receiptDraft.clear(receiptDraftId);
+      if (fieldsDraftId) await fieldsDraft.clear(fieldsDraftId);
+      if (itemDraftId) await itemDraft.clear(itemDraftId);
       if (!mounted.current) return;
       setRetryReceipt(false);
+      setPaymentConfirmed(true);
       setConfirmedVersion(result.version);
       feedback.show({
         kind: "success",
-        message: "Recebimento registrado.",
+        message: attempt.kind === "items" ? (attempt.command.payments.length ? "Pagamento dos itens registrado." : "Crédito aplicado aos itens.")
+          : attempt.kind === "change" && attempt.command.action === "correct_receipt" ? "Recebimento atualizado." : "Recebimento registrado.",
         source: root.current,
-        action: paymentPrintOffer(
+        action: attempt.kind === "items" && !attempt.command.payments.length ? undefined : paymentPrintOffer(
           http,
           scope,
           order,
-          attempt.expectedVersion,
+          expectedVersion,
           result.version,
         ),
       });
+      return true;
     } catch (reason) {
       if (!mounted.current) return;
       const code = reason instanceof ConvexError ? String(reason.data) : "";
       // A transport error may follow a committed receipt: retry its original identity and version.
-      if (code) receiptAttempt.current = null;
-      setRetryReceipt(!code);
+      const unresolved = !code || Boolean(existing && ["client_unauthenticated", "client_forbidden"].includes(code));
+      if (!unresolved) {
+        receiptAttempt.current = null;
+        await attemptDraft.clear(attempt.operationId);
+      }
+      setRetryReceipt(unresolved);
       const message = [
         "finance_conflict",
         "finance_operation_conflict",
@@ -282,11 +337,21 @@ function ScopedPaymentControl({
     }
   }
   if (!data) return <p role="status">Carregando pagamento...</p>;
+  if (!attemptDraft.ready || !receiptDraft.ready || !fieldsDraft.ready || !itemDraft.ready) return <p role="status">Consultando rascunho do pagamento…</p>;
+  const waitingPayment = retryReceipt || Boolean(attemptDraft.record);
+  const edited = fieldsDraft.status === "saved" || receiptDraft.status === "saved" || attemptDraft.status === "saved" || itemDraft.status === "saved";
+  const serverVersion = String(data.record?.version ?? 0);
   if (!busy || retainedFormVersion.current === null)
     retainedFormVersion.current = data.record?.version ?? 0;
   return (
     <div ref={root} className="contents">
       {feedback.node}
+      {(edited || paymentConfirmed) && <p role="status" className="text-sm text-muted-foreground">
+        {paymentConfirmed ? "Confirmado no servidor" : "Salvo neste aparelho"}
+      </p>}
+      {(fieldsDraft.record && fieldsDraft.record.originVersion !== serverVersion ||
+        receiptDraft.record && receiptDraft.record.originVersion !== serverVersion) && !waitingPayment &&
+        <p role="status" className="text-sm text-muted-foreground">O pagamento mudou no servidor. Confira os valores antes de registrar.</p>}
       <PaymentForm
         key={`${scope.credential}:${scope.unit}:${scope.mode}:${JSON.stringify(order)}:${retainedFormVersion.current}:${guidedVersion}`}
         scope={scope}
@@ -314,8 +379,23 @@ function ScopedPaymentControl({
         receiptGuided={
           guidedVersion !== null && guidedVersion === data.record?.version
         }
-        receiptBlocked={retryReceipt || confirmedVersion !== null}
+        receiptBlocked={waitingPayment || confirmedVersion !== null}
         onRegisterReceipt={(payments) => void registerReceipt(payments)}
+        onRegisterPaymentChange={(command) => registerReceipt(undefined, command)}
+        onRegisterItems={command => registerReceipt(undefined, undefined, command)}
+        receiptEntry={receiptDraft.record?.originVersion === serverVersion ? receiptDraft.record.value : undefined}
+        fieldsEntry={fieldsDraft.record?.originVersion === serverVersion ? fieldsDraft.record.value : undefined}
+        itemEntry={itemDraft.record?.originVersion === serverVersion ? itemDraft.record.value : undefined}
+        onReceiptEntry={value => { setPaymentConfirmed(false); receiptDraft.save(value, serverVersion); }}
+        onFieldsEntry={value => { setPaymentConfirmed(false); fieldsDraft.save(value, serverVersion); }}
+        onItemEntry={value => {
+          if (!Object.keys(value.choices).length && !value.useCredit) {
+            if (itemDraft.record) void itemDraft.clear(itemDraft.record.id);
+            return;
+          }
+          setPaymentConfirmed(false);
+          itemDraft.save(value, serverVersion);
+        }}
         onItemRecorded={(version) => setConfirmedVersion(version)}
         onRefundFeedback={(kind, message) => {
           return mounted.current ? feedback.show({ kind, message }) : 0;
@@ -324,7 +404,7 @@ function ScopedPaymentControl({
           if (mounted.current) feedback.clear(token);
         }}
       />
-      {retryReceipt && (
+      {waitingPayment && (
         <Button
           type="button"
           className="min-h-11"
@@ -363,6 +443,14 @@ function PaymentForm({
   receiptGuided,
   receiptBlocked,
   onRegisterReceipt,
+  onRegisterPaymentChange,
+  onRegisterItems,
+  receiptEntry,
+  fieldsEntry,
+  itemEntry,
+  onReceiptEntry,
+  onFieldsEntry,
+  onItemEntry,
   onItemRecorded,
 }: {
   scope: FinanceScope;
@@ -393,6 +481,14 @@ function PaymentForm({
   receiptGuided: boolean;
   receiptBlocked: boolean;
   onRegisterReceipt: (payments: ReceiptPayment[]) => void;
+  onRegisterPaymentChange: (command: PaymentChange) => Promise<boolean | undefined>;
+  onRegisterItems: (command: ItemPaymentCommand) => Promise<boolean | undefined>;
+  receiptEntry?: ReceiptEntryDraft;
+  fieldsEntry?: PaymentFieldsDraft;
+  itemEntry?: ItemPaymentDraft;
+  onReceiptEntry: (draft: ReceiptEntryDraft) => void;
+  onFieldsEntry: (draft: PaymentFieldsDraft) => void;
+  onItemEntry: (draft: ItemPaymentDraft) => void;
   onItemRecorded: (version: number) => void;
 }) {
   const { operator } = useOperatorAccess();
@@ -403,8 +499,8 @@ function PaymentForm({
   const receivedMethods = showReceiptMethods && record?.receipt
     ? [...new Set([record.receipt, ...(record.supplements ?? [])].map((payment) => payment.method))]
     : [];
-  const [participantId, setParticipantId] = useState(scope.mode === "caixa" && initialCashAction === "refund" ? initialCashParticipant ?? "" : "");
-  const [paymentByItems, setPaymentByItems] = useState(false);
+  const [participantId, setParticipantId] = useState(fieldsEntry?.participantId ?? (scope.mode === "caixa" && initialCashAction === "refund" ? initialCashParticipant ?? "" : ""));
+  const [paymentByItems, setPaymentByItems] = useState(fieldsEntry?.paymentByItems ?? false);
   const [pixPath, setPixPath] = useState<"auto" | "pix" | "other">("auto");
   const balance = data.balanceCents ?? data.totalCents - netReceived(record);
   const pixEligible = scope.unit === "matriz" && data.delivery && data.requiresLinkedTerminal && !clientCollection;
@@ -417,7 +513,7 @@ function PaymentForm({
   const nextPlanned = remainingPaymentPlan(data.paymentPlan, record)?.[0];
   const dividing = Boolean(data.paymentPlan?.length);
   const [partAmount, setPartAmount] = useState(
-    displayAmount(
+    fieldsEntry?.partAmount ?? displayAmount(
       balance > 0
         ? Math.min(balance, nextPlanned?.amountCents ?? balance)
         : Math.max(0, -balance),
@@ -427,24 +523,24 @@ function PaymentForm({
   const [refundConfirmed, setRefundConfirmed] = useState(false);
   const http = useClientRequests();
   const [method, setMethod] = useState<(typeof methods)[number][0]>(
-    nextPlanned?.method ??
+    fieldsEntry?.method ?? nextPlanned?.method ??
       record?.receipt?.method ??
       (methods.some(([m]) => m === data.preference)
         ? (data.preference as (typeof methods)[number][0])
         : "cash"),
   );
   const [terminal, setTerminal] = useState<"Sipag" | "Cielo">(
-    record?.receipt?.terminal === "Cielo" ? "Cielo" : "Sipag",
+    fieldsEntry?.terminal ?? (record?.receipt?.terminal === "Cielo" ? "Cielo" : "Sipag"),
   );
   const [equipmentId, setEquipmentId] = useState(
-    record?.receipt?.equipment?.id ?? "",
+    fieldsEntry?.equipmentId ?? record?.receipt?.equipment?.id ?? "",
   );
   const [equipmentVersion, setEquipmentVersion] = useState(
-    record?.receipt?.equipment?.version,
+    fieldsEntry?.equipmentVersion ?? record?.receipt?.equipment?.version,
   );
   const equipment = data.equipment?.rows.find((row) => row.id === equipmentId);
   const [tender, setTender] = useState(
-    displayAmount(
+    fieldsEntry?.tender ?? displayAmount(
       nextPlanned && balance > 0
         ? Math.min(balance, nextPlanned.amountCents)
         : balance > 0 && record?.receipt
@@ -453,12 +549,12 @@ function PaymentForm({
     ),
   );
   const [change, setChange] = useState(
-    displayAmount(
+    fieldsEntry?.change ?? displayAmount(
       balance > 0 && record?.receipt ? 0 : (record?.receipt?.changeCents ?? 0),
     ),
   );
   const [reference, setReference] = useState(
-    balance > 0 && record?.receipt ? "" : (record?.receipt?.reference ?? ""),
+    fieldsEntry?.reference ?? (balance > 0 && record?.receipt ? "" : (record?.receipt?.reference ?? "")),
   );
   const [cash, setCash] = useState(
     displayAmount(record?.presented?.cashCents ?? data.expectedCashCents),
@@ -470,6 +566,16 @@ function PaymentForm({
   const [error, setError] = useState("");
   const [denied, setDenied] = useState(false);
   const mounted = useRef(true);
+  const saveFields = useRef(onFieldsEntry);
+  saveFields.current = onFieldsEntry;
+  const draftFields = { participantId, partAmount, method, tender, change, terminal, equipmentId, equipmentVersion, reference, paymentByItems };
+  const fieldState = JSON.stringify(draftFields);
+  const lastFields = useRef(fieldState);
+  useEffect(() => {
+    if (serviceOnly || lastFields.current === fieldState) return;
+    lastFields.current = fieldState;
+    saveFields.current(JSON.parse(fieldState) as PaymentFieldsDraft);
+  }, [fieldState, serviceOnly]);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -479,7 +585,7 @@ function PaymentForm({
   const manager = isManagerRole(operator?.role),
     cashier = scope.mode === "caixa";
   async function act(action: PaymentControlAction) {
-    if (inFlight.current) return;
+    if (inFlight.current || (receiptBlocked && !serviceOnly)) return;
     const selectedParticipant =
       action === "correct_receipt"
         ? record?.receipt?.participantId
@@ -558,9 +664,7 @@ function PaymentForm({
       setError("Confira os valores informados.");
       return;
     }
-    const payload = {
-      ...scope,
-      order,
+    const command = {
       action,
       expectedVersion: record?.version ?? 0,
       ...(payment ? { payment } : {}),
@@ -570,6 +674,12 @@ function PaymentForm({
         ? { expectedComandaVersion: data.comanda.version }
         : {}),
     };
+    if (action === "receive" || action === "receive_supplement" || action === "correct_receipt") {
+      const confirmed = await onRegisterPaymentChange(command);
+      if (confirmed && mounted.current) setEdit(false);
+      return;
+    }
+    const payload = { ...scope, order, ...command };
     const signature = JSON.stringify(payload);
     if (pending.current?.signature !== signature)
       pending.current = { signature, id: clientRequestId() };
@@ -700,7 +810,7 @@ function PaymentForm({
             <Banknote aria-hidden="true" />
           )
         }
-        disabled={busy || disabled}
+        disabled={busy || disabled || (receiptBlocked && !serviceOnly)}
         onClick={() => void act(value)}
       >
         {label}
@@ -712,7 +822,7 @@ function PaymentForm({
         data-operational-guide-unit={scope.unit}
         data-operational-guide-step={["serve", "receive", "receive_supplement", "refund", "present", "check"].includes(value) ? 35 : undefined}
         className={`h-auto min-h-11 w-full whitespace-normal py-2 font-bold ${catalogReadingTextClassName}`}
-        disabled={busy || disabled}
+        disabled={busy || disabled || receiptBlocked}
         onClick={() => void act(value)}
       >
         {label}
@@ -915,6 +1025,9 @@ function PaymentForm({
               deliveryVersion={deliveryVersion}
               onRecorded={onItemRecorded}
               onBusyChange={setBusy}
+              initialDraft={itemEntry}
+              onDraftChange={onItemEntry}
+              onSubmitAttempt={onRegisterItems}
             />
           ) : !edit && !refundMode ? (
             <>
@@ -943,6 +1056,8 @@ function PaymentForm({
               onPixAccount={pixEligible && (!data.receivingPolicy || data.receivingPolicy.methods.includes("pix"))
                 ? () => setPixPath("pix") : undefined}
               onRegister={onRegisterReceipt}
+              initialDraft={receiptEntry}
+              onDraftChange={onReceiptEntry}
               terminalResolution={<TerminalResolution scope={scope} order={order} paymentMode={scope.mode} disabled={busy || receiptBlocked} />}
             />
             </>

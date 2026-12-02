@@ -10,12 +10,14 @@ import {
 import { useQuery } from "convex/react";
 import { QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { maskBrazilianPhone } from "@/lib/brazilianPhone";
 import type { BagInput } from "@/convex/catalog/bagContracts";
 import { recipe } from "@/convex/catalog/preparationRecipe";
 import { formatPaymentCents as money } from "@/convex/operations/financeContracts";
 import type { Product } from "./ProductSheet";
 import { OrderItemCard } from "./OrderItemCard";
 import { toCheckoutBag } from "./checkoutBag";
+import { CatalogChoiceMarker } from "./CatalogChoicePrimitives";
 import { OperationalDialog } from "../../dashboard/_components/OperationalDialog";
 import { useClientRequests } from "../../clientes/clientRequests";
 import { dineInRefs } from "../../operations/dineInReferences";
@@ -39,7 +41,7 @@ import {
 const GuestContext = createContext<{
   token: string;
   credential: string;
-  openOrders: () => void;
+  openOrders: (preparing?: boolean) => void;
 } | null>(null);
 export const useDineInGuest = () => useContext(GuestContext);
 export function DineInGuestProvider({ children }: { children: ReactNode }) {
@@ -61,15 +63,17 @@ function GuestSession({
 }) {
   const [credential] = useState(() => guestCredential(token)),
     [orders, setOrders] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   return (
     <GuestContext.Provider
-      value={{ token, credential, openOrders: () => setOrders(true) }}
+      value={{ token, credential, openOrders: (confirmed = false) => { setPreparing(confirmed); setOrders(true); } }}
     >
       {children}
       {orders && (
         <GuestOrders
           token={token}
           credential={credential}
+          preparing={preparing}
           onClose={() => setOrders(false)}
         />
       )}
@@ -97,10 +101,10 @@ function GuestBanner({
         <strong>{data?.label ?? "Atendimento pelo QR"}</strong>
         {data?.name && <span>· {data.name}</span>}
         {data?.summary && (
-          <ServiceDot summary={data.summary} onClick={openOrders} />
+          <ServiceDot summary={data.summary} onClick={() => openOrders()} />
         )}
       </div>
-      <Button variant="outline" onClick={openOrders}>
+      <Button variant="outline" onClick={() => openOrders()}>
         {data?.name ? "Meus pedidos" : "Como funciona"}
       </Button>
     </div>
@@ -109,10 +113,12 @@ function GuestBanner({
 function GuestOrders({
   token,
   credential,
+  preparing,
   onClose,
 }: {
   token: string;
   credential: string;
+  preparing: boolean;
   onClose: () => void;
 }) {
   const data = useQuery(dineInRefs.guestRead, { token, credential }),
@@ -124,6 +130,7 @@ function GuestOrders({
     now = useServiceClock(data?.summary?.serverNow ?? 0);
   return (
     <OperationalDialog open title="Meu consumo" onClose={onClose} busy={busy}>
+      {preparing && <p role="status" className="rounded-lg bg-primary/10 p-3 font-medium">A cozinha recebeu seu pedido e já está preparando.</p>}
       {!data ? (
         <p role="status">Carregando consumo...</p>
       ) : (
@@ -138,8 +145,9 @@ function GuestOrders({
           {!data.name ? (
             <p>
               Escolha os itens e envie o pedido. Seu consumo será identificado
-              automaticamente, sem exigir nome ou celular. O atendente confirma
-              antes do preparo.
+              automaticamente, sem exigir nome ou celular. {data.automatic
+                ? "Seu pedido segue direto para a cozinha."
+                : "O atendente confirma antes do preparo."}
             </p>
           ) : (
             <>
@@ -333,13 +341,17 @@ function GuestCheckout({
     location = useQuery(dineInRefs.publicLocation, { token });
   const http = useClientRequests(),
     [alias, setAlias] = useState(""),
+    [notify, setNotify] = useState(false),
+    [phone, setPhone] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     flight = useRef(false),
     [reviewed, setReviewed] = useState("");
   const shownInputs = pending?.items ?? inputs;
+  const optIn = Boolean(notify && location?.whatsappAvailable);
+  const validPhone = /^\d{10,11}$/.test(phone.replace(/\D/g, ""));
   async function submit() {
-    if (flight.current || (!pending && (!quote || !inputs))) return;
+    if (flight.current || (!pending && (!quote || !inputs || (optIn && !validPhone)))) return;
     flight.current = true;
     setBusy(true);
     setError("");
@@ -355,21 +367,24 @@ function GuestCheckout({
             .unitCents,
         })),
         ...(alias.trim() ? { alias: alias.trim() } : {}),
+        ...(optIn ? { whatsappOptInPhone: phone } : {}),
       };
       saveGuestSubmission(args);
       setPending(args);
-      await http.mutation(dineInRefs.guestSubmit, args);
+      const result = await http.mutation(dineInRefs.guestSubmit, args);
       clearGuestSubmission(token, credential);
       setPending(null);
       onSent(args.items);
       onClose();
-      openOrders();
+      openOrders(result?.preparing);
     } catch (e) {
       if (typeof e === "object" && e && "data" in e) {
         clearGuestSubmission(token, credential);
         setPending(null);
       }
-      setError(dineInError(e));
+      setError((e as { data?: string })?.data === "dine_in_whatsapp_phone_invalid"
+        ? "Confira o telefone ou desmarque o aviso pelo WhatsApp."
+        : dineInError(e));
     } finally {
       flight.current = false;
       setBusy(false);
@@ -390,7 +405,7 @@ function GuestCheckout({
           disabled={
             busy ||
             (!pending &&
-              (!inputs?.length ||
+              ((optIn && !validPhone) || !inputs?.length ||
                 !quote ||
                 quote.issues.length > 0 ||
                 (!pending &&
@@ -399,7 +414,7 @@ function GuestCheckout({
           }
           onClick={() => void submit()}
         >
-          {pending ? "Tentar envio novamente" : "Enviar ao atendente"}
+          {pending ? "Tentar envio novamente" : location?.automatic ? "Enviar à cozinha" : "Enviar ao atendente"}
         </Button>
       }
     >
@@ -475,9 +490,21 @@ function GuestCheckout({
                 onChange={(e) => setAlias(e.target.value)}
               />
             </label>
+            {location?.whatsappAvailable && !pending && <div className="space-y-2">
+              <Button type="button" variant="ghost" role="checkbox" aria-checked={notify} disabled={busy}
+                className="h-auto min-h-11 justify-start gap-2 whitespace-normal px-0 text-left" onClick={() => setNotify(!notify)}>
+                <CatalogChoiceMarker active={notify} disabled={busy} />
+                Quero receber o aviso de preparo pelo WhatsApp
+              </Button>
+              {notify && <label className="block">
+                Celular (DDD)
+                <input type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(99) 99999-9999"
+                  value={phone} className={dineInField} disabled={busy} onChange={event => setPhone(maskBrazilianPhone(event.target.value))} />
+              </label>}
+            </div>}
             <p className="text-sm">
-              O atendente confirma os itens antes do preparo. Cada celular
-              recebe um código de consumo automaticamente.
+              {location?.automatic ? "Os itens seguem direto para a cozinha." : "O atendente confirma os itens antes do preparo."}
+              {" Cada celular recebe um código de consumo automaticamente."}
             </p>
           </>
         )}

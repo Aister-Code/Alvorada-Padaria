@@ -27,6 +27,8 @@ import { enqueuePresencialItems } from "../venda/presencialPreparation";
 import { ensureRegistry } from "../clients/registry";
 import { event } from "../venda/presencialUtils";
 import { dispatchKey } from "./dispatchContracts";
+import { dineInWhatsAppAvailable, prepareDineInNotice } from "./orderNotifications";
+import { whatsappPhone } from "./orderNotificationsModel";
 const scope = { credential: v.string(), unit: v.string() };
 export const clock = query({ args: {}, handler: () => Date.now() });
 async function newLocationToken(ctx: DineInCtx, token?: string) {
@@ -398,18 +400,21 @@ export const publicLocation = query({
   args: { token: v.string() },
   handler: async (ctx, args) => {
     const l = await location(ctx, args.token);
-    return { label: l.label };
+    const automatic = await isTableQr(ctx, l);
+    return { label: l.label, automatic, whatsappAvailable: automatic && await dineInWhatsAppAvailable(ctx, l.unit) };
   },
 });
 export const guestRead = query({
   args: { token: v.string(), credential: v.string() },
   handler: async (ctx, args) => {
     const l = await location(ctx, args.token),
-      o = await owned(ctx, l, args.credential);
+      o = await owned(ctx, l, args.credential),
+      automatic = await isTableQr(ctx, l);
     return o.consumption && o.visit
-      ? { label: l.label, ...(await ownResult(ctx, o.consumption, o.visit)) }
+      ? { label: l.label, automatic, ...(await ownResult(ctx, o.consumption, o.visit)) }
       : {
           label: l.label,
+          automatic,
           name: null,
           consumptionId: null,
           closed: false,
@@ -440,9 +445,14 @@ export const guestSubmit = mutation({
     expectedConditionsHash: v.string(),
     items: v.array(bagInputValidator),
     alias: v.optional(v.string()),
+    whatsappOptInPhone: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const l = await location(ctx, args.token);
+    const automatic = await isTableQr(ctx, l);
+    const phone = args.whatsappOptInPhone && whatsappPhone(args.whatsappOptInPhone);
+    if (args.whatsappOptInPhone !== undefined && (!automatic || !phone))
+      throw new ConvexError("dine_in_whatsapp_phone_invalid");
     requireDineInKey(args.operationId);
     const own = await owned(ctx, l, args.credential);
     const fingerprint = await dineInDigest(
@@ -450,6 +460,7 @@ export const guestSubmit = mutation({
         args.expectedConditionsHash,
         args.items,
         args.alias ?? null,
+        ...(phone ? [phone] : []),
       ]),
     );
     const previousMembers = await ctx.db
@@ -468,7 +479,7 @@ export const guestSubmit = mutation({
       if (prior) {
         if (prior.fingerprint !== fingerprint)
           throw new ConvexError("dine_in_conflict");
-        return { requestId: prior._id, name: consumptionName(member) };
+        return { requestId: prior._id, name: consumptionName(member), preparing: prior.guestAcceptedAt !== undefined };
       }
     }
     let visit =
@@ -588,9 +599,26 @@ export const guestSubmit = mutation({
       action: "qr_requested",
       summary: `${consumptionName(c)} solicitou ${quote.items.map((i) => `${i.quantity} ${i.name}`).join(" · ")}`,
     });
-    return { requestId: id, name: consumptionName(c) };
+    if (automatic) {
+      const responsible = await ctx.db.get(visit.responsibleId);
+      if (!responsible?.active || !hasOperationalRole(responsible, ["gerente", "atendente", "caixa"], l.unit))
+        throw new ConvexError("dine_in_unavailable");
+      const request = (await ctx.db.get(id))!;
+      const { pedidoId, name, at } = await acceptGuestRequest(ctx, request, visit, l, responsible, quote, true);
+      if (phone) await prepareDineInNotice(ctx, request, pedidoId, phone, name, at);
+      return { requestId: id, name, preparing: true };
+    }
+    return { requestId: id, name: consumptionName(c), preparing: false };
   },
 });
+async function isTableQr(ctx: DineInCtx, location: Doc<"dineInLocations">) {
+  const { key } = location;
+  if (key.startsWith("salao:") || key.startsWith("calcada:")) return true;
+  if (!key.startsWith("order:")) return false;
+  const orderId = ctx.db.normalizeId("pedidos", key.slice("order:".length));
+  const order = orderId && await ctx.db.get(orderId);
+  return Boolean(order && order.unit === location.unit && order.modalidadeAtendimento === "mesa");
+}
 export const alias = mutation({
   args: { token: v.string(), credential: v.string(), name: v.string() },
   handler: async (ctx, args) => {
@@ -756,6 +784,119 @@ export const inbox = query({
     return result;
   },
 });
+async function acceptGuestRequest(
+  ctx: MutationCtx,
+  r: Doc<"dineInRequests">,
+  visit: Doc<"dineInVisits">,
+  l: Doc<"dineInLocations">,
+  actor: Doc<"operators">,
+  quote: Awaited<ReturnType<typeof resolveBag>>,
+  automatic: boolean,
+) {
+  const fact = dineInFact(actor);
+  const order = await createOrder(ctx, visit, l, actor);
+  let roundId: Id<"presencialRounds"> | undefined;
+  if (order.presencialComandaId) {
+    const c = await ctx.db.get(order.presencialComandaId);
+    if (!c || c.unit !== r.unit || c.state !== "aberta" || c.released)
+      throw new ConvexError("dine_in_closed");
+    const rounds = await ctx.db
+      .query("presencialRounds")
+      .withIndex("by_comanda", (q) => q.eq("comandaId", c._id))
+      .collect();
+    const number = Math.max(
+      c.currentRound,
+      Math.max(...rounds.map((x) => x.number), 0) + 1,
+    );
+    roundId = await ctx.db.insert("presencialRounds", {
+      unit: r.unit,
+      comandaId: c._id,
+      number,
+      registeredAt: fact.at,
+      registeredBy: actor._id,
+    });
+    await ctx.db.patch(c._id, {
+      currentRound: number + 1,
+      version: c.version + 1,
+    });
+  }
+  const ids = [];
+  for (const item of quote.items)
+    ids.push(
+      await ctx.db.insert("itensPedido", {
+        ...configuredItemFields(order, item),
+        presencialRoundId: roundId,
+      }),
+    );
+  await configuredOrderTotal(ctx, order);
+  await enqueuePresencialItems(
+    ctx,
+    (await ctx.db.get(order._id))!,
+    actor,
+    ids,
+  );
+  await ctx.db.patch(r._id, {
+    state: "accepted",
+    ...(automatic ? { guestAcceptedAt: fact.at } : { decision: fact }),
+    itemIds: ids,
+  });
+  await ctx.db.patch(visit._id, {
+    pedidoId: order._id,
+    version: visit.version + 1,
+  });
+  const c = (await ctx.db.get(r.consumptionId))!;
+  const otherVisits = await ctx.db
+    .query("dineInVisits")
+    .withIndex("by_order", (q) => q.eq("pedidoId", order._id))
+    .collect();
+  const otherMembers = (
+    await Promise.all(
+      otherVisits.map((v) =>
+        ctx.db
+          .query("dineInConsumptions")
+          .withIndex("by_visit", (q) => q.eq("visitId", v._id))
+          .collect(),
+      ),
+    )
+  )
+    .flat()
+    .filter((m) => m._id !== c._id);
+  if (otherMembers.some((m) => m.number === c.number)) {
+    const number =
+      Math.max(c.number, ...otherMembers.map((m) => m.number)) + 1;
+    await ctx.db.patch(c._id, { number });
+    c.number = number;
+    await ctx.db.patch(visit._id, {
+      nextConsumption: Math.max(visit.nextConsumption, number + 1),
+    });
+  }
+  const earlier = await ctx.db
+    .query("dineInEvents")
+    .withIndex("by_visit", (q) => q.eq("visitId", visit._id))
+    .collect();
+  for (const e of earlier)
+    if (!e.orderKey)
+      await ctx.db.patch(e._id, {
+        orderKey: dispatchKey({ kind: "presencial", pedidoId: order._id }),
+      });
+  await event(ctx, order, actor, "item_adicionado", {
+    itemIds: ids,
+    source: "QR",
+    ...(automatic ? { automatic: true } : {}),
+    consumption: consumptionName(c),
+    requestId: r._id,
+  });
+  await ctx.db.insert("dineInEvents", {
+    unit: r.unit,
+    visitId: visit._id,
+    orderKey: dispatchKey({ kind: "presencial", pedidoId: order._id }),
+    at: fact.at,
+    action: "qr_accepted",
+    summary: `${consumptionName(c)} · Solicitação confirmada e encaminhada ao preparo.`,
+    ...(!automatic ? { fact } : {}),
+  });
+  return { pedidoId: order._id, name: consumptionName(c), at: fact.at };
+}
 export const decide = mutation({
   args: { ...scope, requestId: v.id("dineInRequests"), accept: v.boolean() },
   handler: async (ctx, args) => {
@@ -801,107 +942,8 @@ export const decide = mutation({
     const quote = await resolveBag(ctx, r.inputs, 1);
     if (quote.issues.length || quote.conditionsHash !== r.conditionsHash)
       throw new ConvexError("bag_review_required");
-    const order = await createOrder(ctx, visit, l, actor);
-    let roundId: Id<"presencialRounds"> | undefined;
-    if (order.presencialComandaId) {
-      const c = await ctx.db.get(order.presencialComandaId);
-      if (!c || c.unit !== args.unit || c.state !== "aberta" || c.released)
-        throw new ConvexError("dine_in_closed");
-      const rounds = await ctx.db
-        .query("presencialRounds")
-        .withIndex("by_comanda", (q) => q.eq("comandaId", c._id))
-        .collect();
-      const number = Math.max(
-        c.currentRound,
-        Math.max(...rounds.map((x) => x.number), 0) + 1,
-      );
-      roundId = await ctx.db.insert("presencialRounds", {
-        unit: args.unit,
-        comandaId: c._id,
-        number,
-        registeredAt: fact.at,
-        registeredBy: actor._id,
-      });
-      await ctx.db.patch(c._id, {
-        currentRound: number + 1,
-        version: c.version + 1,
-      });
-    }
-    const ids = [];
-    for (const item of quote.items)
-      ids.push(
-        await ctx.db.insert("itensPedido", {
-          ...configuredItemFields(order, item),
-          presencialRoundId: roundId,
-        }),
-      );
-    await configuredOrderTotal(ctx, order);
-    await enqueuePresencialItems(
-      ctx,
-      (await ctx.db.get(order._id))!,
-      actor,
-      ids,
-    );
-    await ctx.db.patch(r._id, {
-      state: "accepted",
-      decision: fact,
-      itemIds: ids,
-    });
-    await ctx.db.patch(visit._id, {
-      pedidoId: order._id,
-      version: visit.version + 1,
-    });
-    const c = (await ctx.db.get(r.consumptionId))!;
-    const otherVisits = await ctx.db
-      .query("dineInVisits")
-      .withIndex("by_order", (q) => q.eq("pedidoId", order._id))
-      .collect();
-    const otherMembers = (
-      await Promise.all(
-        otherVisits.map((v) =>
-          ctx.db
-            .query("dineInConsumptions")
-            .withIndex("by_visit", (q) => q.eq("visitId", v._id))
-            .collect(),
-        ),
-      )
-    )
-      .flat()
-      .filter((m) => m._id !== c._id);
-    if (otherMembers.some((m) => m.number === c.number)) {
-      const number =
-        Math.max(c.number, ...otherMembers.map((m) => m.number)) + 1;
-      await ctx.db.patch(c._id, { number });
-      c.number = number;
-      await ctx.db.patch(visit._id, {
-        nextConsumption: Math.max(visit.nextConsumption, number + 1),
-      });
-    }
-    const earlier = await ctx.db
-      .query("dineInEvents")
-      .withIndex("by_visit", (q) => q.eq("visitId", visit._id))
-      .collect();
-    for (const e of earlier)
-      if (!e.orderKey)
-        await ctx.db.patch(e._id, {
-          orderKey: dispatchKey({ kind: "presencial", pedidoId: order._id }),
-        });
-    await event(ctx, order, actor, "item_adicionado", {
-      itemIds: ids,
-      source: "QR",
-      consumption: consumptionName(c),
-      requestId: r._id,
-    });
-    await ctx.db.insert("dineInEvents", {
-      unit: r.unit,
-      visitId: visit._id,
-      orderKey: dispatchKey({ kind: "presencial", pedidoId: order._id }),
-      at: fact.at,
-      action: "qr_accepted",
-      summary: `${consumptionName(c)} · Solicitação confirmada e encaminhada ao preparo.`,
-      fact,
-    });
-    return { pedidoId: order._id };
+    const { pedidoId } = await acceptGuestRequest(ctx, r, visit, l, actor, quote, false);
+    return { pedidoId };
   },
 });
 export const summary = query({

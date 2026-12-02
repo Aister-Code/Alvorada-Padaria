@@ -792,6 +792,7 @@ export default function DashboardPage({
             requestTabs
             home
             title="Agenda"
+            guideId="agenda"
             unit={unit}
             onBack={onCloseInitialAgenda ?? (() => setActiveWidgetView(null))}
             backLabel={onCloseInitialAgenda ? "Voltar às entregas" : "Voltar ao Centro de Operações"}

@@ -118,6 +118,7 @@ export const dineInRequestFields = {
   ),
   createdAt: v.number(),
   decision: v.optional(basketFact),
+  guestAcceptedAt: v.optional(v.number()),
   itemIds: v.optional(v.array(v.id("itensPedido"))),
   reason: v.optional(v.string()),
 };

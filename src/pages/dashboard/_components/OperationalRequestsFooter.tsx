@@ -55,6 +55,11 @@ const emptyFilters = {};
 type Queue = FunctionReturnType<typeof api.administration.central.pendingQueue>;
 const RequestsScope = createContext<Props | null>(null);
 
+export function useOpenOperationalAgenda() {
+  const scope = useContext(RequestsScope);
+  return scope?.disabled ? undefined : scope?.onOpenAgenda;
+}
+
 export function OperationalRequestsProvider({
   scope,
   children,

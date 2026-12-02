@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType, FunctionArgs } from "convex/server";
 import { api } from "@/convex/_generated/api";
@@ -11,6 +11,7 @@ import { useClientRequests } from "../clientes/clientRequests";
 import {
   ReceiptPaymentFields,
   type ReceiptPayment,
+  type ReceiptEntryDraft,
 } from "./ReceiptPaymentFields";
 import {
   itemPaymentContextRef,
@@ -28,6 +29,14 @@ import { isManagerRole } from "@/convex/auth/rolePermissions";
 import { paymentPrintOffer } from "./PaymentPrintOffer";
 import { TerminalResolution } from "./TerminalResolution";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
+export type ItemPaymentCommand = Omit<FunctionArgs<typeof receiveItemsRef>, keyof FinanceScope | "order" | "operationId">;
+export type ItemPaymentDraft = {
+  choices: Record<string, string>;
+  useCredit: boolean;
+  fingerprint: string;
+  participantId?: string;
+  receipt?: ReceiptEntryDraft;
+};
 export function ItemPaymentSelector({
   scope,
   order,
@@ -37,6 +46,9 @@ export function ItemPaymentSelector({
   blocked = false,
   participantId,
   deliveryVersion,
+  initialDraft,
+  onDraftChange,
+  onSubmitAttempt,
 }: {
   scope: FinanceScope;
   order: BasketOrder;
@@ -46,6 +58,9 @@ export function ItemPaymentSelector({
   blocked?: boolean;
   participantId?: string;
   deliveryVersion?: number;
+  initialDraft?: ItemPaymentDraft;
+  onDraftChange?: (draft: ItemPaymentDraft) => void;
+  onSubmitAttempt?: (command: ItemPaymentCommand) => Promise<boolean | undefined>;
 }) {
   const context = useQuery(itemPaymentContextRef, {
     ...scope,
@@ -55,14 +70,26 @@ export function ItemPaymentSelector({
   const http = useClientRequests(),
     feedback = useCatalogOperationFeedback(),
     { operator } = useOperatorAccess();
-  const [choices, setChoices] = useState<Record<string, string>>({}),
-    [useCredit, setUseCredit] = useState(false),
+  const restored = initialDraft?.participantId === participantId ? initialDraft : undefined;
+  const [choices, setChoices] = useState<Record<string, string>>(restored?.choices ?? {}),
+    [useCredit, setUseCredit] = useState(restored?.useCredit ?? false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(false);
   const attempt = useRef<FunctionArgs<typeof receiveItemsRef> | null>(null),
     flight = useRef(false);
   const root = useRef<HTMLElement>(null);
+  const publishDraft = useRef(onDraftChange);
+  publishDraft.current = onDraftChange;
+  const selection = JSON.stringify([choices, useCredit]);
+  const lastSelection = useRef(selection);
+  const fingerprint = context?.fingerprint;
+  useEffect(() => {
+    if (!fingerprint || lastSelection.current === selection) return;
+    lastSelection.current = selection;
+    const [savedChoices, savedCredit] = JSON.parse(selection) as [Record<string, string>, boolean];
+    publishDraft.current?.({ choices: savedChoices, useCredit: savedCredit, fingerprint, participantId });
+  }, [selection, fingerprint, participantId]);
   if (!context) return <p role="status">Carregando itens a pagar...</p>;
   const selected = Object.entries(choices).map(([key, quantity]) => ({
     key,
@@ -92,11 +119,8 @@ export function ItemPaymentSelector({
       (blocked && !attempt.current)
     )
       return;
-    const args = attempt.current ?? {
-      ...scope,
-      order,
+    const command = {
       ...(participantId ? { participantId } : {}),
-      operationId: dineInKey(),
       expectedVersion: context.version,
       expectedFingerprint: context.fingerprint,
       choices: selected,
@@ -104,6 +128,14 @@ export function ItemPaymentSelector({
       payments,
       ...(deliveryVersion === undefined ? {} : { deliveryVersion }),
     };
+    if (onSubmitAttempt) {
+      if (await onSubmitAttempt(command)) {
+        setChoices({});
+        setUseCredit(false);
+      }
+      return;
+    }
+    const args = attempt.current ?? { ...scope, order, operationId: dineInKey(), ...command };
     attempt.current = args;
     flight.current = true;
     setBusy(true);
@@ -198,7 +230,7 @@ export function ItemPaymentSelector({
                   type="button"
                   role="checkbox"
                   aria-checked={checked}
-                  disabled={busy || remaining <= 0 || retry}
+                  disabled={busy || blocked || remaining <= 0 || retry}
                   onClick={() =>
                     setChoices((c) => {
                       const next = { ...c };
@@ -235,7 +267,7 @@ export function ItemPaymentSelector({
                     ariaLabel={`Quantidade a pagar de ${line.name}`}
                     saleUnit={line.saleUnit}
                     value={choices[line.key]}
-                    disabled={busy || retry}
+                    disabled={busy || blocked || retry}
                     onChange={(value) =>
                       setChoices((c) => ({
                         ...c,
@@ -252,7 +284,7 @@ export function ItemPaymentSelector({
               type="button"
               role="checkbox"
               aria-checked={useCredit}
-              disabled={busy || retry}
+              disabled={busy || blocked || retry}
               onClick={() => setUseCredit(!useCredit)}
               className="flex min-h-11 items-center gap-3"
             >
@@ -285,14 +317,16 @@ export function ItemPaymentSelector({
                   availableCents={context.balanceCents}
                   targetCents={target}
                   participantId={participantId}
-                  busy={busy || retry}
+                  busy={busy || blocked || retry}
                   confirmDelivery={deliveryVersion !== undefined}
                   onRegister={(p) => void register(p)}
+                  initialDraft={restored?.fingerprint === context.fingerprint && JSON.stringify([restored.choices, restored.useCredit]) === selection ? restored.receipt : undefined}
+                  onDraftChange={receipt => onDraftChange?.({ choices, useCredit, fingerprint: context.fingerprint, participantId, receipt })}
                   terminalResolution={<TerminalResolution scope={scope} order={order} paymentMode={scope.mode} disabled={busy || retry} />}
                 />
               ) : (
                 <Button
-                  disabled={busy || retry}
+                  disabled={busy || blocked || retry}
                   onClick={() => void register()}
                 >
                   Aplicar crédito aos itens

@@ -12,6 +12,11 @@ vi.mock("../operations/ProductionPrintControl", () => ({
     <button data-preliminary={preliminary}>Imprimir ficha da cozinha</button>
   ),
 }));
+vi.mock("../operations/AttendancePrintControl", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../operations/AttendancePrintControl")>(),
+  AttendancePrintControl: ({ protocol }: { protocol?: string }) =>
+    <button aria-label="Imprimir pedido">{protocol}</button>,
+}));
 vi.mock("../catalog/_components/useManualOrderContacts", () => ({
   useManualOrderContacts: () => ({ orders: [] }),
 }));
@@ -31,7 +36,12 @@ import { TablesPanel } from "./TablesPanel";
 import { tableBack, type TableScreen } from "./tableNavigation";
 import { OperatorContext } from "@/auth/sessionCredential";
 import { CatalogOperationFeedbackProvider } from "@/components/providers/catalogOperationFeedback";
-const transport = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
+const transport = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), drafts: new Map<string, { id: string; value: unknown }>() }));
+vi.mock("@/lib/localDrafts", () => ({
+  readLocalDraft: async (scope: unknown) => transport.drafts.get(JSON.stringify(scope)),
+  writeLocalDraft: async (scope: unknown, record: { id: string; value: unknown }) => { transport.drafts.set(JSON.stringify(scope), structuredClone(record)); },
+  removeLocalDraft: async (scope: unknown, id: string) => transport.drafts.get(JSON.stringify(scope))?.id === id && transport.drafts.delete(JSON.stringify(scope)),
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
@@ -163,6 +173,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  transport.drafts.clear();
 });
 
 it("DEC503 primeiro consumo retorna à conta aberta após a inclusão confirmada", async () => {
@@ -584,7 +595,8 @@ describe("DEC-CATALOGO-254 — DNA e operação das mesas", () => {
     expect(transport.read).toHaveBeenCalledWith("venda/mesas:tables", scope);
     expect(transport.write).not.toHaveBeenCalled();
   });
-  it("DEC-345: montagem canônica inclui apenas na comanda e rodada existentes", async () => {
+  it("DEC-ERP-717 recupera quantidade e observação e inclui na comanda e rodada existentes", async () => {
+    vi.stubGlobal("indexedDB", {});
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -632,7 +644,7 @@ describe("DEC-CATALOGO-254 — DNA e operação das mesas", () => {
       screen.getAllByRole("button", { name: "Adicionar itens" }),
     ).toHaveLength(1);
     fireEvent.click(addItems);
-    fireEvent.click(screen.getByRole("textbox", { name: "Buscar produto" }));
+    fireEvent.click(await screen.findByRole("textbox", { name: "Buscar produto" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Buscar produto" }), {
       target: { value: "Misto" },
     });
@@ -650,6 +662,10 @@ describe("DEC-CATALOGO-254 — DNA e operação das mesas", () => {
       screen.getByRole("button", { name: "Aumentar quantidade de Misto" }),
     );
     expect(transport.write).not.toHaveBeenCalled();
+    await screen.findByText("Salvo neste aparelho");
+    cleanup();
+    render(<Harness initial={{ kind: "comanda", key: "salao:01", id: "comanda" as never }} />);
+    expect(await screen.findByPlaceholderText("Algum detalhe para este item?")).toHaveProperty("value", "Sem manteiga");
     fireEvent.click(screen.getByRole("button", { name: /Incluir ·/ }));
     await waitFor(() => expect(transport.write).toHaveBeenCalledOnce());
     expect(transport.write.mock.calls[0][0]).toBe(
@@ -689,6 +705,8 @@ describe("DEC-CATALOGO-254 — DNA e operação das mesas", () => {
       ),
     ).toBe(false);
     expect(await screen.findByText("Item adicionado.")).toBeTruthy();
+    expect(await screen.findByText("Confirmado no servidor")).toBeTruthy();
+    expect(transport.drafts.size).toBe(0);
     expect(screen.getAllByText("Item adicionado.")).toHaveLength(1);
     expect(
       screen.queryByRole("textbox", { name: "Buscar produto" }),
@@ -1161,15 +1179,11 @@ describe("DEC452 conta direta com ferramentas sob demanda", () => {
       expect(screen.queryByText("69999990000")).toBeNull();
       expect(screen.queryByText("Pix")).toBeNull();
       expect(screen.queryByText("Evento auditado")).toBeNull();
+      expect(within(card).getByRole("button", { name: "Imprimir pedido" }).textContent).toBe("000002");
       fireEvent.click(
         within(card).getByRole("button", { name: "Ações do pedido" }),
       );
-      const printer = screen.getByRole("button", {
-        name: "Imprimir ficha da cozinha",
-      });
-      expect(printer.dataset.preliminary).toBe(
-        String(productionForwarded !== true),
-      );
+      expect(screen.queryByRole("button", { name: "Imprimir ficha da cozinha" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Acompanhamento" }));
       expect(screen.getByText("69999990000")).toBeTruthy();
       expect(screen.getByText("Pix")).toBeTruthy();

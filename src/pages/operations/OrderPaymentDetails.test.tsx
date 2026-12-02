@@ -13,7 +13,12 @@ import { OperatorContext } from "@/auth/sessionCredential";
 import { OrderPaymentDetails } from "./OrderPaymentDetails";
 import { PaymentControl } from "./PaymentControl";
 import { OperationalOrderFacts } from "../catalog/_components/OperationalOrderFacts";
-const state = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
+const state = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), query: vi.fn(), drafts: new Map<string, { id: string; value: unknown }>() }));
+vi.mock("@/lib/localDrafts", () => ({
+  readLocalDraft: async (scope: unknown) => state.drafts.get(JSON.stringify(scope)),
+  writeLocalDraft: async (scope: unknown, record: { id: string; value: unknown }) => { state.drafts.set(JSON.stringify(scope), structuredClone(record)); },
+  removeLocalDraft: async (scope: unknown, id: string) => state.drafts.get(JSON.stringify(scope))?.id === id && state.drafts.delete(JSON.stringify(scope)),
+}));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
     args === "skip" ? undefined : state.read(getFunctionName(ref), args),
@@ -22,6 +27,8 @@ vi.mock("../clientes/clientRequests", () => ({
   useClientRequests: () => ({
     mutation: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
       state.write(getFunctionName(ref), args),
+    query: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
+      state.query(getFunctionName(ref), args),
   }),
   clientRequestId: () => "f".repeat(64),
 }));
@@ -37,6 +44,8 @@ vi.mock("../catalog/page", () => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  state.write.mockReset();
+  state.query.mockReset();
   state.write.mockResolvedValue({ version: 1 });
   window.matchMedia = vi.fn().mockReturnValue({
     matches: true,
@@ -46,7 +55,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
   });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); state.drafts.clear(); vi.unstubAllGlobals(); });
 const scope = {
   credential: "c".repeat(64),
   unit: "matriz",
@@ -157,6 +166,26 @@ it("DEC474 pagamento conserva as ações financeiras sem duplicar retirada", () 
   expect(
     screen.getByRole("button", { name: "Registrar pagamento" }),
   ).toBeTruthy();
+});
+it("DEC-ERP-717 recupera tentativa após recarregar e consulta o servidor sem cobrar de novo", async () => {
+  vi.stubGlobal("indexedDB", {});
+  state.read.mockReturnValue({ ...serviceData(), record: null, balanceCents: 6000 });
+  state.write.mockRejectedValueOnce(new Error("Resposta perdida"));
+  const first = showService({ showService: false });
+  const register = await screen.findByRole("button", { name: "Registrar pagamento" });
+  fireEvent.change(screen.getByLabelText("Valor a receber (R$)"), { target: { value: "60,00" } });
+  fireEvent.click(register);
+  await waitFor(() => expect(state.write).toHaveBeenCalledOnce());
+  const operationId = state.write.mock.calls[0][1].operationId;
+  await screen.findByRole("button", { name: "Tentar novamente" });
+  first.unmount();
+  state.query.mockResolvedValueOnce({ version: 1 });
+  showService({ showService: false });
+  fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+  await screen.findByText("Confirmado no servidor");
+  expect(state.query).toHaveBeenCalledWith("operations/finance:paymentAttemptStatus", { ...scope, order, operationId });
+  expect(state.write).toHaveBeenCalledOnce();
+  expect(state.drafts.size).toBe(0);
 });
 it("DEC474 retirada em voo não duplica nem considera falha uma entrega confirmada", async () => {
   state.read.mockReturnValue(serviceData());

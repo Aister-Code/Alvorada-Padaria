@@ -212,6 +212,27 @@ export const detail = query({
   },
 });
 
+export const paymentAttemptStatus = query({
+  args: { ...scope, order: basketOrder, operationId: v.string() },
+  handler: async (ctx, args) => {
+    const actor = await authorize(ctx, args, args.order);
+    await financialSource(ctx, args.unit, args.order);
+    if (!/^[a-f0-9]{64}$/.test(args.operationId)) throw new ConvexError("finance_invalid");
+    const attempt = await ctx.db.query("orderFinancialOperations").withIndex("by_operation", q =>
+      q.eq("actorId", actor._id).eq("unit", args.unit).eq("operationId", args.operationId)).unique();
+    const orderKey = dispatchKey(args.order);
+    if (attempt) {
+      if (attempt.orderKey !== orderKey) throw new ConvexError("finance_operation_conflict");
+      return { version: attempt.version };
+    }
+    const items = await ctx.db.query("orderItemSettlements").withIndex("by_operation", q =>
+      q.eq("actorId", actor._id).eq("unit", args.unit).eq("operationId", args.operationId)).unique();
+    if (!items) return null;
+    if (items.orderKey !== orderKey) throw new ConvexError("finance_operation_conflict");
+    return { version: items.throughVersion };
+  },
+});
+
 /** DEC-CATALOGO-588/589: regularização autorizada do pedido 000002 da Matriz. */
 export const closeReturnedPrepaid000002 = internalMutation({
   args: {
@@ -1952,6 +1973,7 @@ export async function changeFinancialRecord(
       actorId: actor._id,
       unit: args.unit,
       operationId: args.operationId,
+      orderKey: dispatchKey(args.order),
       fingerprint,
       version,
     });
@@ -2231,6 +2253,7 @@ export const receivePayments = mutation({
       actorId: actor._id,
       unit: args.unit,
       operationId: args.operationId,
+      orderKey: dispatchKey(args.order),
       fingerprint,
       version,
     });

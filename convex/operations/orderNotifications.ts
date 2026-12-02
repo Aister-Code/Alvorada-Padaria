@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import {
   query,
   mutation,
@@ -17,7 +17,7 @@ import { projectCustomerProgress } from "../catalog/tracking";
 import { readOrderHistoryPrelude } from "./orderHistoryPrelude";
 import { estimateForOrder } from "./deliveryEstimates";
 import { activeWhatsAppFlow } from "../business/receivingSetup";
-import { catalogWhatsAppProviderReady, whatsappMilestones, type WhatsAppFlow, type WhatsAppMilestone } from "./whatsappConfig";
+import { catalogWhatsAppProviderReady, whatsappMilestones, whatsappOutbound, whatsappTemplate, type WhatsAppFlow, type WhatsAppMilestone } from "./whatsappConfig";
 import {
   estimateText,
   orderStatusMessage,
@@ -263,6 +263,23 @@ async function prepareStatusEvent(
     status: "prepared",
   });
 }
+export async function dineInWhatsAppAvailable(ctx: QueryCtx, unit: string): Promise<boolean> {
+  return Boolean(whatsappOutbound() && whatsappTemplate("preparing") && await activeWhatsAppFlow(ctx, unit));
+}
+
+export async function prepareDineInNotice(
+  ctx: MutationCtx, request: Doc<"dineInRequests">, pedidoId: Id<"pedidos">, phone: string, customer: string, at: number,
+): Promise<void> {
+  const pedido = await ctx.db.get(pedidoId);
+  if (!pedido || !await dineInWhatsAppAvailable(ctx, request.unit)) return;
+  const id = await ctx.db.insert("orderStatusNotifications", {
+    unit: request.unit, order: { kind: "presencial", pedidoId }, eventKey: `dineIn:${request._id}:preparing`,
+    stage: "preparing", at, phone, customer, protocol: `#${pedido.numero}`, forecast: "Acompanhe seu consumo pelo cardápio da mesa.",
+    optedInAt: at, dineInRequestId: request._id, status: "prepared",
+  });
+  await ctx.scheduler.runAfter(0, internal.operations.orderNotificationsSender.send, { id });
+}
+
 export const nextForConsent = internalMutation({
   args: { id: v.id("orderStatusRecipientConsents"), version: v.number() },
   handler: async (ctx, args) => {
@@ -313,6 +330,15 @@ export const claim = internalMutation({
     if (!row || row.status !== "prepared" || !row.optedInAt) return null;
     const flow = await activeWhatsAppFlow(ctx, row.unit);
     if (!flow) return null;
+    if (row.dineInRequestId) {
+      const request = await ctx.db.get(row.dineInRequestId);
+      const visit = request && await ctx.db.get(request.visitId);
+      if (row.order.kind !== "presencial" || request?.unit !== row.unit || request.state !== "accepted" ||
+          request.guestAcceptedAt !== row.optedInAt || visit?.pedidoId !== row.order.pedidoId ||
+          Date.now() - row.optedInAt > 6 * 60 * 60_000) return null;
+      await ctx.db.patch(row._id, { status: "sending" });
+      return row;
+    }
     const consent = await consentFor(ctx, row.unit, row.order);
     if (
       !consent?.active ||

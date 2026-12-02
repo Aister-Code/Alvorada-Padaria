@@ -9,6 +9,7 @@ type Target =
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
   | { productReviews: true }
+  | { agenda: true }
   | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" };
 export type HelpEntry = {
   name: string;
@@ -27,6 +28,10 @@ export const operationalHelpEntries: HelpEntry[] = [
     terms: "revisar produto buscar produto catálogo lista de preços custo fonte setor unidade disponibilidade foto selecionar foto trocar foto rascunho preço zerado origem produção própria revenda voltar à fila", roles: manager, target: { productReviews: true }, matriz: true },
   { name: "Acompanhar o pagamento do pedido", path: "Delivery › ficha › Pagamento", terms: "pix caiu pago online pendente cliente receber cobrança saldo",
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
+  { name: "Retomar pagamento após falha de conexão", path: "Caixa › Recebimentos", terms: "rascunho autosave valor forma troco salvo neste aparelho confirmado no servidor pagamento reenvio tentar novamente offline",
+    roles: cashRoles, target: { cash: "check" }, matriz: true },
+  { name: "Retomar rascunho da Agenda", path: "Gestão › Equipe & Operação › Agenda de Tarefas", terms: "compromisso salvamento local versão conflito editar retomar salvo neste aparelho",
+    roles: ["gerente", "atendente", "caixa", "producao", "separacao", "estoque", "financeiro", "delivery"], target: { agenda: true } },
   { name: "Solicitar alteração em preparo", path: "Delivery › Em preparo › Alterações", terms: "trocar pizza sabor corrigir item gerente editar",
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
   { name: "Autorizações pontuais", path: "Histórico e central › Solicitações", terms: "liberar revogar tirar autorização permissão validade ligar desligar",
@@ -75,7 +80,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["delivery", "gerente"], target: { page: "entregas" }, matriz: true },
   { name: "Consultar estoque e disponibilidade", path: "Gestão › Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
     roles: ["estoque", "atendente", "caixa", "gerente"], target: { page: "estoque" } },
-  { name: "Abrir comanda ou consultar mesa", path: "Mesas", terms: "salão mesa comanda rodada dividir",
+  { name: "Abrir comanda ou consultar mesa", path: "Mesas", terms: "salão mesa comanda rodada dividir rascunho observação salvo neste aparelho qr cozinha preparo whatsapp",
     roles: ["atendente", "gerente"], target: { page: "mesas" }, matriz: true },
   { name: "Consultar pedido de retirada", path: "Balcão", terms: "presencial retirada balcão pedido pronto pdv",
     roles: ["atendente", "caixa", "gerente"], target: { page: "presencial" }, matriz: true },
