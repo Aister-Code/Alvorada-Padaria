@@ -9,9 +9,10 @@ type Target =
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
   | { homeManagement: true }
+  | { turnChecklists: true }
   | { productReviews: true }
   | { agenda: true }
-  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" };
+  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" | "venda" };
 export type HelpEntry = {
   name: string;
   path: string;
@@ -25,6 +26,12 @@ const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
   { name: "Central de Gestão", path: "Início › Rodapé › Gestão", terms: "gerência painel gerencial atalho gestão rodapé início",
     roles: manager, target: { homeManagement: true } },
+  { name: "Resumo do Turno", path: "Início › Gestão › Resumo do Turno", terms: "decisões pontas soltas vendas acumuladas cancelamentos devoluções caixa equipamentos tarefa vencida",
+    roles: manager, target: { homeManagement: true } },
+  { name: "Automações e células setoriais", path: "Início › Gestão", terms: "chaves on off aprovações rotina automática padaria lanchonete pizzaria conveniência setores unidade",
+    roles: manager, target: { homeManagement: true } },
+  { name: "Checklists do turno", path: "Início › Rodapé › Checklists", terms: "pedidos checklist pendente etapa setor urgência vencido abrir jornada marcar revisão preparo conferência",
+    roles: ["gerente", "atendente", "caixa", "producao", "separacao", "delivery", "estoque", "financeiro"], target: { turnChecklists: true } },
   { name: "Centro de Atenção", path: "Início › Atenção › Pendências", terms: "pendências por blocos prioridades conferência preparo acerto retorno maquineta equipe agenda tarefa contas vencidas mensagens histórico tentar novamente",
     roles: ["gerente", "atendente", "caixa", "producao", "estoque", "financeiro", "delivery", "separacao"], target: { central: true } },
   { name: "Revisões de cadastro", path: "Gestão › Produtos, Estoque & Custos › Revisões de cadastro",
@@ -43,7 +50,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: manager, target: { team: "people" } },
   { name: "Equipamentos do turno", path: "Caixa › Equipamentos ou Gestão › Canais & Estrutura", terms: "maquineta trocar responsável custódia impressão impressoras elgin fila balcão mesas delivery",
     roles: ["gerente", "caixa"], target: { equipment: true }, matriz: true },
-  { name: "Escala de colaboradores", path: "Gestão › Equipe & Operação › Escala de Trabalho › Filtros e período", terms: "hoje nome código unidade filtros turno dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
+  { name: "Escala de colaboradores", path: "Gestão › Equipe & Operação › Escala de Trabalho › Filtros e período", terms: "hoje nome código unidade filtros turno turno atual em andamento expandir recolher manhã tarde noite dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
     roles: manager, target: { team: "schedule" } },
   { name: "Operação Enxuta / Turno Sozinho", path: "Gestão › Equipe & Operação › Usuários e Permissões › Permissões", terms: "permissões multitarefa multitarefas sozinho autorização função unidade sachê cofre",
     roles: manager, target: { team: "permissions" } },
@@ -54,11 +61,17 @@ export const operationalHelpEntries: HelpEntry[] = [
   { name: "Configurar prazos por etapa e previsão no carrinho", path: "Gestão › Catálogo Online e APIs › Prazos por etapa",
     terms: "previsão prazo tempo aceite confirmação preparo categoria produto separação conferência entrega deslocamento demanda fila cozinha",
     roles: manager, target: { deliveryEstimates: true }, matriz: true },
-  { name: "Consultar andamento e previsão do pedido", path: "Delivery › Ações do pedido › Entrada ou relógio da ficha",
-    terms: "linha entrada relógio hora tempo decorrido previsão acompanhamento cronômetro etapas preparação prazo setinha recolher voltar recebidos a confirmar outras ações registrar problema cancelamento origem três pontos",
+  { name: "Jornada 360º do pedido", path: "Delivery › Ações do pedido › Entrada ou relógio da ficha",
+    terms: "andamento linha do tempo entrada relógio hora tempo decorrido previsão acompanhamento cronômetro etapas preparação prazo setinha recolher voltar recebidos a confirmar outras ações registrar problema cancelamento origem três pontos enviar para prontos pulso guia passo a passo",
     roles: ["gerente", "atendente"], target: { page: "delivery" }, matriz: true },
+  { name: "Jornada 360º da comanda", path: "Mesas › comanda › relógio ou checklist da ficha",
+    terms: "jornada linha do tempo andamento mesa rodada preparo servido fechamento", roles: ["gerente", "atendente", "caixa"], target: { page: "mesas" } },
+  { name: "Jornada 360º no Balcão", path: "Balcão › Ações do pedido › Jornada 360º ou Entrada",
+    terms: "jornada linha do tempo andamento balcão venda preparo retirada pagamento", roles: ["gerente", "atendente", "caixa"], target: { page: "presencial" } },
+  { name: "Jornada 360º no PDV", path: "PDV › pedido aberto ou Revisar pedido › Jornada 360º",
+    terms: "jornada linha do tempo andamento caixa venda preparo retirada pagamento", roles: ["gerente", "atendente", "caixa"], target: { page: "venda" } },
   { name: "Checklists da ficha", path: "Delivery › ficha do pedido › ícone ao lado dos três pontos",
-    terms: "checklist pendência ponto etapa aceite preparo conferência antes de sair entrega recebimento retorno acerto",
+    terms: "jornada checklist integrado checklist da etapa contador marcos concluídos mais ações revisão gerencial pendência ponto etapa aceite preparo conferência antes de sair entrega recebimento retorno acerto",
     roles: ["gerente", "atendente", "caixa"], target: { page: "delivery" }, matriz: true },
   { name: "Editar custo originário do produto", path: "Gestão › Produtos, Estoque & Custos › Lista de preços",
     terms: "fonte origem custo referência gerencial ficha técnica compra rendimento última entrada preço setor matriz filial",

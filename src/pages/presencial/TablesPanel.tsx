@@ -66,6 +66,7 @@ import { hasOperationalRole } from "@/convex/auth/rolePermissions";
 import type { BagInput } from "@/convex/catalog/bagContracts";
 
 type Scope = { credential: string; unit: string };
+type TableDetail = FunctionReturnType<typeof api.venda.mesas.detail>;
 type Tables = FunctionReturnType<typeof api.venda.mesas.tables>;
 type Detail = FunctionReturnType<typeof api.venda.mesas.detail>;
 import type { TableScreen } from "./tableNavigation";
@@ -816,6 +817,7 @@ function SelectedComanda({
 }) {
   // The already selected order can be absent from the current queue page.
   const data = useQuery(api.venda.mesas.detail, { ...scope, comandaId: id });
+  const actions = useActions(scope);
   if (!data)
     return (
       <p role="status" className={reading}>
@@ -943,6 +945,9 @@ function SelectedComanda({
             scope={{ ...scope, mode: "atendimento" }}
             order={{ kind: "presencial", pedidoId: data.pedidoId }}
             hideEditAction
+            journeyOperations={step => step === "round" && !entryOpen && (
+              <RegisterTableRound actions={actions} id={id} data={data} />
+            )}
           />
         }
         orderItems={
@@ -1204,6 +1209,10 @@ function Comanda({
           <OrderActionsMenu
             scope={{ ...scope, mode: "atendimento" }}
             order={{ kind: "presencial", pedidoId: data.pedidoId }}
+            journeyOperations={step => step === "round" && (
+              <RegisterTableRound actions={actions} id={id} data={data}
+                blocked={entryPending || pendingEntryWrite} onRegistered={() => setAdding(false)} />
+            )}
           />
         </div>
       )}
@@ -1380,21 +1389,8 @@ function Comanda({
       {continuing &&
         dirty &&
         placePrimaryAction(
-          <Button
-            data-order-card-primary-action
-            className={`${actionClass} w-full`}
-            disabled={actions.busy || entryPending || pendingEntryWrite}
-            onClick={() =>
-              void actions.run(
-                api.venda.mesas.registerRound,
-                { comandaId: id, expectedVersion: data.version },
-                "Rodada enviada ao preparo.",
-                () => setAdding(false),
-              )
-            }
-          >
-            Enviar rodada {data.currentRound}
-          </Button>,
+          <RegisterTableRound actions={actions} id={id} data={data} primary
+            blocked={entryPending || pendingEntryWrite} onRegistered={() => setAdding(false)} />,
         )}
       {continuing && active.length > 0 && !dirty && (
         <Button
@@ -1451,6 +1447,29 @@ function Comanda({
   );
 }
 type TableEntryDraft = { entry?: SaleEntryDraft; attempt?: { items: BagInput[]; version: number } };
+
+function RegisterTableRound({ actions, id, data, blocked, onRegistered, primary }: {
+  actions: ReturnType<typeof useActions>;
+  id: Id<"presencialComandas">;
+  data: TableDetail;
+  blocked?: boolean;
+  onRegistered?: () => void;
+  primary?: boolean;
+}) {
+  const round = data.rounds.find(row => row.number === data.currentRound);
+  if (!round || round.registeredAt !== undefined || data.state !== "aberta" || data.cancelled ||
+    data.released || data.paymentClosed || ["pago", "cancelado"].includes(data.orderStatus) ||
+    !data.items.some(item => item.roundId === round.id && item.status === "ativo")) return null;
+  return <>
+    <Button type="button" data-order-card-primary-action={primary || undefined}
+      className={`${actionClass} w-full`} disabled={actions.busy || blocked}
+      onClick={() => void actions.run(api.venda.mesas.registerRound,
+        { comandaId: id, expectedVersion: data.version }, "Rodada enviada ao preparo.", onRegistered)}>
+      Enviar rodada {data.currentRound}
+    </Button>
+    {!primary && actions.feedback}
+  </>;
+}
 
 function Products({
   data,

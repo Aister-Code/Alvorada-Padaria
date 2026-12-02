@@ -19,6 +19,7 @@ const setEnabled = makeFunctionReference<"mutation", GuideApi["setEnabled"]["_ar
 const GuideContext = createContext<{ credential: string; unit: string; enabled: readonly string[]; manager: boolean } | null>(null);
 const areas = "[data-operational-order-card], [data-operational-guide-scope]";
 const marked = "[data-operational-guide-step]";
+const ambient = "[data-operational-guide-ambient]";
 const dialogSelector = "[role='dialog'], [role='alertdialog']";
 const centeredPendingNotice = "[data-pending-action-notice='true']";
 const blockingNotice = `${centeredPendingNotice}, [data-operational-guide-wait], [data-operational-guide-blocker]`;
@@ -49,6 +50,18 @@ export function guideStep(area: HTMLElement, enabled: readonly string[], unit: s
     if (control && usable(control)) return control;
   }
   return null;
+}
+
+function visibleAmbientStep(enabled: readonly string[], unit: string) {
+  return Array.from(document.querySelectorAll<HTMLElement>(ambient)).find((control) => {
+    const owner = control.closest<HTMLElement>(areas);
+    if (!owner || !usable(control)) return false;
+    const { top, bottom, height, left, right, width } = control.getBoundingClientRect();
+    const visibleHeight = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+    const visibleWidth = Math.min(right, window.innerWidth) - Math.max(left, 0);
+    return visibleHeight > 0 && visibleWidth > 0 && visibleHeight * visibleWidth >= height * width * 0.6 &&
+      guideStep(owner, enabled, unit) === control;
+  }) ?? null;
 }
 
 function revealBlockingNotice(notice: HTMLElement) {
@@ -87,7 +100,7 @@ function useGuidePulse(enabled: readonly string[] | undefined, unit: string, sco
       const menuOpen = document.querySelector("[data-operational-menu-trigger][aria-expanded='true'], [data-operational-guide-menu][aria-expanded='true']");
       const openActivities = Array.from(document.querySelectorAll<HTMLElement>("[data-operational-guide-active='true']")).filter(visible);
       const area = dialog ?? (!menuOpen && activity && visible(activity) ? activity : !menuOpen ? openActivities[0] : undefined);
-      const next = area ? guideStep(area, enabled, unit) : null;
+      const next = area ? guideStep(area, enabled, unit) : !menuOpen ? visibleAmbientStep(enabled, unit) : null;
       if (next?.matches(blockingNotice) && !next.matches(centeredPendingNotice) && !document.hidden) {
         const message = next.textContent ?? "";
         if (revealed.get(next) !== message) {
@@ -117,11 +130,13 @@ function useGuidePulse(enabled: readonly string[] | undefined, unit: string, sco
       subtree: true, childList: true, attributes: true,
       characterData: true,
       attributeFilter: ["hidden", "class", "inert", "aria-hidden", "aria-expanded", "aria-disabled", "aria-busy", "disabled",
-        "data-operational-guide-step", "data-operational-guide-active", "data-operational-guide-unit",
+        "data-operational-guide-step", "data-operational-guide-active", "data-operational-guide-unit", "data-operational-guide-ambient",
         "data-operational-guide-wait", "data-operational-guide-blocker", "data-pending-action-notice"],
     });
     document.addEventListener("pointerdown", select, true);
     document.addEventListener("focusin", select);
+    document.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
     const onVisibilityChange = () => { pulse(); schedule(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
     schedule();
@@ -132,6 +147,8 @@ function useGuidePulse(enabled: readonly string[] | undefined, unit: string, sco
       target?.removeAttribute("data-operational-guide-pulse");
       document.removeEventListener("pointerdown", select, true);
       document.removeEventListener("focusin", select);
+      document.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [enabled, scopeKey, unit]);

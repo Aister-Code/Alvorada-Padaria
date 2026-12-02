@@ -465,7 +465,7 @@ describe("DEC472 — ficha do Balcão com ações únicas", () => {
     expect(transport.mutate).not.toHaveBeenCalled();
   });
   it.each([true, false, undefined])(
-    "preserva impressão factual %j e itens imediatos sem antecipar histórico",
+    "mantém impressão no cabeçalho com produção %j e itens imediatos sem antecipar histórico",
     (productionForwarded) => {
       const original = transport.read.getMockImplementation();
       transport.read.mockImplementation((name, args) =>
@@ -509,13 +509,13 @@ describe("DEC472 — ficha do Balcão com ações únicas", () => {
           name: "Imprimir ficha da cozinha",
         }),
       ).toBeNull();
+      expect(within(card).getAllByRole("button", { name: /^Imprimir pedido.*0002$/ })).toHaveLength(1);
       fireEvent.click(
         within(card).getByRole("button", { name: "Ações do pedido" }),
       );
       expect(
-        screen.getByRole("button", { name: "Imprimir ficha da cozinha" })
-          .dataset.preliminary,
-      ).toBe(String(productionForwarded !== true));
+        within(screen.getByRole("dialog", { name: "Ações do pedido" })).queryByRole("button", { name: /Imprimir/ }),
+      ).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Fechar painel" }));
       expect(
         within(card).getAllByRole("button", { name: "Adicionar itens" }),

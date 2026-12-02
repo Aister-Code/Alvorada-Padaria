@@ -56,6 +56,7 @@ type Props = {
   fallback?: ReactNode;
   enabled?: boolean;
   showCourierIdentity?: boolean;
+  journeyActionHost?: HTMLElement | null;
 };
 const stations: Record<string, string> = {
   tradicionais: "Tradicionais",
@@ -93,7 +94,9 @@ export function PaperPreparationChecklist({
   fallback = null,
   enabled = true,
   showCourierIdentity = true,
+  journeyActionHost,
 }: Props) {
+  const inJourney = journeyActionHost !== undefined;
   const card = useOrderCardControls();
   const readyReview = useContext(ReadyDeliveryScope) && phase === "handoff";
   const scope = { credential, unit, order };
@@ -140,7 +143,7 @@ export function PaperPreparationChecklist({
   const correctionBlocked = orderedReview && data.correctionBlocked === true;
   const itemView = presentation !== "action",
     actionView = presentation !== "items";
-  const compactPreparation = Boolean((card?.preparingSummary || card?.readySummary) && itemView);
+  const compactPreparation = Boolean((inJourney || card?.preparingSummary || card?.readySummary) && itemView);
   const compactHandoff = compactPreparation && handoff;
   const mayClaimOnCheck = Boolean(card?.readySummary && !data.receiver && data.receiverEligible);
   const mayTakeOver = Boolean(card?.readySummary && data.receiver && !mine && data.receiverEligible && data.canTakeOver);
@@ -275,17 +278,18 @@ export function PaperPreparationChecklist({
       : data.destination === "table"
         ? "serviço"
         : "retirada";
-  const compactReleaseHost = card?.readyReleaseCompactHost;
+  const compactReleaseHost = inJourney ? undefined : card?.readyReleaseCompactHost;
   const prepareBlock = data.preparingCorrectionBlocked
     ? "Resolva a pendência antes de enviar."
     : !data.complete ? "Confira os itens antes de enviar." : undefined;
   const compactPrepare = preparingDelivery && Boolean(compactReleaseHost);
   const prepareAction = preparingDelivery && (
     <>
-      {(card?.detailsOpen || !prepareBlock) && <Button
+      {(inJourney || card?.detailsOpen || !prepareBlock) && <Button
         type="button" variant="orderPrimary" data-ready-delivery-release data-preparing-delivery-send
         data-operational-guide-unit={unit} data-operational-guide-step={20}
-        className={compactPrepare ? "h-auto min-h-[34px] min-w-0 bg-clip-content px-2 text-[length:var(--catalog-text-sm,12px)] font-bold whitespace-normal [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:py-[5px]"
+        data-operational-guide-ambient={compactPrepare && !prepareBlock && data.canPrepare && !busy ? "" : undefined}
+        className={compactPrepare ? "my-1.5 h-auto min-h-[34px] min-w-0 px-2 py-1 text-[length:var(--catalog-text-sm,12px)] font-bold whitespace-normal [@media(pointer:coarse)]:min-h-11"
           : "h-auto min-h-11 w-full min-w-0 whitespace-normal font-bold"}
         disabled={busy || !data.canPrepare} aria-disabled={prepareBlock ? true : undefined} aria-busy={busy}
         onClick={event => {
@@ -295,10 +299,11 @@ export function PaperPreparationChecklist({
             const responsible = anchor.closest("[data-operational-order-card]")?.getAttribute("data-pending-responsible") || undefined;
             return pendingNotice.show(prepareBlock, responsible ? undefined : () => openOrderPendingCorrection(anchor), responsible);
           }
-          pendingNotice.show(prepareBlock, () => revealOrderPendingControl(anchor, "[data-pending-check]"));
+          pendingNotice.show(prepareBlock, () => pendingControl(checklist.current, "[data-pending-check]") ??
+            revealOrderPendingControl(anchor, "[data-pending-check]"));
         }}>
         {data.preparingCorrectionBlocked && <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />}
-        {busy ? "Salvando..." : sendToReadyLabel}
+        {busy ? "Salvando..." : inJourney ? "Concluir preparo" : sendToReadyLabel}
       </Button>}
     </>
   );
@@ -313,13 +318,16 @@ export function PaperPreparationChecklist({
       onRelease={(event) => void save({ action: "release" }, event.currentTarget)}
     />
   ) : null;
+  const displayPrimaryAction = (action: ReactNode) => inJourney
+    ? journeyActionHost && createPortal(action, journeyActionHost)
+    : action;
   return (
     <div
       ref={node => {
         checklist.current = node;
         preparation.current = node;
       }}
-      className={`min-w-0 ${presentation === "action" ? "grid" : "space-y-3"} ${catalogReadingTextClassName}`}
+      className={`min-w-0 ${inJourney ? "space-y-1 text-sm" : presentation === "action" ? "grid" : "space-y-3"} ${inJourney ? "" : catalogReadingTextClassName}`}
       data-paper-preparation={data.phase}
       data-operational-guide-scope={!card || undefined}
       data-operational-guide-active={!card && presentation === "full" || undefined}
@@ -333,7 +341,7 @@ export function PaperPreparationChecklist({
           action="A sequência depende de conferir os itens do pedido." />
       ))}
       {actionView && completionFeedback.node}
-      {actionView && preparingDelivery && !card?.detailsOpen && card?.preparationProgressHost &&
+      {!inJourney && actionView && preparingDelivery && !card?.detailsOpen && card?.preparationProgressHost &&
         createPortal(progress, card.preparationProgressHost)}
       {itemView && (
         <>
@@ -361,7 +369,7 @@ export function PaperPreparationChecklist({
               )}
             </div>
           )}
-          {card?.readySummary ? null : compactPreparation && card?.preparationProgressHost ? (
+          {inJourney || card?.readySummary ? null : compactPreparation && card?.preparationProgressHost ? (
             createPortal(progress, card.preparationProgressHost)
           ) : (
             <div data-preparation-progress className={`flex items-center gap-2 ${compactPreparation ? "justify-start" : "justify-between"}`}>
@@ -377,12 +385,12 @@ export function PaperPreparationChecklist({
             const disabled = !canToggle || (!handoff &&
               (item.prepared || (data.delegated && item.sector === "atendimento")));
             const producerFirst = compactPreparation && !handoff && item.sector === "cozinha";
-            const assignmentInHeading = producerFirst && card?.preparationAssignmentHost &&
+            const assignmentInHeading = !inJourney && producerFirst && card?.preparationAssignmentHost &&
               item.key === data.items.find((candidate) => candidate.sector === "cozinha")?.key;
             const assignment = (
               <div
                 data-conference-item-assignment
-                className={`min-w-0 text-[length:var(--catalog-text-sm,15px)] text-muted-foreground ${producerFirst ? "mb-1" : "ml-8 mt-3.5"}`}
+                className={inJourney ? "min-w-0 text-xs text-muted-foreground" : `min-w-0 text-[length:var(--catalog-text-sm,15px)] text-muted-foreground ${producerFirst ? "mb-1" : "ml-8 mt-3.5"}`}
               >
                 {handoff ? (
                   <p className="flex items-center gap-1 text-sm font-semibold text-green-800 dark:text-green-200">
@@ -395,12 +403,12 @@ export function PaperPreparationChecklist({
                     type="button"
                     size="sm"
                     variant={assignmentInHeading && !preparingDelivery ? "ghost" : "outline"}
-                    className={`${catalogConferencePreparerClassName} ${assignmentInHeading && !preparingDelivery ? "justify-end bg-transparent px-0" : ""}`}
+                    className={inJourney ? "min-h-11 max-w-[110px] gap-1 whitespace-normal px-1.5 text-left text-[11px] leading-tight" : `${catalogConferencePreparerClassName} ${assignmentInHeading && !preparingDelivery ? "justify-end bg-transparent px-0" : ""}`}
                     aria-label={`Alterar preparador de ${item.name}`}
                     disabled={!writable}
                     onClick={() => setProducerKey(item.key)}
                   >
-                    <ChefHat className="size-4 shrink-0" aria-hidden="true" />
+                    {!inJourney && <ChefHat className="size-4 shrink-0" aria-hidden="true" />}
                     <PreparerLabel attention={!item.producer}>
                       {item.producer
                         ? `${item.producer.code} | ${item.producer.name}`
@@ -417,11 +425,12 @@ export function PaperPreparationChecklist({
               <div
                 key={item.key}
                 data-ready-conference-item={compactHandoff || preparingDelivery || undefined}
-                className={`space-y-1 ${compactPreparation ? "py-1.5" : "py-3"} ${checked ? catalogConferenceCheckedClassName : ""} ${index < data.items.length - 1 ? "border-b border-border" : ""}`}
+                className={inJourney ? "rounded-md border border-border/85 bg-card px-1.5" : `space-y-1 ${compactPreparation ? "py-1.5" : "py-3"} ${checked ? catalogConferenceCheckedClassName : ""} ${index < data.items.length - 1 ? "border-b border-border" : ""}`}
               >
+                <div className={inJourney && producerFirst ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1" : "contents"}>
                 {assignmentInHeading
                   ? createPortal(assignment, card.preparationAssignmentHost!)
-                  : producerFirst && assignment}
+                  : producerFirst && !inJourney && assignment}
                 <button
                   type="button"
                   role="checkbox"
@@ -446,7 +455,7 @@ export function PaperPreparationChecklist({
                       checked: !checked,
                     });
                   }}
-                  className={`flex w-full min-w-0 items-start gap-3 ${catalogChoiceRowClassName}`}
+                  className={`flex w-full min-w-0 ${inJourney ? "items-center gap-1.5" : "items-start gap-3"} ${catalogChoiceRowClassName}`}
                 >
                   <CatalogChoiceMarker active={checked} disabled={disabled || awaitingCorrection} emphasis />
                   <span className="min-w-0 text-left">
@@ -456,15 +465,25 @@ export function PaperPreparationChecklist({
                       </strong>{" "}
                       {item.name}
                     </span>
-                    <span data-conference-item-recipe className={catalogConferenceRecipeClassName}>
+                    {!inJourney && <span data-conference-item-recipe className={catalogConferenceRecipeClassName}>
                       <OrderItemRecipeDetails
                         details={item.details}
                         recipe={item.recipe}
                         note={item.note}
                       />
-                    </span>
+                    </span>}
                   </span>
                 </button>
+                {inJourney && producerFirst && assignment}
+                </div>
+                {inJourney && (item.details.length > 0 || item.recipe || item.note) && (
+                  <details className="ml-6 border-t border-border text-xs">
+                    <summary className="w-fit py-1 text-muted-foreground">Detalhes do item</summary>
+                    <span className={catalogConferenceRecipeClassName}>
+                      <OrderItemRecipeDetails details={item.details} recipe={item.recipe} note={item.note} />
+                    </span>
+                  </details>
+                )}
                 {!producerFirst && !compactHandoff && assignment}
               </div>
             );
@@ -583,8 +602,8 @@ export function PaperPreparationChecklist({
           ) : orderedReview ? (
             compactReleaseHost ? createPortal(readyRelease, compactReleaseHost) : readyRelease
           ) : preparingDelivery ? (
-            compactReleaseHost ? createPortal(prepareAction, compactReleaseHost) : prepareAction
-          ) : (
+            compactReleaseHost ? createPortal(prepareAction, compactReleaseHost) : displayPrimaryAction(prepareAction)
+          ) : displayPrimaryAction(
             <Button
               type="button"
               variant={card?.readySummary ? "orderPrimary" : "default"}

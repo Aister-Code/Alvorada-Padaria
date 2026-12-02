@@ -68,6 +68,37 @@ it("DEC695 avança só para controles disponíveis, restritos à mesma ficha e u
   expect(guideStep(screen.getByRole("article", { name: "Pedido 000007" }), [], "matriz")).toBeNull();
 });
 
+it("DEC695 destaca Enviar para Prontos na primeira ficha recolhida visível com a ação disponível", async () => {
+  let scrolled = false;
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const first = this.textContent === "Enviar pedido 000007";
+    return new DOMRect(12, first === scrolled ? 200 : window.innerHeight + 20, 130, 44);
+  });
+  const scene = (menuOpen: boolean, blocked = false) => tree("atendente", <>
+    <button data-operational-menu-trigger aria-expanded={menuOpen}>Menu</button>
+    {["000007", "000008"].map((number) => <article key={number} data-operational-order-card>
+      <button data-operational-guide-step={20} data-operational-guide-ambient
+        aria-disabled={blocked} data-operational-guide-unit="matriz">Enviar pedido {number}</button>
+    </article>)}
+  </>);
+
+  const { rerender } = render(scene(false));
+  const pulse = () => document.querySelector("[data-operational-guide-pulse]");
+  await waitFor(() => expect(pulse()).toBe(screen.getByRole("button", { name: "Enviar pedido 000008" })));
+  scrolled = true;
+  fireEvent.scroll(document);
+  await waitFor(() => expect(pulse()).toBe(screen.getByRole("button", { name: "Enviar pedido 000007" })));
+  rerender(scene(true));
+  await waitFor(() => expect(pulse()).toBeNull());
+  rerender(scene(false));
+  await waitFor(() => expect(pulse()).toBe(screen.getByRole("button", { name: "Enviar pedido 000007" })));
+  rerender(scene(false, true));
+  await waitFor(() => expect(pulse()).toBeNull());
+  api.units = ["filial"];
+  rerender(scene(false));
+  expect(pulse()).toBeNull();
+});
+
 it.each([
   { position: "no topo da única ficha", previous: false, following: false, inBody: false, block: "nearest" },
   { position: "no topo da primeira ficha", previous: false, following: true, inBody: false, block: "nearest" },

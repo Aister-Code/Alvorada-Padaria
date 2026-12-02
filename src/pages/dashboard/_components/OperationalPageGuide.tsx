@@ -12,7 +12,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "attention" | "productReviews" | "production" | "separation" | "agenda";
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "attention" | "productReviews" | "production" | "separation" | "agenda" | "turnChecklists";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -30,12 +30,19 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
-        { icon: NotebookPen, label: "Pedidos", text: "Mostra o total que você pode consultar e quantos desses pedidos têm novidades." },
-        { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Pedidos abre as filas autorizadas. Em Atenção, abra o bloco desejado e confira quem precisa agir." },
+        { icon: ListChecks, label: "Checklists", text: "O segundo atalho do rodapé mostra os pedidos com checklist pendente na unidade. Abra para ver os grupos por setor e etapa, conferir prazos e acessar a Jornada 360º." },
+        { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Em Atenção, abra o bloco desejado e confira quem precisa agir." },
         { icon: Wallet, label: "Gestão", text: "Dono e Gerente abrem a Central de Gestão pelo quarto atalho do rodapé. Clientes também está no Caixa, no PDV e na Busca, conforme seu acesso." },
         { icon: UserRound, label: "Multitarefas", text: "Quando ativa na unidade, a Operação Enxuta facilita alternar setores e concluir as etapas autorizadas com o mesmo login." },
       ] },
     ],
+  },
+  turnChecklists: {
+    name: "Checklists do turno", title: "Guia de Checklists do turno", description: "Pendências da Jornada 360º por setor e etapa",
+    sections: [{ title: "Fila e revisão", items: [
+      { icon: ListChecks, label: "Pedidos pendentes", text: "Veja os pedidos autorizados da unidade e os prazos da etapa atual. Os mais urgentes aparecem primeiro. Use Carregar mais pedidos quando houver outros resultados." },
+      { icon: Receipt, label: "Checklist e Jornada", text: "Use Itens do checklist para marcar preparo e conferência na própria fila, conforme seu acesso. Dono e Gerente também podem marcar a revisão gerencial na prévia. Use Abrir Jornada 360º para ver o pedido completo." },
+    ] }],
   },
   delivery: {
     name: "Delivery", title: "Guia do Delivery", description: "Recebidos, preparo, entrega e acerto",
@@ -46,8 +53,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Menu do Delivery", text: "Os pedidos do Delivery aparecem em lista. No menu, abra Conversas e WhatsApp ou Turnos e horas dos entregadores, conforme seu acesso." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Abra os três pontos e toque na linha Entrada para ver o Andamento, as etapas e a previsão disponível. A setinha de Pedido abre ou recolhe as opções do grupo. Use Voltar às ações do pedido para retomar a ficha ou abra o Andamento pelo relógio da ficha quando disponível. Em Outras ações ficam ocorrências, cancelamento e retorno de etapa." },
-        { icon: ListChecks, label: "Checklists da ficha", text: "Toque no ícone de checklist ao lado dos três pontos. A etapa atual abre primeiro. O ponto no ícone indica um item pendente nessa etapa. Use as setas para consultar as demais etapas." },
+        { icon: ListChecks, label: "Jornada 360º do pedido", text: "Toque em Entrada dentro de Ações do pedido ou no relógio da ficha. Veja o status financeiro, os horários registrados, a etapa atual e a previsão configurada. A etapa ativa reúne o checklist e as ações disponíveis para seu perfil. Abra as etapas futuras para consultar regras e prazos." },
+        { icon: ListChecks, label: "Checklist da etapa", text: "Toque no ícone de checklist ao lado dos três pontos para abrir a Jornada 360º com a etapa atual expandida e o contador de marcos concluídos. O ponto no ícone indica pendência operacional. Em Mais ações, donos e gerentes podem confirmar ou desmarcar a revisão gerencial. Preparo, conferência e entrega usam os controles de cada operação. Com o Guia passo a passo ativo, Enviar para Prontos recebe dois pulsos quando o envio está liberado, inclusive com a ficha recolhida." },
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
@@ -65,6 +72,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: Receipt, label: "Fichas", text: "Abra a ficha para acompanhar os itens e as ações disponíveis na etapa." },
+        { icon: ListChecks, label: "Jornada 360º no Balcão", text: "Abra Ações do pedido e toque em Entrada ou em Jornada 360º. A etapa atual mostra o checklist e as ações disponíveis de venda, preparo, retirada ou pagamento." },
       ] },
     ],
   },
@@ -76,6 +84,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: NotebookPen, label: "Comandas", text: "Escolha a mesa e abra a comanda para consultar os itens registrados." },
+        { icon: ListChecks, label: "Jornada 360º da comanda", text: "Abra o relógio ou o checklist da ficha para acompanhar rodada, preparo, serviço e fechamento. Abra a etapa atual para registrar os itens servidos ou consultar o fechamento, conforme sua permissão." },
         { icon: ListChecks, label: "Rascunho da rodada", text: "Reabra a comanda no mesmo aparelho para retomar item, quantidade ou observação. Salvo neste aparelho indica uma edição local. Confirmado no servidor indica que a gravação foi aceita." },
         { icon: Package, label: "QR da mesa", text: "O pedido vai direto para o preparo. O cliente recebe a confirmação na tela e pode optar pelo aviso por WhatsApp quando o serviço estiver disponível. O QR do Balcão mantém a confirmação do atendente." },
       ] },
@@ -111,6 +120,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
       { title: "Ações da rotina", items: [
         { icon: ListChecks, label: "Itens e recebimento", text: "Escolha os produtos e revise o pedido antes de confirmar o recebimento. Toque em Cliente do pedido para localizar ou cadastrar a pessoa." },
+        { icon: ListChecks, label: "Jornada 360º no PDV", text: "Abra Jornada 360º no cabeçalho do pedido ou em Revisar pedido. Confira a venda, as etapas previstas e o pagamento. Use a etapa ativa para acessar a revisão e confirmar o pedido." },
       ] },
     ],
   },
@@ -153,7 +163,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
     name: "Escala", title: "Guia da Escala", description: "Turnos e funções da equipe",
     sections: [
       { title: "Unidade, data e turno", items: [
-        { icon: ListChecks, label: "Filtros e período", text: "A Escala mostra Hoje no topo com os filtros recolhidos logo abaixo. Expanda Filtros e período para escolher unidade, buscar por nome ou código, filtrar por turno e navegar entre Dia, Semana, Mês e Histórico. Na Semana, use as setas para abrir cada dia e turno. O total de pessoas continua visível. Use Histórico para consultar meses encerrados." },
+        { icon: ListChecks, label: "Filtros e período", text: "A Escala mostra Hoje no topo com os filtros recolhidos logo abaixo. Na visão Dia, somente o turno em andamento na data exibida abre por padrão. Fora dos horários dessa data, todos iniciam recolhidos. Toque na seta de um turno para abrir ou recolher suas fichas. O total de pessoas continua visível. Abra Filtros e período para buscar por nome ou código, escolher a unidade, consultar um turno específico e navegar entre Dia, Semana, Mês e Histórico. Na Semana, use as setas para abrir cada dia e turno. Use Histórico para consultar meses encerrados." },
       ] },
       { title: "Montagem e cobertura", items: [
         { icon: UserRound, label: "Escalar e conciliar funções", text: "Use Escalar colaborador para vincular a pessoa ao turno. No menu da ficha, concilie outra função com horário, troque o colaborador ou remova a função sem escolher substituto." },
@@ -228,10 +238,13 @@ const guides: Record<GuideKey, GuideDefinition> = {
     name: "Gestão", title: "Guia da Gestão", description: "Atalho no rodapé do Início",
     sections: [{ title: "Central de Gestão", items: [
       { icon: House, label: "Abrir Gestão", text: "No Início, toque em Gestão no rodapé após Atenção. O atalho aparece para Dono e Gerente." },
+      { icon: ListChecks, label: "Resumo do Turno", text: "No topo, confira vendas desde a abertura do Caixa, diferenças, cancelamentos, devoluções, equipamentos e tarefas atrasadas da escala. Sem turno aberto, as vendas usam o dia da unidade. Toque na linha para abrir o fluxo correspondente quando disponível." },
       { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas, Comissionamento ou Histórico de representação." },
       { icon: Package, label: "Produtos, Estoque & Custos", text: "Consulte o catálogo, os preços e o estoque. Na Matriz, abra Revisões de cadastro para conferir e aprovar produtos." },
       { icon: Wallet, label: "Financeiro & Resultados", text: "Abra Vendas e Faturamento por Setor para consultar a unidade no Caixa. Clientes e Contas a Receber também ficam neste grupo." },
       { icon: Receipt, label: "Canais & Estrutura", text: "Consulte Catálogo Online e APIs, Empresa e Recebimentos e Equipamentos do turno, conforme o acesso da unidade." },
+      { icon: Receipt, label: "Automações e aprovações", text: "Em Canais & Estrutura, revise as chaves de horário, previsão no carrinho e pagamento online da Matriz. O pagamento online obrigatório só pode ser alterado pelo Dono. A tela identifica as rotinas automáticas e as que dependem de aprovação humana." },
+      { icon: Package, label: "Células setoriais", text: "Em Produtos, Estoque & Custos, confira nome, ordem e estado das células da unidade. A chave de cada célula preserva os vínculos de classificação existentes." },
     ] }],
   },
   equipment: {
@@ -341,7 +354,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
       const courier = operator.role === "delivery" && (!solo || !catalogAvailable);
       const authorizedSectors = sectors ?? navigation?.sectors ??
         getQuickSectors(operator, activeUnit, catalogAvailable, solo, true);
-      if (!courier) entries.push({ id: "inicio", icon: House });
+      if (!courier) entries.push({ id: "inicio", icon: House }, { id: "turnChecklists", icon: ListChecks });
       if (!courier) entries.push({ id: "attention", icon: ListChecks });
       entries.push({ id: "agenda", icon: NotebookPen });
       entries.push(...authorizedSectors.map(({ page, icon }) => ({ id: page, icon })));

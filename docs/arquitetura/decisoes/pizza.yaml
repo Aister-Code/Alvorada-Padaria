@@ -9685,6 +9685,28 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-721-fonte.md
     statement: "Abrir os checklists do Delivery pelo ícone da ficha, com a etapa atual aberta e indicação de pendência. Padronizar os grupos abertos do acordeão operacional compartilhado com fundo neutro e borda definida."
 
+  - id: DEC-ERP-722
+    status: approved_later
+    title: Jornada 360º gerencial em todos os canais
+    supersedes_in_order_journey_surface_scope:
+      - DEC-ERP-720
+      - DEC-ERP-721
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-722-fonte.md
+    statement: "Unificar andamento, checklists e atalhos operacionais em uma Jornada 360º adaptada ao canal, com fatos registrados, prazo e cronômetro, etapa atual aberta e etapas futuras discretas."
+
+  - id: DEC-ERP-723
+    status: approved_later
+    title: Checklists do turno e Gestão modular
+    supersedes_in_home_second_shortcut_scope:
+      - DEC-ERP-719
+      - DEC-ERP-714
+    supersedes_in_internal_sachet_sale_scope:
+      - DEC-ERP-718
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
+    statement: "Substituir Pedidos por Checklists no rodapé, consolidar as decisões do turno na Gestão, explicitar automações e aprovações e estruturar células setoriais por unidade. Integrar sachês de venda interna ao cadastro no Bloco 3."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

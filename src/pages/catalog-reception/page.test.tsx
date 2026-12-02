@@ -59,6 +59,7 @@ import { OperationalSectorContext } from "@/pages/dashboard/_components/Operatio
 import { formatCheckoutMoney } from "@/pages/catalog/_components/checkoutPayment";
 import { buildDeliveryPayment } from "@/convex/operations/orderDeliveryModel";
 import type { OrderCardSummary } from "@/convex/operations/orderCardContracts";
+import type * as OrderJourneyApi from "@/convex/operations/orderJourney";
 import CatalogReceptionPage from "./page";
 import type { OrderSearchEntry } from "@/convex/operations/orderSearchContracts";
 import { canReceiveCatalog } from "./access";
@@ -78,6 +79,10 @@ const receivedOverview = makeFunctionReference<"query", FunctionArgs<ReceivedApi
 const receivedReport = makeFunctionReference<"mutation", FunctionArgs<ReceivedApi["report"]>, FunctionReturnType<ReceivedApi["report"]>>("operations/receivedDelivery:report");
 const receivedChange = makeFunctionReference<"mutation", FunctionArgs<ReceivedApi["change"]>, FunctionReturnType<ReceivedApi["change"]>>("operations/receivedDelivery:change");
 const receivedMediaHttp = import.meta.glob("../../../convex/http.ts")["../../../convex/http.ts"];
+type JourneyDetail = ApiFromModules<{ orderJourney: typeof OrderJourneyApi }>["orderJourney"]["detail"];
+const journeyDetail = makeFunctionReference<
+  "query", FunctionArgs<JourneyDetail>, FunctionReturnType<JourneyDetail>
+>("operations/orderJourney:detail");
 const returnAvailabilityRef = makeFunctionReference<
   "query",
   FunctionArgs<ReturnsApi["availability"]>,
@@ -199,6 +204,7 @@ afterEach(() => {
 });
 async function fixture(separationOnly = false) {
   const modules = {
+    "./operations/orderJourney.ts": () => import("@/convex/operations/orderJourney"),
     "./operations/changes.ts": () => import("@/convex/operations/changes"),
     "./operations/preparationReturns.ts": () =>
       import("@/convex/operations/preparationReturns"),
@@ -1859,7 +1865,10 @@ it.each(["pending", "paid", "partial"] as const)("DEC624/641 apresenta pagamento
   checklist.complete = true;
   checklist.items[0].checked = true;
   fireEvent.click(card.getByRole("button", { name: /Ver menos do pedido/ }));
-  expect(card.getByRole("button", { name: "Enviar para Prontos" }).closest("[data-delivery-order-footer]")).toBeTruthy();
+  const compactSend = card.getByRole("button", { name: "Enviar para Prontos" });
+  expect(compactSend.closest("[data-delivery-order-footer]")).toBeTruthy();
+  expect(compactSend.classList.contains("bg-clip-content")).toBe(false);
+  expect(compactSend.hasAttribute("data-operational-guide-ambient")).toBe(true);
   fireEvent.click(card.getByRole("button", { name: /Ver mais do pedido/ }));
   expect(card.getByText("1 de 1").closest("[data-preparing-items-label]")).toBeTruthy();
   expect(card.getByRole("checkbox", { name: "Conferir pronto Misto Quente" }).getAttribute("aria-checked")).toBe("true");
@@ -1961,10 +1970,12 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   const op = (n: number) => n.toString(16).padStart(64, "0");
   let detail = await f.t.query(receivedDetail, args);
   let overview = await f.t.query(receivedOverview, scope);
+  const journeyRead = await f.t.query(journeyDetail, args);
   const original = transport.read.getMockImplementation()!;
   transport.read.mockImplementation((name, input) => {
     if (name === "operations/receivedDelivery:detail") return detail;
     if (name === "operations/receivedDelivery:overview") return overview;
+    if (name === "operations/orderJourney:detail") return journeyRead;
     return original(name, input);
   });
   const tree = () => view("gerente", ["matriz"], vi.fn(), credential, true, "received");
@@ -1982,8 +1993,10 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   const checklist = card.getByRole("button", { name: /^Checklists da ficha/ });
   expect(checklist.nextElementSibling).toBe(actions);
   fireEvent.click(checklist);
-  expect(screen.getByRole("dialog", { name: "Checklists da ficha" })).toBeTruthy();
-  fireEvent.click(within(screen.getByRole("dialog", { name: "Checklists da ficha" })).getByRole("button", { name: /Fechar/ }));
+  const journey = within(screen.getByRole("dialog", { name: "Jornada 360º" }));
+  expect(await journey.findByRole("region", { name: "Checklist da etapa" })).toBeTruthy();
+  expect(journey.queryByRole("button", { name: "Checklists" })).toBeNull();
+  fireEvent.click(journey.getByRole("button", { name: /Fechar/ }));
   fireEvent.click(actions);
   const menu = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
   expect(menu.queryByRole("button", { name: /^Checklists da ficha/ })).toBeNull();
@@ -2254,10 +2267,10 @@ describe("DEC-CATALOGO-250: área própria de recebimento", () => {
     ).toBeNull();
     expect(transport.accept).not.toHaveBeenCalled();
     expect(
-      transport.read.mock.calls.every(
-        ([name]) =>
-          name.startsWith("catalog/") ||
-          [
+      transport.read.mock.calls.map(([name]) => name).filter(
+        name =>
+          !name.startsWith("catalog/") &&
+          ![
             "operations/returns:availability",
             "operations/changes:detail",
             "operations/cancellations:options",
@@ -2276,7 +2289,7 @@ describe("DEC-CATALOGO-250: área própria de recebimento", () => {
             "operations/preparingDelivery:overview",
           ].includes(name),
       ),
-    ).toBe(true);
+    ).toEqual([]);
     snapshot("queue");
   });
   it("conferência e aceite preservam o snapshot e registram a autoria real", async () => {

@@ -1,5 +1,9 @@
+import { makeFunctionReference } from "convex/server";
+import { sessionDigest } from "../auth/sessionUtils";
+import type { BasketOrder } from "./basketContracts";
+import type { JourneyKey, OrderJourneyData, TurnChecklistsData } from "./orderJourneyContracts";
 import { confirmFixtureOrder } from "./testConferenceFlow";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../schema";
 import { api } from "../_generated/api";
@@ -174,8 +178,14 @@ async function journey(
       cashTenderCents: method === "cash" ? 2000 : null,
     },
   };
-  const sent = await t.mutation(api.catalog.requests.submit, submit);
-  expect(await t.mutation(api.catalog.requests.submit, submit)).toEqual(sent);
+  // This fixture also exercises historical pay-on-receipt Pix orders.
+  const submission = method === "pix" ? { ...submit, payment: { ...submit.payment, method: "debit" as const } } : submit;
+  const sent = await t.mutation(api.catalog.requests.submit, submission);
+  expect(await t.mutation(api.catalog.requests.submit, submission)).toEqual(sent);
+  if (method === "pix") await t.run(async ctx => {
+    const request = (await ctx.db.get(sent.requestId))!;
+    await ctx.db.patch(request._id, { payment: { ...request.payment, method: "pix" } });
+  });
   const order = { kind: "catalog" as const, requestId: sent.requestId };
   const history = () =>
     t.query(api.catalog.tracking.customerHistory, {
@@ -601,5 +611,162 @@ describe("DEC-CATALOGO-287: jornada transversal com ações reais e banco isolad
     expect(
       await f.t.run((ctx) => ctx.db.query("orderFinancialSales").collect()),
     ).toHaveLength(1);
+  });
+});
+
+describe("DEC-ERP-722 — visão gerencial", () => {
+  type Scope = { credential: string; unit: string; order: BasketOrder; view?: "pdv" };
+  const detail = makeFunctionReference<"query", Scope, OrderJourneyData>("operations/orderJourney:detail");
+  const turnPending = makeFunctionReference<"query", { credential: string; unit: string; refreshMinute: number }, TurnChecklistsData>("operations/orderJourney:turnPending");
+  const review = makeFunctionReference<"mutation", Scope & {
+    step: JourneyKey; cycle: number; expectedVersion: number; checked: boolean;
+  }, null>("operations/orderJourney:review");
+  const owner = "a".repeat(64);
+  const counter = "b".repeat(64);
+  const branch = "c".repeat(64);
+  const opened = "2026-12-02T09:00:00Z";
+  const sent = "2026-12-02T09:06:00Z";
+
+  async function fixture() {
+    const t = convexTest(schema, {
+      "./_generated/server.js": () => import("../_generated/server.js"),
+      "./operations/orderJourney.ts": () => import("./orderJourney"),
+    });
+    const operatorId = await t.run(async ctx => {
+      let manager;
+      for (const [credential, role, unit] of [
+        [owner, "proprietaria", "matriz"], [counter, "atendente", "matriz"], [branch, "gerente", "filial-1"],
+      ]) {
+        const operatorRef = await ctx.db.insert("operators", {
+          operatorId: credential[0], name: role === "proprietaria" ? "Ruth" : role,
+          role, units: [unit], active: true, pinHash: "test",
+        });
+        await ctx.db.insert("operatorSessions", {
+          credentialHash: await sessionDigest(credential), operatorRef, baseRole: role, units: [unit],
+          authVersion: 0, createdAt: Date.now(), expiresAt: Date.now() + 60_000,
+        });
+        if (credential === owner) manager = operatorRef;
+      }
+      return manager!;
+    });
+    const order = (modalidadeAtendimento: string, status: string, unit = "matriz") => t.run(async ctx => {
+      const pedidoId = await ctx.db.insert("pedidos", {
+        numero: "000008", unit, canalOrigem: "balcao", modalidadeAtendimento, status, statusEntidade: "ativo",
+        operadorAberturaId: operatorId, operadorAberturaNomeSnapshot: "Ruth", dataAbertura: opened,
+        totalBruto: 27, totalLiquido: 27, ...(modalidadeAtendimento === "mesa" ? { mesaNumeroSnapshot: 4 } : {}),
+      });
+      if (status === "em_producao") await ctx.db.insert("eventosPedido", {
+        pedidoId, unit, tipo: "pedido_enviado_producao", categoria: "operacional", operadorId: operatorId,
+        operadorNomeSnapshot: "Ruth", timestamp: sent,
+      });
+      return { kind: "presencial" as const, pedidoId };
+    });
+    return { t, order };
+  }
+
+  it("DEC-ERP-722 adapta as etapas nos quatro canais e preserva datas reais", async () => {
+    const f = await fixture();
+    const scope = { credential: owner, unit: "matriz" };
+    const delivery = await f.t.query(detail, { ...scope, order: await f.order("delivery", "em_producao") });
+    expect(delivery).toMatchObject({ channel: "delivery", number: "000008", financial: "A receber", entryAt: Date.parse(opened) });
+    expect(delivery.steps.map(step => [step.title, step.state])).toEqual([
+      ["Entrada", "done"], ["Preparo", "current"], ["Conferência", "future"], ["Antes de sair", "future"],
+      ["Entrega", "future"], ["Acerto", "future"],
+    ]);
+    expect(delivery.steps[0]).toMatchObject({ startAt: Date.parse(opened), endAt: Date.parse(sent), actor: "Ruth" });
+    const table = await f.t.query(detail, { ...scope, order: await f.order("mesa", "pronto") });
+    expect(table).toMatchObject({ channel: "tables", table: 4 });
+    expect(table.steps.map(step => step.title)).toEqual(["Rodada", "Preparo", "Servido", "Fechamento"]);
+    expect(table.steps[1].endAt).toBeNull();
+    const sale = await f.order("consumo_local", "aberto", "filial-1");
+    const local = { credential: branch, unit: "filial-1", order: sale };
+    expect(await f.t.query(detail, local)).toMatchObject({
+      channel: "counter", steps: [{ key: "sale", state: "current" }, { title: "Preparo e retirada" }, { key: "payment" }],
+    });
+    expect(await f.t.query(detail, { ...local, view: "pdv" })).toMatchObject({ channel: "pdv" });
+    await expect(f.t.query(detail, { ...scope, order: sale })).rejects.toThrow(/client_forbidden/);
+  });
+
+  it("DEC-ERP-723 reúne somente pedidos em aberto e autorizados do turno", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T16:00:00Z"));
+    try {
+      const f = await fixture();
+      const delivery = await f.order("delivery", "em_producao");
+      const mesa = await f.order("mesa", "pronto");
+      await f.order("consumo_local", "pago");
+      await f.order("consumo_local", "aberto", "filial-1");
+      const stale = await f.order("balcao", "aberto");
+      await f.t.run(ctx => ctx.db.patch(stale.pedidoId, { dataAbertura: "2026-12-01T18:00:00Z" }));
+      const scope = { credential: owner, unit: "matriz", refreshMinute: 0 };
+      const { rows } = await f.t.query(turnPending, scope);
+      expect(rows.map(row => row.order)).toEqual([mesa, delivery]);
+      expect(rows.find(row => row.channel === "delivery")).toMatchObject({ canReview: true, step: { key: "preparation", pending: ["Conclusão do preparo"] } });
+      expect((await f.t.query(turnPending, { ...scope, credential: counter })).rows.every(row => !row.canReview)).toBe(true);
+      await expect(f.t.query(turnPending, { ...scope, credential: branch })).rejects.toThrow(/client_forbidden/);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("DEC-ERP-722 audita revisão gerencial e rejeita revisão concorrente, fase antiga e operador sem permissão", async () => {
+    const f = await fixture();
+    const order = await f.order("delivery", "em_producao");
+    const scope = { credential: owner, unit: "matriz", order };
+    const request = { ...scope, step: "preparation" as const, cycle: Date.parse(sent), expectedVersion: 0, checked: true };
+    expect(await f.t.query(detail, { ...scope, credential: counter })).toMatchObject({ canReview: false });
+    await expect(f.t.mutation(review, { ...request, credential: counter })).rejects.toThrow(/client_forbidden/);
+    await expect(f.t.mutation(review, { ...request, step: "entry" })).rejects.toThrow(/etapa/);
+    await f.t.mutation(review, request);
+    expect((await f.t.query(detail, scope)).steps[1].review).toMatchObject({ checked: true, version: 1, actor: "Ruth" });
+    await expect(f.t.mutation(review, request)).rejects.toThrow(/conferência mudou/);
+    await f.t.mutation(review, { ...request, expectedVersion: 1, checked: false });
+    expect((await f.t.query(detail, scope)).steps[1].review).toMatchObject({ checked: false, version: 2 });
+    expect(await f.t.run(ctx => ctx.db.query("dineInEvents").collect())).toMatchObject([
+      { action: "journey_review", fact: { actor: { name: "Ruth" } } }, { action: "journey_review", fact: { actor: { name: "Ruth" } } },
+    ]);
+    await f.t.run(ctx => ctx.db.patch(order.pedidoId, { status: "pronto" }));
+    await expect(f.t.mutation(review, { ...request, expectedVersion: 2 })).rejects.toThrow(/etapa/);
+  });
+
+  it("apresenta a nova rodada da mesa quando existem itens ainda não enviados", async () => {
+    const f = await fixture();
+    const order = await f.order("mesa", "pronto");
+    const scope = { credential: owner, unit: "matriz", order };
+    await f.t.run(async ctx => {
+      const comandaId = await ctx.db.insert("presencialComandas", {
+        unit: "matriz", pedidoId: order.pedidoId, tableKey: "4", state: "aberta", currentRound: 2, version: 4,
+      });
+      const first = await ctx.db.get(order.pedidoId);
+      await ctx.db.insert("presencialRounds", {
+        unit: "matriz", comandaId, number: 1, registeredAt: Date.parse(sent), registeredBy: first!.operadorAberturaId,
+      });
+      const roundId = await ctx.db.insert("presencialRounds", { unit: "matriz", comandaId, number: 2 });
+      const categoryId = await ctx.db.insert("categories", { name: "Padaria", slug: "padaria", active: true, order: 1, icon: "cake" });
+      const produtoId = await ctx.db.insert("products", { name: "Pão", active: true, categoryId, featured: false, saleUnit: "unidade" });
+      await ctx.db.insert("itensPedido", {
+        pedidoId: order.pedidoId, unit: "matriz", produtoId, presencialRoundId: roundId,
+        nomeProdutoSnapshot: "Pão", precoProdutoSnapshot: 5, categoriaProdutoSnapshot: "Padaria",
+        quantidade: 1, subtotal: 5, statusProducao: "pendente", statusEntidade: "ativo",
+        dataAdicionado: "2026-12-02T09:20:00Z",
+      });
+    });
+    const [round, preparation] = (await f.t.query(detail, scope)).steps;
+    expect(round).toMatchObject({ state: "current", startAt: Date.parse("2026-12-02T09:20:00Z"), pending: ["Registro da rodada"] });
+    expect(round.facts).toContainEqual({ label: "Rodada 1 registrada", at: Date.parse(sent), actor: "Ruth" });
+    expect(preparation.state).toBe("future");
+  });
+
+  it("registra ocorrência na etapa presencial uma única vez e conserva data e autoria", async () => {
+    const { t, order } = await fixture();
+    const command = makeFunctionReference<"mutation", Scope & {
+      step: JourneyKey; cycle: number; reason: string; operationId: string;
+    }, null>("operations/orderJourney:report");
+    const scope = { credential: owner, unit: "matriz", order: await order("mesa", "aberto") };
+    const args = { ...scope, step: "round" as const, cycle: Date.parse(opened), operationId: "f".repeat(64), reason: "Conferir observação da mesa" };
+    await expect(t.mutation(command, { ...args, credential: counter })).rejects.toThrow(/client_forbidden/);
+    await t.mutation(command, args);
+    await t.mutation(command, args);
+    expect((await t.query(detail, scope)).steps[0].occurrences).toMatchObject([
+      { label: args.reason, at: expect.any(Number), actor: "Ruth" },
+    ]);
   });
 });

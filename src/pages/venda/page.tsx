@@ -27,7 +27,8 @@ import { useQuery, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api.js";
 import type { FunctionArgs } from "convex/server";
-import { Plus, Bike, ChevronDown, ReceiptText, Wallet } from "lucide-react";
+import { Plus, Bike, ChevronDown, ReceiptText, Route, Wallet } from "lucide-react";
+import { OrderJourneyDialog } from "../operations/OrderJourney";
 import CustomerPicker from "@/pages/clientes/CustomerPicker";
 import { customerSearchSeparatorClassName } from "@/pages/clientes/CustomerRegistrationInfo";
 import { toast } from "@/components/providers/operationToast";
@@ -404,6 +405,7 @@ function AuthorizedVendaPage({
   const [configuredDraftFields, setConfiguredDraftFields] = useState<{ quantity: number; note: string }>();
   const [cancelState, setCancelState] = useState<string | null>(null);
   const [review, setReview] = useState<CartReview | null>(null);
+  const [journeyOpen, setJourneyOpen] = useState(false);
   const initialReviewRequested = useRef(false);
   const [reviewEditing, setReviewEditing] = useState<CartReview | null>(null);
   const [working, setWorking] = useState(false),
@@ -470,6 +472,7 @@ function AuthorizedVendaPage({
     setCancelState(null);
     setMobileBag(false);
     setPedidoAberto(null);
+    setJourneyOpen(false);
     setSelectedClientId(null);
     setChosenClient(null);
     setShowCustomerPicker(false);
@@ -833,6 +836,11 @@ function AuthorizedVendaPage({
       },
     ).catch(() => {});
   }
+  function editReviewedOrder() {
+    if (!review || locked) return;
+    setReviewEditing(review);
+    setReview(null);
+  }
   function cancelOrder() {
     if (locked || !cancelState) return;
     const data = {
@@ -1029,6 +1037,9 @@ function AuthorizedVendaPage({
               Pedido #{pedidoAberto.numero} · {pedidoAberto.canalOrigem} /{" "}
               {pedidoAberto.modalidade.replace("_", " ")}
             </p>
+            {credential && !review && <Button type="button" variant="ghost" size="icon" className="size-11"
+              aria-label="Jornada 360º" title="Jornada 360º" aria-haspopup="dialog" disabled={locked}
+              onClick={() => setJourneyOpen(true)}><Route className="size-5" aria-hidden="true" /></Button>}
             {pedidoAberto.modalidade === "delivery" && (
               <Button
                 type="button"
@@ -1173,15 +1184,37 @@ function AuthorizedVendaPage({
             busy={working || retry}
             changed={!currentReview || currentReview.hash !== review.hash}
             onConfirm={confirmOrder}
-            onEdit={() => {
-              if (locked) return;
-              setReviewEditing(review);
-              setReview(null);
-            }}
+            onEdit={editReviewedOrder}
+            onJourney={credential && pedidoAberto ? () => setJourneyOpen(true) : undefined}
             onClose={() => {
               setReview(null);
               if (reviewOnOpen) onBack();
             }}
+          />
+        )}
+        {journeyOpen && pedidoAberto && credential && (
+          <OrderJourneyDialog
+            scope={{ credential, unit, order: { kind: "presencial", pedidoId: pedidoAberto.pedidoId },
+              view: reviewOnOpen ? undefined : "pdv" }}
+            onClose={() => setJourneyOpen(false)}
+            actions={step => (step === "sale" || step === "entry") && (
+              <>
+                {review ? <>
+                  <Button type="button" variant="outline" className="min-h-11" disabled={locked}
+                    onClick={() => { setJourneyOpen(false); editReviewedOrder(); }}>Editar itens</Button>
+                  <Button type="button" className="min-h-11"
+                    disabled={locked || !currentReview || currentReview.hash !== review.hash || Boolean(review.issues.length)}
+                    onClick={() => { setJourneyOpen(false); confirmOrder(); }}>Confirmar pedido</Button>
+                </> : <Button type="button" className="min-h-11" disabled={locked || !cartItems.length}
+                  onClick={() => { setJourneyOpen(false); void openReview(); }}>Revisar pedido</Button>}
+                {pedidoAberto.modalidade === "delivery" && <Button type="button" variant="outline" className="min-h-11"
+                  disabled={locked} onClick={() => {
+                    setJourneyOpen(false);
+                    setConfirmAfterDeliverySave(false);
+                    setShowDeliveryModal(true);
+                  }}>Alterar entrega</Button>}
+              </>
+            )}
           />
         )}
         {reviewEditing && credential && (

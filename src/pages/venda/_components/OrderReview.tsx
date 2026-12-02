@@ -22,6 +22,7 @@ export function OrderReview({
   onConfirm,
   onClose,
   onEdit = onClose,
+  onJourney,
 }: {
   review: CartReview;
   recovery?: ReactNode;
@@ -29,6 +30,7 @@ export function OrderReview({
   busy: boolean;
   onConfirm: () => void;
   onEdit?: () => void;
+  onJourney?: () => void;
   onClose: () => void;
 }) {
   const order = review.pedido,
@@ -114,6 +116,8 @@ export function OrderReview({
           </p>
         )}
       </div>
+      {onJourney && <Button type="button" variant="ghost" className="min-h-11 px-0 underline"
+        disabled={busy} aria-haspopup="dialog" onClick={onJourney}>Jornada 360º</Button>}
       {(changed || review.issues.length > 0) && (
         <p role="alert" className={catalogReadingTextClassName}>
           {changed ? bagReviewMessage : bagUnavailableMessage}

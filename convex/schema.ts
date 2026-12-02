@@ -251,6 +251,26 @@ export default defineSchema({
   dineInEvents: defineTable(dineInEventFields)
     .index("by_order", ["unit", "orderKey", "at"])
     .index("by_visit", ["visitId", "at"]),
+  commercialSectorCells: defineTable({
+    unit: v.string(),
+    key: v.string(),
+    label: v.string(),
+    position: v.number(),
+    active: v.boolean(),
+    version: v.number(),
+    updated: basketFact,
+  }).index("by_unit", ["unit", "key"]),
+  orderJourneyReviews: defineTable({
+    unit: v.string(),
+    orderKey: v.string(),
+    step: v.string(),
+    cycle: v.number(),
+    checked: v.boolean(),
+    version: v.number(),
+    fact: basketFact,
+  })
+    .index("by_order", ["unit", "orderKey"])
+    .index("by_step", ["unit", "orderKey", "step", "cycle"]),
   orderItemSettlements: defineTable(itemSettlementFields)
     .index("by_order", ["unit", "orderKey"])
     .index("by_operation", ["actorId", "unit", "operationId"]),

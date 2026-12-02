@@ -57,10 +57,10 @@ function DockActionButton({
   compact = false,
 }: OperationalAction & { inline?: boolean; compact?: boolean }) {
   const description = useId();
-  const eligible = label === "Pedidos" || label === "Agenda";
+  const eligible = label === "Pedidos" || label === "Agenda" || label === "Checklists";
   const visible = eligible ? counter : undefined;
   const compactCounter = compact && visible &&
-    ((visible.count ?? 0) > 0 || visible.newCount > 0) ? visible : undefined;
+    ((visible.count ?? 0) > 0 || visible.newCount > 0 || (label === "Checklists" && visible.count !== undefined)) ? visible : undefined;
   return (
     <button
       type="button"

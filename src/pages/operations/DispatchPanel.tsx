@@ -2035,8 +2035,22 @@ export function DispatchRows({
                 readOnly={readOnly}
                 deliverySettlement={row.dispatch?.state === "delivered" && Boolean(row.dispatch.storeReturn)}
                 deliveryChecklistShortcut={row.currentDelivery && !row.cancelled
-                  ? <DeliveryChecklistShortcut scope={scope} order={row.order} journey={journey} />
+                  ? onOpen => <DeliveryChecklistShortcut scope={scope} order={row.order} journey={journey} onOpen={onOpen} />
                   : undefined}
+                journeyOperations={step => {
+                  if (row.cancelled) return null;
+                  if (step === "entry" && !readOnly && row.order.kind === "presencial") {
+                    return <BalcaoOrderConfirmation scope={scope} pedidoId={row.order.pedidoId} />;
+                  }
+                  return ["conference", "departure", "delivery", "settlement"].includes(step) && row.currentDelivery
+                    ? <DispatchControl credential={scope.credential} unit={scope.unit} order={row.order}
+                        showProgress={false} showHistory={false} showChanges={false} showPayment={false}
+                        returnOnly={step === "settlement"} />
+                    : null;
+                }}
+                journeyChecks={step => step === "departure" && row.currentDelivery
+                  ? <DeliveryChecklists scope={scope} order={row.order} journey={journey} departureOnly />
+                  : null}
                 deliveryDetails={focusDelivery ? {
                   canChangeCourier: scope.mode === "atendimento" && row.dispatch?.state === "assigned" && row.ready,
                   info: (
@@ -2201,8 +2215,8 @@ function ReadyQueueStatus({ scope, order, released, assigned }: {
   return <OrderCardStatus compact={mobileReady} tone="neutral">{assigned ? "Aguardando saída" : "Aguardando entregador"}</OrderCardStatus>;
 }
 
-function useDepartureChecklist(scope: Scope, order: BasketOrder) {
-  const data = useQuery(api.operations.dispatch.detail, { ...scope, order });
+function useDepartureChecklist(scope: Scope, order: BasketOrder, enabled = true) {
+  const data = useQuery(api.operations.dispatch.detail, enabled ? { ...scope, order } : "skip");
   const cashReady = data?.departureCashBlocked === false || scope.unit !== "matriz";
   return { data, cashReady };
 }
@@ -2303,21 +2317,21 @@ function deliveryChecklistState(
 }
 
 function DeliveryChecklistPending({ scope, order, journey, descriptionId }: DeliveryChecklistProps & { descriptionId: string }) {
-  const { data, cashReady } = useDepartureChecklist(scope, order);
-  const pending = data && !data.cancelled && deliveryChecklistState(data, cashReady, journey).pending;
+  const { data, cashReady } = useDepartureChecklist(scope, order, journey !== "received");
+  const pending = journey === "received" || (data && !data.cancelled && deliveryChecklistState(data, cashReady, journey).pending);
   return <>
     {pending && <span data-checklist-pending aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-amber-600 ring-2 ring-background dark:bg-amber-400" />}
     <span id={descriptionId} className="sr-only">{pending ? "Pendências nesta etapa" : null}</span>
   </>;
 }
 
-export function DeliveryChecklistShortcut(props: DeliveryChecklistProps) {
+export function DeliveryChecklistShortcut({ onOpen, ...props }: DeliveryChecklistProps & { onOpen?: () => void }) {
   const [open, setOpen] = useState(false);
   const descriptionId = useId();
   return <>
     <Button type="button" variant="ghost" size="icon" title="Checklists da ficha" aria-haspopup="dialog"
       aria-label="Checklists da ficha" aria-describedby={descriptionId}
-      aria-expanded={open} className="relative size-11 shrink-0 rounded-full" onClick={() => setOpen(true)}>
+      aria-expanded={onOpen ? undefined : open} className="relative size-11 shrink-0 rounded-full" onClick={onOpen ?? (() => setOpen(true))}>
       <ClipboardCheck className="size-5" aria-hidden="true" />
       <OperationalActionReadBoundary fallback={<span id={descriptionId} />}>
         <DeliveryChecklistPending {...props} descriptionId={descriptionId} />
@@ -2331,7 +2345,7 @@ export function DeliveryChecklistShortcut(props: DeliveryChecklistProps) {
   </>;
 }
 
-function DeliveryChecklists({ scope, order, journey }: DeliveryChecklistProps) {
+function DeliveryChecklists({ scope, order, journey, departureOnly }: DeliveryChecklistProps & { departureOnly?: boolean }) {
   const { data, cashReady } = useDepartureChecklist(scope, order);
   if (!data) return <p role="status">Carregando checklists…</p>;
   const dispatch = data.dispatch;
@@ -2343,22 +2357,25 @@ function DeliveryChecklists({ scope, order, journey }: DeliveryChecklistProps) {
       : data.departureBalance || departed
         ? "Dispensada · pedidos pagos"
         : "Aguardando designação";
+  const titleTone = (title: string, index: number) => active < index
+    ? <span className="text-muted-foreground">{title}</span> : title;
   return (
     <div key={active} className="space-y-1">
-      <InlineOrderSection title="Aceite e preparo" defaultOpen={active === 0}>
+      {!departureOnly && <InlineOrderSection title="Aceite e preparo" defaultOpen={active === 0}>
         <DepartureCheckRow label="Pedido aceito" checked={checks.accepted} />
         <DepartureCheckRow label="Endereço da entrega informado" checked={checks.address} />
         <DepartureCheckRow label="Forma de pagamento informada" checked={checks.payment}
           status={selectedPaymentLabel(data.selectedPayment)} />
         <DepartureCheckRow label="Itens preparados" checked={checks.prepared} />
-      </InlineOrderSection>
-      <InlineOrderSection title="Conferência" defaultOpen={active === 1}>
+      </InlineOrderSection>}
+      {!departureOnly && <InlineOrderSection title="Conferência" titleContent={titleTone("Conferência", 1)} defaultOpen={active === 1}>
         <DepartureCheckRow label="Itens conferidos e pedido liberado" checked={checks.released} />
         <DepartureCheckRow label="Entregador designado"
           checked={checks.assigned}
           status={data.courierEligible === false ? "Entregador indisponível" : dispatch?.assignedName} />
-      </InlineOrderSection>
-      <InlineOrderSection title="Antes de sair" defaultOpen={active === 2}>
+      </InlineOrderSection>}
+      <InlineOrderSection title={departureOnly ? "Conferência de saída" : "Antes de sair"}
+        titleContent={titleTone(departureOnly ? "Conferência de saída" : "Antes de sair", 2)} defaultOpen={departureOnly || active === 2}>
         {data.selectedPayment && <DepartureCheckRow label="Forma escolhida" checked status={selectedPaymentLabel(data.selectedPayment)} />}
         {data.paymentProgress?.balanceCents > 0 && <p>A cobrar · {formatPaymentCents(data.paymentProgress.balanceCents)}</p>}
         {showSachets && dispatch && (
@@ -2377,17 +2394,17 @@ function DeliveryChecklists({ scope, order, journey }: DeliveryChecklistProps) {
             : "Todos os pedidos da saída estão pagos."}</p>
         )}
       </InlineOrderSection>
-      <InlineOrderSection title="Entrega e recebimento" defaultOpen={active === 3}>
+      {!departureOnly && <InlineOrderSection title="Entrega e recebimento" titleContent={titleTone("Entrega e recebimento", 3)} defaultOpen={active === 3}>
         <DepartureCheckRow label="Entrega ao cliente" checked={checks.delivered} />
         <DepartureCheckRow label="Pagamento quitado" checked={checks.paid} />
-      </InlineOrderSection>
-      <InlineOrderSection title="Retorno e acerto" defaultOpen={active === 4}>
+      </InlineOrderSection>}
+      {!departureOnly && <InlineOrderSection title="Retorno e acerto" titleContent={titleTone("Retorno e acerto", 4)} defaultOpen={active === 4}>
         <DepartureCheckRow label="Volta à loja" checked={checks.returned} />
         <DepartureCheckRow
           label={data.prepaidClosedAt ? "Pago antes da saída" : "Acerto conferido pelo Caixa"}
           checked={checks.settled}
         />
-      </InlineOrderSection>
+      </InlineOrderSection>}
     </div>
   );
 }

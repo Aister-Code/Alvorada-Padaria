@@ -26,6 +26,12 @@ const minutes = (value: string) => {
 const newWindow = (): Window => ({ days: [1, 2, 3, 4, 5, 6], startMinute: 1_080, endMinute: 1_380 });
 const panel = "space-y-3 rounded-[14px] border bg-card p-4";
 
+export function CatalogAutomationSettings({ scope }: { scope: Scope }) {
+  const data = useQuery(read, scope);
+  return data ? <CatalogOnlinePolicy key={data.version} scope={scope} data={data} />
+    : <p role="status">Carregando chaves do catálogo…</p>;
+}
+
 export function CatalogOnlineSettings({ scope, pix, whatsapp, whatsappReady }: {
   scope: Scope; pix: ReactNode; whatsapp: ReactNode; whatsappReady: boolean;
 }) {

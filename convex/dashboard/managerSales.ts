@@ -559,12 +559,16 @@ export const cashSectors = query({
     if (!period || !Number.isFinite(period.start) || !Number.isFinite(period.end) ||
         period.end <= period.start || period.end - period.start > 31 * 86_400_000 || args.through > today)
       throw new ConvexError("manager_sales_period_invalid");
-    const { start, end } = period;
+    return confirmedSalesTotals(ctx, args.unit, period, true);
+  },
+});
+
+export async function confirmedSalesTotals(ctx: QueryCtx, unit: string, { start, end }: { start: number; end: number }, bySector = false) {
     const [current, legacy] = await Promise.all([
       ctx.db.query("orderFinancialSales").withIndex("by_unit_fact", q =>
-        q.eq("unit", args.unit).gte("fact.at", start).lt("fact.at", end)).order("desc").take(readLimit + 1),
+        q.eq("unit", unit).gte("fact.at", start).lt("fact.at", end)).order("desc").take(readLimit + 1),
       ctx.db.query("vendas").withIndex("by_unit_data", q =>
-        q.eq("unit", args.unit).gte("dataVenda", new Date(start).toISOString()).lt("dataVenda", new Date(end).toISOString()))
+        q.eq("unit", unit).gte("dataVenda", new Date(start).toISOString()).lt("dataVenda", new Date(end).toISOString()))
         .filter(q => q.and(q.eq(q.field("status"), "paga"), q.eq(q.field("statusEntidade"), "ativo")))
         .order("desc").take(readLimit + 1),
     ]);
@@ -572,11 +576,12 @@ export const cashSectors = query({
     const totals = businessSectors.map(sector => ({ sector, cents: 0, count: 0 }));
     let soldCents = 0;
     for (const source of [...current.slice(0, readLimit), ...legacy.slice(0, readLimit)]) {
-      const sale = await saleFact(ctx, args.unit, source);
-      if (!sale || seen.has(sale.key) || (!("fact" in source) && await linkedSale(ctx, args.unit, sale.order))) continue;
+      const sale = await saleFact(ctx, unit, source);
+      if (!sale || seen.has(sale.key) || (!("fact" in source) && await linkedSale(ctx, unit, sale.order))) continue;
       seen.add(sale.key);
       soldCents += sale.totalCents;
-      const basket = await saleItems(ctx, args.unit, sale.order);
+      if (!bySector) continue;
+      const basket = await saleItems(ctx, unit, sale.order);
       for (const entry of allocateCashSectors(basket?.items ?? [], sale.totalCents)) {
         const row = totals[businessSectors.indexOf(entry.sector)];
         row.cents += entry.cents;
@@ -584,5 +589,4 @@ export const cashSectors = query({
       }
     }
     return { soldCents, count: seen.size, totals, limited: current.length > readLimit || legacy.length > readLimit };
-  },
-});
+}

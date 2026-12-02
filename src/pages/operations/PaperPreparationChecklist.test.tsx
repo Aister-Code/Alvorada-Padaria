@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
@@ -251,6 +252,28 @@ beforeEach(() => {
   });
 });
 afterEach(cleanup);
+it("DEC-ERP-722 usa o item neutro e mantém a conclusão do preparo na ação principal da Jornada", async () => {
+  const current = data();
+  current.items[0].checked = true;
+  state.preparing = true;
+  state.data = { ...current, complete: true };
+  const mounted = render(<div aria-label="Ação principal da Jornada" />);
+  const host = screen.getByLabelText("Ação principal da Jornada");
+  mounted.rerender(<>
+    <div aria-label="Ação principal da Jornada" />
+    <PaperPreparationChecklist {...props} phase="preparing" journeyActionHost={host} />
+  </>);
+  const pizza = screen.getByRole("checkbox", { name: "Conferir pronto Pizza G" });
+  const row = pizza.closest("[data-ready-conference-item]");
+  expect(pizza).toHaveAttribute("aria-checked", "true");
+  expect(row).toHaveClass("bg-card", "border");
+  expect(row).not.toHaveClass("bg-[#fff1e9]");
+  expect(screen.getByText("Detalhes do item")).toBeVisible();
+  fireEvent.click(within(host).getByRole("button", { name: "Concluir preparo" }));
+  await waitFor(() => expect(state.write).toHaveBeenCalledExactlyOnceWith(
+    "operations/paperPreparation:change", expect.objectContaining({ action: "send" }),
+  ));
+});
 describe("DEC531 — checklist canônico compartilhado", () => {
   it("DEC626 consulta o troco sem enviar o parâmetro exclusivo da conferência de Prontos", () => {
     state.compact = true;

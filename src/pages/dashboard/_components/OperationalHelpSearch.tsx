@@ -14,6 +14,7 @@ import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "../../oper
 import { EquipmentWorkspace } from "../../operations/EquipmentWorkspace";
 import { ProductReviewWorkspace } from "./ProductReviewWorkspace";
 import { useOpenOperationalAgenda } from "./OperationalRequestsFooter";
+import { TurnChecklistsDialog } from "./TurnChecklists";
 
 export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral", onOpenManagement }: {
   unit?: string;
@@ -30,6 +31,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [productReviewsOpen, setProductReviewsOpen] = useState(false);
+  const [turnChecklistsOpen, setTurnChecklistsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [description, setDescription] = useState("");
   const [searched, setSearched] = useState("");
@@ -81,6 +83,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     const target = entry.target;
     if ("deliveryEstimates" in target) setEstimateOpen(true);
     else if ("homeManagement" in target) onOpenManagement?.();
+    else if ("turnChecklists" in target) setTurnChecklistsOpen(true);
     else if ("equipment" in target) setEquipmentOpen(true);
     else if ("productReviews" in target) setProductReviewsOpen(true);
     else if ("agenda" in target) openAgenda?.();
@@ -143,6 +146,8 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
       <DeliveryEstimateSettings scope={{ credential: access.credential, unit: activeUnit }}
         openFromMenu onClose={() => setEstimateOpen(false)} />
     )}
+    {turnChecklistsOpen && <TurnChecklistsDialog key={activeUnit} scope={{ credential: access.credential, unit: activeUnit }}
+      onClose={() => setTurnChecklistsOpen(false)} />}
     {productReviewsOpen && activeUnit === "matriz" && !delegation?.active && isManagerRole(operator.role) &&
       <ProductReviewWorkspace scope={{ credential: access.credential, unit: activeUnit }}
         onClose={() => setProductReviewsOpen(false)} />}

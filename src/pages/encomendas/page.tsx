@@ -598,9 +598,9 @@ export function EncomendaCard({
             order={order}
             hideEditAction
             disabled={!active}
-            deliveryChecklistShortcut={active && row.fulfillment === "delivery" ? (
+            deliveryChecklistShortcut={active && row.fulfillment === "delivery" ? onOpen => (
               <DeliveryChecklistShortcut scope={actionScope} order={order}
-                journey={row.stage === "confirm" ? "received" : undefined} />
+                journey={row.stage === "confirm" ? "received" : undefined} onOpen={onOpen} />
             ) : undefined}
           />
         }

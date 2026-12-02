@@ -39,6 +39,16 @@ import { OrderSearchBoundary } from "../operations/OrderSearchBoundary";
 import { useOrderSearchVisit } from "../operations/OrderSearchContext";
 import { SearchJourneySelection } from "../operations/ServiceJourneyQueue";
 
+function JourneyCatalogAcceptance({ credential, requestId, onAccepted }: {
+  credential: string;
+  requestId: CatalogRequestReceipt["requestId"];
+  onAccepted: () => void;
+}) {
+  const data = useQuery(api.catalog.tracking.operatorDetail, { credential, unit: "matriz", mode: "atendimento", requestId });
+  return data?.attendance && <CatalogAcceptance credential={credential} requestId={requestId}
+    review={data.attendance} compact sendToPreparation onAccepted={onAccepted} />;
+}
+
 export function CatalogReceptionPanel({
   showSeparationShortcut = true,
   view,
@@ -300,13 +310,22 @@ function Reception({
                   scope={{ credential, unit: "matriz", mode: "atendimento" }}
                   order={{ kind: "catalog", requestId }}
                   hideEditAction
-                  deliveryChecklistShortcut={deliveryChecklist ? (
+                  deliveryChecklistShortcut={deliveryChecklist ? onOpen => (
                     <DeliveryChecklistShortcut
                       scope={{ credential, unit: "matriz", mode: "atendimento" }}
                       order={{ kind: "catalog", requestId }}
                       journey={deliveryChecklist === "received" ? "received" : undefined}
+                      onOpen={onOpen}
                     />
                   ) : undefined}
+                  journeyOperations={step => step === "entry" ? (
+                    <JourneyCatalogAcceptance credential={credential} requestId={requestId}
+                      onAccepted={() => onPreparationSent?.(requestId)} />
+                  ) : deliveryChecklist && ["conference", "departure", "delivery", "settlement"].includes(step) ? (
+                    <DispatchControl credential={credential} unit="matriz" order={{ kind: "catalog", requestId }}
+                      showChanges={false} showProgress={false} showHistory={false} showPayment={false}
+                      returnOnly={step === "settlement"} />
+                  ) : null}
                 />
               ),
               renderFooterAction: (

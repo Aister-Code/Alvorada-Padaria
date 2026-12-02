@@ -44,6 +44,8 @@ No painel de Maquinetas, confira um cartão com borda por equipamento. Em largur
 
 Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de novo período** e **Períodos ativos**. Abra **Exceções e acerto** e **Horários**. No Guia do Delivery, confira a orientação de preenchimento. Em **Usuários e Permissões → Escala**, confira **Hoje** acima de **Filtros e período**, que inicia recolhido. Abra a barra e teste busca por nome ou código, turno, troca de unidade e navegação entre Dia, Semana, Mês e Histórico.
 
+Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confira que somente ele inicia expandido. Abra outro turno pela seta e confira que o total de pessoas continua visível ao recolhê-lo. Fora dos horários da data consultada, confira que todos iniciam recolhidos. Selecione um turno nos filtros para consultá-lo diretamente.
+
 ### Equipamentos do turno
 
 - Na Matriz, abra o mesmo painel pelo **Caixa** e pela **Gestão**. Confira setor e responsável em **Maquinetas**, cadastro gerencial no cabeçalho e **Relatório** antes de **Histórico** em cada ficha.
@@ -52,7 +54,9 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 
 ### Início, Gestão e Caixa
 
-- No celular, confira **Delivery**, **Mesas**, **Balcão**, **PDV** e **Caixa** na ordem, conforme o acesso da unidade. Teste o rodapé em largura de 360 a 412 px e confirme as colunas iguais em uma linha. O operador vê **Início**, **Pedidos** com contador e **Atenção**. Dono e Gerente também veem **Gestão** em quarto.
+- No celular, confira **Delivery**, **Mesas**, **Balcão**, **PDV** e **Caixa** na ordem, conforme o acesso da unidade. Teste o rodapé em largura de 360 a 412 px e confirme as colunas iguais em uma linha. O operador vê **Início**, **Checklists** com contador e **Atenção**. Dono e Gerente também veem **Gestão** em quarto.
+- No rodapé e na Busca, abra **Checklists do turno**. Compare os pedidos autorizados com as fichas dos setores. Confira o agrupamento por etapa, o prazo vencido, a marcação gerencial e a abertura da Jornada. Alterne Matriz e Filial e confirme a atualização da fila e do contador.
+- Em **Gestão**, compare o **Resumo do Turno** com o Caixa, as solicitações de cancelamento e devolução, a situação de impressora e maquinetas e as tarefas vencidas da escala. Confira as chaves em **Automações e aprovações** e salve uma **Célula setorial** na unidade de teste.
 - Abra **Gestão** pelo rodapé e pela Busca e expanda os quatro grupos. Confira que o acesso de administração técnica só aparece em uma sessão técnica autorizada. Abra a Agenda por um alerta de tarefa e confira Clientes pelo Caixa, PDV, Gestão e Busca.
 - Em **Caixa → Turno**, compare o saldo esperado da gaveta com o fundo em circulação. Em **Vendas de hoje**, filtre período, unidade e setor. Compare o total com um pedido misto e confira que a soma dos setores bate com o consolidado.
 
@@ -81,8 +85,10 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 
 ### Ações do pedido e fontes de custo
 
-- Em **Delivery → Ações do pedido**, confira a pílula da origem. Use a setinha de **Pedido** para abrir ou recolher o grupo. Toque na linha **Entrada** em ambos os estados e confirme que o **Andamento do pedido** abre com as etapas, o tempo decorrido e a previsão quando houver. Teste **Voltar às ações do pedido** e o relógio da ficha. Em **Outras ações**, confira **Registrar problema** e o cancelamento permitido.
-- Abra **Checklists da ficha** pelo ícone ao lado dos três pontos em **Recebidos**, **Em preparo**, **Prontos**, **Entrega** e **Acerto**. Confira a etapa aberta e o ponto de pendência quando faltar algum item. Nos temas **Claro** e **Noite**, confira o fundo neutro e o contorno dos grupos abertos de **Checklists da ficha** e **Ações do pedido**.
+- Em **Delivery → Ações do pedido**, abra a **Jornada 360º** pela linha **Entrada** com o grupo **Pedido** aberto e recolhido. Confira o resumo em três linhas, a previsão quando configurada e o alerta de prazo. Use o relógio e o ícone de checklist para validar o acesso à mesma Jornada, com checklist integrado, contador e **Mais ações**.
+- Em **Delivery → Em preparo**, com o Guia ativo e os itens conferidos, confira se **Enviar para Prontos** pulsa ao aparecer na ficha recolhida. Verifique o contorno oliva no Claro e pêssego no Noite, com espaço entre o destaque e a borda inferior da ficha.
+- Em **Delivery**, **Mesas** e **Balcão**, confira a **Jornada 360º** na ficha do pedido. No **PDV**, consulte a jornada no cabeçalho do pedido aberto e em **Revisar pedido**. Confira as etapas de cada canal, a marcação gerencial com nome e hora e os registros reais de operação. Repita com perfis distintos e nas unidades às quais cada um tem acesso.
+- Abra **Checklists da ficha** pelo ícone ao lado dos três pontos. Confira a etapa ativa e o ponto de pendência nas filas do Delivery. Nos temas **Claro** e **Noite**, confirme que etapas futuras aparecem em segundo plano e expandem para leitura de regras e prazos.
 - Em **Revisar cadastro** e **Lista de Preços**, confira o setor sugerido e selecione a fonte acima do custo. Abra **Editar custo originário**, confira a unidade e salve uma compra, ficha técnica ou referência. Verifique o custo em branco quando faltar dado na fonte escolhida.
 - Pela **Lista de Preços**, selecione a Filial no recorte de custos. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada. Os preços locais e o estoque seguem os próximos recortes do Bloco 3.
 

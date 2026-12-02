@@ -587,6 +587,14 @@ function serviceReads526(summary: ServiceSummary = serviceSummary526, estimate =
   transport.read.mockImplementation((name: string, args: unknown) => {
     if (name === "operations/dineIn:clock") return serviceNow526;
     if (name === "operations/dineIn:summary") return summary;
+    if (name === "operations/orderJourney:detail")
+      return {
+        channel: "delivery", origin: "Cardápio", number: "#000018", customer: "Consumidor final",
+        table: null, financial: "A receber", state: "active", entryAt: serviceNow526 - 240_000,
+        endAt: null, now: serviceNow526, canReview: false,
+        estimate: estimate ? { earliestAt: serviceNow526 + 60_000, latestAt: serviceNow526 + 660_000 } : null,
+        itemNames: ["Pizza M – Tradicional / Moda Alvorada"], steps: [],
+      };
     if (name === "operations/dineIn:detail")
       return {
         number: "#000018",
@@ -648,17 +656,17 @@ it.each([false, true])(
       expect(toggle().contains(entry())).toBe(false);
       fireEvent.click(entry());
       expect(screen.queryByRole("dialog", { name: "Ações do pedido" })).toBeNull();
-      const detail = within(screen.getByRole("dialog", { name: "Andamento do pedido" }));
-      expect(detail.getByText("Entrada")).toBeTruthy();
-      expect(detail.getByText("Tempo decorrido")).toBeTruthy();
-      expect(detail.getByText("Previsão de entrega")).toBeTruthy();
+      const detail = within(screen.getByRole("dialog", { name: "Jornada 360º" }));
+      expect(detail.getByText(/^Entrada \d{2}:\d{2}/)).toBeTruthy();
+      expect(detail.getByText(/^Total/)).toBeTruthy();
+      expect(detail.getByText(/Previsão de entrega/)).toBeTruthy();
       expect(detail.getByText("Pizza M – Tradicional / Moda Alvorada")).toBeTruthy();
       fireEvent.click(detail.getByRole("button", { name: "Voltar às ações do pedido" }));
       expect(toggle().getAttribute("aria-expanded")).toBe(String(expanded));
-      expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
+      expect(screen.queryByRole("dialog", { name: "Jornada 360º" })).toBeNull();
       if (expanded) fireEvent.click(toggle());
       expect(toggle().getAttribute("aria-expanded")).toBe("false");
-      expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
+      expect(screen.queryByRole("dialog", { name: "Jornada 360º" })).toBeNull();
     }
     expect(transport.write).not.toHaveBeenCalled();
   },
@@ -716,7 +724,7 @@ it("DEC-ERP-720 mantém o relógio da ficha e a linha Entrada como acessos ao me
   const timing = screen.getByRole("button", { name: /^Ver andamento do pedido:/ });
   expect(timing.closest("[data-order-card-timing-host]")).toBeTruthy();
   fireEvent.click(timing);
-  const detail = within(screen.getByRole("dialog", { name: "Andamento do pedido" }));
+  const detail = within(screen.getByRole("dialog", { name: "Jornada 360º" }));
   expect(detail.queryByRole("button", { name: "Voltar às ações do pedido" })).toBeNull();
   fireEvent.click(detail.getByRole("button", { name: /Fechar/ }));
   transport.read.mockClear();

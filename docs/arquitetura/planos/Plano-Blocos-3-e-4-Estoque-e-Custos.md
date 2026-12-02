@@ -6,7 +6,7 @@ Requisitos aprovados na DEC-CATALOGO-710 para execução após o Lote 2B. A fich
 
 ### Cadastro mestre e operação por unidade
 
-- A DEC-ERP-718 define três classes no cadastro mestre compartilhado. **Produto de fabricação própria** tem receita e rendimento. **Mercadoria de revenda** recebe custo de compra. **Insumo, matéria-prima, embalagem ou sachê** tem unidade de consumo e permanece fora da Lista de Preços ao consumidor e dos seletores de venda. Preço de venda e custo são campos distintos. Cadastros legados com origem **Misto** entram em revisão antes da classificação.
+- A DEC-ERP-718 define três classes no cadastro mestre compartilhado. **Produto de fabricação própria** tem receita e rendimento. **Mercadoria de revenda** recebe custo de compra. **Insumo, matéria-prima, embalagem ou sachê** tem unidade de consumo e fica fora da Lista de Preços ao consumidor. A DEC-ERP-723 permite habilitar sachês para consulta ou venda na Lista de Preços interna. Preço de venda e custo são campos distintos. Cadastros legados com origem **Misto** entram em revisão antes da classificação.
 - Persistir preço base e por opção, fonte e histórico de custo, compras, saldo, inventário, perdas e fechamento pela chave da unidade. O cadastro mestre fornece a identidade do item. Os serviços de leitura e escrita validam unidade e perfil no servidor. A gestão local vê seu recorte. O perfil Dono consulta Matriz, Filial ou o consolidado, com composição por unidade e acesso restrito à leitura no consolidado.
 - Fazer uma cópia explícita e auditada dos preços vigentes para a Filial. Usar cópia idempotente por item e opção, preservar preços locais já existentes e registrar valor, origem e responsáveis. Homologar os mesmos preços em Lista de Preços, Catálogo, PDV, Balcão e Mesas antes de ativar a edição independente. Produtos com preço local pendente têm status próprio.
 
@@ -22,12 +22,13 @@ Requisitos aprovados na DEC-CATALOGO-710 para execução após o Lote 2B. A fich
 
 - Fracionar perecíveis, como alface, tomate e frios, na unidade de consumo da ficha técnica. Registrar quantidade bruta, quantidade aproveitável, rendimento do lote e perda.
 - No fechamento diário, apresentar um checklist rápido por unidade para registrar **sobra aproveitável**, com destino e quantidade, ou **descarte/perda**, com motivo e responsável.
-- Incluir sachês e embalagens na composição por pedido. Consumir o evento de venda confirmado pela unidade, com ID estável por item. A repetição de um evento deve resultar na mesma baixa.
+- Cadastrar sachês e acompanhamentos como itens normais, com custo, unidade de consumo e saldo da unidade. Incorporar os registros de sachês existentes ao cadastro unificado. Manter sachês ocultos no Catálogo Online público. Quando habilitados para venda interna, usar o preço local e o mesmo estoque do sachê usado como acompanhamento.
+- Incluir sachês e embalagens na composição de custo e no checklist de expedição. Consumir o evento de venda confirmado pela unidade, com ID estável por item. Separar consumo de acompanhamento e venda avulsa para baixar a quantidade real uma vez em cada origem.
 - Sugerir inventário semanal, com periodicidade personalizável pela gerência. Registrar contagem, saldo de referência e divergência antes do ajuste de estoque.
 
 ### Aceite e implantação
 
-- Homologar o mesmo item na Matriz e Filial com compras e preços distintos. Conferir o acesso por perfil, o ajuste de compra e a composição do consolidado. Confirmar que um insumo nunca aparece no catálogo público ou como item de venda.
+- Homologar o mesmo item na Matriz e Filial com compras e preços distintos. Conferir o acesso por perfil, o ajuste de compra e a composição do consolidado. Confirmar que insumos e sachês ficam fora do catálogo público e que apenas o sachê habilitado para venda interna aparece na lista e nos seletores internos.
 - Repetir o mesmo evento de venda e confirmar uma única baixa para cada item. Incluir venda do Cardápio, venda nativa, item fracionado, rendimento, embalagem e sachê. Conferir sobra aproveitável, perda, contagem física e divergência numa unidade sem efeitos sobre a outra.
 - Revisar o Checklist Vivo RondonIA Apps, os Guias `(i)`, a Lista Geral e a Busca a cada recorte, conforme a DEC-ERP-709.
 

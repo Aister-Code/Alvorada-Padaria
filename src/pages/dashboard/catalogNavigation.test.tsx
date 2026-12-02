@@ -32,6 +32,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
 vi.mock("convex/react", () => ({
   useMutation: () => vi.fn(),
+  useQueries: () => ({}),
   usePaginatedQuery: () => state.history,
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
     const name = getFunctionName(ref);
@@ -41,6 +42,12 @@ vi.mock("convex/react", () => ({
     if (name === "operations/cashShift:headerShiftOwner") return state.shiftOwner;
     if (name === "operations/manualChannels:read") return state.channel;
     if (name === "dashboard/managerSales:read") return { count: 38, soldCents: 128450, limited: false };
+    if (name === "operations/orderJourney:turnPending") return { rows: [], limited: false, now: 0 };
+    if (name === "dashboard/managerTurn:overview") return {
+      start: 0, hasOpenShift: true, sales: { cents: 128450, count: 38, limited: false },
+      cash: { count: 1, limited: false }, cancellations: { count: 0, limited: false }, refunds: { count: 0, limited: false },
+      schedule: { count: 0, limited: false }, equipment: { printOffline: false, printPending: 0, terminalIssues: 0, limited: false },
+    };
     if (name === "venda/mesas:tables")
       return { comandas: [{ tableKey: "salao:01" }, { tableKey: "salao:01" }, { tableKey: "salao:02" }] };
     if (name === "production/stations:access")
@@ -467,10 +474,14 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
     const management = shortcuts.getByRole("button", { name: "Gestão" });
     expect(shortcuts.getAllByRole("button").map(item => item.getAttribute("aria-label")))
-      .toEqual(["Início", "Pedidos", "Centro de Atenção", "Gestão"]);
+      .toEqual(["Início", "Checklists", "Centro de Atenção", "Gestão"]);
     expect(shortcuts.getByRole("list").classList.contains("grid-flow-col")).toBe(true);
     expect(shortcuts.getByRole("list").classList.contains("auto-cols-fr")).toBe(true);
     expect(state.queries.mock.calls.some(([name]) => name === "dashboard/managerSales:read")).toBe(false);
+    fireEvent.click(shortcuts.getByRole("button", { name: "Checklists" }));
+    const checks = within(screen.getByRole("dialog", { name: "Checklists do turno" }));
+    expect(checks.getByText("Nenhum checklist pendente neste período.")).toBeTruthy();
+    fireEvent.click(checks.getByRole("button", { name: "Fechar painel" }));
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const menu = within(systemMenu());
     for (const item of ["Clientes", "Gestão", "Estoque", "Vendas de hoje", "Saúde do sistema", "Guia passo a passo", "Ajuda", "Buscar opções do sistema"])
@@ -480,6 +491,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     fireEvent.click(menu.getByRole("button", { name: "Fechar painel" }));
     fireEvent.click(management);
     const hub = within(screen.getByRole("dialog", { name: "Gestão" }));
+    expect(hub.getByRole("heading", { name: "Resumo do Turno · Decisões e Pontas Soltas" })).toBeTruthy();
     for (const group of ["Equipe & Operação", "Produtos, Estoque & Custos", "Financeiro & Resultados", "Canais & Estrutura"])
       expect(hub.getByRole("button", { name: group })).toBeTruthy();
     fireEvent.click(hub.getByRole("button", { name: "Produtos, Estoque & Custos" }));
@@ -499,7 +511,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     render(view(role, ["matriz"], vi.fn(), undefined, { sectors, disabled: false, onSelect: vi.fn(), panels: {} }));
     const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
     expect(shortcuts.getAllByRole("button").map(item => item.getAttribute("aria-label")))
-      .toEqual(["Início", "Pedidos", "Centro de Atenção", "Gestão"]);
+      .toEqual(["Início", "Checklists", "Centro de Atenção", "Gestão"]);
     fireEvent.click(shortcuts.getByRole("button", { name: "Gestão" }));
     expect(screen.getByRole("dialog", { name: "Gestão" })).toBeTruthy();
   });
@@ -547,7 +559,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     </OperationalNavigationContext.Provider>);
     const shortcuts = within(screen.getByRole("navigation", { name: "Atalhos do rodapé" }));
     expect(shortcuts.getAllByRole("button").map(item => item.getAttribute("aria-label")))
-      .toEqual(["Início", "Pedidos", "Centro de Atenção"]);
+      .toEqual(["Início", "Checklists", "Centro de Atenção"]);
     expect(screen.queryByRole("region", { name: "Gestão" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Busca" }));
     fireEvent.click(screen.getByRole("button", { name: "Buscar opções do sistema" }));

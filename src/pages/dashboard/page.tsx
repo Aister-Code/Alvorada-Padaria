@@ -23,6 +23,7 @@ import {
   Receipt,
   Users,
   NotebookPen,
+  ListChecks,
   CalendarDays,
   ClipboardList,
   ChartNoAxesColumn,
@@ -98,6 +99,9 @@ import { CommissionManagement } from "./_components/CommissionManagement";
 import { OperationalRequestRows } from "./_components/OperationalRequestNavigation";
 import { OperationalMenuGroup, operationalMenuRowClassName } from "./_components/OperationalMenuSection";
 import { OperationalPageGuide } from "./_components/OperationalPageGuide";
+import { OperationalActionReadBoundary } from "./_components/OperationalActionReadBoundary";
+import { TurnChecklistDock, TurnChecklistsDialog } from "./_components/TurnChecklists";
+import { ManagerAutomationSettings, ManagerTurnOverview, SectorCells } from "./_components/ManagerTurnOverview";
 import CustomerEditor from "../clientes/CustomerEditor";
 
 function subscribeConnectionChange(onChange: () => void) {
@@ -309,8 +313,9 @@ export default function DashboardPage({
   ]);
   const [attentionOpen, setAttentionOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+  const [checklistsOpen, setChecklistsOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
-  const [managementSection, setManagementSection] = useState<"health">();
+  const [managementSection, setManagementSection] = useState<"health" | "automations" | "sectors">();
   const homeCards = Boolean(workspace?.panels);
   const [attentionInitialKey, setAttentionInitialKey] = useState<string>();
   const view = readAgendaView(
@@ -406,7 +411,7 @@ export default function DashboardPage({
       setActiveWidgetView(null);
       workspace?.onBack?.();
     } },
-    { label: "Pedidos", icon: NotebookPen, onClick: () => setOrdersOpen(true) },
+    { label: "Checklists", icon: ListChecks, onClick: () => setChecklistsOpen(true) },
     { label: "Centro de Atenção", shortLabel: "Atenção", icon: Bell, onClick: openAdministrative },
     ...(canOpenHomeManagement ? [{ label: "Gestão", icon: LayoutDashboard, onClick: openManagement }] : []),
   ] : [
@@ -809,7 +814,11 @@ export default function DashboardPage({
   const navigationFallback = (
     <OperationalDock primaryActions={primaryDockActions} scale={interfaceScale} inline={isManager && !workspace} compact={workspace ? "inline" : undefined} />
   );
-  const navigationDock = credential ? (
+  const navigationDock = credential && homeCards ? (
+    <OperationalActionReadBoundary key={`${credential}:${unit}`} fallback={navigationFallback}>
+      <TurnChecklistDock scope={{ credential, unit }} primaryActions={primaryDockActions} scale={interfaceScale} compact="inline" />
+    </OperationalActionReadBoundary>
+  ) : credential ? (
     <AdministrativeReadBoundary
       scopeKey={JSON.stringify([credential, unit, "navigation-counters"])}
       fallback={navigationFallback}
@@ -1093,6 +1102,9 @@ export default function DashboardPage({
         >
           {navigationDock}
         </motion.div>}
+        {homeCards && credential && checklistsOpen && (
+          <TurnChecklistsDialog key={unit} scope={{ credential, unit }} onClose={() => setChecklistsOpen(false)} />
+        )}
         {(isManager || workspace && (homeCards || !cashierHome)) && ordersOpen && (
           <OperationalDialog open title="Pedidos" onClose={() => setOrdersOpen(false)}>
             {isManager ? <ManagerSummary
@@ -1116,11 +1128,22 @@ export default function DashboardPage({
               : <p className="p-3 text-sm text-muted-foreground">Nenhuma fila de pedidos disponível para este perfil.</p>)}
           </OperationalDialog>
         )}
-        {homeCards && canOpenHomeManagement && managementOpen && (
-          <OperationalDialog open title={managementSection ? "Saúde do sistema" : "Gestão"} onClose={() => setManagementOpen(false)}
+        {homeCards && canOpenHomeManagement && managementOpen && credential && (
+          <OperationalDialog open title={managementSection ? { health: "Saúde do sistema", automations: "Automações e aprovações", sectors: "Células setoriais" }[managementSection] : "Gestão"} onClose={() => setManagementOpen(false)}
             headerActions={<OperationalPageGuide title="Gestão" guideId="management" unit={unit} />}
             footer={managementSection && <Button type="button" variant="outline" onClick={() => setManagementSection(undefined)}>Voltar à Gestão</Button>}>
-            {managementSection ? (
+            {managementSection === "automations" ? (
+              <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as automações.</p>}>
+                <ManagerAutomationSettings scope={{ credential, unit }} onEquipment={unit === "matriz" && onOpenReceivingSettings ? () => {
+                  setManagementOpen(false);
+                  onOpenReceivingSettings(unit, "equipamentos");
+                } : undefined} />
+              </OperationalActionReadBoundary>
+            ) : managementSection === "sectors" ? (
+              <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as células setoriais.</p>}>
+                <SectorCells key={unit} scope={{ credential, unit }} />
+              </OperationalActionReadBoundary>
+            ) : managementSection === "health" ? (
               <ul className="divide-y divide-border">
                 {visibleHealthItems.map(({ id, label, status, icon: Icon }) => (
                   <li key={id} className="flex min-h-11 items-center gap-2 py-2">
@@ -1131,6 +1154,14 @@ export default function DashboardPage({
               </ul>
             ) : (
               <div className="grid gap-2">
+                <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar o resumo do turno.</p>}>
+                  <ManagerTurnOverview scope={{ credential, unit }} onSales={salesScope ? openHomeSales : undefined}
+                    onCash={hasModule("caixa") ? () => { setManagementOpen(false); onNavigate("caixa"); } : undefined}
+                    onCancellations={unit === "matriz" ? () => { setManagementOpen(false); setAttentionInitialKey("cancellations"); setAttentionOpen(true); } : undefined}
+                    onRefunds={canOpenRefunds ? () => { setManagementOpen(false); openRefunds(); } : undefined}
+                    onEquipment={unit === "matriz" && onOpenReceivingSettings ? () => { setManagementOpen(false); onOpenReceivingSettings(unit, "equipamentos"); } : undefined}
+                    onAgenda={() => { setManagementOpen(false); setActiveWidgetView("journey"); }} />
+                </OperationalActionReadBoundary>
                 {isManager && <OperationalMenuGroup title="Equipe & Operação" icon={Users} defaultOpen>
                   {canManagePeople && managementLink("Usuários e Permissões", openTeam)}
                   {canManagePeople && managementLink("Escala de Trabalho", () => onOpenTeamSchedule ? onOpenTeamSchedule(unit) : onNavigate("usuarios"))}
@@ -1139,6 +1170,7 @@ export default function DashboardPage({
                   {credential && managementLink("Histórico de representação", () => setDelegationHistoryOpen(true))}
                 </OperationalMenuGroup>}
                 {(stockGroup || isManager) && <OperationalMenuGroup title="Produtos, Estoque & Custos" icon={Package}>
+                  <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("sectors")}>Células setoriais</Button>
                   {managementLink("Catálogo e Lista de Preços", () => onNavigate("precos"))}
                   {isManager && credential && unit === "matriz" && managementLink("Revisões de cadastro", () => setProductReviewsOpen(true))}
                   {stockGroup && managementLink("Estoque e Inventário", () => onNavigate("estoque"))}
@@ -1162,6 +1194,7 @@ export default function DashboardPage({
                     {hasModule("clientes") && managementLink("Clientes", () => onNavigate("clientes"))}
                   </OperationalMenuGroup>}
                 {isManager && <OperationalMenuGroup title="Canais & Estrutura" icon={Settings}>
+                  <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("automations")}>Automações e aprovações</Button>
                   {onOpenReceivingSettings && managementLink("Empresa e Recebimentos", () => onOpenReceivingSettings(unit))}
                   {unit === "matriz" && onOpenReceivingSettings && <>
                     {managementLink("Catálogo Online e APIs", () => onOpenReceivingSettings(unit, "catalogo"))}

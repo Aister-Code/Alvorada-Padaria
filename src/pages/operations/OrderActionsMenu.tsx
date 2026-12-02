@@ -27,7 +27,7 @@ import {
   orderCardIconControlClassName,
   orderCardIconStrokeWidth,
 } from "../catalog/_components/orderCardIconControl";
-import { useContext, useRef, useState, type ReactNode } from "react";
+import { useContext, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "convex/react";
 import {
@@ -52,6 +52,7 @@ import {
   Bike,
   CreditCard,
   Clock3,
+  ClipboardCheck,
   UserRound,
 } from "lucide-react";
 import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCredential";
@@ -111,6 +112,10 @@ import { DepartureTerminalControl } from "./TerminalPanel";
 import { ReadyDeliveryCorrection, ReadyProblemFlag } from "../catalog-reception/ReadyDeliveryCorrection";
 import { ReceivedDeliveryCorrections } from "../catalog-reception/ReceivedDelivery";
 import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "./DeliveryEstimateSettings";
+import { OrderJourneyDialog, OrderJourneyShortcut, type JourneyActions, type JourneyChecks } from "./OrderJourney";
+import { PaperPreparationChecklist } from "./PaperPreparationChecklist";
+import { PaymentControl } from "./PaymentControl";
+import { BalcaoOrderConfirmation } from "../presencial/BalcaoOrderConfirmation";
 
 type Functions = ApiFromModules<{
   "operations/returns": typeof ReturnApi;
@@ -171,14 +176,18 @@ export function OrderActionsMenu({
   deliveryDetails,
   deliveryChecklistShortcut,
   deliverySettlement = false,
+  journeyOperations,
+  journeyChecks,
 }: {
   scope: OrderActionScope;
   order: SectorReturnOrderRef;
   commercialActions?: boolean;
   editing?: boolean;
   readOnly?: boolean;
-  deliveryChecklistShortcut?: ReactNode;
+  deliveryChecklistShortcut?: (onOpen: () => void) => ReactNode;
   deliverySettlement?: boolean;
+  journeyOperations?: JourneyActions;
+  journeyChecks?: JourneyActions;
   disabled?: boolean;
   onCancelOrder?: () => void;
   placement?: "menu" | "section" | "primary";
@@ -280,7 +289,8 @@ export function OrderActionsMenu({
   const [deliveryBusy, setDeliveryBusy] = useState(false);
   const [fulfillmentOpen, setFulfillmentOpen] = useState(false);
   const [fulfillmentBusy, setFulfillmentBusy] = useState(false);
-  const [serviceOrigin, setServiceOrigin] = useState<"card" | "menu" | null>(null);
+  const [serviceOrigin, setServiceOrigin] = useState<"card" | "menu" | "checklists" | null>(null);
+  const [serviceItemsOpen, setServiceItemsOpen] = useState(false);
   const serviceOpen = serviceOrigin !== null;
   const [orderActionsExpanded, setOrderActionsExpanded] = useState(true);
   const [estimateOpen, setEstimateOpen] = useState(false);
@@ -476,7 +486,13 @@ export function OrderActionsMenu({
     order: integrated && commercial && resolvedOrder ? resolvedOrder : null,
     choose,
   });
-  if (scope.unit !== "matriz") return null;
+  const journeyScope = serviceOrder
+    ? { credential: scope.credential, unit: scope.unit, order: serviceOrder }
+    : null;
+  if (scope.unit !== "matriz") return placement === "menu" && !editing && journeyScope
+    ? <OrderJourneyShortcut scope={journeyScope} disabled={disabled || editing}
+        actions={readOnly ? undefined : journeyOperations} />
+    : null;
   if ((placement === "section" || placement === "primary") && !sectionEligible)
     return null;
   const startReturn = (
@@ -508,10 +524,25 @@ export function OrderActionsMenu({
         disabled={disabled || deliveryBusy || fulfillmentBusy}
         onOpen={scope.unit === "matriz" ? () => choose(() => setServiceOrigin("menu")) : undefined}
       />
+    ) : serviceOrder && !editing && !readOnly ? (
+      <Button type="button" variant="ghost" className={actionClass} disabled={disabled}
+        onClick={() => choose(() => setServiceOrigin("menu"))}>
+        <Clock3 className="size-5 shrink-0" aria-hidden="true" />Jornada 360º
+      </Button>
     ) : null;
   const deliveryStageMenu = availability?.isDelivery ??
     Boolean(card?.readySummary || changes?.fulfillmentOptions?.current === "delivery");
   const canManageReturns = availability?.canManageReturns ?? isManagerRole(access?.operator?.role);
+  const canReturnLocal = !editing && !readOnly && !deliveryStageMenu &&
+    (preparationReturn.available || availability?.canApply);
+  const returnLocal = (event: MouseEvent<HTMLButtonElement>) => {
+    const source = menuTrigger.current ?? event.currentTarget;
+    if (preparationReturn.available && !(availability?.canApply && availability.items?.length)) {
+      choose(() => preparationReturn.request(source));
+    } else {
+      startReturn(source);
+    }
+  };
   const stageReturnEntry = deliveryStageMenu && canManageReturns && !editing && !readOnly &&
     availability?.canApply && Boolean(availability.returnStages?.length) &&
     availability.stage !== "Recebidos" && availability.stage !== "A confirmar" && (
@@ -550,6 +581,58 @@ export function OrderActionsMenu({
       Registrar problema
     </Button>
   );
+  const journeyAction = (action: () => void) => {
+    setServiceOrigin(null);
+    action();
+  };
+  const renderJourneyChecks: JourneyChecks = (step, data, primaryActionHost) => editing || disabled || !journeyScope ? null : <>
+    {!readOnly && (step === "preparation" || step === "conference") && (
+      <PaperPreparationChecklist {...journeyScope} presentation={step === "preparation" ? "full" : "items"}
+        phase={step === "conference" ? "handoff" : "preparing"} journeyActionHost={primaryActionHost} />
+    )}
+    {journeyChecks?.(step, data)}
+  </>;
+  const journeyActions: JourneyActions = (step, data) => {
+    if (editing || disabled || !journeyScope) return null;
+    const early = ["entry", "round", "sale", "preparation", "conference", "pickup"].includes(step);
+    const delivery = data.channel === "delivery";
+    return <>
+      {!readOnly && early && canOpenPrimaryEditor && (
+        <Button type="button" variant="outline" className="min-h-11"
+          onClick={() => journeyAction(() => setEditor("edit"))}>Editar pedido</Button>
+      )}
+      {!readOnly && early && delivery && changes?.canChangeFulfillment && changes.fulfillmentOptions?.eligible && (
+        <Button type="button" variant="outline" className="min-h-11"
+          onClick={() => journeyAction(() => setFulfillmentOpen(true))}>Alterar entrega</Button>
+      )}
+      {!readOnly && step === "sale" && serviceOrder?.kind === "presencial" && (
+        <BalcaoOrderConfirmation scope={journeyScope} pedidoId={serviceOrder.pedidoId} />
+      )}
+      {!readOnly && (step === "service" || step === "pickup") && (
+        <Button type="button" variant="outline" className="min-h-11"
+          onClick={() => setServiceItemsOpen(true)}>{step === "service" ? "Registrar itens servidos" : "Registrar retirada"}</Button>
+      )}
+      {!readOnly && ["payment", "settlement"].includes(step) && (
+        <PaymentControl scope={financeScope} order={journeyScope.order} showProgress={false}
+          showHistory={false} embedded />
+      )}
+      {!readOnly && problemEntry && (
+        <Button type="button" variant="outline" className="min-h-11"
+          onClick={() => journeyAction(() => setReadyReportOpen(true))}>Registrar problema</Button>
+      )}
+      {!readOnly && stageReturnEntry && (
+        <Button type="button" variant="outline" className="min-h-11"
+          disabled={preparationReturn.busy || preparationReturn.loading}
+          onClick={event => journeyAction(() => startReturn(menuTrigger.current ?? event.currentTarget))}>Retornar etapa</Button>
+      )}
+      {canReturnLocal && (
+        <Button type="button" variant="outline" className="min-h-11"
+          disabled={preparationReturn.busy || preparationReturn.loading}
+          onClick={event => journeyAction(() => returnLocal(event))}>Retornar etapa</Button>
+      )}
+      {journeyOperations?.(step, data)}
+    </>;
+  };
   const orderOrigin = card?.receivedSource ?? (resolvedOrder?.kind === "catalog" ? "Cardápio" : undefined);
   const actions =
     readOnly && cleanCounter ? (
@@ -781,23 +864,12 @@ export function OrderActionsMenu({
                   : "Devolver valor"}
               </Button>
             )}
-          {!editing &&
-            !readOnly &&
-            !deliveryStageMenu &&
-            (preparationReturn.available || availability?.canApply) && (
+          {canReturnLocal && (
               <Button
                 variant="ghost"
                 className={actionClass}
                 disabled={preparationReturn.busy || preparationReturn.loading}
-                onClick={(event) => {
-                  const source = menuTrigger.current ?? event.currentTarget;
-                  if (
-                    preparationReturn.available &&
-                    !(availability?.canApply && availability.items?.length)
-                  )
-                    choose(() => preparationReturn.request(source));
-                  else startReturn(source);
-                }}
+                onClick={returnLocal}
               >
                 <RotateCcw className="size-5 shrink-0" aria-hidden="true" />
                 {availability?.preparationOnly
@@ -972,15 +1044,21 @@ export function OrderActionsMenu({
             />
           </OperationalDialog>
         )}
-      {serviceOpen && serviceOrder && (
-        <ServiceDetails
-          credential={scope.credential}
-          order={serviceOrder}
+      {serviceOpen && journeyScope && !serviceItemsOpen && (
+        <OrderJourneyDialog scope={journeyScope} actions={journeyActions} checks={renderJourneyChecks}
           onClose={() => setServiceOrigin(null)}
           onBack={serviceOrigin === "menu" ? () => {
             setServiceOrigin(null);
             setOpen(true);
           } : undefined}
+        />
+      )}
+      {serviceItemsOpen && serviceOrder && (
+        <ServiceDetails
+          credential={scope.credential}
+          order={serviceOrder}
+          onClose={() => setServiceItemsOpen(false)}
+          onBack={() => setServiceItemsOpen(false)}
         />
       )}
       {estimateOpen && estimateSettingsAvailable && <DeliveryEstimateSettings
@@ -1278,9 +1356,15 @@ export function OrderActionsMenu({
       );
   return (
     <AttendancePrintBoundary onEnter={() => setOpen(false)}>
-      {placement === "menu" && !editing && deliveryChecklistShortcut ? (
+      {placement === "menu" && !editing && journeyScope ? (
         <div className="flex shrink-0 items-center">
-          {deliveryChecklistShortcut}
+          {deliveryChecklistShortcut ? deliveryChecklistShortcut(() => setServiceOrigin("checklists")) : (
+            <Button type="button" size="icon" variant="ghost" className="size-11 shrink-0"
+              disabled={disabled} aria-haspopup="dialog" aria-label="Checklists da ficha" title="Checklists da ficha"
+              onClick={() => setServiceOrigin("checklists")}>
+              <ClipboardCheck className="size-5" aria-hidden="true" />
+            </Button>
+          )}
           {menuControl}
         </div>
       ) : menuControl}
