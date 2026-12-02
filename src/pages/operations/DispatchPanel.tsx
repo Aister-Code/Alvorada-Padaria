@@ -1,4 +1,5 @@
 import { DispatchReceiptControl } from "./DispatchReceiptControl";
+import { formatItemCount } from "@/pages/catalog/_components/catalogQuantityPresentation";
 import { toast } from "sonner";
 import { useSettlementQueueCompletion } from "../dashboard/_lib/orderNavigation";
 import { DepartureTerminalControl } from "./TerminalPanel";
@@ -1876,9 +1877,9 @@ export function DispatchRows({
             deliveryStageRoute={deliveryStageSummary && row.dispatch?.state === "assigned" ? (
               <DeliveryStageRoute scope={scope} order={row.order} address={address} />
             ) : undefined}
-            deliveryStageConference={deliveryStageSummary ? (
+            deliveryStageConference={deliveryStageSummary ? (showItemCount) => (
               <DeliveryStageConference scope={scope} order={row.order} total={row.items.length}
-                released={row.ready} confirmed={facts.conference?.kind !== "pending"} />
+                released={row.ready} confirmed={facts.conference?.kind !== "pending"} showItemCount={showItemCount} />
             ) : undefined}
             attention={
               row.dispatch?.issue ? (
@@ -2483,22 +2484,24 @@ const stageConferenceDetail = makeFunctionReference<
   PaperPreparationApi["detail"]["_returnType"]
 >("operations/paperPreparation:detail");
 
-function DeliveryStageConference({ scope, order, total, released, confirmed }: {
+function DeliveryStageConference({ scope, order, total, released, confirmed, showItemCount }: {
   scope: Scope;
   order: BasketOrder;
   total: number;
   released: boolean;
   confirmed: boolean;
+  showItemCount: boolean;
 }) {
-  const pending = useOrderCardControls()?.deliveryStageHasCorrection;
+  const card = useOrderCardControls();
+  const pending = card?.deliveryStageHasCorrection;
   const complete = released && confirmed && !pending;
   const detail = useQuery(stageConferenceDetail,
     complete ? "skip" : { credential: scope.credential, unit: scope.unit, order, readyHandoff: true });
   const itemCount = detail?.items.length ?? total;
   const checked = complete ? itemCount : detail?.items.filter(item => item.handoffChecked).length ?? 0;
   return (
-    <span data-delivery-stage-conference data-conference-complete={itemCount > 0 && checked === itemCount && !pending}>
-      <strong>Itens do pedido</strong>
+    <span className="flex-wrap" data-delivery-stage-conference data-conference-complete={itemCount > 0 && checked === itemCount && !pending}>
+      <strong>Itens do pedido{showItemCount && card?.itemCount !== undefined && ` · ${formatItemCount(card.itemCount)}`}</strong>
       <span role="status">{checked} de {itemCount}{itemCount > 0 && (itemCount === 1 ? " conferido" : " conferidos")}</span>
     </span>
   );

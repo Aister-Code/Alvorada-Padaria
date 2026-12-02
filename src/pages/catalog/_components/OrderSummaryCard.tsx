@@ -758,6 +758,16 @@ function OrderHeaderAttendant({ inline = false }: { inline?: boolean }) {
   );
 }
 
+function OrderDetailsAudit() {
+  const card = useOrderCardControls();
+  return (
+    <div data-order-details-audit className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1 empty:hidden [&>*]:max-w-full">
+      <OrderHeaderConference />
+      <OrderAttendant attendant={card?.attendant} label="Atendimento" showLabel />
+    </div>
+  );
+}
+
 /** Compact visual spacing retains a full-size touch target on the phone link. */
 function OrderHeaderPhone() {
   const card = useOrderCardControls();
@@ -944,7 +954,7 @@ function OrderSummaryCardBody({
   deliveryFinanceSummary?: boolean;
   deliveryStageSummary?: boolean;
   deliveryStageRoute?: ReactNode;
-  deliveryStageConference?: ReactNode;
+  deliveryStageConference?: (showItemCount: boolean) => ReactNode;
   deferDeliveryItems?: boolean;
   hideDuplicatePaidBadge?: boolean;
   settlement?: { compact?: boolean; paymentMethod?: string; footerContent?: ReactNode };
@@ -1284,6 +1294,7 @@ function OrderSummaryCardBody({
       ? undefined
       : footerLabel;
   const count = itemCount ?? facts?.itemCount;
+  const detailsAudit = compactSettlement || deliveryFinanceSummary || deliveryStageSummary;
   const summaryLabel = draftSummary
     ? "Rascunho"
     : count === undefined
@@ -1707,7 +1718,7 @@ function OrderSummaryCardBody({
               {!preparingDeliverySummary &&
               <h4 data-order-card-items-marker className="flex min-w-0 items-center gap-1.5">
                 {!receivedDeliverySummary && <ClipboardList className="size-4 shrink-0" aria-hidden="true" />}
-                <span className="min-w-0 break-words">Itens do pedido</span>
+                <span className="min-w-0 break-words">Itens do pedido{detailsAudit && summaryLabel && ` · ${summaryLabel}`}</span>
               </h4>}
               {preparingSummary && <span ref={setPreparationProgressHost} data-preparing-progress-host className="block empty:hidden" />}
             </div>}
@@ -2564,11 +2575,7 @@ function OrderSummaryCardBody({
                     <div id={detailsId} data-order-card-details hidden={!showBody} className="mt-2 min-w-0 space-y-2 border-t pt-2">
                       {showBody && <>
                         <div ref={setDetailsHost} />
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                          <OrderHeaderConference />
-                          <OrderHeaderAttendant inline />
-                          {count !== undefined && <span>{formatItemCount(count)}</span>}
-                        </div>
+                        <OrderDetailsAudit />
                         {markedOrderItems}
                         {orderFacts}
                         {sections}
@@ -2591,10 +2598,11 @@ function OrderSummaryCardBody({
                     {deliveryStageSummary && (
                       <>
                         <section data-delivery-stage-items>
+                          {showBody && <OrderDetailsAudit />}
                           <button type="button" aria-expanded={deliveryItemsOpen}
                             onClick={() => setDeliveryItemsOpen(open => !open)}
                             className="flex min-h-11 w-full cursor-pointer items-center gap-1.5 text-left">
-                            <span className="min-w-0 flex-1">{deliveryStageConference}</span>
+                            <span className="min-w-0 flex-1">{deliveryStageConference?.(showBody || deliveryItemsOpen)}</span>
                             <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${deliveryItemsOpen ? "rotate-180" : ""}`} />
                           </button>
                           {deliveryItemsOpen && orderItems && <div data-delivery-stage-items-body>{orderItems}</div>}
@@ -2604,6 +2612,7 @@ function OrderSummaryCardBody({
                     )}
                     {deferDeliveryItems && footer}
                     <div data-order-card-details hidden={!showBody}>
+                      {showBody && detailsAudit && !deliveryStageSummary && <OrderDetailsAudit />}
                       {showBody
                         ? paymentFirst
                           ? orderFacts

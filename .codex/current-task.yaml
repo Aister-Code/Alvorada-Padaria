@@ -1,11 +1,10 @@
 schema_version: 1
-task_id: erp-724-726-meio-pagamento-entrega-acerto
-summary: Mostrar meio de pagamento na faixa financeira de Entrega e Acerto e confirmar Detalhes recolhido ao abrir Acerto.
+task_id: erp-724-726-auditoria-e-itens-em-detalhes
+summary: Separar a auditoria e a contagem de itens nos Detalhes de Entrega e Acerto, mantendo nomes completos.
 propostas_novas: false
 decision_ids:
   - DEC-ERP-724
   - DEC-ERP-726
-  - DEC-CATALOGO-708
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
@@ -16,11 +15,10 @@ allowed_files:
   - convex/admin/deploymentCatalog.ts
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/catalog/_components/OrderAttendant.tsx
+  - src/pages/catalog/_components/OrderSummaryCard.tsx
   - src/pages/operations/DispatchPanel.tsx
   - src/pages/operations/dispatch.test.tsx
-  - src/pages/catalog/_components/OrderSummaryCard.tsx
-  - src/pages/catalog/_components/OrderSummaryCard.test.tsx
-  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -39,20 +37,18 @@ protected_files:
 references:
   - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
   - src/pages/catalog/_components/OrderSummaryCard.tsx
+  - src/pages/catalog/_components/OrderAttendant.tsx
   - src/pages/operations/DispatchPanel.tsx
-  - convex/operations/orderDeliveryModel.ts
-  - codex-clipboard-9d49f7e5-21e7-4d89-80d4-76d9bee31147.jpg
+  - codex-clipboard-c74293a5-bf5d-42ef-9775-95d197689d55.jpg
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologar o meio efetivamente recebido ou previsto para o saldo e a abertura inicial recolhida no Acerto.
+checklist_review_note: Conferir nomes completos e quantidade junto do título de itens nos Detalhes de Entrega e Acerto.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualizar a orientação do Delivery sobre a mesma faixa de situação, meio e valor, inclusive Lista Geral, Busca e áudio.
+guide_review_note: Documentar onde achar conferência, atendimento e contagem nos Detalhes e ajustar os termos de busca.

@@ -2254,6 +2254,8 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
   const row = {
     ...detail, order, dispatch, currentDelivery: true, handoff: { ...detail.handoff, confirmed: null },
     cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment,
+      conference: { kind: "handoff", actor: { id: "001", name: "Ruth Oliveira" } },
+      attendant: { id: "002", name: "Gerente de Atendimento" },
       payment: { method: "pix", onlinePaidAt: fact.at, cashChange: null, cashTenderCents: null, changeCents: null } },
     selectedPayment: { method: "credit" },
     paymentProgress: payment,
@@ -2274,6 +2276,12 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
   const element = screen.getByRole("article", { name: "Pedido #001" });
   const card = within(element);
   const toggle = card.getByRole("button", { name: /^Itens do pedido/ });
+  expect(toggle.textContent).toContain("Itens do pedido · 01 item");
+  const audit = element.querySelector("[data-order-details-audit]")!;
+  expect(audit.textContent).toContain("Conferido · 001 | Ruth Oliveira");
+  expect(audit.textContent).toContain("Atendimento · 002 | Gerente de Atendimento");
+  expect(audit.textContent).not.toContain("01 item");
+  expect(audit.querySelector("[data-order-attendant-name]")?.classList.contains("truncate")).toBe(false);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   expect(element.querySelector("[data-delivery-stage-items-body]")).toBeNull();
   fireEvent.click(toggle);
@@ -2299,7 +2307,8 @@ it.each([true, false])("DEC-ERP-724 exibe só os meios do saldo de Entrega, fich
       { method: "cash", amountCents: 500 }],
   };
   const row = { ...detail, order, dispatch, currentDelivery: true,
-    cardSummary: { ...deliveryCashSummary(), deliveryPayment: payment }, paymentProgress: payment };
+    cardSummary: { ...deliveryCashSummary(), deliveryPayment: payment,
+      attendant: { id: "002", name: "Gerente de Atendimento" } }, paymentProgress: payment };
   transport.read.mockImplementation(name => name === "operations/dispatch:detail" ? row : undefined);
   const deliveryView = (expanded: boolean) => view(<DeliveryStageCardScope.Provider value={mobile}>
     <DeliveryOrderFooterScope.Provider value>
@@ -2316,8 +2325,11 @@ it.each([true, false])("DEC-ERP-724 exibe só os meios do saldo de Entrega, fich
       .toMatch(/^A receber · Maquineta \/ Dinheiro · R\$\s*19,00$/);
   };
   expectSingleFinanceLine();
+  expect(card.querySelector("[data-order-details-audit]")).toBeNull();
   rerender(deliveryView(true));
   expectSingleFinanceLine();
+  expect(card.querySelector("[data-order-details-audit]")?.textContent).toBe("Atendimento · 002 | Gerente de Atendimento");
+  expect(within(card).getByText("Itens do pedido · 01 item")).toBeTruthy();
 });
 
 it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes recolhidos", () => {
@@ -2369,9 +2381,13 @@ it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes reco
   rerender(cardView(true));
   expect(card.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("true");
   expect(finance()).toMatch(/^Pago · Maquineta · R\$\s*24,00$/);
-  const audit = card.getByText(/Conferido/).closest("[data-order-card-details]")!;
-  expect(audit.textContent).toMatch(/Ruth.*Atendente fictício.*item/);
-  expect(audit.textContent).toContain("Rua exemplo");
+  const audit = card.getByText(/Conferido/).closest("[data-order-details-audit]")!;
+  expect(audit.textContent).toContain("Conferido · 001 | Ruth");
+  expect(audit.textContent).toContain("Atendimento · 002 | Atendente fictício");
+  expect(audit.textContent).not.toContain("01 item");
+  expect(audit.querySelector("[data-order-attendant-name]")?.classList.contains("truncate")).toBe(false);
+  expect(card.getByRole("heading", { name: "Itens do pedido · 01 item" })).toBeTruthy();
+  expect(audit.closest("[data-order-card-details]")?.textContent).toContain("Rua exemplo");
   fireEvent.click(card.getByRole("button", { name: "Concluir acerto" }));
   expect(screen.getByRole("dialog", { name: "Concluir acerto" })).toBeTruthy();
   rerender(cardView(false, "back-to-settlement"));
