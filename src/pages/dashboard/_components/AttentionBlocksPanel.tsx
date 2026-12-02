@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "convex/react";
 import { makeFunctionReference, type ApiFromModules } from "convex/server";
 import { Bike, CalendarDays, ChevronDown, ClipboardCheck, Package, Wallet } from "lucide-react";
@@ -25,6 +25,7 @@ import { DeliveryResolution } from "@/pages/catalog-reception/DeliveryPendencies
 import { OperationalDialog } from "./OperationalDialog";
 import { OperationalActionReadBoundary } from "./OperationalActionReadBoundary";
 import { PendingResolution } from "./PendingEntryCard";
+import { OperationalQueueBadge } from "./OperationalQueueBadge";
 import { operationalUnitLabel } from "../_lib/unitLabel";
 
 type Scope = { credential: string; unit: string };
@@ -74,6 +75,7 @@ export function AttentionBlocksPanel({ scope, units, manager, onUnitChange, onHi
   const [target, setTarget] = useState<AttentionEntry>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const filterId = useId();
   const refreshMinute = useCourierMinute();
   const data = useQuery(api.administration.central.attentionBlocks, { ...scope, filter, group, offset, shiftOnly: true, refreshMinute });
   const counts = data;
@@ -97,28 +99,25 @@ export function AttentionBlocksPanel({ scope, units, manager, onUnitChange, onHi
     triggeringBlock.current?.focus({ preventScroll: true });
   }, [busy, current, data, target]);
   return <div className="mx-auto w-full max-w-2xl space-y-2.5 p-3">
-    <div className="flex flex-wrap items-end justify-between gap-2">
-      <div>
-        <h2 className="font-bold">Pendências do turno</h2>
-        {!counts && <p className="text-xs text-muted-foreground" role="status">Carregando pendências…</p>}
-      </div>
-      <label className="grid gap-1 text-xs">Exibir
-        <select className={field} value={filter} onChange={event => {
-          setFilter(event.target.value as AttentionFilter);
-          setOffset(0);
-          setMessage("");
-        }}>
-          <option value="open">Em aberto</option>
-          <option value="urgent">Prioridade alta</option>
-          <option value="waiting">Com outra pessoa</option>
-        </select>
-      </label>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,10rem)] items-baseline gap-x-2 gap-y-1">
+      <h2 className="font-bold leading-tight">Pendências do turno</h2>
+      <label htmlFor={filterId} className="text-xs">Exibir</label>
+      <select id={filterId} className={`${field} col-start-2 w-full`} value={filter} onChange={event => {
+        setFilter(event.target.value as AttentionFilter);
+        setOffset(0);
+        setMessage("");
+      }}>
+        <option value="open">Em aberto</option>
+        <option value="urgent">Prioridade alta</option>
+        <option value="waiting">Com outra pessoa</option>
+      </select>
     </div>
     {units.length > 1 && <label className="grid gap-1 text-xs">Unidade
       <select value={scope.unit} className={field} onChange={event => onUnitChange(event.target.value)}>
         {units.map(unit => <option key={unit} value={unit}>{operationalUnitLabel(unit)}</option>)}
       </select>
     </label>}
+    {!counts && <p className="text-xs text-muted-foreground" role="status">Carregando pendências…</p>}
     {message && <p role="status" className="rounded-lg bg-muted p-2 text-sm">{message}</p>}
     <div className="grid gap-2">
       {shiftGroups.map(id => {
@@ -146,9 +145,10 @@ export function AttentionBlocksPanel({ scope, units, manager, onUnitChange, onHi
               !data.page.length ? <p className="p-3 text-sm text-muted-foreground">Sem pendências neste recorte.</p> : (
                 <div className="divide-y divide-border px-2.5">
                   {data.page.map(entry => <article key={identity(entry)} className="grid gap-1 py-2.5">
-                    <div className="flex flex-wrap gap-x-2 gap-y-1">
+                    <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
                       <p className="min-w-0 flex-1 break-words font-semibold">{entry.title}</p>
-                      {entry.priority === 0 && <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">Prioridade alta</span>}
+                      {entry.priority === 0 && <OperationalQueueBadge label="Prioridade alta"
+                        className="shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200" />}
                     </div>
                     <p className="text-xs text-muted-foreground">{[entry.orderNumber, pendingResponsible(entry)].filter(Boolean).join(" · ")}</p>
                     <Button type="button" variant="outline" className="mt-1 min-h-11 justify-self-start"

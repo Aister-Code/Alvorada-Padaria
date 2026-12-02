@@ -81,6 +81,24 @@ it("DEC-ERP-715 troca de bloco e envia filtro e paginação ao servidor", () => 
   expect(mocked.read.mock.lastCall?.[1]).toMatchObject({ group: "orders", filter: "urgent", offset: 10, shiftOnly: true });
 });
 
+it("DEC-ERP-715 alinha título e Exibir na primeira linha e usa o badge compacto nos cartões urgentes", () => {
+  mocked.read.mockImplementation((_ref, args) => ({
+    total: 1, filtered: 1, counts: { orders: 0, delivery: 0, cash: 0, team: 1, catalog: 0 },
+    offset: 0, hasMore: false, page: args.group ? [{ ...task, priority: 0 }] : [],
+  }));
+  render(<AttentionBlocksPanel {...parent} units={["matriz", "filial-1"]} />);
+  const heading = screen.getByRole("heading", { name: "Pendências do turno" });
+  const header = heading.parentElement!;
+  expect(header.classList.contains("items-baseline")).toBe(true);
+  expect(header.children[1]).toBe(screen.getByText("Exibir"));
+  expect(header.nextElementSibling?.contains(screen.getByLabelText("Unidade"))).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: /Equipe e agenda/ }));
+  const badge = within(screen.getByRole("article")).getByText("Prioridade alta");
+  expect(badge.hasAttribute("data-operational-queue-badge")).toBe(true);
+  expect(badge.classList.contains("whitespace-nowrap")).toBe(true);
+  expect(badge.classList.contains("rounded-full")).toBe(true);
+});
+
 it("DEC-ERP-715 mantém a pendência de entrega até o aceite do novo responsável", () => {
   let pending = true;
   const entry: AttentionEntry = {
