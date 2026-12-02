@@ -2253,7 +2253,8 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
     remaining: [], status: "paid", tenderCents: null, changeCents: null, exactCash: false };
   const row = {
     ...detail, order, dispatch, currentDelivery: true, handoff: { ...detail.handoff, confirmed: null },
-    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment },
+    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment,
+      payment: { method: "pix", onlinePaidAt: fact.at, cashChange: null, cashTenderCents: null, changeCents: null } },
     selectedPayment: { method: "credit" },
     paymentProgress: payment,
   };
@@ -2280,15 +2281,43 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
   expect(element.querySelector("[data-delivery-stage-items-body]")).toBeTruthy();
   fireEvent.click(toggle);
   expect(element.querySelector("[data-delivery-stage-items-body]")).toBeNull();
-  const finance = within(element.querySelector("[data-order-card-delivery-finance]")!);
-  expect(finance.getByText(/Total R\$\s*24,00/)).toBeTruthy();
-  expect(finance.getByText(/Pix Pago/)).toBeTruthy();
-  expect(finance.queryByText("Subtotal")).toBeNull();
+  const finance = element.querySelector("[data-order-card-delivery-finance]")!;
+  expect(finance.textContent).toMatch(/^Pago · Pix Online · R\$\s*24,00$/);
   expect(card.queryByText("Forma escolhida")).toBeNull();
   expect(card.queryByText("Ver recebimento")).toBeNull();
   expect(card.queryByText("Confirme o recebimento do pedido para sair.")).toBeNull();
   expect(card.getByRole("checkbox", { name: "Recebi e conferi o pedido" })).toBeTruthy();
   expect(card.getByRole("button", { name: "Sair para entrega" }).getAttribute("aria-disabled")).toBe("true");
+});
+
+it.each([true, false])("DEC-ERP-724 exibe só os meios do saldo de Entrega, ficha móvel=%s", (mobile) => {
+  const payment = {
+    ...deliveryCashSummary().deliveryPayment,
+    receivedCents: 500, balanceCents: detail.totalCents - 500, status: "partial",
+    received: [{ method: "pix", amountCents: 500 }],
+    remaining: [{ method: "credit", amountCents: 900 }, { method: "debit", amountCents: 500 },
+      { method: "cash", amountCents: 500 }],
+  };
+  const row = { ...detail, order, dispatch, currentDelivery: true,
+    cardSummary: { ...deliveryCashSummary(), deliveryPayment: payment }, paymentProgress: payment };
+  transport.read.mockImplementation(name => name === "operations/dispatch:detail" ? row : undefined);
+  const deliveryView = (expanded: boolean) => view(<DeliveryStageCardScope.Provider value={mobile}>
+    <DeliveryOrderFooterScope.Provider value>
+      <DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }} journey="delivery"
+        selected={expanded ? { row, source: "delivery", position: 0 } as never : null} source="delivery" onSelect={vi.fn()} />
+    </DeliveryOrderFooterScope.Provider>
+  </DeliveryStageCardScope.Provider>, "delivery");
+  const { rerender } = render(deliveryView(false));
+  const card = screen.getByRole("article", { name: "Pedido #001" });
+  const expectSingleFinanceLine = () => {
+    const finance = card.querySelectorAll("[data-order-card-delivery-finance]");
+    expect(finance).toHaveLength(1);
+    expect(finance[0].querySelector("[data-order-card-balance] p")?.textContent)
+      .toMatch(/^A receber · Maquineta \/ Dinheiro · R\$\s*19,00$/);
+  };
+  expectSingleFinanceLine();
+  rerender(deliveryView(true));
+  expectSingleFinanceLine();
 });
 
 it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes recolhidos", () => {
@@ -2312,7 +2341,7 @@ it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes reco
     return undefined;
   });
   const open = vi.fn();
-  const cardView = (expanded: boolean) => view(<DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
+  const cardView = (expanded: boolean, key = "settlement") => view(<DispatchRows key={key} rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
     journey="settlement" source="settlement" selected={expanded ? { row, source: "settlement", position: 0 } as never : null}
     onSelect={open} />);
   const { rerender } = render(cardView(false));
@@ -2327,8 +2356,8 @@ it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes reco
   expect(card.queryByText(/Conferido/)).toBeNull();
   expect(card.queryByText("Atendente fictício")).toBeNull();
   expect(card.queryByText(/01 item/)).toBeNull();
-  expect(card.getAllByText(/^Pago ·/)).toHaveLength(1);
-  expect(card.getByText(/^Pago ·/).textContent).toMatch(/Pago · R\$\s*24,00/);
+  const finance = () => heading.closest("article")?.querySelector("[data-order-card-settlement-finance] p")?.textContent;
+  expect(finance()).toMatch(/^Pago · Maquineta · R\$\s*24,00$/);
   expect(card.queryByText("Forma escolhida")).toBeNull();
   expect(card.queryByRole("region", { name: "Maquinetas da saída" })).toBeNull();
   const details = card.getByRole("button", { name: /^Detalhes do pedido/ });
@@ -2339,12 +2368,16 @@ it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes reco
   expect(open).toHaveBeenCalledTimes(1);
   rerender(cardView(true));
   expect(card.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("true");
-  expect(card.getAllByText(/^Pago ·/)).toHaveLength(1);
+  expect(finance()).toMatch(/^Pago · Maquineta · R\$\s*24,00$/);
   const audit = card.getByText(/Conferido/).closest("[data-order-card-details]")!;
   expect(audit.textContent).toMatch(/Ruth.*Atendente fictício.*item/);
   expect(audit.textContent).toContain("Rua exemplo");
   fireEvent.click(card.getByRole("button", { name: "Concluir acerto" }));
   expect(screen.getByRole("dialog", { name: "Concluir acerto" })).toBeTruthy();
+  rerender(cardView(false, "back-to-settlement"));
+  const reopened = within(screen.getByRole("article", { name: "Pedido #001" }));
+  expect(reopened.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(reopened.queryByText(/Conferido/)).toBeNull();
 });
 
 it("DEC-ERP-726 registra a volta direto no cartão fechado, conforme a permissão", async () => {
@@ -2359,7 +2392,8 @@ it("DEC-ERP-726 registra a volta direto no cartão fechado, conforme a permissã
   expect(screen.getByText("Retorno a registrar por Entregador fictício.")).toBeTruthy();
   rerender(cardView("gerente"));
   const card = within(screen.getByRole("article", { name: "Pedido #001" }));
-  expect(card.getByText(/^A receber ·/).textContent).toMatch(/A receber · R\$\s*24,00/);
+  const finance = card.getByRole("button", { name: "Detalhes do pedido #001" }).closest("[data-order-card-settlement-finance]");
+  expect(finance?.querySelector("p")?.textContent).toMatch(/^A receber · Dinheiro · R\$\s*24,00$/);
   expect(card.getByRole("button", { name: "Detalhes do pedido #001" }).getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(card.getByRole("button", { name: "Registrar volta à loja" }));
   await waitFor(() => expect(transport.write).toHaveBeenCalledExactlyOnceWith(

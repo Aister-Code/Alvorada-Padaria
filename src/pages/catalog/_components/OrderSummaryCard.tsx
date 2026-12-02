@@ -73,7 +73,7 @@ import {
   OperationalOrderPhoneLink,
   operationalWhatsAppHref,
 } from "./OperationalOrderFacts";
-import { DeliveryStageFinance, OrderDeliveryPayment, OrderPreparationPayment } from "./OrderDeliveryPayment";
+import { DeliveryFinanceLine, DeliveryStageFinance, OrderDeliveryPayment, OrderPreparationPayment, deliveryFinanceMethodLabel } from "./OrderDeliveryPayment";
 import { OperationalSingleLineName } from "./OperationalSingleLineName";
 import {
   AdministrativeOrderAttention,
@@ -916,6 +916,7 @@ function OrderSummaryCardBody({
   cashClient = false,
   paymentByTotal = false,
   deliveryFocus = false,
+  deliveryFinanceSummary = false,
   deliveryStageSummary = false,
   deliveryStageRoute,
   deliveryStageConference,
@@ -940,6 +941,7 @@ function OrderSummaryCardBody({
   cashClient?: boolean;
   paymentByTotal?: boolean;
   deliveryFocus?: boolean;
+  deliveryFinanceSummary?: boolean;
   deliveryStageSummary?: boolean;
   deliveryStageRoute?: ReactNode;
   deliveryStageConference?: ReactNode;
@@ -1621,17 +1623,30 @@ function OrderSummaryCardBody({
     factualPayment,
     deliveryMethods,
   );
-  const settlementBalance = deliveryMethods?.totalCents === totalCents
-    ? deliveryMethods?.balanceCents
-    : factualPayment?.balanceCents;
-  const settlementPaid = paymentComplete && (deliveryMethods === undefined || deliveryMethods.totalCents === totalCents);
+  const currentDeliveryMethods = deliveryMethods?.totalCents === totalCents ? deliveryMethods : undefined;
+  const settlementBalance = currentDeliveryMethods?.balanceCents ?? factualPayment?.balanceCents;
+  const settlementPaid = (!deliveryMethods || currentDeliveryMethods) && (paymentComplete ||
+    (!deliveryMethods && factualPayment?.onlinePaidAt !== undefined && (settlementBalance ?? 0) === 0));
   const settlementFinancialLabel = settlementPaid ? "Pago" :
     settlementBalance !== undefined && settlementBalance < 0 ? "A devolver" :
     (settlementBalance ?? 0) > 0 ? "A receber" : "Total";
   const settlementAmount = settlementPaid || settlementFinancialLabel === "Total"
     ? totalCents
     : Math.abs(settlementBalance ?? 0);
-  const focusedPayment = focusedDeliveryPayment ? (
+  const settlementMethod = compactSettlement && (settlementPaid || settlementFinancialLabel === "A receber") &&
+    (!deliveryMethods || currentDeliveryMethods)
+    ? deliveryFinanceMethodLabel(currentDeliveryMethods, factualPayment, Boolean(settlementPaid))
+    : undefined;
+  const deliveryStageFinance = deliveryStageSummary || deliveryFinanceSummary ? (
+    <DeliveryStageFinance payment={deliveryMethods} preference={factualPayment} charges={charges}
+      totalCents={totalCents} compact={!showBody}
+      compactPaymentEditor={compactPaymentEditor} showCashAmounts={deliveryStageSummary} />
+  ) : null;
+  const focusedPayment = deliveryFinanceSummary && !deliveryStageSummary ? (
+    <div className={`min-w-0 rounded-lg bg-[#eaf6f8] p-2.5 dark:bg-[#203740] ${catalogReadingTextClassName}`}>
+      {deliveryStageFinance}
+    </div>
+  ) : focusedDeliveryPayment ? (
     <OrderDeliveryPayment
       payment={focusedDeliveryPayment}
       placement="deliveryFocus"
@@ -1640,11 +1655,6 @@ function OrderSummaryCardBody({
       compactPaymentEditor={compactPaymentEditor}
       settlement={expandedSettlement}
     />
-  ) : null;
-  const deliveryStageFinance = deliveryStageSummary ? (
-    <DeliveryStageFinance payment={deliveryMethods} preference={factualPayment} charges={charges}
-      totalCents={totalCents} compact={!showBody}
-      compactPaymentEditor={compactPaymentEditor} />
   ) : null;
   const compactTotal = partialSummary ? (
     <OrderCardFinancialSummary
@@ -1854,7 +1864,7 @@ function OrderSummaryCardBody({
     >
       {deliveryStageSummary ? <>{showBody && deliveryStageFinance}{actionRow}</> : preparingSummary
         ? <>{actionRow}{showBody && <>{preparationAmounts}{!preparingPaidPix && !readySummary && !receivedDeliverySummary && !preparingDeliverySummary && <OrderHeaderPayment />}</>}</>
-        : (!showCollapsedPrimaryAction || showBody) && (!settlement || showBody) && footerTotal}
+        : (!(showCollapsedPrimaryAction || deliveryFinanceSummary || settlement) || showBody) && footerTotal}
       {!deliveryStageSummary && deliveryFooter}
       {!preparingSummary && actionRow}
     </div>
@@ -2082,9 +2092,8 @@ function OrderSummaryCardBody({
                     {headingLeading}
                     <div data-order-card-settlement-finance className="mt-2 flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-muted px-2">
                       {settlementAmount !== undefined && (
-                        <p className="min-w-0 py-1 font-bold tabular-nums">
-                          {settlementFinancialLabel} · <span className="whitespace-nowrap">{formatCheckoutMoney(settlementAmount)}</span>
-                        </p>
+                        <DeliveryFinanceLine label={settlementFinancialLabel} method={settlementMethod}
+                          amountCents={settlementAmount} />
                       )}
                       {expansionToggle}
                     </div>

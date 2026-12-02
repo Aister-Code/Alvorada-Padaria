@@ -848,6 +848,23 @@ it("DEC580 oculta a taxa no pedido quitado e a repõe quando há saldo", () => {
   expect(screen.getByText("Entrega")).toBeTruthy();
 });
 
+it.each([
+  { received: [{ method: "cash", amountCents: 2700 }] as const, expected: "Pago · Dinheiro ·" },
+  { received: [{ method: "pix", amountCents: 2700 }] as const, expected: "Pago · Pix ·" },
+  { received: [] as const, expected: "Pago ·" },
+])("DEC-ERP-726 prefere o recebimento comprovado na faixa de Acerto ($expected)", ({ received, expected }) => {
+  const { container } = render(<OrderSummaryCard operational counterSheet compact queueLayout="list"
+    title="Pedido #726" protocol="726" totalCents={2700} settlement={{ compact: true }}
+    facts={{ itemSummary: "Lanche", basketNumbers: [],
+      payment: { method: "credit", cashChange: null, cashTenderCents: null, changeCents: null },
+      deliveryPayment: { totalCents: 2700, receivedCents: 2700, balanceCents: 0, received: [...received], remaining: [],
+        status: "paid", tenderCents: null, changeCents: null, exactCash: false },
+    }} />);
+  const finance = container.querySelector("[data-order-card-settlement-finance] p");
+  expect(finance?.textContent?.replace(/\s+/g, " ")).toBe(`${expected} R$ 27,00`);
+  expect(screen.getByRole("button", { name: "Detalhes do pedido #726" }).getAttribute("aria-expanded")).toBe("false");
+});
+
 it("DEC600 mostra a taxa quitada e a forma escolhida só no Acerto expandido", () => {
   function PaidBadge() {
     const host = useOrderCardControls()?.counterPaymentStatusHost;

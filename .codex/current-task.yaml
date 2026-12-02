@@ -1,25 +1,26 @@
 schema_version: 1
-task_id: erp-726-correcao-ficha-compacta-acerto
-summary: Corrigir o cartão compacto de Acerto aprovado na DEC-ERP-726 com informações alinhadas e ação primária direta.
+task_id: erp-724-726-meio-pagamento-entrega-acerto
+summary: Mostrar meio de pagamento na faixa financeira de Entrega e Acerto e confirmar Detalhes recolhido ao abrir Acerto.
 propostas_novas: false
 decision_ids:
+  - DEC-ERP-724
   - DEC-ERP-726
-  - DEC-CATALOGO-599
-  - DEC-CATALOGO-601
+  - DEC-CATALOGO-708
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
+  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
   - src/pages/operations/DispatchPanel.tsx
-  - src/pages/operations/DeliveryFinanceAction.tsx
-  - src/pages/operations/DeliveryFinanceAction.test.tsx
   - src/pages/operations/dispatch.test.tsx
   - src/pages/catalog/_components/OrderSummaryCard.tsx
+  - src/pages/catalog/_components/OrderSummaryCard.test.tsx
+  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -36,20 +37,22 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-708-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
+  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
   - src/pages/catalog/_components/OrderSummaryCard.tsx
   - src/pages/operations/DispatchPanel.tsx
-  - src/pages/operations/DeliveryFinanceAction.tsx
-  - codex-clipboard-0f51eb2c-02a3-4758-9459-af37be2cfb52.jpg
-  - codex-clipboard-21001046-19ac-4f55-9306-f164204cc713.jpg
+  - convex/operations/orderDeliveryModel.ts
+  - codex-clipboard-9d49f7e5-21e7-4d89-80d4-76d9bee31147.jpg
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologar o cartão de Acerto recolhido, valores e as ações diretas de retorno, devolução física e acerto por perfil.
+checklist_review_note: Homologar o meio efetivamente recebido ou previsto para o saldo e a abertura inicial recolhida no Acerto.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Orientar como expandir Detalhes e usar a ação direta de Acerto no Guia, na Lista Geral, na Busca e no áudio.
+guide_review_note: Atualizar a orientação do Delivery sobre a mesma faixa de situação, meio e valor, inclusive Lista Geral, Busca e áudio.

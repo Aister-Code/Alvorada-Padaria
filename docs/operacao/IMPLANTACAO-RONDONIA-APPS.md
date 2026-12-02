@@ -96,7 +96,7 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 
 - Em **Gestão → Produtos, Estoque e Custos**, cadastre o custo fixo de cada mês e a margem mínima da própria unidade. Na Lista de Preços, abra **Margens deste mês** após confirmar uma venda com custos comprovados.
 - Em **Gestão → Financeiro e Resultados**, compare janelas da mesma unidade e confira um pedido misto com devolução parcial. O Dono pode conferir a soma da Matriz e da Filial. Em **Equipe e Operação → Comissionamento**, configure as regras comerciais e valide a meta e o resumo individual.
-- Em **Delivery → Acerto**, verifique o número com um único **#**, a faixa de valor e **Detalhes** recolhido. Abra os detalhes para conferir os dados do pedido. Valide diretamente no rodapé **Registrar volta à loja**, a devolução e o recolhimento com a maquineta em mãos, e **Concluir acerto** conforme o perfil autorizado.
+- Em **Delivery → Acerto**, verifique o número com um único **#**, a faixa com situação, meio de pagamento e valor, e **Detalhes** recolhido ao entrar na aba. Abra os detalhes para conferir os dados do pedido. Valide diretamente no rodapé **Registrar volta à loja**, a devolução e o recolhimento com a maquineta em mãos, e **Concluir acerto** conforme o perfil autorizado.
 
 - Em **Estoque → Estoque físico**, selecione a unidade. Em **Saldo e compras**, registre uma entrada com a quantidade na unidade do cadastro e o valor total. Confira se o saldo e o custo foram atualizados na loja selecionada.
 - Em **Inventário**, inclua os itens e envie a contagem inicial. O gerente confere as divergências e usa **Aprovar e ativar baixa**. A partir desse momento, confira a baixa única em vendas locais e do Catálogo Online. Use a lista de saldos negativos e cadastros a conferir para localizar divergências.
@@ -105,7 +105,7 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 
 ### Ficha de Entrega e Lote 3B
 
-- Em **Delivery → Entrega**, confira o total conferido em **Itens do pedido** antes de expandir. Em um pedido quitado, confirme o total em uma linha e verifique que **Ver recebimento** está reservado aos pedidos com saldo. Teste o bloqueio da saída até marcar **Recebi e conferi o pedido**.
+- Em **Delivery → Entrega**, confira o total conferido em **Itens do pedido** antes de expandir. Verifique situação, meio e valor juntos na faixa financeira. Teste Pix Online, Maquineta, Dinheiro e um saldo dividido. **Ver recebimento** fica disponível para pedidos com saldo. Teste o bloqueio da saída até marcar **Recebi e conferi o pedido**.
 - Em **Estoque → Cadastro de itens**, teste fabricação própria com ficha técnica, revenda com compra e insumo com venda interna opcional. Confira o insumo habilitado no Balcão, PDV e Lista de Preços e confirme sua ausência no Catálogo Online e em Mesas.
 - Na **Lista de Preços**, troque entre Matriz e Filial. Prepare um preço local e copie preços base e de opções. Confirme que a cópia preserva o preço local e os custos e que editar a Filial não altera a Matriz. Confira os preços no carrinho e o **Consolidado** somente leitura com perfil Dono.
 

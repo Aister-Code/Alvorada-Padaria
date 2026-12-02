@@ -1822,6 +1822,7 @@ export function DispatchRows({
             counterSheet
             paymentByTotal
             deliveryFocus={focusDelivery}
+            deliveryFinanceSummary={journey === "delivery" && focusDelivery && !courierView}
             deliveryStageSummary={deliveryStageSummary}
             deferDeliveryItems={deferDeliveryItems}
             hideDuplicatePaidBadge={settlementCard}

@@ -1,6 +1,7 @@
 import type { OrderDeliveryPayment as DeliveryPayment } from "@/convex/operations/orderDeliveryModel";
 import type { OrderCharges } from "@/convex/operations/orderDeliveryFees";
 import type { OrderCardSummary } from "@/convex/operations/orderCardContracts";
+import type { PaymentPortion } from "@/convex/operations/paymentPlan";
 import { deliveryPreference } from "@/convex/operations/orderDeliveryModel";
 import { Banknote, Check, CreditCard, Smartphone, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
@@ -21,6 +22,43 @@ const preparationMethodNames = {
   credit: "Cartão de crédito",
   debit: "Cartão de débito",
 };
+
+export function deliveryFinanceMethodLabel(
+  payment: DeliveryPayment | undefined,
+  preference: OrderCardSummary["payment"],
+  paid: boolean,
+) {
+  const parts = (paid ? payment?.received : payment?.remaining) ?? [];
+  let methods = parts.filter(({ amountCents }) => amountCents > 0).map(({ method }) => method);
+  const online = paid && preference?.onlinePaidAt !== undefined;
+  const documentedReceipt = preference?.balanceCents === 0 && (preference.receivedCents ?? 0) > 0;
+  if (!methods.length && (paid ? online || (!payment && documentedReceipt)
+    : !payment && !preference?.receivedCents)) {
+    const chosen = deliveryPreference(preference);
+    methods = chosen?.portions?.length
+      ? chosen.portions.filter(({ amountCents }) => amountCents > 0).map(({ method }) => method)
+      : chosen ? [chosen.method] : [];
+  }
+  const labels: Record<PaymentPortion["method"], string> = {
+    cash: "Dinheiro",
+    credit: "Maquineta",
+    debit: "Maquineta",
+    pix: online ? "Pix Online" : "Pix",
+  };
+  return [...new Set(methods.map(method => labels[method]))].join(" / ");
+}
+
+export function DeliveryFinanceLine({ label, method, amountCents, paid = false }: {
+  label: string;
+  method?: string;
+  amountCents: number;
+  paid?: boolean;
+}) {
+  return <p className="min-w-0 py-1 font-bold tabular-nums">
+    <span className={paid ? "text-green-800 dark:text-green-300" : undefined}>{label}</span>
+    {method && <> · {method}</>} · <span className="whitespace-nowrap">{money(amountCents)}</span>
+  </p>;
+}
 
 /** Compact preparation uses the same recorded receipts, collection plan and cash facts. */
 export function OrderPreparationPayment({
@@ -106,13 +144,14 @@ export function OrderPreparationPayment({
   );
 }
 
-export function DeliveryStageFinance({ payment, preference, charges, totalCents, compact, compactPaymentEditor }: {
+export function DeliveryStageFinance({ payment, preference, charges, totalCents, compact, compactPaymentEditor, showCashAmounts }: {
   payment?: DeliveryPayment;
   preference?: OrderCardSummary["payment"];
   charges?: OrderCharges | null;
   totalCents?: number;
   compact: boolean;
   compactPaymentEditor?: ReactNode;
+  showCashAmounts: boolean;
 }) {
   const current = payment && payment.totalCents === totalCents ? payment : undefined;
   const knownBalance = preference?.balanceCents;
@@ -130,16 +169,14 @@ export function DeliveryStageFinance({ payment, preference, charges, totalCents,
   if (totalCents === undefined && !charges && !payment && !preference) return null;
   if (totalCents !== undefined && (current?.status === "paid" || fallbackStatus === "paid" ||
     !payment && preference?.onlinePaidAt !== undefined && !hasBalance)) {
-    const methods = new Set(current?.received.map(part => part.method));
-    const pix = methods.size ? methods.size === 1 && methods.has("pix") :
-      preference?.method === "pix" && preference.onlinePaidAt !== undefined;
     return <div data-order-card-delivery-finance data-order-card-total data-preparing-order-amounts>
-      <div className="flex flex-wrap items-baseline gap-x-2 font-bold tabular-nums">
-        <span className="whitespace-nowrap">Total {money(totalCents)}</span>
-        <span className="whitespace-nowrap text-green-800 dark:text-green-300">· {pix ? "Pix Pago" : preference?.onlinePaidAt !== undefined ? "Pago online" : "Pago"}</span>
-      </div>
+      <DeliveryFinanceLine label="Pago" method={deliveryFinanceMethodLabel(current, preference, true)}
+        amountCents={totalCents} paid />
     </div>;
   }
+  const tender = current ? current.tenderCents : preference?.cashTenderCents;
+  const change = current ? current.changeCents : preference?.changeCents;
+  const showChange = showCashAmounts && !compact && Boolean(compactPaymentEditor);
 
   return (
     <div data-order-card-delivery-finance data-order-card-total data-preparing-order-amounts>
@@ -149,14 +186,25 @@ export function DeliveryStageFinance({ payment, preference, charges, totalCents,
         {partialReceived !== undefined && <div><dt>Pago parcialmente</dt><dd>{money(partialReceived)}</dd></div>}
       </dl>}
       <div data-delivery-stage-payment>
-        {(payment || preference) && <div data-delivery-stage-method>
-          <OrderPreparationPayment payment={current} preference={preference} inline statusOverride={fallbackStatus}
-            cashDetails={!compact && compactPaymentEditor ? "amounts" : "none"} />
-        </div>}
-        {(hasBalance || totalCents !== undefined) && <dl>
-          {hasBalance ? <div data-order-card-balance data-delivery-stage-amount><dt>Saldo a pagar</dt><dd>{money(balance)}</dd></div>
-            : totalCents !== undefined && <div data-delivery-stage-amount><dt>Total</dt><dd>{money(totalCents)}</dd></div>}
-        </dl>}
+        {hasBalance ? (
+          <div data-order-card-balance>
+            <DeliveryFinanceLine label="A receber" method={deliveryFinanceMethodLabel(current, preference, false)}
+              amountCents={balance} />
+            {showChange && typeof tender === "number" && typeof change === "number" && (
+              <p>Troco para {money(tender)} · Devolver {money(change)}</p>
+            )}
+          </div>
+        ) : (
+          <>
+            {(payment || preference) && <div data-delivery-stage-method>
+              <OrderPreparationPayment payment={current} preference={preference} inline statusOverride={fallbackStatus}
+                cashDetails={showChange ? "amounts" : "none"} />
+            </div>}
+            {totalCents !== undefined && <dl>
+              <div data-delivery-stage-amount><dt>Total</dt><dd>{money(totalCents)}</dd></div>
+            </dl>}
+          </>
+        )}
       </div>
       {hasBalance && compactPaymentEditor && <div data-order-card-compact-payment>{compactPaymentEditor}</div>}
     </div>
