@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { makeFunctionReference, type ApiFromModules } from "convex/server";
-import { CreditCard, Printer, Wallet, ChevronRight } from "lucide-react";
+import { CreditCard, Printer, ChevronRight } from "lucide-react";
 import type * as EquipmentApi from "@/convex/operations/equipmentWorkspace";
 import { Button } from "@/components/ui/button";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
@@ -9,7 +9,6 @@ import { OperationalActionReadBoundary } from "../dashboard/_components/Operatio
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
 import { OperationalMenuGroup } from "../dashboard/_components/OperationalMenuSection";
 import { OperationalPageGuide } from "../dashboard/_components/OperationalPageGuide";
-import { CashShiftPanel, useCashShiftWorkspace } from "../caixa/_components/CashShiftPanel";
 import { CashPrintStationPanel } from "./CashPrintStationPanel";
 import { TerminalPanel, TerminalRegistrationControl } from "./TerminalPanel";
 import { useCourierMinute } from "./courierPeriodApi";
@@ -19,15 +18,14 @@ const summaryRef = makeFunctionReference<"query", Api["summary"]["_args"], Api["
   "operations/equipmentWorkspace:summary",
 );
 type Scope = { credential: string; unit: string };
-const tabs = [["terminals", "Maquinetas", CreditCard], ["print", "Impressão", Printer], ["cash", "Fundo de troco", Wallet]] as const;
+const tabs = [["terminals", "Maquinetas", CreditCard], ["print", "Impressoras", Printer]] as const;
 type Tab = typeof tabs[number][0];
 const readingError = <p role="alert">Não foi possível consultar esta seção de Equipamentos do turno.</p>;
 
-export function EquipmentWorkspace({ scope, onOpenReturn, onOpenCashShift, showTitle = true }: {
-  scope: Scope; onOpenReturn?: () => void; onOpenCashShift?: () => void; showTitle?: boolean;
+export function EquipmentWorkspace({ scope, onOpenReturn, showTitle = true }: {
+  scope: Scope; onOpenReturn?: () => void; showTitle?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("terminals");
-  const [shiftOpen, setShiftOpen] = useState(false);
   return <section className="mx-auto w-full max-w-2xl min-w-0 space-y-3" aria-label="Equipamentos do turno">
     {(showTitle || tab === "terminals") && <header className="flex flex-wrap items-center justify-between gap-x-2">
       {showTitle && <div className="flex min-w-0 items-center gap-x-1">
@@ -38,7 +36,7 @@ export function EquipmentWorkspace({ scope, onOpenReturn, onOpenCashShift, showT
         <TerminalRegistrationControl scope={scope} />
       </OperationalActionReadBoundary>}
     </header>}
-    <nav className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1" aria-label="Equipamentos e numerário">
+    <nav className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1" aria-label="Tipos de equipamento">
       {tabs.map(([id, label, Icon]) => <Button key={id} type="button" variant={tab === id ? "contextualSelected" : "ghost"}
         aria-pressed={tab === id} className="h-auto min-h-11 min-w-0 gap-1 whitespace-normal px-1 text-xs leading-tight"
         onClick={() => setTab(id)}><Icon aria-hidden="true" />{label}</Button>)}
@@ -48,19 +46,10 @@ export function EquipmentWorkspace({ scope, onOpenReturn, onOpenCashShift, showT
       <OperationalActionReadBoundary fallback={null}>
         <EquipmentReturnNotice scope={scope} onOpenSettlement={onOpenReturn} />
       </OperationalActionReadBoundary>
-    </> : <OperationalActionReadBoundary key={tab} fallback={readingError}>
-      {tab === "print" ? <EquipmentPrint scope={scope} /> :
-        <EquipmentCash scope={scope} onOpen={onOpenCashShift ?? (() => setShiftOpen(true))} />}
+    </> : <OperationalActionReadBoundary fallback={readingError}>
+      <EquipmentPrint scope={scope} />
     </OperationalActionReadBoundary>}
-    {shiftOpen && <OperationalDialog open title="Turno do caixa" onClose={() => setShiftOpen(false)}>
-      <ShiftDetail scope={scope} />
-    </OperationalDialog>}
   </section>;
-}
-
-function ShiftDetail({ scope }: { scope: Scope }) {
-  const workspace = useCashShiftWorkspace(scope);
-  return <CashShiftPanel scope={scope} workspace={workspace} period="shift" />;
 }
 
 const routeTime = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Manaus", timeStyle: "short" });
@@ -95,7 +84,7 @@ function EquipmentPrint({ scope }: { scope: Scope }) {
   const { station, pendingJobs, atLeast } = result;
   const connectivity = !station.id ? "Aguardando configuração" :
     !station.enabled ? "Estação desativada" : station.online ? "Online" : "Offline";
-  return <article className="space-y-3 rounded-xl border bg-card p-3" aria-label="Estação de impressão">
+  return <article className="space-y-3 rounded-xl border-2 border-muted-foreground/60 bg-card p-3" aria-label="Estação de impressão">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <div><h3 className="font-bold">{station.printerName || "Elgin i9"}</h3>
         <p className="text-sm text-muted-foreground">Estação do Caixa</p></div>
@@ -113,12 +102,12 @@ function EquipmentPrint({ scope }: { scope: Scope }) {
   </article>;
 }
 
-function EquipmentCash({ scope, onOpen }: { scope: Scope; onOpen: () => void }) {
+export function CashTurnNumerario({ scope }: { scope: Scope }) {
   const result = useQuery(summaryRef, { ...scope, section: "cash" });
   if (result?.section !== "cash") return <p role="status">Carregando numerário do turno…</p>;
   const { cash } = result;
   return <article className="space-y-3 rounded-xl border bg-card p-3" aria-label="Numerário do turno">
-    <h3 className="font-bold">Numerário do turno</h3>
+    <h3 className="font-bold">Fundo de troco e numerário</h3>
     {(cash.state === "open" || cash.state === "closing") && <>
       <dl className="grid grid-cols-2 gap-2 border-t pt-2">
         <div><dt className="text-xs text-muted-foreground">Saldo esperado na gaveta</dt>
@@ -140,6 +129,5 @@ function EquipmentCash({ scope, onOpen }: { scope: Scope; onOpen: () => void }) 
     </>}
     {cash.state === "closed" && <p>Nenhum turno aberto.</p>}
     {cash.state === "restricted" && <p>O saldo está disponível ao titular do turno ou à gestão.</p>}
-    <Button type="button" variant="orderOutline" className="min-h-11" onClick={onOpen}>Conferir turno do caixa</Button>
   </article>;
 }

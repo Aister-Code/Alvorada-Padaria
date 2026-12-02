@@ -27,7 +27,8 @@ import { OperationalModuleRequests } from "../dashboard/_components/OperationalR
 import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
 import { BusinessProfilePanel } from "../operations/BusinessProfilePanel";
 import { ReturnTerminalPanel } from "../operations/TerminalPanel";
-import { EquipmentWorkspace } from "../operations/EquipmentWorkspace";
+import { CashTurnNumerario, EquipmentWorkspace } from "../operations/EquipmentWorkspace";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
 import { OrderChangesQueue } from "../operations/OrderChanges";
 import { AccountsPanel } from "../operations/AccountsPanel";
 import { ReceivableClientsPanel } from "../operations/ReceivableClientsPanel";
@@ -51,6 +52,7 @@ import { CashShiftPanel, useCashShiftWorkspace } from "./_components/CashShiftPa
 import { cashierName, isMarcosCashier } from "./_lib/cashierPresentation";
 import { CashManualMovement } from "./_components/CashManualMovement";
 import { CashSalesReport } from "./_components/CashSalesReport.tsx";
+import { CashSectorSales } from "./_components/CashSectorSales";
 import { OperationalOrderSearch } from "../catalog/_components/OperationalOrderSearch";
 import { OperationalOrderContact } from "../catalog/_components/OperationalOrderContact";
 import { ProductionPrintControl } from "../operations/ProductionPrintControl";
@@ -70,6 +72,7 @@ type Props = {
   initialReceivables?: boolean;
   operator: OperatorSession;
   onBack: () => void;
+  onOpenCustomers?: () => void;
   onBusyChange?: (busy: boolean) => void;
   initialPaymentVisit?: PaymentCashVisit;
 };
@@ -140,10 +143,14 @@ type CashScope = { credential: string; unit: string };
 function LegacyCashPage({
   scope,
   onBack,
+  onOpenSales,
+  onOpenCustomers,
   fromReceivables,
 }: {
   scope: CashScope;
   onBack: () => void;
+  onOpenSales?: () => void;
+  onOpenCustomers?: () => void;
   fromReceivables: boolean;
 }) {
   const embedded = useContext(OperationalSectorContext)?.embedded;
@@ -234,6 +241,10 @@ function LegacyCashPage({
         </div>
       </header>}
 
+      {onOpenSales && <div className="flex flex-wrap gap-2 px-3 pt-2">
+        <Button type="button" variant="outline" className="min-h-11" onClick={onOpenSales}>Vendas de hoje</Button>
+        {onOpenCustomers && <Button type="button" variant="ghost" className="min-h-11" onClick={onOpenCustomers}>Clientes</Button>}
+      </div>}
       {/* Resumo do dia */}
       <div className="flex gap-3 px-4 py-3 border-b border-border shrink-0">
         <div className="flex-1 bg-muted/40 rounded-xl px-3 py-2.5">
@@ -393,7 +404,7 @@ export default function CaixaPage(props: Props) {
     </CashWorkspaceContext.Provider>
   );
 }
-function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHelpView, initialHelpUnit, initialHandoff, initialReceivables }: Props) {
+function CashPageContent({ onBack, onOpenCustomers, onBusyChange, initialPaymentVisit, initialHelpView, initialHelpUnit, initialHandoff, initialReceivables }: Props) {
   const access = useOperatorAccess();
   const [refundBusy, setRefundBusy] = useState(false);
   const [view, setView] = useState<CashView>(
@@ -431,7 +442,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
   if (!access.credential || !access.operator || !allowedInUnit)
     return <p role="alert">Acesso não autorizado. Faça login novamente.</p>;
   const unit = refundUnit;
-  if (view === "legacy" || (unit !== "matriz" && !initialPaymentVisit))
+  if (view === "legacy" || (unit !== "matriz" && !initialPaymentVisit && view !== "reports"))
     return (
       <CatalogReadingSurface>
         <TrackingBoundary
@@ -442,6 +453,8 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
           <LegacyCashPage
             scope={{ credential: access.credential, unit }}
             onBack={view === "legacy" ? () => setView("receivable") : onBack}
+            onOpenSales={() => setView("reports")}
+            onOpenCustomers={onOpenCustomers}
             fromReceivables={view === "legacy" && unit === "matriz"}
           />
         </TrackingBoundary>
@@ -451,6 +464,8 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
   const drawerView = drawerViews.some(([value]) => value === view);
   const cashAccountView = cashAccountViews.some(([value]) => value === view);
   const cashHeader = view === "shift";
+  const salesUnits = [...new Set([unit, ...access.operator.units])]
+    .filter(value => value !== "*" && hasOperationalRole(access.operator, ["gerente", "caixa"], value));
   const marcosCashier = isMarcosCashier(access.operator, unit);
   const focusedHandoff = cashHeader && marcosCashier && receivingHandoff;
   const cashierHomeScope = marcosCashier ||
@@ -568,6 +583,24 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
             </>}
           />
         </div>
+        {!initialPaymentVisit && !focusedHandoff && (view === "shift" || view === "reports" || view === "receivable") && (
+          <div className="mx-auto grid w-full max-w-2xl shrink-0 gap-2 px-3 pt-2">
+            <nav aria-label="Visões do Caixa" className="grid grid-cols-2 gap-2">
+              {([["shift", "Turno"], ["reports", "Vendas de hoje"]] as const).map(([value, label]) =>
+                <Button key={value} type="button" variant={view === value ? "contextualSelected" : "outline"}
+                  className="min-h-11" aria-pressed={view === value} onClick={() => setView(value)}>{label}</Button>
+              )}
+            </nav>
+            <div className="flex flex-wrap gap-2">
+              {onOpenCustomers && <Button type="button" variant="ghost" className="min-h-11" onClick={onOpenCustomers}>
+                <UsersRound aria-hidden="true" />Clientes
+              </Button>}
+              {unit === "matriz" && <Button type="button" variant="ghost" className="min-h-11" onClick={() => setView("terminals")}>
+                <CreditCard aria-hidden="true" />Equipamentos
+              </Button>}
+            </div>
+          </div>
+        )}
         {!drawerView && <nav
           inert={refundBusy || undefined}
           aria-label={expedition ? "Filas de Expedição" : "Filas de Clientes"}
@@ -609,11 +642,20 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
                 scope={{ credential: access.credential, unit }}
               />
             ) : view === "shift" || view === "statement" ? (
+              <>
+              {view === "shift" && unit === "matriz" && !focusedHandoff && !initialPaymentVisit && (
+                <div className="mx-auto w-full max-w-2xl px-3 pt-3">
+                  <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar o numerário do turno.</p>}>
+                    <CashTurnNumerario scope={{ credential: access.credential, unit }} />
+                  </OperationalActionReadBoundary>
+                </div>
+              )}
               <CashShiftPanel key={`${access.credential}:${unit}:${view}`} scope={{ credential: access.credential, unit }}
                 workspace={workspace} period={drawerPeriod} statement={view === "statement"}
                 compactHandoff={marcosCashier} initialHandoff={initialHandoff}
                 onReceiptFocusChange={setReceivingHandoff}
                 onOpenStatement={() => setView("statement")} />
+              </>
             ) : view === "accounts" || view === "financial-accounts" ? (
               <AccountsPanel
                 key={`${access.credential}:${unit}:${view}`}
@@ -624,11 +666,13 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
               <CashManualMovement scope={{ credential: access.credential, unit }} onSaved={() => { setDrawerPeriod("shift"); setView("shift"); }} />
             ) : view === "reports" ? (
               <>
-                <CashSalesReport key={`sales:${access.credential}:${unit}`} scope={{ credential: access.credential, unit }} />
+                <CashSectorSales key={`sales:${access.credential}:${unit}`}
+                  scope={{ credential: access.credential, unit }} units={salesUnits} />
                 <details className="mx-3 mb-3 rounded-xl border bg-card px-3" open={showAccounting}
                   onToggle={event => setShowAccounting(event.currentTarget.open)}>
                   <summary className="min-h-11 cursor-pointer py-3 font-medium">Relatórios contábeis e pagamentos</summary>
                   {showAccounting && <>
+                    <CashSalesReport scope={{ credential: access.credential, unit }} />
                     <AccountingReport scope={{ credential: access.credential, unit }} allowedUnits={access.operator.units} />
                     <PaymentsReport scope={{ credential: access.credential, unit }} allowedUnits={access.operator.units} />
                   </>}
@@ -640,8 +684,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
               />
             ) : view === "terminals" ? (
               <EquipmentWorkspace scope={{ credential: access.credential, unit }}
-                onOpenReturn={() => setView("settlement")}
-                onOpenCashShift={() => { setDrawerPeriod("shift"); setView("shift"); }} />
+                onOpenReturn={() => setView("settlement")} />
             ) : (
               <>
                 <FinanceQueue

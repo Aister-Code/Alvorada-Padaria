@@ -3,11 +3,25 @@ import { convexTest } from "convex-test";
 import { api } from "../_generated/api";
 import schema from "../schema";
 import { dispatchKey } from "../operations/dispatchContracts";
+import { allocateCashSectors } from "./managerSales";
 import {
   salesWindows,
   summarizeSales,
   type SaleFact,
 } from "./managerSalesModel";
+
+it("DEC-ERP-714 rateia o valor confirmado do pedido misto sem perder centavos", () => {
+  const rows = allocateCashSectors([
+    { category: "Padaria", totalCents: 1300 },
+    { category: "Lanches", totalCents: 900 },
+    { category: "Pizzas", totalCents: 1500 },
+    { category: "Conveniência", totalCents: 750 },
+    { category: "Bebidas", totalCents: 500 },
+  ], 4799);
+  expect(rows.map(({ sector }) => sector)).toEqual(["padaria", "lanchonete", "pizzaria", "conveniencia", "sem_setor"]);
+  expect(rows.reduce((total, row) => total + row.cents, 0)).toBe(4799);
+  expect(allocateCashSectors([], 321)).toEqual([{ sector: "sem_setor", cents: 321 }]);
+});
 
 it("conta vendas por turno de origem, deduplica registros e separa custo parcial", () => {
   const sale: SaleFact = {
@@ -274,6 +288,16 @@ it("lista o mesmo recorte do painel e abre a ficha legada sem duplicar a venda v
       sales: [{ id, number: "#0123" }],
     },
   );
+  const cashCredential = "c".repeat(64);
+  await t.mutation(api.auth.operators.loginOperator, {
+    operatorId: "024", pinHash: "pin_4826", credential: cashCredential,
+  });
+  const cashFilter = { ...scope, credential: cashCredential, from: "2026-11-07", through: "2026-11-07" };
+  const cash = await t.query(api.dashboard.managerSales.cashSectors, cashFilter);
+  expect(cash).toMatchObject({ count: 1, soldCents: 1900, limited: false });
+  expect(cash.totals).toContainEqual({ sector: "padaria", cents: 1900, count: 1 });
+  await expect(t.query(api.dashboard.managerSales.cashSectors, { ...cashFilter, unit: "filial-1" }))
+    .rejects.toThrow(/client_forbidden/);
   expect(
     await t.query(api.dashboard.managerSales.read, {
       ...filters,

@@ -48,7 +48,13 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 
 - Na Matriz, abra o mesmo painel pelo **Caixa** e pela **Gestão**. Confira setor e responsável em **Maquinetas**, cadastro gerencial no cabeçalho e **Relatório** antes de **Histórico** em cada ficha.
 - Teste uma troca gerencial com aviso ao portador anterior. Entre como Caixa e solicite uma troca. Confira que o responsável atual pode aceitar na tela inicial e que a Gestão pode autorizar pelo painel. Para recolher, confira a disponibilidade somente após o recebimento físico.
-- Em **Impressão**, compare a conectividade do agente, a disponibilidade da Elgin i9 e os trabalhos pendentes com a fila real. Em **Fundo de troco**, confira o saldo esperado da gaveta e o numerário com os entregadores como valores separados.
+- Em **Impressoras**, compare a conectividade do agente, a disponibilidade da Elgin i9 e os trabalhos pendentes com a fila real. Confira o contorno de cada cartão em larguras de 360 a 412 px.
+
+### Início, Gestão e Caixa
+
+- Confira **Início**, **Pedidos** com contador e **Atenção** no rodapé. Abra a Agenda por um alerta de tarefa e confira Clientes pelo Caixa, PDV, Gestão e Busca.
+- Entre em Gestão com um perfil autorizado e expanda os quatro grupos. Confira que o acesso de administração técnica só aparece em uma sessão técnica autorizada.
+- Em **Caixa → Turno**, compare o saldo esperado da gaveta com o fundo em circulação. Em **Vendas de hoje**, filtre período, unidade e setor. Compare o total com um pedido misto e confira que a soma dos setores bate com o consolidado.
 
 ## Notebook do Caixa
 

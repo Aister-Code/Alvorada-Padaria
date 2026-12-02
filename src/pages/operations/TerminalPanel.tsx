@@ -358,7 +358,7 @@ function TerminalList({ scope, data, registrationInHeader }: { scope: Scope; dat
       {data.rows.length > 0 && <ul aria-label="Equipamentos" className="space-y-2.5">
       {data.rows.map((row) => (
         <li key={row.id} className="min-w-0">
-        <article className="min-w-0 space-y-2.5 rounded-xl border border-border bg-card p-2.5" aria-label={row.name}>
+        <article className="min-w-0 space-y-2.5 rounded-xl border-2 border-muted-foreground/60 bg-card p-2.5" aria-label={row.name}>
           <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
             <div className="flex min-w-0 items-center gap-2">
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">

@@ -37,7 +37,8 @@ it.each([["caixa", true], ["proprietaria", true], ["atendente", false]] as const
     if (result) {
       fireEvent.click(result);
       expect(screen.getByRole("dialog", { name: "Equipamentos do turno" })).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Fundo de troco" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Impressoras" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Fundo de troco" })).toBeNull();
     }
   },
 );

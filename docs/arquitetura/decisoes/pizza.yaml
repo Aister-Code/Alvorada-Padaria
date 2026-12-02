@@ -9618,6 +9618,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
     statement: "Unificar maquinetas, impressão e fundo de troco no Caixa e na Gestão. Auditar a mudança de custódia, com aviso na ação gerencial e aceite ou autorização gerencial quando solicitada pelo Caixa."
 
+  - id: DEC-ERP-714
+    status: approved_later
+    title: Home, Gestão, Caixa por setor e Equipamentos do turno
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
+    statement: "Organizar a Gestão em quatro grupos, mover numerário e vendas por setor para o Caixa e concentrar Equipamentos em maquinetas e impressoras."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

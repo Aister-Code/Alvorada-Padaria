@@ -170,8 +170,8 @@ it("DEC-ERP-713 abre Equipamentos do turno diretamente no menu do Caixa", () => 
     .getByRole("button", { name: "Equipamentos do turno" }));
   const equipment = within(screen.getByRole("region", { name: "Equipamentos do turno" }));
   expect(equipment.getByRole("button", { name: "Maquinetas" }).getAttribute("aria-pressed")).toBe("true");
-  expect(equipment.getByRole("button", { name: "Impressão" })).toBeTruthy();
-  expect(equipment.getByRole("button", { name: "Fundo de troco" })).toBeTruthy();
+  expect(equipment.getByRole("button", { name: "Impressoras" })).toBeTruthy();
+  expect(equipment.queryByRole("button", { name: "Fundo de troco" })).toBeNull();
   expect(screen.queryByRole("dialog", { name: "Mais do Caixa" })).toBeNull();
 });
 

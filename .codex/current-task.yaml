@@ -1,6 +1,6 @@
 schema_version: 1
-task_id: erp-713-equipamentos-do-turno
-summary: Implantar Equipamentos do turno no Caixa e na Gestão conforme a prévia aprovada.
+task_id: erp-714-home-gestao-caixa-equipamentos
+summary: Implementar Home com três atalhos, Gestão em quatro grupos, Caixa com vendas por setor e Equipamentos do turno conforme a prévia aprovada.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-691
@@ -9,7 +9,22 @@ decision_ids:
   - DEC-ERP-709
   - DEC-ERP-712
   - DEC-ERP-713
+  - DEC-ERP-714
 allowed_files:
+  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+  - convex/dashboard/managerSales.ts
+  - convex/dashboard/managerSales.test.ts
+  - src/App.tsx
+  - src/pages/dashboard/page.test.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.css
+  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
+  - src/pages/dashboard/_components/ManagementGroups.tsx
+  - src/pages/caixa/_components/CashSectorSales.tsx
+  - src/pages/caixa/_components/CashSectorSales.test.tsx
+  - src/pages/venda/page.tsx
   - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
   - convex/schema.ts
   - convex/operations/terminalsContracts.ts
@@ -62,6 +77,9 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
+  - dist-ssr/visualize/home-gestao-caixa-maquinetas.html
+  - dist-ssr/visualize/bloco-4-resultados-e-comissoes.md
   - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
   - dist-ssr/visualize/equipamentos-do-turno.html
   - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
@@ -74,9 +92,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Validar os acessos do Caixa e da Gestão, os status de impressão e numerário e a custódia com aceite ou recolhimento físico.
+checklist_review_note: Validar o rodapé, os quatro grupos da Gestão, os resultados por unidade e setor no Caixa, a impressão e a custódia de maquinetas.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Registrar a visão unificada e os controles de transferência, autorização e devolução no Guia, na Lista Geral e na Busca.
+guide_review_note: Atualizar Guia, áudio, Lista Geral e Busca com os destinos de Clientes, Agenda, Vendas de hoje, Fundo de troco e Equipamentos do turno.

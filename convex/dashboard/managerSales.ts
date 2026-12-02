@@ -2,6 +2,7 @@ import { v, ConvexError } from "convex/values";
 import { query, type QueryCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { requireManagerSession } from "../auth/sessionUtils";
+import { businessAccess } from "../business/profile";
 import { currentReceipt } from "../catalog/requests";
 import { recipe } from "../catalog/preparationRecipe";
 import { normalizeClientSearch } from "../clients/contracts";
@@ -426,6 +427,7 @@ async function saleItems(ctx: QueryCtx, unit: string, order: BasketOrder) {
       deliveryCents: receipt.deliveryCents,
       discountCents: 0,
       items: receipt.bag.items.map((item) => ({
+        category: item.categoryName,
         key: item.itemKey,
         name: item.name,
         quantity: item.quantity,
@@ -447,6 +449,7 @@ async function saleItems(ctx: QueryCtx, unit: string, order: BasketOrder) {
     items: rows
       .filter((item) => item.unit === unit && item.statusEntidade === "ativo")
       .map((item) => ({
+        category: item.configurationSnapshot?.categoryName || item.categoriaProdutoSnapshot,
         key: item._id,
         name: item.nomeProdutoSnapshot,
         quantity: item.quantidade,
@@ -504,5 +507,82 @@ export const detail = query({
       costCents: sale.variableCostCents,
       knownCostCents: sale.knownCostCents,
     };
+  },
+});
+
+const businessSectors = ["padaria", "lanchonete", "pizzaria", "conveniencia", "sem_setor"] as const;
+type BusinessSector = typeof businessSectors[number];
+
+function businessSector(category: string): BusinessSector {
+  const key = normalizeClientSearch(category);
+  switch (key) {
+    case "padaria": return "padaria";
+    case "lanches":
+    case "lanchonete": return "lanchonete";
+    case "pizzas":
+    case "pizzaria": return "pizzaria";
+    case "conveniencia": return "conveniencia";
+    default: return "sem_setor";
+  }
+}
+
+// Use the same sale key for the legacy and current records. Allocate the net
+// total over the recorded line values, including order-wide adjustments.
+export function allocateCashSectors(items: { category: string; totalCents: number }[], totalCents: number) {
+  const weights = new Map<BusinessSector, number>();
+  for (const item of items) {
+    if (item.totalCents <= 0) continue;
+    const sector = businessSector(item.category);
+    weights.set(sector, (weights.get(sector) ?? 0) + item.totalCents);
+  }
+  const weight = [...weights.values()].reduce((sum, cents) => sum + cents, 0);
+  if (!weight) return [{ sector: "sem_setor" as const, cents: totalCents }];
+  let seen = 0;
+  let assigned = 0;
+  return businessSectors.flatMap(sector => {
+    const sectorWeight = weights.get(sector);
+    if (!sectorWeight) return [];
+    seen += sectorWeight;
+    const next = Math.round(totalCents * seen / weight);
+    const cents = next - assigned;
+    assigned = next;
+    return [{ sector, cents }];
+  });
+}
+
+export const cashSectors = query({
+  args: { credential: v.string(), unit: v.string(), from: v.string(), through: v.string() },
+  handler: async (ctx, args) => {
+    await businessAccess(ctx, args);
+    const period = deliveryPeriod(args);
+    const today = storeDay(Date.now());
+    if (!period || !Number.isFinite(period.start) || !Number.isFinite(period.end) ||
+        period.end <= period.start || period.end - period.start > 31 * 86_400_000 || args.through > today)
+      throw new ConvexError("manager_sales_period_invalid");
+    const { start, end } = period;
+    const [current, legacy] = await Promise.all([
+      ctx.db.query("orderFinancialSales").withIndex("by_unit_fact", q =>
+        q.eq("unit", args.unit).gte("fact.at", start).lt("fact.at", end)).order("desc").take(readLimit + 1),
+      ctx.db.query("vendas").withIndex("by_unit_data", q =>
+        q.eq("unit", args.unit).gte("dataVenda", new Date(start).toISOString()).lt("dataVenda", new Date(end).toISOString()))
+        .filter(q => q.and(q.eq(q.field("status"), "paga"), q.eq(q.field("statusEntidade"), "ativo")))
+        .order("desc").take(readLimit + 1),
+    ]);
+    const seen = new Set<string>();
+    const totals = businessSectors.map(sector => ({ sector, cents: 0, count: 0 }));
+    let soldCents = 0;
+    for (const source of [...current.slice(0, readLimit), ...legacy.slice(0, readLimit)]) {
+      const sale = await saleFact(ctx, args.unit, source);
+      if (!sale || seen.has(sale.key) || (!("fact" in source) && await linkedSale(ctx, args.unit, sale.order))) continue;
+      seen.add(sale.key);
+      soldCents += sale.totalCents;
+      const basket = await saleItems(ctx, args.unit, sale.order);
+      for (const entry of allocateCashSectors(basket?.items ?? [], sale.totalCents)) {
+        const row = totals[businessSectors.indexOf(entry.sector)];
+        row.cents += entry.cents;
+        row.count++;
+      }
+    }
+    return { soldCents, count: seen.size, totals, limited: current.length > readLimit || legacy.length > readLimit };
   },
 });

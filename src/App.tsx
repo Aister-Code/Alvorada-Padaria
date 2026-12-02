@@ -677,6 +677,7 @@ function AppRoutes() {
               initialReceivables={navigation.cashFromSector && workUnit === "matriz"}
               operator={operator}
               onBack={() => navigate("dashboard")}
+              onOpenCustomers={() => navigate("clientes")}
               onBusyChange={(value) => {
                 if (currentCashOwner.current === activeCashOwner)
                   setCashBusyState({
@@ -717,6 +718,8 @@ function AppRoutes() {
                 openAdministrative("refunds", "matriz")
               }
               onReceiveCashHandoff={(unit) => openCashSection(unit, "handoff")}
+              onOpenCashSales={(unit) => openCashSection(unit, "reports")}
+              onOpenTeamSchedule={(unit) => openTeam(unit, "schedule")}
               onOpenOrders={(orders) =>
                 setNavigation({
                   credential,

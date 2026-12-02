@@ -8,7 +8,7 @@ type Target =
   | { equipment: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
-  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" };
+  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" };
 export type HelpEntry = {
   name: string;
   path: string;
@@ -26,17 +26,17 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
   { name: "Autorizações pontuais", path: "Histórico e central › Solicitações", terms: "liberar revogar tirar autorização permissão validade ligar desligar",
     roles: manager, target: { central: true } },
-  { name: "Colaboradores", path: "Gestão › Usuários e Escala › Colaboradores", terms: "cadastro pessoa equipe entregador entregadores pin código telefone ativo inativo",
+  { name: "Colaboradores", path: "Gestão › Equipe & Operação › Usuários e Permissões › Colaboradores", terms: "cadastro pessoa equipe entregador entregadores pin código telefone ativo inativo",
     roles: manager, target: { team: "people" } },
-  { name: "Equipamentos do turno", path: "Caixa ou Gestão › Equipamentos do turno", terms: "maquineta trocar responsável custódia impressão elgin fila fundo de troco numerário balcão mesas delivery",
+  { name: "Equipamentos do turno", path: "Caixa › Equipamentos ou Gestão › Canais & Estrutura", terms: "maquineta trocar responsável custódia impressão impressoras elgin fila balcão mesas delivery",
     roles: ["gerente", "caixa"], target: { equipment: true }, matriz: true },
-  { name: "Escala de colaboradores", path: "Gestão › Usuários e Escala › Escala › Filtros e período", terms: "hoje nome código unidade filtros turno dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
+  { name: "Escala de colaboradores", path: "Gestão › Equipe & Operação › Escala de Trabalho › Filtros e período", terms: "hoje nome código unidade filtros turno dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
     roles: manager, target: { team: "schedule" } },
-  { name: "Operação Enxuta / Turno Sozinho", path: "Gestão › Usuários e Escala › Permissões", terms: "permissões multitarefa multitarefas sozinho autorização função unidade sachê cofre",
+  { name: "Operação Enxuta / Turno Sozinho", path: "Gestão › Equipe & Operação › Usuários e Permissões › Permissões", terms: "permissões multitarefa multitarefas sozinho autorização função unidade sachê cofre",
     roles: manager, target: { team: "permissions" } },
-  { name: "Consultar clientes e pedidos", path: "Início › Clientes", terms: "cadastro telefone endereço contas fiado histórico quitados",
+  { name: "Consultar clientes e pedidos", path: "Caixa › Clientes ou Gestão › Financeiro & Resultados › Clientes", terms: "cadastro telefone endereço contas fiado histórico quitados pdv",
     roles: ["atendente", "caixa", "gerente"], target: { page: "clientes" } },
-  { name: "Catálogo Online e APIs", path: "Gestão › Catálogo Online e APIs", terms: "checkout catálogo pagar online pix cartão whatsapp taxas horário funcionamento",
+  { name: "Catálogo Online e APIs", path: "Gestão › Canais & Estrutura › Catálogo Online e APIs", terms: "checkout catálogo pagar online pix cartão whatsapp taxas horário funcionamento",
     roles: manager, target: { settings: "catalogo" }, matriz: true },
   { name: "Configurar prazos por etapa e previsão no carrinho", path: "Gestão › Catálogo Online e APIs › Prazos por etapa",
     terms: "previsão prazo tempo aceite confirmação preparo categoria produto separação conferência entrega deslocamento demanda fila cozinha",
@@ -46,6 +46,10 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["gerente", "atendente"], target: { page: "delivery" }, matriz: true },
   { name: "Conferir recebimento Pix", path: "Caixa › Conferência", terms: "pix caiu banco pendente confirmar recebimento",
     roles: cashRoles, target: { cash: "check" }, matriz: true },
+  { name: "Vendas de hoje por setor", path: "Caixa › Vendas de hoje", terms: "faturamento relatório período unidade padaria lanchonete pizzaria conveniência",
+    roles: cashRoles, target: { cash: "reports" } },
+  { name: "Fundo de troco e numerário", path: "Caixa › Turno", terms: "saldo gaveta dinheiro troco entregador numerário abertura fechamento",
+    roles: cashRoles, target: { page: "caixa" }, matriz: true },
   { name: "Vincular maquineta ao entregador", path: "Caixa › Expedição › Antes da saída", terms: "maquininha máquina não aparece aparelho terminal troco",
     roles: cashRoles, target: { cash: "expedition" }, matriz: true },
   { name: "Acompanhar maquinetas no Delivery", path: "Delivery › Menu › Maquinetas", terms: "responsável retirada registrada data hora pedidos vinculados custódia em uso devolução pendente recebimento físico caixa trocar entregador retorno à loja ver saída",

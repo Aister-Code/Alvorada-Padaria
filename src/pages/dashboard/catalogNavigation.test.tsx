@@ -454,7 +454,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
       screen.getByRole("link", { name: "Ver cardápio" }).getAttribute("href"),
     ).toBe("/cardapio");
   });
-  it("DEC-ERP-700 ordena os setores e concentra a retaguarda em Gestão", () => {
+  it("DEC-ERP-714 mantém o rodapé em três itens e encaminha pelos quatro grupos de Gestão", () => {
     state.mobile = true;
     const navigate = vi.fn();
     const sectors = getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true, true, true);
@@ -462,10 +462,10 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     expect(screen.getAllByRole("region").filter((section) => section.matches(".home-sector-card"))
       .map((section) => section.getAttribute("aria-label"))).toEqual(["Delivery", "Mesas", "Balcão", "PDV", "Caixa", "Gestão"]);
     const management = within(screen.getByRole("region", { name: "Gestão" }));
-    expect(management.getByRole("button", { name: "Vendas de hoje", description: /1\.284,50/ })).toBeTruthy();
-    expect(state.queries).toHaveBeenCalledWith("dashboard/managerSales:read", {
-      credential: "session", unit: "matriz", sector: "all", shift: "all",
-    });
+    expect(management.getAllByRole("button").map(item => item.getAttribute("aria-label"))).toEqual(["Abrir Gestão"]);
+    expect(state.queries.mock.calls.some(([name]) => name === "dashboard/managerSales:read")).toBe(false);
+    expect(within(screen.getByRole("navigation", { name: "Atalhos do rodapé" })).getAllByRole("button")
+      .map(item => item.getAttribute("aria-label"))).toEqual(["Início", "Pedidos", "Centro de Atenção"]);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const menu = within(systemMenu());
     for (const item of ["Clientes", "Gestão", "Estoque", "Vendas de hoje", "Saúde do sistema", "Guia passo a passo", "Ajuda", "Buscar opções do sistema"])
@@ -473,12 +473,19 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     expect(menu.getByRole("button", { name: "Sair" })).toBeTruthy();
     expect(menu.getByRole("button", { name: "Aparência e zoom" })).toBeTruthy();
     fireEvent.click(menu.getByRole("button", { name: "Fechar painel" }));
-    fireEvent.click(management.getByRole("button", { name: "Estoque" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "Estoque" })).getByRole("button", { name: "Lista de preços" }));
+    fireEvent.click(management.getByRole("button", { name: "Abrir Gestão" }));
+    const hub = within(screen.getByRole("dialog", { name: "Gestão" }));
+    for (const group of ["Equipe & Operação", "Produtos, Estoque & Custos", "Financeiro & Resultados", "Canais & Estrutura"])
+      expect(hub.getByRole("button", { name: group })).toBeTruthy();
+    fireEvent.click(hub.getByRole("button", { name: "Produtos, Estoque & Custos" }));
+    fireEvent.click(hub.getByRole("button", { name: "Catálogo e Lista de Preços" }));
     expect(navigate).toHaveBeenCalledExactlyOnceWith("precos");
-    fireEvent.click(management.getByRole("button", { name: "Usuários e Escala" }));
+    fireEvent.click(management.getByRole("button", { name: "Abrir Gestão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Usuários e Permissões" }));
     expect(navigate).toHaveBeenLastCalledWith("usuarios");
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Atalhos do rodapé" })).getByRole("button", { name: "Clientes" }));
+    fireEvent.click(management.getByRole("button", { name: "Abrir Gestão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Financeiro & Resultados" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clientes" }));
     expect(navigate).toHaveBeenLastCalledWith("clientes");
   });
   it("DEC-ERP-700 abre a configuração em Gestão e a busca de opções pela lupa", () => {
@@ -493,7 +500,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     );
     const first = renderHome();
     fireEvent.click(screen.getByRole("button", { name: "Abrir Gestão" }));
-    fireEvent.click(screen.getByRole("button", { name: "Administração da unidade" }));
+    fireEvent.click(screen.getByRole("button", { name: "Canais & Estrutura" }));
     fireEvent.click(screen.getByRole("button", { name: "Configuração do cardápio" }));
     expect(screen.getByText("Atendimento configurável")).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Menu de operações" })).toBeNull();
@@ -517,7 +524,10 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     const sectors = getQuickSectors({ role: "caixa", units: ["matriz"] }, "matriz", true, false, true);
     render(view("caixa", ["matriz"], vi.fn(), undefined, { sectors, disabled: false, onSelect: vi.fn(), panels: {} }));
     const management = within(screen.getByRole("region", { name: "Gestão" }));
-    expect(management.getByRole("button", { name: "Estoque" }).textContent).toContain("Consultar");
+    expect(management.getByRole("button", { name: "Abrir Gestão" })).toBeTruthy();
+    fireEvent.click(management.getByRole("button", { name: "Abrir Gestão" }));
+    fireEvent.click(screen.getByRole("button", { name: "Produtos, Estoque & Custos" }));
+    expect(screen.getByRole("button", { name: "Estoque e Inventário" })).toBeTruthy();
     expect(management.queryByRole("button", { name: /Vendas de hoje|Custos e relatórios|Usuários e Escala/ })).toBeNull();
     expect(state.queries.mock.calls.some(([name]) => name === "dashboard/managerSales:read")).toBe(false);
   });

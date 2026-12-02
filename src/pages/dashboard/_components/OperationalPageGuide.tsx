@@ -12,7 +12,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "production" | "separation";
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "production" | "separation";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -31,8 +31,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
         { icon: NotebookPen, label: "Pedidos", text: "Mostra o total que você pode consultar e quantos desses pedidos têm novidades." },
-        { icon: ListChecks, label: "Rodapé", text: "Pedidos, Agenda, Atenção e Clientes aparecem conforme seu acesso. Atenção reúne pendências e informativos." },
-        { icon: Wallet, label: "Gestão", text: "Quem tem acesso encontra vendas, equipe, estoque, saúde do sistema e administração da unidade." },
+        { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Pedidos abre as filas autorizadas. Atenção reúne pendências, informativos e atalhos de tarefas da Agenda." },
+        { icon: Wallet, label: "Gestão", text: "Abra o cartão Gestão para consultar os quatro grupos gerenciais. Clientes também está no Caixa, no PDV e na Busca, conforme seu acesso." },
         { icon: UserRound, label: "Multitarefas", text: "Quando ativa na unidade, a Operação Enxuta facilita alternar setores e concluir as etapas autorizadas com o mesmo login." },
       ] },
     ],
@@ -50,7 +50,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
-        { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte as três rotinas em Equipamentos do turno no Caixa ou na Gestão." },
+        { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte também Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },
@@ -79,14 +79,15 @@ const guides: Record<GuideKey, GuideDefinition> = {
     ],
   },
   caixa: {
-    name: "Caixa", title: "Guia do Caixa", description: "Recebimentos e turno",
+    name: "Caixa", title: "Guia do Caixa", description: "Recebimentos, turno e vendas por setor",
     sections: [
       { title: "Topo e filtros", items: [
         { icon: Wallet, label: "Recebimentos", text: "Reúne pagamentos a tratar. Abra o registro para conferir os valores." },
         { icon: Receipt, label: "Pix do catálogo", text: "Confira a indicação Pago online na ficha e cobre apenas o saldo exibido. Use a conferência para os recebimentos ainda pendentes." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Turno do caixa", text: "Abra os lançamentos e as ações autorizadas para o turno." },
+        { icon: ListChecks, label: "Turno do caixa", text: "Abra os lançamentos, consulte o saldo esperado na gaveta e confira o fundo de troco com cada entregador. As ações de abertura e fechamento seguem disponíveis no Turno." },
+        { icon: Receipt, label: "Vendas de hoje", text: "Escolha período, unidade autorizada e setor. O total soma o valor confirmado de cada venda. Um pedido misto pode aparecer em mais de um setor, mas conta apenas uma vez no total geral. Itens sem categoria reconhecida ficam em Sem setor identificado." },
         { icon: Wallet, label: "Envio ao cofre", text: "Com Operação Enxuta autorizada, o titular pode registrar e confirmar o fechamento com envio ao cofre. Repasse exige outro responsável." },
       ] },
     ],
@@ -98,7 +99,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Receipt, label: "Novo pedido", text: "Use Novo pedido para iniciar um atendimento." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Itens e recebimento", text: "Escolha os produtos e revise o pedido antes de confirmar o recebimento." },
+        { icon: ListChecks, label: "Itens e recebimento", text: "Escolha os produtos e revise o pedido antes de confirmar o recebimento. Toque em Cliente do pedido para localizar ou cadastrar a pessoa." },
       ] },
     ],
   },
@@ -183,8 +184,17 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
     ],
   },
+  management: {
+    name: "Gestão", title: "Guia da Gestão", description: "Equipe, produtos, resultados e canais",
+    sections: [{ title: "Central de Gestão", items: [
+      { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas ou Comissionamento." },
+      { icon: Package, label: "Produtos, Estoque & Custos", text: "Consulte o catálogo, os preços e o estoque. A ficha técnica de custos está prevista para o Bloco 4." },
+      { icon: Wallet, label: "Financeiro & Resultados", text: "Abra Vendas e Faturamento por Setor para consultar a unidade no Caixa. Clientes e Contas a Receber também ficam neste grupo." },
+      { icon: Receipt, label: "Canais & Estrutura", text: "Consulte Catálogo Online e APIs, Empresa e Recebimentos e Equipamentos do turno, conforme o acesso da unidade." },
+    ] }],
+  },
   equipment: {
-    name: "Equipamentos do turno", title: "Guia de Equipamentos do turno", description: "Maquinetas, impressão e fundo de troco",
+    name: "Equipamentos do turno", title: "Guia de Equipamentos do turno", description: "Maquinetas e impressoras",
     sections: [
       { title: "Maquinetas", items: [
         { icon: Wallet, label: "Custódia e ações da ficha", text: "Confira o setor, o responsável e a retirada. Nova maquineta fica no cabeçalho para a gestão. Relatório abre na maquineta selecionada e Histórico mostra as movimentações." },
@@ -192,8 +202,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Recebimento físico", text: "Confirme o recolhimento com a maquineta em mãos no Caixa. O retorno da saída de Delivery é conferido separadamente." },
       ] },
       { title: "Conferência do turno", items: [
-        { icon: Receipt, label: "Impressão", text: "Confira a conexão da estação, se a Elgin i9 está pronta e quantos trabalhos aguardam ou estão em impressão." },
-        { icon: Wallet, label: "Fundo de troco", text: "Confira separadamente o saldo esperado da gaveta e o troco em circulação, incluindo os valores que ainda aguardam aceite do entregador." },
+        { icon: Receipt, label: "Impressoras", text: "Confira a conexão da estação, se a Elgin i9 está pronta e quantos trabalhos aguardam ou estão em impressão. O fundo de troco fica em Caixa, na aba Turno." },
       ] },
     ],
   },
@@ -300,6 +309,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
       }
       if (modules.some(({ id }) => id === "clientes")) entries.push({ id: "customers", icon: UserRound });
       if (isManagerRole(operator.role)) {
+        entries.push({ id: "management", icon: Wallet });
         entries.push({ id: "people", icon: UserRound }, { id: "schedule", icon: ListChecks }, { id: "permissions", icon: Info });
         if (activeUnit === "matriz") entries.push({ id: "onlineCatalog", icon: Wallet });
       }
