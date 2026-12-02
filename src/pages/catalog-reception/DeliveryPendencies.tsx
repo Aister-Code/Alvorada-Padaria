@@ -355,7 +355,7 @@ export function DeliveryPendingDialog({ scope, manager, items, selected, choose,
   );
 }
 
-function DeliveryResolution({ entry, order, scope, close, setBusy }: {
+export function DeliveryResolution({ entry, order, scope, close, setBusy }: {
   entry: PendingEntry;
   order: NonNullable<PendingEntry["order"]>;
   scope: Scope;

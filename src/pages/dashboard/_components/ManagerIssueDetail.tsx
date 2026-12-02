@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { OperationalDialog } from "./OperationalDialog";
+import { ProductReviewWorkspace } from "./ProductReviewWorkspace";
 import { withApprovedCatalogImages } from "@/pages/catalog/_components/catalogProductImages";
 import { ProductRowEditor } from "@/pages/price-list/ProductRowEditor";
 import type { PriceProduct } from "@/pages/price-list/selection";
@@ -234,6 +235,10 @@ export function ManagerIssueDetail({
         )}
       </div>
     );
+  if (editing && !history && unit === "matriz" && issue.source === "catalog" && issue.productId &&
+      ["disponibilidade", "fotos", "precos"].includes(issue.type))
+    return <ProductReviewWorkspace inline={inline} scope={{ credential, unit }}
+      initialProductId={issue.productId} onClose={onClose} onBusyChange={onBusyChange} />;
   return (
     <OperationalDialog
       inline={inline}

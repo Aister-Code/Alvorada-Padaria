@@ -130,6 +130,7 @@ import {
   paymentMethod,
 } from "./operations/financeContracts";
 import { merchandisingValidator } from "./catalog/merchandisingUtils";
+import { commercialSector, photoMime, productCostSource, reviewProductFields } from "./catalog/productReviewContracts";
 import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
   catalogCustomerUnit,
@@ -1767,6 +1768,7 @@ export default defineSchema({
     basePrice: v.optional(v.number()),
     priceStatus: v.optional(priceStatusValidator),
     productionSector: v.optional(v.string()),
+    commercialSector: v.optional(commercialSector),
     migrationStatus: v.optional(catalogMigrationStatusValidator),
     documentVersion: v.optional(v.string()),
     createdAt: v.optional(v.string()),
@@ -1780,6 +1782,28 @@ export default defineSchema({
     .index("by_document_key", ["documentKey"])
     .index("by_category_active_order", ["categoryId", "active", "displayOrder"])
     .index("by_documental_id", ["documentalId"]),
+
+  catalogProductReviews: defineTable({
+    productId: v.id("products"),
+    unit: v.string(),
+    referenceCost: v.optional(v.object({
+      cents: v.number(), source: productCostSource, recordedAt: v.string(), recordedBy: v.string(),
+    })),
+    photoStorageId: v.optional(v.id("_storage")),
+    approval: v.optional(v.object({ at: v.string(), operator: v.string() })),
+    draft: v.optional(v.object({ version: v.number(), fingerprint: v.string(), fields: reviewProductFields })),
+  }).index("by_product_unit", ["productId", "unit"]).index("by_unit", ["unit"]),
+
+  catalogProductPhotoUploads: defineTable({
+    unit: v.string(),
+    productId: v.id("products"),
+    actor: v.id("operators"),
+    contentType: photoMime,
+    size: v.number(),
+    sha256: v.string(),
+    expiresAt: v.number(),
+    storageId: v.optional(v.id("_storage")),
+  }).index("by_storage", ["storageId"]),
 
   productOptions: defineTable({
     documentKey: v.string(),

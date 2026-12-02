@@ -45,6 +45,8 @@ import {
   ManagerPendingCard,
 } from "./_components/ManagerPendingPanel";
 import AttentionCenterPanel from "./_components/AttentionCenterPanel";
+import { ProductReviewWorkspace } from "./_components/ProductReviewWorkspace";
+import { DelegationHistory } from "./_components/OperatorDelegation";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
 import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, HomeSectorMenuHostContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
 import { HomeManagementCard, OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
@@ -236,6 +238,8 @@ export default function DashboardPage({
   const [newClientOpen, setNewClientOpen] = useState(false);
   const [receivablesOpen, setReceivablesOpen] = useState(false);
   const [managerPendingOpen, setManagerPendingOpen] = useState(false);
+  const [productReviewsOpen, setProductReviewsOpen] = useState(false);
+  const [delegationHistoryOpen, setDelegationHistoryOpen] = useState(false);
   const [commissionsOpen, setCommissionsOpen] = useState(false);
   const [configPanel, setConfigPanel] = useState<"journey" | null>(null);
   const [activeWidgetView, setActiveWidgetView] = useState<
@@ -1132,9 +1136,11 @@ export default function DashboardPage({
                   {canManagePeople && managementLink("Escala de Trabalho", () => onOpenTeamSchedule ? onOpenTeamSchedule(unit) : onNavigate("usuarios"))}
                   {managementLink("Agenda de Tarefas", () => setActiveWidgetView("journey"))}
                   {credential && managementLink("Comissionamento", () => setCommissionsOpen(true))}
+                  {credential && managementLink("Histórico de representação", () => setDelegationHistoryOpen(true))}
                 </OperationalMenuGroup>}
                 {(stockGroup || isManager) && <OperationalMenuGroup title="Produtos, Estoque & Custos" icon={Package}>
                   {managementLink("Catálogo e Lista de Preços", () => onNavigate("precos"))}
+                  {isManager && credential && unit === "matriz" && managementLink("Revisões de cadastro", () => setProductReviewsOpen(true))}
                   {stockGroup && managementLink("Estoque e Inventário", () => onNavigate("estoque"))}
                   {stockGroup && workspace?.panels && isManager && onOpenStockSachets && managementLink("Cadastro de sachês", onOpenStockSachets)}
                   {isManager && plannedModule("Ficha Técnica e Custos (Fixo e Variável)")}
@@ -1147,6 +1153,11 @@ export default function DashboardPage({
                       {plannedModule("Comparativo entre Períodos")}
                     </>}
                     {receivableScope && managementLink("Contas a Receber", () => setReceivablesOpen(true))}
+                    {isManager && unit === "matriz" && managementLink("Cancelamentos", () => {
+                      setAttentionInitialKey("cancellations");
+                      setAttentionOpen(true);
+                    })}
+                    {canOpenRefunds && managementLink("Devoluções", openRefunds)}
                     {isManager && <p className="px-3 py-2 text-sm text-muted-foreground">Contas a Pagar · Planejado</p>}
                     {hasModule("clientes") && managementLink("Clientes", () => onNavigate("clientes"))}
                     {operator.role === "financeiro" && managementLink("Conciliação e repasses", () => onNavigate("financeiro"))}
@@ -1178,6 +1189,12 @@ export default function DashboardPage({
           </OperationalDialog>
         )}
         {configuration}
+        {isManager && credential && unit === "matriz" && productReviewsOpen && (
+          <ProductReviewWorkspace scope={{ credential, unit }} onClose={() => setProductReviewsOpen(false)} />
+        )}
+        {isManager && credential && delegationHistoryOpen && (
+          <DelegationHistory key={unit} scope={{ credential, unit }} onClose={() => setDelegationHistoryOpen(false)} />
+        )}
         {isManager && credential && commissionsOpen && (
           <CommissionManagement
             scope={{ credential, unit }}

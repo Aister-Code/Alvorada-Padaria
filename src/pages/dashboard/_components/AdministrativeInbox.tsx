@@ -58,6 +58,7 @@ export function AdministrativeInbox({
   initialKey,
   refundAccess = false,
   pendingGroup,
+  messagesOnly = false,
   onReturnToOrigin,
   direct = false,
 }: {
@@ -86,13 +87,14 @@ export function AdministrativeInbox({
   initialKey?: string;
   refundAccess?: boolean;
   pendingGroup?: "other" | "administrative";
+  messagesOnly?: boolean;
   onReturnToOrigin?: () => void;
   direct?: boolean;
 }) {
   const portalContainer = useOperationalPortalContainer();
   const refundSnapshot = useQuery(
     refundSnapshotRef,
-    refundAccess && !direct ? { credential, unit } : "skip",
+    refundAccess && !direct && !messagesOnly ? { credential, unit } : "skip",
   );
   const [view, setView] = useState<"received" | "sent" | "history">("received"),
     [unitScope, setUnitScope] = useState(false),
@@ -115,7 +117,7 @@ export function AdministrativeInbox({
   const cancellationAccess = manager && unit === "matriz";
   const cancellationSnapshot = useQuery(
     cancellationSnapshotRef,
-    cancellationAccess && !direct ? { credential, unit: "matriz" } : "skip",
+    cancellationAccess && !direct && !messagesOnly ? { credential, unit: "matriz" } : "skip",
   );
   const routedCancellation = useRef<string | null>(null);
   const requestedCancellation =
@@ -156,6 +158,7 @@ export function AdministrativeInbox({
           ...(area !== "all" ? { area: area as AttentionArea } : {}),
           ...(kind !== "all" ? { kind } : {}),
           ...(pendingGroup && view === "received" ? { pendingGroup } : {}),
+          ...(messagesOnly ? { messagesOnly } : {}),
         },
   );
   const detail =
@@ -291,13 +294,13 @@ export function AdministrativeInbox({
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-2xl p-3 md:p-4">
           <section aria-label="Central Administrativa" className="space-y-4">
-            {cancellationAccess && (
+            {cancellationAccess && !messagesOnly && (
               <CancellationAccessCard
                 pendingCount={cancellationSnapshot?.count}
                 onOpen={() => onOpenSource("cancellations")}
               />
             )}
-            {refundAccess && (
+            {refundAccess && !messagesOnly && (
               <CancellationAccessCard
                 label="Devoluções"
                 ariaLabel="Abrir devoluções"

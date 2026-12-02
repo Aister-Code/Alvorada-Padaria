@@ -22,10 +22,10 @@ const tabs = [["terminals", "Maquinetas", CreditCard], ["print", "Impressoras", 
 type Tab = typeof tabs[number][0];
 const readingError = <p role="alert">Não foi possível consultar esta seção de Equipamentos do turno.</p>;
 
-export function EquipmentWorkspace({ scope, onOpenReturn, showTitle = true }: {
-  scope: Scope; onOpenReturn?: () => void; showTitle?: boolean;
+export function EquipmentWorkspace({ scope, onOpenReturn, showTitle = true, initialTab = "terminals" }: {
+  scope: Scope; onOpenReturn?: () => void; showTitle?: boolean; initialTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>("terminals");
+  const [tab, setTab] = useState<Tab>(initialTab);
   return <section className="mx-auto w-full max-w-2xl min-w-0 space-y-3" aria-label="Equipamentos do turno">
     {(showTitle || tab === "terminals") && <header className="flex flex-wrap items-center justify-between gap-x-2">
       {showTitle && <div className="flex min-w-0 items-center gap-x-1">

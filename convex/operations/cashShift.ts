@@ -147,6 +147,21 @@ function otherShiftOwner(shift: Shift | null, viewerId: Id<"operators">) {
     : null;
 }
 
+export async function attentionCashShift(ctx: QueryCtx, unit: string, person: Doc<"operators">) {
+  if (unit !== "matriz" || !hasOperationalRole(person, ["caixa", "gerente"], unit)) return null;
+  const shift = await activeShift(ctx, unit);
+  if (!shift || !canReadShift(shift, person)) return null;
+  const manager = isManagerRole(person.role);
+  const solo = canFinishSafeAlone(shift, person._id, hasSoloShiftAuthorization(person, unit));
+  return {
+    shift,
+    canApproveDifference: manager && shift.status === "open",
+    canConfirm: (transfer: Transfer) => transfer.destination === "handoff"
+      ? transfer.recipient?.operatorId === person._id
+      : transfer.destination === "safe" && (manager || solo),
+  };
+}
+
 export const headerShiftOwner = query({
   args: scope,
   handler: async (ctx, args) => {

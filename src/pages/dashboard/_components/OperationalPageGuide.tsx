@@ -12,7 +12,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "production" | "separation";
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "management" | "attention" | "productReviews" | "production" | "separation";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -31,7 +31,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
         { icon: NotebookPen, label: "Pedidos", text: "Mostra o total que você pode consultar e quantos desses pedidos têm novidades." },
-        { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Pedidos abre as filas autorizadas. Atenção reúne pendências, informativos e atalhos de tarefas da Agenda." },
+        { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Pedidos abre as filas autorizadas. Em Atenção, abra o bloco desejado e confira quem precisa agir." },
         { icon: Wallet, label: "Gestão", text: "Abra o cartão Gestão para consultar os quatro grupos gerenciais. Clientes também está no Caixa, no PDV e na Busca, conforme seu acesso." },
         { icon: UserRound, label: "Multitarefas", text: "Quando ativa na unidade, a Operação Enxuta facilita alternar setores e concluir as etapas autorizadas com o mesmo login." },
       ] },
@@ -184,11 +184,39 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
     ],
   },
+  attention: {
+    name: "Centro de Atenção", title: "Guia do Centro de Atenção", description: "Pendências em blocos e ações na própria tela",
+    sections: [
+      { title: "Blocos e filtros", items: [
+        { icon: ListChecks, label: "Abrir um bloco", text: "Toque no título do bloco para abrir suas pendências. O contador acompanha a unidade e o filtro selecionados. Use Ver mais deste bloco para consultar a próxima página." },
+        { icon: Search, label: "Exibir", text: "Escolha Em aberto, Prioridade alta ou Com outra pessoa. Revisões de cadastro abre a fila gerencial da Matriz." },
+      ] },
+      { title: "Resolver e acompanhar", items: [
+        { icon: Receipt, label: "Ação no painel", text: "Abra a pendência e confira o responsável. A ação disponível respeita suas permissões. Quando o sistema confirmar a conclusão, o painel atualiza a lista sem trocar de tela." },
+        { icon: Bike, label: "Aguardando aceite", text: "Se você trocar o entregador, o pedido aguarda a confirmação do novo responsável. O retorno da saída e o recebimento físico da maquineta são ações distintas." },
+        { icon: UserRound, label: "Tarefa e ciência", text: "Use Concluir tarefa depois de realizar a atividade. Dar ciente registra a leitura. Se a consulta dos blocos falhar, toque em Tentar novamente ou abra Mensagens e histórico." },
+        { icon: Receipt, label: "Impressão pendente", text: "Se a estação habilitada estiver offline e houver fila, abra Ver equipamentos para conferir a impressora." },
+      ] },
+    ],
+  },
+  productReviews: {
+    name: "Revisões de cadastro", title: "Guia da revisão de cadastro", description: "Conferência de produtos na Gestão da Matriz",
+    sections: [
+      { title: "Preenchimento", items: [
+        { icon: ListChecks, label: "Campos pendentes", text: "Toque no campo ambarino do resumo para abrir a parte correspondente da ficha. Confira preço por unidade, quilo ou opção e informe o custo de referência com sua fonte." },
+        { icon: Package, label: "Disponibilidade e foto", text: "Confirme a disponibilidade na Matriz. Informe o motivo se estiver indisponível. Use Selecionar foto ou Trocar foto para abrir um arquivo JPG, PNG ou WebP do aparelho." },
+        { icon: ListChecks, label: "Dados do produto", text: "Abra Dados do produto para conferir nome, categoria, origem e descrição. A ficha registra a fonte informada para o custo de referência." },
+      ] },
+      { title: "Salvar e aprovar", items: [
+        { icon: Receipt, label: "Rodapé da revisão", text: "Use Salvar rascunho para retomar a revisão depois ou Voltar à fila para escolher outro produto. Salvar e ir para o próximo só avança quando o sistema confirma a aprovação." },
+      ] },
+    ],
+  },
   management: {
     name: "Gestão", title: "Guia da Gestão", description: "Equipe, produtos, resultados e canais",
     sections: [{ title: "Central de Gestão", items: [
-      { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas ou Comissionamento." },
-      { icon: Package, label: "Produtos, Estoque & Custos", text: "Consulte o catálogo, os preços e o estoque. A ficha técnica de custos está prevista para o Bloco 4." },
+      { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas, Comissionamento ou Histórico de representação." },
+      { icon: Package, label: "Produtos, Estoque & Custos", text: "Consulte o catálogo, os preços e o estoque. Na Matriz, abra Revisões de cadastro para conferir e aprovar produtos." },
       { icon: Wallet, label: "Financeiro & Resultados", text: "Abra Vendas e Faturamento por Setor para consultar a unidade no Caixa. Clientes e Contas a Receber também ficam neste grupo." },
       { icon: Receipt, label: "Canais & Estrutura", text: "Consulte Catálogo Online e APIs, Empresa e Recebimentos e Equipamentos do turno, conforme o acesso da unidade." },
     ] }],
@@ -301,6 +329,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
       const authorizedSectors = sectors ?? navigation?.sectors ??
         getQuickSectors(operator, activeUnit, catalogAvailable, solo, true);
       if (!courier) entries.push({ id: "inicio", icon: House });
+      if (!courier) entries.push({ id: "attention", icon: ListChecks });
       entries.push(...authorizedSectors.map(({ page, icon }) => ({ id: page, icon })));
       const modules = getModulesForRole(operator, { unit: activeUnit, production: false });
       if (!entries.some(({ id }) => id === "estoque") &&
@@ -312,6 +341,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
         entries.push({ id: "management", icon: Wallet });
         entries.push({ id: "people", icon: UserRound }, { id: "schedule", icon: ListChecks }, { id: "permissions", icon: Info });
         if (activeUnit === "matriz") entries.push({ id: "onlineCatalog", icon: Wallet });
+        if (activeUnit === "matriz") entries.push({ id: "productReviews", icon: Package });
       }
       if (activeUnit === "matriz") {
         if (hasOperationalRole(operator, ["gerente", "caixa"], activeUnit)) entries.push({ id: "equipment", icon: Wallet });

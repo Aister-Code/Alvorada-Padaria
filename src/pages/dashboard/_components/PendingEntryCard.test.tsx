@@ -296,9 +296,11 @@ it("DEC629 abre no checklist sem clique, exige item e grava pela mutação canô
     screen.queryByText(/^(Manter|Resolver aqui|Item da correção|Ver menos)$/),
   ).toBeNull();
   const finish = screen.getByRole("button", { name: "Finalizar correção" });
-  expect(finish.hasAttribute("disabled")).toBe(true);
+  expect(finish.getAttribute("aria-disabled")).toBe("true");
   fireEvent.click(finish);
+  expect(screen.getByText("Confira o item antes de finalizar a correção.")).toBeTruthy();
   expect(transport.write).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "OK" }));
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Conferir Hambúrguer" }),
   );
@@ -362,8 +364,8 @@ it("DEC629 fechar recolhe a ficha, preserva o estado após atualização e desca
   expect(
     screen
       .getByRole("button", { name: "Finalizar correção" })
-      .hasAttribute("disabled"),
-  ).toBe(true);
+      .getAttribute("aria-disabled"),
+  ).toBe("true");
   expect(transport.write).not.toHaveBeenCalled();
 });
 

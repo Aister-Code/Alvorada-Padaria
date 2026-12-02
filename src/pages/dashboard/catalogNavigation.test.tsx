@@ -47,6 +47,9 @@ vi.mock("convex/react", () => ({
       return { stations: [], manager: true };
     if (name === "agenda/operational:list")
       return { page: [], isDone: true, continueCursor: "" };
+    if (name === "administration/central:attentionBlocks")
+      return { total: 1, filtered: 1, counts: { orders: 0, delivery: 0, cash: 0, team: 1, catalog: 0 }, page: [], offset: 0, hasMore: false };
+    if (name === "catalog/products:reviewQueue") return [];
     if (name === "chat/native:context")
       return { available: true, orders: [], arrivals: [] };
     if (
@@ -531,7 +534,7 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
     expect(management.queryByRole("button", { name: /Vendas de hoje|Custos e relatórios|Usuários e Escala/ })).toBeNull();
     expect(state.queries.mock.calls.some(([name]) => name === "dashboard/managerSales:read")).toBe(false);
   });
-  it("DEC-ERP-700 centraliza avisos operacionais por unidade em Atenção", () => {
+  it("DEC-ERP-716 abre os blocos da unidade e mantém avisos e cadastros em acessos próprios", () => {
     state.mobile = true;
     const sectors = getQuickSectors({ role: "gerente", units: ["matriz"] }, "matriz", true, true, true);
     const open = vi.fn();
@@ -545,13 +548,15 @@ describe("DEC535 e DEC579: destinos canônicos e permissões", () => {
       {view("gerente", ["matriz", "filial-1"], vi.fn(), undefined, { sectors, disabled: false, onSelect: vi.fn(), panels: {} })}
     </OperationalAttentionProvider>);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Atalhos do rodapé" })).getByRole("button", { name: "Centro de Atenção" }));
-    const notices = within(screen.getByRole("region", { name: "Pendências e avisos" }));
-    fireEvent.click(notices.getByRole("button", { name: /Pendente/ }));
-    fireEvent.click(notices.getByRole("button", { name: /Informativo/ }));
-    expect(notices.getByRole("button", { name: /Resultado disponível/ })).toBeTruthy();
-    expect(notices.queryByText("Aviso de outra unidade")).toBeNull();
-    fireEvent.click(notices.getByRole("button", { name: /Revisar configuração/ }));
-    expect(open).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { name: "Pendências do turno" })).toBeTruthy();
+    expect(state.queries).toHaveBeenCalledWith("administration/central:attentionBlocks", expect.objectContaining({ unit: "matriz", shiftOnly: true }));
+    expect(screen.queryByRole("region", { name: "Pendências e avisos" })).toBeNull();
+    expect(screen.queryByText("Aviso de outra unidade")).toBeNull();
+    expect(screen.getByRole("button", { name: "Mensagens e histórico" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Revisões de cadastro/ }));
+    expect(screen.getByRole("dialog", { name: "Revisões de cadastro" })).toBeTruthy();
+    expect(state.queries).toHaveBeenCalledWith("catalog/products:reviewQueue", { credential: "session", unit: "matriz" });
+    expect(open).not.toHaveBeenCalled();
   });
   it("Agenda abre pelo painel e retorna aos cartões", () => {
     render(view());

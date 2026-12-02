@@ -142,6 +142,24 @@ export async function clientAccounts(
   }
   return oldestAccounts(accounts);
 }
+export async function attentionOverdueAccounts(ctx: QueryCtx, unit: string, now: number) {
+  if (unit !== "matriz") return [];
+  const terms = await ctx.db.query("orderCreditTerms")
+    .withIndex("by_unit_started", q => q.eq("unit", unit).gte("startedAt", 0).lte("startedAt", now))
+    .collect();
+  const clients = new Set(terms.map(row => row.clientId));
+  const overdue = [];
+  for (const id of clients) {
+    const client = await ctx.db.get(id);
+    if (!client || client.unit !== unit || client.kind === "general") continue;
+    for (const account of await clientAccounts(ctx, unit, id)) {
+      if (account.dueAt === null || account.dueAt >= now) continue;
+      overdue.push({ clientId: id, client: client.name, account });
+    }
+  }
+  return overdue;
+}
+
 export const list = query({
   args: { ...scope, clientId: v.id("clientRegistrations") },
   handler: async (ctx, args) => {

@@ -1,6 +1,4 @@
 import { OrderConferenceBoard } from "@/pages/operations/OrderConferenceBoard";
-import { AttentionOtherSectorPendencies } from "@/pages/catalog-reception/DeliveryPendencies";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { OrderCorrectionQueue } from "@/pages/operations/OrderCorrectionQueue";
 import {
   CorrectionCompletionContext,
@@ -13,7 +11,7 @@ import {
 } from "@/convex/auth/rolePermissions";
 import { RefundsPanel } from "@/pages/operations/RefundsPanel";
 import { useOperatorAccess } from "@/auth/sessionCredential";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
 import { ManagerIssuesPanel } from "./ManagerIssuesPanel";
@@ -24,8 +22,9 @@ import type { InterfaceScale } from "./InterfaceScalePopover";
 import { operationalViewportClassName } from "./OperationalViewport";
 import { OrderCancellations } from "@/pages/operations/OrderCancellations";
 import { Button } from "@/components/ui/button";
-import { DelegationHistory } from "./OperatorDelegation";
-import { OperationalAttentionMenu } from "./OperationalAttention";
+import { AttentionBlocksPanel } from "./AttentionBlocksPanel";
+import { AdministrativeReadBoundary } from "./AdministrativeReadBoundary";
+import { ProductReviewWorkspace } from "./ProductReviewWorkspace";
 type PendingReset = {
   _id: Id<"pinResets">;
   operatorId: string;
@@ -55,8 +54,8 @@ export default function AttentionCenterPanel({
   returnToOrigin?: boolean;
 }) {
   const { credential, operator } = useOperatorAccess();
-  const mobile = useIsMobile();
-  const [delegationHistoryOpen, setDelegationHistoryOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [productReviewsOpen, setProductReviewsOpen] = useState(false);
   const permitted = operator?.units.filter((value) => value !== "*") ?? [];
   const units = permitted.length
     ? operator?.units.includes("*") && !permitted.includes("matriz")
@@ -168,15 +167,17 @@ export default function AttentionCenterPanel({
   );
   currentBusyOwner.current = busyOwner;
   const busy = busyState?.contextKey === busyOwner && busyState.value;
-  const reportBusy = (value: boolean) => {
+  const busyCallbacks = useRef({ onClose, onBusyChange });
+  busyCallbacks.current = { onClose, onBusyChange };
+  const reportBusy = useCallback((value: boolean) => {
     if (currentBusyOwner.current !== busyOwner) return;
     setBusyState({ contextKey: busyOwner, value });
-    onBusyChange?.(value);
+    busyCallbacks.current.onBusyChange?.(value);
     if (!value && pendingOriginReturn.current === busyOwner) {
       pendingOriginReturn.current = null;
-      onClose();
+      busyCallbacks.current.onClose();
     }
-  };
+  }, [busyOwner]);
   if (
     !open ||
     !operator ||
@@ -351,9 +352,34 @@ export default function AttentionCenterPanel({
                   </div>
                 </main>
               </>
+            ) : !initialKey && !returnToOrigin && !inboxOpen ? (
+              <>
+                <div inert={busy || undefined}>
+                  <OperationalPageHeader home title="Centro de Atenção" unit={unit} guideId="attention"
+                    onBack={() => { if (!busy) onClose(); }} />
+                </div>
+                <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                  <AdministrativeReadBoundary
+                    scopeKey={JSON.stringify(["attention-blocks", credential, unit])}
+                    renderRecovery={(recovery) => recovery ? (
+                      <div className="mx-auto w-full max-w-2xl space-y-2 p-3">
+                        {recovery}
+                        <Button type="button" variant="ghost" className="min-h-11" onClick={() => setInboxOpen(true)}>
+                          Mensagens e histórico
+                        </Button>
+                      </div>
+                    ) : null}
+                  >
+                    <AttentionBlocksPanel scope={{ credential, unit }} manager={manager} units={units}
+                      onReview={manager && unit === "matriz" ? () => setProductReviewsOpen(true) : undefined}
+                      onUnitChange={setUnit} onBusyChange={reportBusy} onHistory={() => setInboxOpen(true)} />
+                  </AdministrativeReadBoundary>
+                </main>
+              </>
             ) : (
               <AdministrativeInbox
                 direct={returnToOrigin}
+                messagesOnly={!returnToOrigin && initialKey !== "pending-other"}
                 onReturnToOrigin={
                   returnToOrigin
                     ? () => {
@@ -391,33 +417,16 @@ export default function AttentionCenterPanel({
                   <div inert={busy || undefined}>
                     <OperationalPageHeader
                       home
-                      title="Central Administrativa"
+                      title={inboxOpen && !initialKey ? "Mensagens e histórico" : "Central Administrativa"}
                       activeFunction="Central Administrativa"
                       unit={unit}
                       actions={actions}
                       onBack={() => {
-                        if (!busy) onClose();
+                        if (busy) return;
+                        if (inboxOpen) setInboxOpen(false);
+                        else onClose();
                       }}
                     />
-                    {!returnToOrigin && (
-                      <div className="mx-auto max-h-[35dvh] w-full max-w-2xl overflow-y-auto px-3">
-                        <OperationalAttentionMenu unit={unit} includeRequests />
-                      </div>
-                    )}
-                    {manager && credential && !returnToOrigin && (
-                      <div className="px-3 py-1">
-                        {mobile && unit === "matriz" && (
-                          <AttentionOtherSectorPendencies key={`${credential}:${unit}`} scope={{ credential, unit }} />
-                        )}
-                        <Button type="button" variant="outline" onClick={() => setDelegationHistoryOpen(true)}>
-                          Histórico de representação
-                        </Button>
-                        {delegationHistoryOpen && (
-                          <DelegationHistory key={unit} scope={{ credential, unit }}
-                            onClose={() => setDelegationHistoryOpen(false)} />
-                        )}
-                      </div>
-                    )}
                   </div>
                 )}
                 onOpenSource={(s, order, changeId, recordId) => {
@@ -451,6 +460,8 @@ export default function AttentionCenterPanel({
             )}
           </div>
         )}
+        {productReviewsOpen && manager && unit === "matriz" && <ProductReviewWorkspace scope={{ credential, unit }}
+          onClose={() => setProductReviewsOpen(false)} />}
       </OperationalReadingSurface>
     </CorrectionCompletionContext.Provider>
   );

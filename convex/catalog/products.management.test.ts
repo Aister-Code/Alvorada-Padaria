@@ -114,6 +114,9 @@ describe("DEC629 revisão da disponibilidade na origem",()=>{
 describe("DEC-CATALOGO-297: gestão do catálogo", () => {
   it("mantém desligados na gestão e os retira do catálogo/lista pública; reativa com autoria da sessão", async () => {
     const { t, ids, args } = await fixture();
+    await t.run(ctx => ctx.db.insert("catalogProductReviews", {
+      productId: ids.productId, unit: "matriz", approval: { operator: "10", at: "2026-12-02T00:00:00.000Z" },
+    }));
     await t.mutation(api.catalog.products.setActiveForManagement, {
       ...args,
       active: false,

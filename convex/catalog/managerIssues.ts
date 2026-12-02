@@ -6,7 +6,7 @@ import {
   type QueryCtx,
   type MutationCtx,
 } from "../_generated/server";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { requireManagerSession } from "../auth/sessionUtils";
 import { collectCatalogIssues } from "./managerIssueSource";
 import {
@@ -78,9 +78,11 @@ const fromRecord = (row: Doc<"managerIssues">): AttentionIssue => ({
 async function sources(
   ctx: Pick<QueryCtx, "db">,
   unit: string,
+  includeCatalog = true,
+  includePins = true,
 ): Promise<AttentionIssue[]> {
   const items: AttentionIssue[] = [];
-  if (unit === "matriz") {
+  if (includeCatalog && unit === "matriz") {
     for (const row of await collectCatalogIssues(ctx)) {
       for (const issue of row.issues) {
         items.push({
@@ -111,7 +113,7 @@ async function sources(
       }
     }
   }
-  for (const reset of await ctx.db.query("pinResets").collect()) {
+  for (const reset of includePins ? await ctx.db.query("pinResets").collect() : []) {
     const target = await ctx.db
       .query("operators")
       .withIndex("by_operatorId", (q) => q.eq("operatorId", reset.operatorId))
@@ -168,9 +170,9 @@ async function records(ctx: Pick<QueryCtx, "db">, unit: string) {
     .withIndex("by_unit", (q) => q.eq("unit", unit))
     .collect();
 }
-export async function currentItems(ctx: Pick<QueryCtx, "db">, unit: string) {
-  const stored = await records(ctx, unit),
-    live = await sources(ctx, unit);
+export async function currentItems(ctx: Pick<QueryCtx, "db">, unit: string, includeCatalog = true) {
+  const stored = (await records(ctx, unit)).filter(row => includeCatalog || row.area !== "catalogo"),
+    live = await sources(ctx, unit, includeCatalog);
   const byKey = new Map(stored.map((r) => [r.key, r]));
   const items: AttentionIssue[] = [];
   for (const issue of live) {
@@ -397,6 +399,23 @@ async function write(
     snapshot: snapshot(data),
   });
 }
+export async function catalogReviewIssues(ctx: QueryCtx, unit: string, productId?: Id<"products">) {
+  return (await sources(ctx, unit, true, false)).filter(issue =>
+    issue.source === "catalog" && issue.productId && (!productId || issue.productId === productId));
+}
+
+export async function resolveCorrectedCatalogReviewIssues(
+  ctx: MutationCtx, actor: Doc<"operators">, unit: string, productId: Id<"products">, before: AttentionIssue[],
+) {
+  if (!before.length) return;
+  const remaining = new Set((await catalogReviewIssues(ctx, unit, productId)).map(issue => issue.key));
+  for (const issue of before) {
+    if (remaining.has(issue.key)) continue;
+    const row = await ctx.db.query("managerIssues").withIndex("by_unit_key", q => q.eq("unit", unit).eq("key", issue.key)).unique();
+    await write(ctx, actor, unit, issue.key, issue, "resolved", "Correção salva e condição conferida no catálogo.", row);
+  }
+}
+
 function required(value: string, label: string, max = 2000) {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > max)

@@ -109,6 +109,110 @@ async function fixture() {
   };
   return { t, ids, scope, list, send, respond };
 }
+
+it("DEC-ERP-716 separa informativos dos blocos e mostra a impressora apenas com fila e estação offline", async () => {
+  const { t, ids, scope, send } = await fixture();
+  await send({ title: "Treinamento do turno", area: "acessos" });
+  const manager = scope("manager");
+  await t.mutation(api.operations.attendancePrints.test, { ...manager, requestId: "e".repeat(64) });
+  const station = await t.run(ctx => {
+    const now = Date.now();
+    return ctx.db.insert("cashPrintStations", {
+      unit: "matriz", label: "Caixa", model: "Elgin i9", printerName: "Elgin i9", paperWidthMm: 80,
+      copies: 1, enabled: true, version: 1, secretHash: "test", updatedAt: now,
+      updatedBy: { operatorId: ids.manager, name: "Gerência", role: "gerente" },
+      lastSeenAt: now - 40_000, ready: true,
+    });
+  });
+  const args = { filter: "open", group: "cash", shiftOnly: true } as const;
+  const workspace = await t.query(api.administration.central.attentionBlocks, { ...manager, ...args });
+  expect(workspace.counts.team).toBe(0);
+  expect(workspace.page[0]).toMatchObject({ action: { kind: "printer", pendingJobs: 1 } });
+  const staff = await t.query(api.administration.central.attentionBlocks, { ...scope("staff"), ...args });
+  expect(staff.page).toEqual([]);
+  const messages = await t.query(api.administration.central.list, {
+    ...scope("staff"), messagesOnly: true, view: "received", unitScope: false, search: "", offset: 0,
+  });
+  expect(messages.page[0]).toMatchObject({ title: "Treinamento do turno" });
+  await t.run(ctx => ctx.db.patch(station, { lastSeenAt: Date.now() }));
+  expect((await t.query(api.administration.central.attentionBlocks, { ...manager, ...args })).page).toEqual([]);
+});
+
+it("DEC-ERP-715 mantém acesso por unidade e atualização reativa de ciência, tarefa e diferenças do Caixa", async () => {
+  const { t, ids, scope, send, respond } = await fixture();
+  const notice = await send({ title: "Orientação de segurança", area: "acessos" });
+  await send({ title: "Orientação privada", area: "acessos", recipientId: ids.other });
+  const taskId = await t.run(async ctx => {
+    const now = Date.now(), date = new Date(now).toISOString();
+    const fact = { at: now, actor: { operatorId: ids.manager, name: "Gestão", role: "gerente" } };
+    await ctx.db.insert("cashShifts", {
+      unit: "matriz", status: "open", owner: fact.actor, opened: fact, openingCents: 1000, transfers: [],
+      differenceReview: {
+        id: "review", expectedCents: 1000, countedCents: 900, reason: "Contagem de teste",
+        submitted: fact, lines: [{ cents: 100, name: "Quebras de caixa", preset: "shortage" }],
+      },
+    });
+    return ctx.db.insert("tarefasAgenda", {
+      unit: "matriz", titulo: "Conferir embalagens", dataReferencia: date.slice(0,10), modoOperacional: "operacional",
+      operadorResponsavelId: ids.staff, operadorResponsavelCodigo: "011", operadorResponsavelNomeSnapshot: "Equipe",
+      criadoPorOperadorId: ids.manager, criadoPorOperadorCodigo: "010", criadoPorOperadorNomeSnapshot: "Gestão",
+      origemTipo: "manual", prioridade: "critical", status: "atrasada",
+      alertaAtivo: false, despertadorAtivo: false, criadaEm: date, atualizadaEm: date, version: 1,
+    });
+  });
+  const staff = { ...scope("staff"), filter: "open" as const, group: "team" as const };
+  const before = await t.query(api.administration.central.attentionBlocks, staff);
+  expect(before.page).toEqual(expect.arrayContaining([
+    expect.objectContaining({ key: "message:" + notice }),
+    expect.objectContaining({ taskId, canAct: true }),
+  ]));
+  expect(before.page.some(row => row.title === "Orientação privada")).toBe(false);
+  expect(before.counts.cash).toBe(0);
+  const management = await t.query(api.administration.central.attentionBlocks,
+    { ...scope("manager"), filter: "open", group: "cash" });
+  expect(management.page).toEqual(expect.arrayContaining([
+    expect.objectContaining({ title: "Diferença no fechamento", canAct: true, action: expect.objectContaining({ kind: "difference" }) }),
+  ]));
+  await expect(t.query(api.administration.central.attentionBlocks, { ...staff, unit: "filial-1" }))
+    .rejects.toThrow(/Unidade não autorizada/);
+  await respond("staff", "message:" + notice, "acknowledge");
+  const afterReading = await t.query(api.administration.central.attentionBlocks, staff);
+  expect(afterReading.page.some(row => row.taskId === taskId)).toBe(true);
+  expect(afterReading.page.some(row => row.key === "message:" + notice)).toBe(false);
+  await t.mutation(api.agenda.operational.complete, {
+    ...scope("staff"), taskId, expectedVersion: 1, operationId: "a".repeat(64),
+  });
+  const afterCompletion = await t.query(api.administration.central.attentionBlocks, staff);
+  expect(afterCompletion.page.some(row => row.taskId === taskId && row.source === "agenda")).toBe(false);
+});
+
+it("DEC-ERP-715 retira a maquineta da Central somente após o recebimento físico autorizado", async () => {
+  const { t, ids, scope } = await fixture();
+  const terminalId = await t.run(ctx => {
+    const fact = { at: Date.now(), actor: { operatorId: ids.staff, name: "Portador", role: "atendente" } };
+    return ctx.db.insert("paymentTerminals", {
+      unit: "matriz", name: "Sipag 01", brand: "Sipag", terminalNumber: "01", active: true,
+      version: 2, sector: "balcao", holderId: ids.staff, holderName: "Portador", updated: fact,
+      custody: { accepted: fact, returnRequested: fact },
+    });
+  });
+  const manager = scope("manager");
+  const query = { group: "delivery", filter: "open" } as const;
+  const before = await t.query(api.administration.central.attentionBlocks, { ...manager, ...query });
+  expect(before.page).toContainEqual(expect.objectContaining({
+    key: "terminal-return:" + terminalId, version: 2, canAct: true,
+    action: { kind: "terminal", id: terminalId },
+  }));
+  const staff = await t.query(api.administration.central.attentionBlocks, { ...scope("staff"), ...query });
+  expect(staff.counts.delivery).toBe(0);
+  await t.mutation(api.operations.terminals.change, {
+    ...manager, terminalId, action: "return", expectedVersion: 2, operationId: "b".repeat(64),
+  });
+  const after = await t.query(api.administration.central.attentionBlocks, { ...manager, ...query });
+  expect(after.counts.delivery).toBe(0);
+  expect(after.page).toEqual([]);
+});
+
 it("DEC547 separa acompanhamento próprio, gerencial, setor e unidade", async () => {
   const { t, scope, seed } = await cancellationFixture();
   const pending = await seed("pending", false);

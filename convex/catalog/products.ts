@@ -1,8 +1,9 @@
-import { ConvexError, v } from "convex/values";
+import { ConvexError, v, type ObjectType } from "convex/values";
 import {
   internalMutation,
   mutation,
   query,
+  type MutationCtx,
   type QueryCtx,
 } from "../_generated/server";
 import { publicProductPresentation } from "./publicProductPresentation";
@@ -29,6 +30,10 @@ import {
   getNextVersion,
   getSellableOptions,
 } from "./helpers";
+import { catalogReviewIssues, resolveCorrectedCatalogReviewIssues } from "./managerIssues";
+import {
+  photoMime, productReviewPhoto, productReviewPhotoLimit, reviewPriceValid, reviewProductFields,
+} from "./productReviewContracts";
 
 export const listByCategory = query({
   args: { categoryId: v.id("categories") },
@@ -494,6 +499,10 @@ async function managementActor(
   return actor;
 }
 const managementArgs = { credential: v.string(), unit: v.string() };
+function productReviewRecord(ctx: QueryCtx, unit: string, productId: Id<"products">) {
+  return ctx.db.query("catalogProductReviews").withIndex("by_product_unit", q =>
+    q.eq("productId", productId).eq("unit", unit)).unique();
+}
 function availabilityFingerprint(rows: Doc<"productUnitAvailability">[]) {
   return JSON.stringify(rows.map(row => [row._id, row.version, row.active,
     row.available, row.temporarilyUnavailable, row.unavailableReason ?? ""]));
@@ -578,6 +587,8 @@ export const setActiveForManagement = mutation({
       args.expectedVersion,
     );
     if (args.active) {
+      if (!(await productReviewRecord(ctx, args.unit, product._id))?.approval)
+        throw new ConvexError("Conclua a revisão do cadastro na Gestão antes de ativar o produto.");
       const category = await assertCategoryExists(ctx, product.categoryId);
       const options = await listActiveOptions(ctx, product._id);
       const state = determineProductSellability({
@@ -598,8 +609,7 @@ export const setActiveForManagement = mutation({
     });
   },
 });
-export const editForManagement = mutation({
-  args: {
+const managedEditArgs = {
     ...managementArgs,
     productId: v.id("products"),
     expectedVersion: v.string(),
@@ -619,9 +629,8 @@ export const editForManagement = mutation({
       availability: v.optional(v.object({
         available: v.boolean(), expectedFingerprint: v.string(), reason: v.string(),
       })),
-  },
-  handler: async (ctx, args) => {
-    const actor = await managementActor(ctx, args.credential, args.unit);
+};
+async function editManagedProduct(ctx: MutationCtx, args: ObjectType<typeof managedEditArgs>, actor: Doc<"operators">) {
     const product = await versionedProduct(
       ctx,
       args.productId,
@@ -720,6 +729,18 @@ export const editForManagement = mutation({
       ...audit,
       version: getNextVersion(product.version),
     });
+    const imageChanged = args.imageUrl !== undefined && imageUrl !== product.imageUrl;
+    const priceChanged = (args.basePrice !== undefined &&
+      (args.basePrice !== product.basePrice || product.priceStatus !== "confirmado")) ||
+      args.optionPrices.some(row => options.some(option => option._id === row.optionId &&
+        (option.price !== row.price || option.priceStatus !== "confirmado")));
+    if (imageChanged || name !== product.name || args.categoryId !== product.categoryId || args.origin !== product.origin ||
+        priceChanged) {
+      const review = await productReviewRecord(ctx, args.unit, product._id);
+      if (review?.approval || (review?.photoStorageId && imageChanged)) await ctx.db.patch(review._id, {
+        approval: undefined, ...(imageChanged ? { photoStorageId: undefined } : {}),
+      });
+    }
       if (args.availability) {
         const now = new Date().toISOString();
         const current = availabilityRows.find(row => row.active) ?? availabilityRows[0];
@@ -733,5 +754,201 @@ export const editForManagement = mutation({
           await ctx.db.patch(duplicate._id, { active: false, updatedAt: now,
             updatedBy: actor.operatorId, version: getNextVersion(duplicate.version) });
       }
+}
+
+export const editForManagement = mutation({
+  args: managedEditArgs,
+  handler: async (ctx, args) => editManagedProduct(ctx, args, await managementActor(ctx, args.credential, args.unit)),
+});
+
+const reviewScope = { ...managementArgs, productId: v.id("products") };
+
+async function reviewPhotoUrl(ctx: QueryCtx, id: Id<"_storage">) {
+  const raw = await ctx.storage.getUrl(id);
+  if (!raw) return null;
+  const url = new URL(raw);
+  return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    ? "/__convex" + url.pathname + url.search : raw;
+}
+
+async function productReview(ctx: QueryCtx, unit: string, productId: Id<"products">) {
+  const product = await ctx.db.get(productId);
+  if (!product) throw new ConvexError("Produto não encontrado.");
+  const [options, availability, review] = await Promise.all([
+    listActiveOptions(ctx, productId),
+    ctx.db.query("productUnitAvailability").withIndex("by_product_unit", q =>
+      q.eq("productId", productId).eq("unit", unit)).collect(),
+    productReviewRecord(ctx, unit, productId),
+  ]);
+  const configured = availability.filter(row => row.active);
+  const availabilityVersion = availabilityFingerprint(availability);
+  const fingerprint = JSON.stringify([
+    product.version ?? "0", options.map(option => [option._id, option.version ?? "0"]), availabilityVersion,
+  ]);
+  return { product, review, options, configured, availabilityVersion, fingerprint };
+}
+
+export const reviewQueue = query({
+  args: managementArgs,
+  handler: async (ctx, args) => {
+    await managementActor(ctx, args.credential, args.unit);
+    const [products, issues, reviews] = await Promise.all([
+      ctx.db.query("products").collect(), catalogReviewIssues(ctx, args.unit),
+      ctx.db.query("catalogProductReviews").withIndex("by_unit", q => q.eq("unit", args.unit)).collect(),
+    ]);
+    const notes = new Map<Id<"products">, string[]>();
+    for (const issue of issues) {
+      if (!issue.productId) continue;
+      const existing = notes.get(issue.productId) ?? [];
+      existing.push(issue.note);
+      notes.set(issue.productId, existing);
+    }
+    const byProduct = new Map(reviews.map(review => [review.productId, review]));
+    return products.sort(compareCatalogOrder).filter(product =>
+      byProduct.get(product._id)?.draft || !byProduct.get(product._id)?.approval).map(product => ({
+      id: product._id,
+      name: product.name,
+      draft: Boolean(byProduct.get(product._id)?.draft),
+      notes: notes.get(product._id) ?? [],
+    }));
+  },
+});
+
+export const reviewDetail = query({
+  args: reviewScope,
+  handler: async (ctx, args) => {
+    await managementActor(ctx, args.credential, args.unit);
+    const { product, review, options, configured, fingerprint } = await productReview(ctx, args.unit, args.productId);
+    const draft = review?.draft;
+    const selected = configured.length === 1 ? configured[0] : undefined;
+    const draftFields = draft?.fingerprint === fingerprint ? draft.fields : undefined;
+    const photoId = draftFields?.photo?.storageId ?? review?.photoStorageId;
+    return {
+      fingerprint, draftVersion: draft?.version ?? 0, staleDraft: Boolean(draft && !draftFields),
+      name: product.name, active: product.active, hasLegacySizes: Boolean(product.hasSizes && !options.length),
+      options: options.map(({ _id, label }) => ({ id: _id, label })),
+      fields: draftFields ?? {
+        name: product.name, description: product.description ?? "", categoryId: product.categoryId,
+        origin: product.origin, sector: product.commercialSector, saleUnit: product.saleUnit,
+        basePrice: product.basePrice ?? product.price,
+        optionPrices: options.map(option => ({ optionId: option._id, price: option.price })),
+        costCents: review?.referenceCost?.cents, costSource: review?.referenceCost?.source,
+        available: selected ? selected.available && !selected.temporarilyUnavailable : undefined,
+        unavailableReason: selected?.unavailableReason ?? "",
+        photo: undefined,
+      },
+      hasApprovedPhoto: Boolean(review?.photoStorageId),
+      photoUrl: photoId ? await reviewPhotoUrl(ctx, photoId) : null,
+    };
+  },
+});
+
+export const prepareReviewPhoto = mutation({
+  args: { ...reviewScope, contentType: photoMime, size: v.number(), sha256: v.string() },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    if (!(await ctx.db.get(args.productId))) throw new ConvexError("Produto não encontrado.");
+    if (!Number.isSafeInteger(args.size) || args.size < 1 || args.size > productReviewPhotoLimit ||
+        !/^[a-zA-Z0-9+/]{43}=$/.test(args.sha256)) throw new ConvexError("Envie um arquivo de imagem válido.");
+    const uploadId = await ctx.db.insert("catalogProductPhotoUploads", {
+      unit: args.unit, productId: args.productId, actor: actor._id, contentType: args.contentType,
+      size: args.size, sha256: args.sha256, expiresAt: Date.now() + 15 * 60_000,
+    });
+    return { uploadId, url: await ctx.storage.generateUploadUrl() };
+  },
+});
+
+export const attachReviewPhoto = mutation({
+  args: { ...reviewScope, photo: productReviewPhoto },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    const { uploadId, storageId } = args.photo;
+    const pending = await ctx.db.get(uploadId);
+    if (!pending || pending.actor !== actor._id || pending.unit !== args.unit || pending.productId !== args.productId)
+      throw new ConvexError("A foto não pertence a esta revisão.");
+    if (pending.storageId === storageId) return reviewPhotoUrl(ctx, storageId);
+    const [file, existing] = await Promise.all([
+      ctx.db.system.get("_storage", storageId),
+      ctx.db.query("catalogProductPhotoUploads").withIndex("by_storage", q => q.eq("storageId", storageId)).first(),
+    ]);
+    if (pending.storageId || pending.expiresAt <= Date.now() || !file || existing ||
+        file.size !== pending.size || file.sha256 !== pending.sha256 ||
+        (file.contentType && file.contentType !== pending.contentType) ||
+        file._creationTime < pending._creationTime) throw new ConvexError("Não foi possível validar o arquivo da foto.");
+    await ctx.db.patch(uploadId, { storageId });
+    return reviewPhotoUrl(ctx, storageId);
+  },
+});
+
+export const saveProductReview = mutation({
+  args: {
+    ...reviewScope,
+    fingerprint: v.string(),
+    draftVersion: v.number(),
+    approve: v.boolean(),
+    fields: reviewProductFields,
+  },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    const { product, review, options, availabilityVersion, fingerprint } = await productReview(ctx, args.unit, args.productId);
+    if (fingerprint !== args.fingerprint || (review?.draft?.version ?? 0) !== args.draftVersion)
+      throw new ConvexError("O cadastro mudou enquanto você revisava. Recarregue a ficha antes de salvar.");
+    const fields = args.fields;
+    const name = fields.name.trim();
+    const reason = fields.unavailableReason.trim();
+    if (fields.name.length > 200 || fields.description.length > 2000 || reason.length > 500)
+      throw new ConvexError("Confira os limites de nome, descrição e motivo.");
+    const byOption = new Map(fields.optionPrices.map(option => [option.optionId, option.price]));
+    if (byOption.size !== fields.optionPrices.length ||
+        fields.optionPrices.some(row => !options.some(option => option._id === row.optionId)))
+      throw new ConvexError("Confira as opções de venda do produto.");
+    if (fields.categoryId && !(await ctx.db.get(fields.categoryId)))
+      throw new ConvexError("Categoria não encontrada.");
+    if (fields.photo) {
+      const upload = await ctx.db.get(fields.photo.uploadId);
+      if (!upload || upload.productId !== args.productId || upload.unit !== args.unit || upload.storageId !== fields.photo.storageId)
+        throw new ConvexError("A foto ainda não foi validada para este produto.");
+    }
+    if (!args.approve) {
+      const version = args.draftVersion + 1;
+      const draft = { version, fingerprint, fields };
+      if (review) await ctx.db.patch(review._id, { draft });
+      else await ctx.db.insert("catalogProductReviews", { productId: product._id, unit: args.unit, draft });
+      return { draftVersion: version };
+    }
+    const storageId = fields.photo?.storageId ?? review?.photoStorageId;
+    const imageUrl = storageId ? await reviewPhotoUrl(ctx, storageId) : null;
+    const costCents = fields.costCents;
+    const missingOptions = options.some(option => !reviewPriceValid(byOption.get(option._id)));
+    if (!name || !fields.categoryId || !fields.origin || !fields.sector || !fields.saleUnit ||
+        typeof costCents !== "number" || !Number.isSafeInteger(costCents) || costCents <= 0 || !fields.costSource ||
+        fields.available === undefined || (!fields.available && reason.length < 3) || !imageUrl)
+      throw new ConvexError("Preencha os campos obrigatórios e envie a foto antes de aprovar.");
+    if (product.hasSizes && !options.length)
+      throw new ConvexError("Cadastre os preços por opção deste produto na configuração do cardápio.");
+    if (options.length ? missingOptions : !reviewPriceValid(fields.basePrice))
+      throw new ConvexError("Informe preços de venda positivos antes de aprovar.");
+    const before = await catalogReviewIssues(ctx, args.unit, args.productId);
+    await editManagedProduct(ctx, {
+      ...args, expectedVersion: product.version ?? "0", name,
+      categoryId: fields.categoryId, origin: fields.origin, description: fields.description, imageUrl,
+      basePrice: options.length ? undefined : fields.basePrice,
+      optionPrices: options.map(option => ({
+        optionId: option._id, expectedVersion: option.version ?? "0", price: byOption.get(option._id)!,
+      })),
+      availability: { available: fields.available, expectedFingerprint: availabilityVersion, reason },
+    }, actor);
+    const at = new Date().toISOString();
+    await ctx.db.patch(product._id, { commercialSector: fields.sector, saleUnit: fields.saleUnit });
+    const approved = {
+      referenceCost: { cents: costCents, source: fields.costSource, recordedAt: at, recordedBy: actor.operatorId },
+      photoStorageId: storageId,
+      approval: { at, operator: actor.operatorId },
+      draft: undefined,
+    };
+    if (review) await ctx.db.patch(review._id, approved);
+    else await ctx.db.insert("catalogProductReviews", { ...approved, unit: args.unit, productId: product._id });
+    await resolveCorrectedCatalogReviewIssues(ctx, actor, args.unit, args.productId, before);
+    return { draftVersion: 0 };
   },
 });

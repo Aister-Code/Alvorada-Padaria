@@ -8,6 +8,7 @@ type Target =
   | { equipment: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
+  | { productReviews: true }
   | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" };
 export type HelpEntry = {
   name: string;
@@ -20,6 +21,10 @@ export type HelpEntry = {
 const cashRoles = ["caixa", "gerente"];
 const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
+  { name: "Centro de Atenção", path: "Início › Atenção › Pendências", terms: "pendências por blocos prioridades conferência preparo acerto retorno maquineta equipe agenda tarefa contas vencidas mensagens histórico tentar novamente",
+    roles: ["gerente", "atendente", "caixa", "producao", "estoque", "financeiro", "delivery", "separacao"], target: { central: true } },
+  { name: "Revisões de cadastro", path: "Gestão › Produtos, Estoque & Custos › Revisões de cadastro",
+    terms: "revisar produto buscar produto catálogo lista de preços custo fonte setor unidade disponibilidade foto selecionar foto trocar foto rascunho preço zerado origem produção própria revenda voltar à fila", roles: manager, target: { productReviews: true }, matriz: true },
   { name: "Acompanhar o pagamento do pedido", path: "Delivery › ficha › Pagamento", terms: "pix caiu pago online pendente cliente receber cobrança saldo",
     roles: ["atendente", "gerente"], target: { page: "delivery" }, matriz: true },
   { name: "Solicitar alteração em preparo", path: "Delivery › Em preparo › Alterações", terms: "trocar pizza sabor corrigir item gerente editar",

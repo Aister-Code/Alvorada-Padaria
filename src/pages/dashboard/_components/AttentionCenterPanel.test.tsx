@@ -7,6 +7,8 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { OperatorAppearanceProvider } from "@/components/providers/operatorAppearance";
 import AttentionCenterPanel from "./AttentionCenterPanel";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -15,6 +17,16 @@ const requestedOrder = {
   pedidoId: "requested-341" as Id<"pedidos">,
 };
 const requestedChange = "cancelamento-350-exato" as Id<"orderChanges">;
+vi.mock("./AttentionBlocksPanel", () => ({
+  AttentionBlocksPanel: ({ onHistory }: { onHistory: () => void }) => {
+    if (state.blocksUnavailable) throw new Error("Could not find public function for 'administration/central:attentionBlocks'");
+    return (
+      <section aria-label="Pendências por blocos">
+        <button onClick={onHistory}>Mensagens e histórico</button>
+      </section>
+    );
+  },
+}));
 vi.mock("@/pages/operations/OrderCorrectionQueue", () => ({
   OrderCorrectionQueue: ({
     unit,
@@ -153,6 +165,7 @@ vi.mock("@/pages/operations/OrderConferenceBoard", () => ({
   ),
 }));
 const state = vi.hoisted(() => ({
+  blocksUnavailable: false,
   role: "gerente",
   credential: "test",
   units: ["matriz"],
@@ -247,18 +260,54 @@ vi.mock("./AdministrativeInbox", () => ({
     </>
   ),
 }));
-vi.mock("@/pages/catalog/page", () => ({
+vi.mock("@/pages/catalog/page", async () => ({
+  HeaderSurfaceCloseButton: (await import("@/pages/catalog/_components/HeaderSurfaceCloseButton")).HeaderSurfaceCloseButton,
   CatalogReadingSurface: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
 }));
 beforeEach(() => {
+  state.blocksUnavailable = false;
   state.role = "gerente";
   state.credential = "test";
   state.units = ["matriz"];
   state.previousBusyHandler = undefined;
 });
 afterEach(cleanup);
+
+it("DEC-ERP-715 mantém Atenção aberta quando os blocos ainda não estão publicados", () => {
+  const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    state.blocksUnavailable = true;
+    render(
+      <MemoryRouter>
+        <OperatorAppearanceProvider>
+          <AttentionCenterPanel open onClose={vi.fn()} />
+        </OperatorAppearanceProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { name: "Centro de Atenção" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Guia da Página/ })).toHaveLength(1);
+    expect(screen.getByRole("status").textContent).toBe("Não foi possível consultar os novos avisos.");
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
+    expect(screen.getByRole("heading", { name: "Mensagens e histórico" })).toBeTruthy();
+  } finally {
+    errorLog.mockRestore();
+  }
+});
+
+it("DEC-ERP-715 pode consultar os blocos após o Convex voltar a responder", () => {
+  const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    state.blocksUnavailable = true;
+    render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    state.blocksUnavailable = false;
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(screen.getByRole("region", { name: "Pendências por blocos" })).toBeTruthy();
+  } finally {
+    errorLog.mockRestore();
+  }
+});
 it("DEC518 gives the contextual inbox transparent surroundings and direct presentation", () => {
   render(
     <AttentionCenterPanel
@@ -360,6 +409,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
   });
   it("DEC-341 abre conferência exata na unidade corrente e limpa alvo no retorno", () => {
     render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(screen.getByRole("button", { name: "Pedido exato" }));
     expect(screen.getByText(JSON.stringify(requestedOrder))).toBeTruthy();
     expect(
@@ -371,7 +421,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
     );
     expect(screen.queryByText(JSON.stringify(requestedOrder))).toBeNull();
     expect(
-      screen.getByRole("heading", { name: "Central Administrativa" }),
+      screen.getByRole("heading", { name: "Mensagens e histórico" }),
     ).toBeTruthy();
   });
   it("DEC-334: abre assunto na unidade autorizada e não leva a chave para outra unidade", () => {
@@ -406,7 +456,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
     const close = vi.fn();
     render(<AttentionCenterPanel open onClose={close} pendingResets={[]} />);
     expect(
-      screen.getByRole("heading", { name: "Central Administrativa", level: 1 }),
+      screen.getByRole("heading", { name: "Centro de Atenção", level: 1 }),
     ).toBeTruthy();
     expect(screen.getByText("Unidade: Matriz").closest("header")).toBe(
       screen.getByRole("banner"),
@@ -415,7 +465,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
     expect(
       screen
         .getByRole("main")
-        .querySelector('[aria-label="Mensagens administrativas"]'),
+        .querySelector('[aria-label="Pendências por blocos"]'),
     ).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", { name: "Voltar ao Centro de Operações" }),
@@ -426,6 +476,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
     state.units = ["matriz", "filial-1"];
     const close = vi.fn();
     render(<AttentionCenterPanel open onClose={close} pendingResets={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(screen.getByRole("button", { name: "Salvar teste" }));
     const back = screen.getByRole("button", {
       name: "Voltar ao Centro de Operações",
@@ -443,6 +494,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
   it("abre as pendências por área e retorna às mensagens sem fechar a Central", () => {
     const close = vi.fn();
     render(<AttentionCenterPanel open onClose={close} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Pendências por área" }),
     );
@@ -458,7 +510,7 @@ describe("DEC-CATALOGO-309/308/307/299: tela operacional", () => {
     fireEvent.click(screen.getByRole("button", { name: "Concluir teste" }));
     fireEvent.click(back);
     expect(
-      screen.getByRole("heading", { name: "Central Administrativa" }),
+      screen.getByRole("heading", { name: "Mensagens e histórico" }),
     ).toBeTruthy();
     expect(close).not.toHaveBeenCalled();
   });
@@ -577,6 +629,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
 
   it("Analisar atualiza a origem quando a Central já está aberta em outra tela", () => {
     const view = render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Pendências por área" }),
     );
@@ -599,6 +652,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
 
   it("novo ID exige nova validação e não reutiliza o alvo anterior", () => {
     const view = render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Validar solicitação exata" }),
     );
@@ -633,6 +687,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
     const view = render(
       <AttentionCenterPanel open onClose={vi.fn()} initialUnit="filial-1" />,
     );
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Pendências por área" }),
     );
@@ -695,6 +750,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
   it("troca de unidade pelo controle existente mantém Pendências por área", () => {
     state.units = ["matriz", "filial-1"];
     render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Pendências por área" }),
     );
@@ -796,6 +852,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
 
   it("troca de sessão descarta alvo anterior mesmo na mesma unidade", () => {
     const view = render(<AttentionCenterPanel open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mensagens e histórico" }));
     fireEvent.click(
       screen.getByRole("button", { name: "Validar solicitação exata" }),
     );
@@ -808,7 +865,7 @@ describe("DEC350: origem de cancelamentos na Central", () => {
       screen.queryByText(`Solicitação exata · ${requestedChange}`),
     ).toBeNull();
     expect(
-      screen.getByRole("heading", { name: "Central Administrativa" }),
+      screen.getByRole("heading", { name: "Mensagens e histórico" }),
     ).toBeTruthy();
   });
 

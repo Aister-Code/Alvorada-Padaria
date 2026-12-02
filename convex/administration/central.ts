@@ -17,7 +17,7 @@ import {
   correctionTaskClosed,
 } from "../operations/correctionTasks";
 import { stationNames } from "../production/contracts";
-import { pendingDeliveryAlerts } from "../notifications/deliveryPushModel";
+import { deliveryContext, pendingDeliveryAlerts } from "../notifications/deliveryPushModel";
 import { ConvexError, v } from "convex/values";
 import {
   paginationOptsValidator,
@@ -45,7 +45,10 @@ import {
   refundCauses,
 } from "../operations/refundModel";
 import { formatPaymentCents, netReceived, settlementRequired } from "../operations/financeContracts";
-import { financialRecord, financialSource } from "../operations/financeHelpers";
+import { financialCompletion, financialRecord, financialSource } from "../operations/financeHelpers";
+import { attentionCashShift } from "../operations/cashShift";
+import { equipmentPrintSummary } from "../operations/equipmentWorkspace";
+import { attentionOverdueAccounts } from "../clients/receivables";
 import { settlementEquipmentStatus } from "../operations/terminals";
 import { changeRequestTitle } from "../operations/changeRequestPresentation";
 import { serviceChangeSummary } from "../operations/operationalOrderPolicy";
@@ -75,6 +78,7 @@ import {
   type CentralNotification,
 } from "./contracts";
 import { cashierHomeModule, selectPendingEntries, groupPendingEntries, pendingClosed, type PendingEntry } from "./pendingQueue";
+import { isShiftAttention, projectAttention, type AttentionEntry } from "./attentionBlocks";
 const scope = { credential: v.string(), unit: v.string() };
 type Context = QueryCtx | MutationCtx;
 type Actor = Doc<"operators">;
@@ -185,6 +189,7 @@ async function entries(
   unit: string,
   unitScope = false,
   complete = false,
+  includeCatalog = true,
 ) {
   if (unitScope && !isManagerRole(actor.role))
     fail("Acesso gerencial necessário.");
@@ -375,7 +380,7 @@ async function entries(
         );
       }
     }
-    const issues = (await currentItems(ctx, unit)).filter(
+    const issues = (await currentItems(ctx, unit, includeCatalog)).filter(
       (i) => i.source !== "pin",
     );
     const groups = new Map<string, typeof issues>();
@@ -1366,6 +1371,184 @@ async function deliveryOrderExceptions(ctx: QueryCtx, unit: string, actor: Actor
   return [...address, ...issues, ...settlements.filter((entry) => entry !== null)];
 }
 
+function operationalAttentionEntry(
+  fields: Pick<AttentionEntry, "key" | "source" | "area" | "title" | "date" | "canAct"> & Partial<AttentionEntry>,
+): AttentionEntry {
+  return {
+    ...base({
+      fingerprint: fields.key,
+      kind: "issue",
+      note: "",
+      sender: "Sistema",
+      senderId: "system",
+      status: "pending",
+      ...fields,
+    }),
+    canAct: fields.canAct,
+    ...(fields.action ? { action: fields.action } : {}),
+    ...(fields.waiting !== undefined ? { waiting: fields.waiting } : {}),
+  };
+}
+
+async function attentionDeliveryRows(ctx: QueryCtx, unit: string, actor: Actor): Promise<AttentionEntry[]> {
+  const front = hasOperationalRole(actor, ["atendente", "gerente"], unit);
+  const cash = hasOperationalRole(actor, ["caixa", "gerente"], unit);
+  const courier = hasOperationalRole(actor, ["delivery"], unit);
+  if (unit !== "matriz" || (!front && !cash && !courier)) return [];
+  const [assigned, delivered, exceptions, terminals] = await Promise.all([
+    ctx.db.query("orderDispatches").withIndex("by_unit_state_time", q => q.eq("unit", unit).eq("state", "assigned")).collect(),
+    ctx.db.query("orderDispatches").withIndex("by_unit_state_time", q => q.eq("unit", unit).eq("state", "delivered"))
+      .filter(q => q.and(q.eq(q.field("storeReturn"), undefined), q.eq(q.field("cancelledReturn"), undefined))).collect(),
+    front || cash ? deliveryOrderExceptions(ctx, unit, actor) : [],
+    cash ? ctx.db.query("paymentTerminals").withIndex("by_unit", q => q.eq("unit", unit)).collect() : [],
+  ]);
+  const result: AttentionEntry[] = exceptions.flatMap(entry => {
+    if (entry.status === "delivery_settlement_check" && !cash) return [];
+    if (entry.status === "dispatch_issue" && !front) return [];
+    return [{ ...entry, canAct: true }];
+  });
+  for (const row of assigned) {
+    const own = courier && row.assignedTo === actor._id;
+    if (!front && !own) continue;
+    const delivery = await deliveryContext(ctx, row._id);
+    if (!delivery || delivery.proof.confirmed || delivery.proof.refused) continue;
+    result.push(operationalAttentionEntry({
+      key: "delivery-receipt:" + row._id,
+      fingerprint: delivery.proof.fingerprint,
+      source: "delivery_pending", area: "pedidos", status: "delivery_receipt_pending",
+      title: "Aguardando recebimento do entregador",
+      note: "A saída depende da confirmação de recebimento do pedido.",
+      date: new Date(row.assigned.at).toISOString(),
+      order: row.order, orderNumber: delivery.number,
+      responsibleId: String(row.assignedTo), responsibleName: row.assignedName,
+      orderSectorLabel: "Delivery", canAct: front || own, waiting: !own,
+      priority: Date.now() - row.assigned.at >= 5 * 60_000 ? 0 : 1,
+      action: { kind: "courier", id: row.assignedTo, version: row.version },
+    }));
+  }
+  for (const row of delivered) {
+    const own = courier && row.assignedTo === actor._id;
+    if (!front && !cash && !own) continue;
+    const source = await financialSource(ctx, unit, row.order).catch((error: unknown) => {
+      if (error instanceof ConvexError && error.data === "finance_unavailable") return null;
+      throw error;
+    });
+    if (!source?.delivery || source.cancelled ||
+        await financialCompletion(ctx, unit, row.order, undefined, source)) continue;
+    result.push(operationalAttentionEntry({
+      key: "delivery-return:" + row._id, fingerprint: String(row.version), version: row.version,
+      source: "delivery_pending", area: "pedidos", status: "delivery_return_pending",
+      title: "Retorno à loja pendente", note: "Registre a chegada da saída na loja.",
+      date: new Date(row.delivered?.at ?? row.assigned.at).toISOString(),
+      order: row.order, orderNumber: source.number, orderSectorLabel: "Delivery",
+      responsibleId: String(row.assignedTo), responsibleName: row.assignedName,
+      canAct: own, waiting: !own, action: { kind: "route" },
+    }));
+  }
+  for (const row of terminals) {
+    const requested = row.custody?.returnRequested;
+    if (!requested || row.handoff || !row.holderId) continue;
+    result.push(operationalAttentionEntry({
+      key: "terminal-return:" + row._id, fingerprint: String(row.version), version: row.version,
+      source: "delivery_pending", area: "pedidos", status: "terminal_return_pending",
+      title: "Devolução de maquineta pendente",
+      note: [row.name, "Terminal " + row.terminalNumber, row.holderName].filter(Boolean).join(" · "),
+      date: new Date(requested.at).toISOString(),
+      responsibleSectorLabel: "Caixa", canAct: true, action: { kind: "terminal", id: row._id },
+    }));
+  }
+  return result;
+}
+
+async function attentionFinancialRows(ctx: QueryCtx, unit: string, actor: Actor): Promise<AttentionEntry[]> {
+  if (unit !== "matriz" || !hasOperationalRole(actor, ["caixa", "gerente"], unit)) return [];
+  const result: AttentionEntry[] = [];
+  const current = await attentionCashShift(ctx, unit, actor);
+  const shift = current?.shift;
+  const review = shift?.differenceReview;
+  if (current && shift && review && shift.status === "open" && !review.approved) {
+    result.push(operationalAttentionEntry({
+      key: "cash-difference:" + shift._id, fingerprint: review.id,
+      source: "message", area: "financeiro", status: "cash_difference_pending",
+      title: "Diferença no fechamento", note: review.reason,
+      date: new Date(review.submitted.at).toISOString(),
+      responsibleSectorLabel: "Gestão", canAct: current.canApproveDifference,
+      action: { kind: "difference", shiftId: shift._id, differenceId: review.id,
+        expected: review.expectedCents, counted: review.countedCents,
+        lines: review.lines.map(line => ({
+          label: [line.name, line.employee?.name].filter(Boolean).join(" · "), cents: line.cents,
+        })),
+      },
+    }));
+  }
+  if (current && shift?.status === "closing") for (const transfer of shift.transfers) {
+    if (transfer.confirmed || (transfer.destination !== "handoff" && transfer.destination !== "safe")) continue;
+    const handover = transfer.destination === "handoff";
+    result.push(operationalAttentionEntry({
+      key: "cash-close:" + shift._id + ":" + transfer.destination,
+      source: "message", area: "financeiro", status: "cash_transfer_pending",
+      title: handover ? "Repasse de turno pendente" : "Recebimento no cofre pendente",
+      date: new Date(shift.counted?.fact.at ?? shift.opened.at).toISOString(),
+      responsibleName: transfer.recipient?.name, responsibleSectorLabel: handover ? "Caixa" : "Gestão",
+      canAct: current.canConfirm(transfer),
+      action: { kind: "cashTransfer", shiftId: shift._id, destination: transfer.destination, cents: transfer.amountCents },
+    }));
+  }
+  for (const { clientId, client, account } of await attentionOverdueAccounts(ctx, unit, Date.now())) {
+    result.push(operationalAttentionEntry({
+      key: "receivable:" + clientId + ":" + account.key, fingerprint: account.fingerprint,
+      source: "message", area: "financeiro", status: "receivable_overdue",
+      title: "Conta em atraso", note: client, date: new Date(account.dueAt!).toISOString(),
+      responsibleSectorLabel: "Caixa", order: account.order, orderNumber: account.number,
+      canAct: !account.blocked, action: { kind: "receivable", clientId, accountKey: account.key, cents: account.balanceCents },
+    }));
+  }
+  return result;
+}
+
+export const attentionBlocks = query({
+  args: {
+    ...scope,
+    group: v.optional(v.union(v.literal("orders"), v.literal("delivery"), v.literal("cash"), v.literal("team"), v.literal("catalog"))),
+    filter: v.union(v.literal("open"), v.literal("urgent"), v.literal("waiting")),
+    limit: v.optional(v.number()),
+    offset: v.optional(v.number()),
+    shiftOnly: v.optional(v.boolean()),
+    refreshMinute: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const actor = await access(ctx, args.credential, args.unit);
+    const manager = isManagerRole(actor.role);
+    const [central, delivery, financial, printing] = await Promise.all([
+      entries(ctx, actor, args.unit, manager, true, !args.shiftOnly),
+      attentionDeliveryRows(ctx, args.unit, actor),
+      attentionFinancialRows(ctx, args.unit, actor),
+      args.shiftOnly && args.unit === "matriz" && hasOperationalRole(actor, ["caixa", "gerente"], args.unit)
+        ? equipmentPrintSummary(ctx, args.unit) : null,
+    ]);
+    const rows: AttentionEntry[] = central.flatMap(entry => {
+      if (entry.status === "delivery_receipt_pending" || (!manager && !entry.recipient && !entry.sent)) return [];
+      if (args.shiftOnly && !isShiftAttention(entry)) return [];
+      const canAct = entry.canAct ?? (!entry.closed &&
+        (entry.source === "agenda" ? manager || entry.sent || entry.recipient :
+          entry.recipient && !["correction", "fulfillment", "delivery_pending"].includes(entry.source)));
+      return [{ ...entry, canAct }];
+    });
+    if (printing?.station.enabled && !printing.station.online && printing.pendingJobs > 0) {
+      financial.push(operationalAttentionEntry({
+        key: "printer-offline:" + printing.station.id, source: "message", area: "financeiro",
+        title: "Impressora offline com fila pendente", status: "printer_offline",
+        note: printing.station.label, date: new Date(printing.station.lastSeenAt ?? 0).toISOString(),
+        responsibleSectorLabel: "Caixa", canAct: true, priority: 0,
+        action: { kind: "printer", pendingJobs: printing.pendingJobs },
+      }));
+    }
+    const limit = Number.isSafeInteger(args.limit) ? Math.max(5, Math.min(30, args.limit!)) : 10;
+    const offset = Number.isSafeInteger(args.offset) ? Math.max(0, args.offset!) : 0;
+    return projectAttention([...rows, ...delivery, ...financial], args.group, args.filter, limit, offset, args.shiftOnly);
+  },
+});
+
 export const deliveryPendencies = query({
   args: scope,
   handler: async (ctx, { credential, unit }) => {
@@ -1710,11 +1893,12 @@ export const list = query({
     pendingGroup: v.optional(
       v.union(v.literal("other"), v.literal("administrative")),
     ),
+    messagesOnly: v.optional(v.boolean()),
     offset: v.number(),
   },
   handler: async (ctx, args) => {
     const actor = await access(ctx, args.credential, args.unit);
-    const all = await entries(ctx, actor, args.unit, args.unitScope);
+    const all = await entries(ctx, actor, args.unit, args.unitScope, false, !args.messagesOnly);
     const visible = all.filter((e) =>
       args.view === "sent"
         ? e.sent
@@ -1731,6 +1915,9 @@ export const list = query({
             !((e.kind === "notice" || e.kind === "result") && e.acknowledged),
     );
     const filtered = visible
+      .filter(e => !args.messagesOnly ||
+        (!(e.source === "catalog" && e.area === "catalogo") &&
+          (args.view !== "received" || !isShiftAttention(e) || e.source === "message")))
       .filter(
         (e) =>
           !args.pendingGroup ||
@@ -1832,7 +2019,7 @@ export const notificationSnapshot = query({
       Promise<{ mesaNumero?: number; mesaArea?: string }>
     >();
     return Promise.all(
-      (await entries(ctx, actor, args.unit))
+      (await entries(ctx, actor, args.unit, false, false, false))
         .filter(actionable)
         .filter(conferenceArrivalAvailable)
         .sort((a, b) => a.priority - b.priority || b.date.localeCompare(a.date))

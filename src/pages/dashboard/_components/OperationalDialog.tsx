@@ -88,6 +88,7 @@ export function OperationalDialog({
   abovePage = false,
   headerActions,
   followFormProgress = false,
+  placement = "top",
   inline = false,
   inlineReview = false,
 }: {
@@ -104,6 +105,7 @@ export function OperationalDialog({
   abovePage?: boolean;
   headerActions?: ReactNode;
   followFormProgress?: boolean;
+  placement?: "top" | "bottom";
   inline?: boolean;
   inlineReview?: boolean;
 }) {
@@ -191,6 +193,7 @@ export function OperationalDialog({
     ) : null;
   const visualHeight = viewport?.height ?? window.innerHeight;
   const availableHeight = Math.max(0, visualHeight - noticeHeight - 20);
+  const bottom = placement === "bottom";
   return (
     <OperationalPortalScope value={localContainer}>
       <Dialog.Root
@@ -227,11 +230,14 @@ export function OperationalDialog({
                   ? {
                       top: viewport?.top ?? 0,
                       maxHeight: visualHeight,
+                      ...(bottom ? { height: visualHeight } : {}),
                       ...(abovePage ? { zIndex: 110 } : {}),
                     }
                   : viewport
                     ? {
-                        top: viewport.top + 10,
+                        ...(bottom
+                          ? { bottom: Math.max(0, window.innerHeight - viewport.top - viewport.height) + 10 }
+                          : { top: viewport.top + 10 }),
                         maxHeight: viewport.height - 20,
                         ...(abovePage ? { zIndex: 110 } : {}),
                       }
@@ -242,14 +248,14 @@ export function OperationalDialog({
               className={
                 hasNotice
                   ? "fixed inset-x-0 z-[81] flex flex-col outline-none"
-                  : `fixed top-[max(0.65rem,env(safe-area-inset-top))] inset-x-0 mx-auto z-[81] ${panelClassName}`
+                  : `fixed ${bottom ? "bottom-[max(0.65rem,env(safe-area-inset-bottom))]" : "top-[max(0.65rem,env(safe-area-inset-top))]"} inset-x-0 mx-auto z-[81] ${panelClassName}`
               }
             >
               <OperationalNoticeSlot busy={busy} />
               <div
                 data-operational-dialog-panel
                 className={
-                  hasNotice ? `mx-auto mt-[10px] ${panelClassName}` : "contents"
+                  hasNotice ? `mx-auto ${bottom ? "mt-auto mb-[10px]" : "mt-[10px]"} ${panelClassName}` : "contents"
                 }
                 style={hasNotice ? { maxHeight: availableHeight } : undefined}
               >

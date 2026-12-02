@@ -1,65 +1,56 @@
 schema_version: 1
-task_id: erp-714-home-gestao-caixa-equipamentos
-summary: Implementar Home com três atalhos, Gestão em quatro grupos, Caixa com vendas por setor e Equipamentos do turno conforme a prévia aprovada.
+task_id: erp-716-atencao-e-revisao-de-cadastros
+summary: Enxugar a Central de Atenção e aprovar cadastros de produtos pela Gestão em fila contínua.
 propostas_novas: false
 decision_ids:
-  - DEC-CATALOGO-691
-  - DEC-CATALOGO-711
-  - DEC-ERP-706
   - DEC-ERP-709
-  - DEC-ERP-712
-  - DEC-ERP-713
   - DEC-ERP-714
+  - DEC-ERP-715
+  - DEC-ERP-716
 allowed_files:
-  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
-  - convex/dashboard/managerSales.ts
-  - convex/dashboard/managerSales.test.ts
-  - src/App.tsx
-  - src/pages/dashboard/page.test.tsx
-  - src/pages/dashboard/catalogNavigation.test.tsx
-  - src/pages/dashboard/_components/OperationalHomeCards.tsx
-  - src/pages/dashboard/_components/OperationalHomeCards.css
-  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
-  - src/pages/dashboard/_components/ManagementGroups.tsx
-  - src/pages/caixa/_components/CashSectorSales.tsx
-  - src/pages/caixa/_components/CashSectorSales.test.tsx
-  - src/pages/venda/page.tsx
-  - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
-  - convex/schema.ts
-  - convex/operations/terminalsContracts.ts
-  - convex/operations/terminals.ts
-  - convex/operations/terminals.test.ts
-  - convex/operations/equipmentWorkspace.ts
-  - convex/operations/equipmentWorkspace.test.ts
-  - convex/operations/printQueue.ts
-  - convex/operations/cashShift.ts
-  - convex/operations/cashShiftLedger.ts
-  - src/pages/operations/EquipmentWorkspace.tsx
-  - src/pages/operations/EquipmentWorkspace.test.tsx
-  - src/pages/operations/EquipmentCustodyControl.tsx
-  - src/pages/operations/CashPrintStationPanel.tsx
-  - src/pages/dashboard/page.tsx
-  - src/pages/caixa/page.tsx
-  - src/pages/caixa/page.test.tsx
-  - src/pages/dashboard/_components/OperationalHelpSearch.test.tsx
-  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
-  - src/pages/dashboard/_components/ReceivingSettings.tsx
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-716-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
+  - convex/schema.ts
+  - convex/administration/central.ts
+  - convex/administration/central.test.ts
+  - convex/administration/attentionBlocks.ts
+  - convex/administration/attentionBlocks.test.ts
+  - convex/catalog/managerIssues.ts
+  - convex/catalog/managerIssues.test.ts
+  - convex/catalog/products.ts
+  - convex/catalog/products.management.test.ts
+  - convex/catalog/productReviewContracts.ts
+  - convex/catalog/productReview.test.ts
+  - convex/operations/equipmentWorkspace.ts
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
+  - src/pages/dashboard/_components/AttentionCenterPanel.tsx
+  - src/pages/dashboard/_components/AttentionCenterPanel.test.tsx
+  - src/pages/dashboard/_components/AttentionBlocksPanel.tsx
+  - src/pages/dashboard/_components/AttentionBlocksPanel.test.tsx
+  - src/pages/dashboard/_components/AdministrativeInbox.tsx
+  - src/pages/dashboard/_components/AdministrativeInbox.test.tsx
+  - src/pages/dashboard/_components/ManagerIssueDetail.tsx
+  - src/pages/dashboard/_components/PendingCatalogResolution.tsx
+  - src/pages/dashboard/_components/PendingCatalogResolution.test.tsx
+  - src/pages/dashboard/_components/ProductReviewWorkspace.tsx
+  - src/pages/dashboard/_components/ProductReviewWorkspace.test.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/dashboard/usuarios/_components/StaffSchedule.tsx
-  - src/pages/dashboard/usuarios/_components/StaffSchedule.test.tsx
-  - src/pages/operations/TerminalPanel.tsx
-  - src/pages/operations/TerminalPanel.test.tsx
-  - src/pages/operations/CourierPeriodsControl.tsx
-  - src/pages/operations/CourierPeriodsControl.test.tsx
-  - src/pages/operations/CourierRecurringPeriods.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+  - src/pages/operations/EquipmentWorkspace.tsx
+  - src/pages/price-list/ProductRowEditor.tsx
+  - src/pages/price-list/ProductRowEditor.test.tsx
+  - docs/arquitetura/decisoes/DEC-ERP-715-fonte.md
+  - convex/clients/receivables.ts
+  - convex/operations/cashShift.ts
+  - src/pages/catalog-reception/DeliveryPendencies.tsx
+  - src/pages/dashboard/_components/OperationalDialog.tsx
+  - src/pages/dashboard/_components/PendingEntryCard.test.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -70,31 +61,23 @@ protected_files:
   - convex/agenda/**
   - src/auth/**
   - src/pages/chat/**
-  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
+  - src/pages/dashboard/usuarios/**
   - AGENTS.md
   - package.json
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
-  - dist-ssr/visualize/home-gestao-caixa-maquinetas.html
-  - dist-ssr/visualize/bloco-4-resultados-e-comissoes.md
-  - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
-  - dist-ssr/visualize/equipamentos-do-turno.html
-  - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
-  - dist-ssr/visualize/maquinetas-turnos-escala.html
-  - dist-ssr/visualize/menu-delivery-e-maquinetas.html
-  - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
+  - dist-ssr/visualize/atencao-e-revisao-de-cadastro.html
+  - convex/catalog/products.ts
+  - convex/catalog/managerIssues.ts
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Validar o rodapé, os quatro grupos da Gestão, os resultados por unidade e setor no Caixa, a impressão e a custódia de maquinetas.
+checklist_review_note: Homologar fila gerencial, permissões, confirmação do Convex e apresentação móvel da busca, Origem, envio de foto e rodapé.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualizar Guia, áudio, Lista Geral e Busca com os destinos de Clientes, Agenda, Vendas de hoje, Fundo de troco e Equipamentos do turno.
+guide_review_note: Orientar fila, dados do produto, ações do rodapé, seletor de foto e busca por origem e fonte do custo.

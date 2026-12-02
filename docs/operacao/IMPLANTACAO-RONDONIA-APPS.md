@@ -56,6 +56,22 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 - Entre em Gestão com um perfil autorizado e expanda os quatro grupos. Confira que o acesso de administração técnica só aparece em uma sessão técnica autorizada.
 - Em **Caixa → Turno**, compare o saldo esperado da gaveta com o fundo em circulação. Em **Vendas de hoje**, filtre período, unidade e setor. Compare o total com um pedido misto e confira que a soma dos setores bate com o consolidado.
 
+### Centro de Atenção
+
+- Atualize as funções do Convex no mesmo ambiente antes de disponibilizar a tela. Confira se o ambiente responde a `administration/central:attentionBlocks`. Durante uma falha de consulta, valide **Tentar novamente** e o acesso a **Mensagens e histórico**.
+- Abra **Atenção** com perfis de Gestão, Recepção, Caixa e Entrega. Compare os contadores por unidade e filtro. Expanda um bloco, navegue pelas páginas e confira a responsabilidade indicada no cartão.
+- Confirme uma conferência e conclua uma tarefa pelo painel. Confira o bloco e o filtro após a atualização. Reatribua uma entrega e confirme que o cartão acompanha o novo responsável até o aceite. Confira separadamente a devolução física da maquineta e o retorno da saída.
+- Confira a análise da diferença de turno e o registro de recebimento com os perfis autorizados. Use **Mensagens e histórico** para consultar as comunicações.
+- Confira que a lista do turno mostra os quatro blocos operacionais. Abra **Revisões de cadastro** como Gerência da Matriz e verifique a contagem na fila gerencial. Em **Gestão → Equipe & Operação**, consulte **Histórico de representação**. Os acessos autorizados de **Cancelamentos** e **Devoluções** ficam em **Financeiro & Resultados**.
+- Em um ambiente de teste, deixe um trabalho de impressão na fila com a estação habilitada e offline. Abra **Ver equipamentos** pela ocorrência em **Caixa e financeiro** e confirme que ela sai da lista quando a estação retorna ou a fila é liberada.
+
+### Revisões de cadastro
+
+- Em **Gestão → Produtos, Estoque & Custos → Revisões de cadastro**, confira o resumo e toque em um campo faltante. Teste preço por unidade, quilo e opção, custo de referência com fonte e foto JPG, PNG ou WebP enviada pelo celular.
+- No celular, confira a borda de **Buscar produto** e dos campos da ficha. Em **Dados do produto**, selecione **Produção própria** em **Origem** e confira o rótulo inteiro. Use **Selecionar foto** ou **Trocar foto**. Role até o último campo e confira que o rodapé opaco permanece visível abaixo da área de rolagem.
+- Salve um rascunho e reabra a ficha. Confirme o bloqueio da aprovação com preço zerado, foto ausente ou indisponibilidade sem motivo. Use duas sessões para testar a proteção contra alteração concorrente.
+- Aprove um produto e confira o avanço na mesma fila. Verifique que a condição corrigida consta no histórico. Cadastros ativos legados entram na fila gerencial para revisão enquanto continuam operando conforme a disponibilidade já registrada.
+
 ## Notebook do Caixa
 
 1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.

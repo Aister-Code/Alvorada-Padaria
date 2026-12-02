@@ -9625,6 +9625,20 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
     statement: "Organizar a Gestão em quatro grupos, mover numerário e vendas por setor para o Caixa e concentrar Equipamentos em maquinetas e impressoras."
 
+  - id: DEC-ERP-715
+    status: approved_later
+    title: Centro de Atenção por blocos
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-715-fonte.md
+    statement: "Agrupar pendências por afinidade, contar no mesmo recorte da lista e executar as ações autorizadas no painel contextual."
+
+  - id: DEC-ERP-716
+    status: approved_later
+    title: Atenção do turno e revisão de cadastros na Gestão
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-716-fonte.md
+    statement: "Exibir pendências operacionais por bloco e manter a fila de revisão completa de produtos na Gestão. Validar aprovação e avanço no servidor."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.
