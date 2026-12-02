@@ -1,6 +1,7 @@
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { ConvexError } from "convex/values";
+import { applySaleStock, stockOrderLines } from "../stock/orderUsage";
 
 export async function recordSaleConfirmation(ctx: MutationCtx, sale: {
   unit: string;
@@ -15,11 +16,28 @@ export async function recordSaleConfirmation(ctx: MutationCtx, sale: {
     if (prior.vendaId !== sale.vendaId) throw new ConvexError("finance_already_closed");
     return prior._id;
   }
-  const rows = await ctx.db.query("itensPedido")
-    .withIndex("by_pedido", (q) => q.eq("pedidoId", sale.pedidoId)).collect();
-  const items = rows
-    .filter((row) => row.unit === sale.unit && row.statusEntidade === "ativo" &&
-      Number.isFinite(row.quantidade) && row.quantidade > 0)
-    .map((row) => ({ itemId: row._id, productId: row.produtoId, quantity: row.quantidade }));
-  return ctx.db.insert("saleConfirmations", { ...sale, items });
+  const order = { kind: "presencial" as const, pedidoId: sale.pedidoId };
+  const lines = (await stockOrderLines(ctx, sale.unit, order)).filter(row => Number.isFinite(row.quantity) && row.quantity > 0);
+  const items = lines.map(({ itemId, productId, quantity }) => ({ itemId, productId, quantity }));
+  const id = await ctx.db.insert("saleConfirmations", { ...sale, items });
+  await applySaleStock(ctx, sale.unit, order, id, sale.at, lines);
+  return id;
+}
+
+export async function recordCatalogSaleConfirmation(ctx: MutationCtx, sale: {
+  unit: string; catalogRequestId: Id<"catalogOrderRequests">;
+  financialSaleId: Id<"orderFinancialSales">; at: number;
+}) {
+  const prior = await ctx.db.query("saleConfirmations").withIndex("by_catalog_order", q =>
+    q.eq("unit", sale.unit).eq("catalogRequestId", sale.catalogRequestId)).unique();
+  if (prior) {
+    if (prior.financialSaleId !== sale.financialSaleId) throw new ConvexError("finance_already_closed");
+    return prior._id;
+  }
+  const order = { kind: "catalog" as const, requestId: sale.catalogRequestId };
+  const lines = (await stockOrderLines(ctx, sale.unit, order)).filter(row => Number.isFinite(row.quantity) && row.quantity > 0);
+  const items = lines.map(({ itemId, productId, quantity }) => ({ itemId, productId, quantity }));
+  const id = await ctx.db.insert("saleConfirmations", { ...sale, items });
+  await applySaleStock(ctx, sale.unit, order, id, sale.at, lines);
+  return id;
 }

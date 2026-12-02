@@ -20,6 +20,7 @@ import { EditUnitPrice, listForUnit, ProductClassEditor } from "../price-list/Un
 import { ProductRowEditor } from "../price-list/ProductRowEditor";
 import { UnitCostSettings } from "../price-list/ProductCostOrigin";
 import type { PriceProduct } from "../price-list/selection";
+import { StockWorkspace } from "./StockWorkspace";
 
 export default function EstoquePage({
   onBack,
@@ -37,6 +38,7 @@ export default function EstoquePage({
   const [selectedUnit, setSelectedUnit] = useState("");
   const [sachetsOpen, setSachetsOpen] = useState(initialSachets);
   const [itemsOpen, setItemsOpen] = useState(false);
+  const [physicalOpen, setPhysicalOpen] = useState(false);
   if (!access.ready) return <p role="status">Carregando...</p>;
 
   const units = [...new Set(access.operator?.units.flatMap(unit => unit === "*" ? ["matriz", "filial-1"] : [unit]))]
@@ -48,9 +50,17 @@ export default function EstoquePage({
   const manageSachets = isManagerRole(access.operator.role);
   const itemUnits = units.filter(option => hasOperationalRole(access.operator, ["gerente", "estoque"], option));
   const showItems = itemsOpen && itemUnits.length > 0;
+  const showPhysical = physicalOpen && itemUnits.length > 0;
   const showSachets = manageSachets && sachetsOpen;
   const items = showItems && <StockItems credential={access.credential} units={itemUnits} selected={selectedUnit}
     onSelect={setSelectedUnit} manager={manageSachets} />;
+  const physical = showPhysical && <StockWorkspace credential={access.credential}
+    unit={itemUnits.includes(unit) ? unit : itemUnits[0]} units={itemUnits} onSelectUnit={setSelectedUnit} manager={manageSachets} />;
+  const show = (view?: "items" | "physical" | "sachets") => {
+    setItemsOpen(view === "items");
+    setPhysicalOpen(view === "physical");
+    setSachetsOpen(view === "sachets");
+  };
   const sachets = showSachets && (
     <>
       {units.length > 1 && <label className="block">
@@ -69,18 +79,21 @@ export default function EstoquePage({
         <div className={`flex ${operationalViewportClassName} flex-col overflow-hidden bg-[#fbfaf7] dark:bg-background`}>
           <OperationalPageHeader home inlineHome title="Estoque" unit={unit} queueControl={
             <OperationalHomeRoutineGrid label="Rotinas do Estoque" options={[
-              { label: "Lista de preços", icon: ClipboardList, selected: !showSachets && !showItems, onClick: () => { setSachetsOpen(false); setItemsOpen(false); } },
-              ...(itemUnits.length ? [{ label: "Cadastro de itens", icon: Package, selected: showItems,
-                onClick: () => { setSachetsOpen(false); setItemsOpen(true); } }] : []),
+              { label: "Lista de preços", icon: ClipboardList, selected: !showSachets && !showItems && !showPhysical, onClick: () => show() },
+              ...(itemUnits.length ? [
+                { label: "Estoque físico", icon: Package, selected: showPhysical, onClick: () => show("physical") },
+                { label: "Cadastro de itens", icon: Package, selected: showItems, onClick: () => show("items") },
+              ] : []),
               ...(manageSachets ? [{ label: "Conferência de sachês", icon: Package, selected: showSachets,
-                onClick: () => { setSachetsOpen(true); setItemsOpen(false); } }] : []),
+                onClick: () => show("sachets") }] : []),
             ]} />
           } />
-          <Activity mode={showSachets || showItems ? "hidden" : "visible"}>
+          <Activity mode={showSachets || showItems || showPhysical ? "hidden" : "visible"}>
             <div className="min-h-0 flex-1 [container-type:size]">{homePrices}</div>
           </Activity>
           {showSachets && <div className="mx-auto w-full max-w-2xl flex-1 space-y-3 overflow-y-auto p-3">{sachets}</div>}
           {showItems && <div className="mx-auto w-full max-w-2xl flex-1 space-y-3 overflow-y-auto p-3">{items}</div>}
+          {showPhysical && <div className="mx-auto w-full max-w-2xl flex-1 space-y-3 overflow-y-auto p-3">{physical}</div>}
         </div>
       </CatalogReadingSurface>
     );
@@ -99,13 +112,18 @@ export default function EstoquePage({
             <ClipboardList aria-hidden="true" className="h-5 w-5 shrink-0" />
             Lista de preços
           </Button>
-          {itemUnits.length > 0 && <Button type="button" variant="outline" aria-expanded={showItems}
-            onClick={() => { setSachetsOpen(false); setItemsOpen(open => !open); }}>Cadastro de itens</Button>}
+          {itemUnits.length > 0 && <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" aria-expanded={showPhysical}
+              onClick={() => show(showPhysical ? undefined : "physical")}>Estoque físico</Button>
+            <Button type="button" variant="outline" aria-expanded={showItems}
+              onClick={() => show(showItems ? undefined : "items")}>Cadastro de itens</Button>
+          </div>}
+          {physical}
           {items}
           {manageSachets && (
             <>
               <Button type="button" variant="outline" aria-expanded={sachetsOpen}
-                onClick={() => { setItemsOpen(false); setSachetsOpen((open) => !open); }}>
+                onClick={() => show(showSachets ? undefined : "sachets")}>
                 Conferência de sachês
               </Button>
               {sachets}

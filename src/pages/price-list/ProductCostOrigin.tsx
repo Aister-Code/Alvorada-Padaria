@@ -5,6 +5,7 @@ import { ConvexError } from "convex/values";
 import type * as Costs from "@/convex/catalog/unitProductCosts";
 import { productCostSourceLabels } from "@/convex/catalog/productReviewContracts";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
 import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
@@ -19,7 +20,7 @@ const chooseSource = makeFunctionReference<"mutation", FunctionArgs<CostApi["cho
 type Scope = FunctionArgs<typeof lookup>;
 type Origins = FunctionReturnType<typeof lookup>["sources"];
 export type CostSource = keyof Origins;
-type Line = FunctionReturnType<typeof components>[number] & { quantity: string };
+type Line = FunctionReturnType<typeof components>[number] & { quantity: string; usable?: string; packaging?: boolean };
 const readOnlyField = "min-h-11 border-[#a6a997] bg-background dark:border-[#79836d] dark:bg-background";
 const quantityLabel = (measure: Scope["measure"]) => measure === "kg" ? "kg" : "un.";
 const decimal = (value: number | undefined, scale: number) => value === undefined ? "" : String(value / scale).replace(".", ",");
@@ -89,6 +90,14 @@ export function ProductCostValue({ id, scope, source, origins, disabled, invalid
   </div>;
 }
 
+export function StockCostOriginEditor({ scope, source, onClose }: { scope: Scope; source: "recipe" | "purchase"; onClose: () => void }) {
+  const data = useProductCostOrigins(scope);
+  if (data) return <OriginEditor scope={scope} source={source} origins={data.sources} onClose={onClose} />;
+  return <OperationalDialog open title={source === "recipe" ? "Ficha técnica" : "Entrada de compra"} onClose={onClose}>
+    <p role="status">Carregando dados da unidade…</p>
+  </OperationalDialog>;
+}
+
 function OriginEditor({ scope, source, origins, onClose }: { scope: Scope; source: CostSource; origins: Origins; onClose: () => void }) {
   const ids = useId();
   const client = useClientRequests();
@@ -97,7 +106,9 @@ function OriginEditor({ scope, source, origins, onClose }: { scope: Scope; sourc
   const [purchaseTotal, setPurchaseTotal] = useState(money(origins.purchase.entry?.totalCents));
   const [newEntry, setNewEntry] = useState(!origins.purchase.entry);
   const [yieldValue, setYield] = useState(decimal(origins.recipe.yieldMilli, 1000));
-  const [lines, setLines] = useState<Line[]>(() => origins.recipe.components.map(row => ({ ...row, quantity: decimal(row.quantityMilli, 1000) })));
+  const [lines, setLines] = useState<Line[]>(() => origins.recipe.components.map(row => ({
+    ...row, quantity: decimal(row.quantityMilli, 1000), usable: decimal(row.usableMilli, 1000),
+  })));
   const [reference, setReference] = useState(money(origins.reference.cents));
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,7 +124,10 @@ function OriginEditor({ scope, source, origins, onClose }: { scope: Scope; sourc
     const origin: FunctionArgs<typeof saveOrigin>["origin"] = source === "purchase"
       ? { kind: "purchase", quantityMilli: milli(quantity), totalCents: parseCheckoutMoney(purchaseTotal) ?? 0, newEntry }
       : source === "recipe"
-        ? { kind: "recipe", yieldMilli: milli(yieldValue), components: lines.map(({ productId, measure, quantity }) => ({ productId, measure, quantityMilli: milli(quantity) })) }
+        ? { kind: "recipe", yieldMilli: milli(yieldValue), components: lines.map(({ productId, measure, quantity, usable, packaging }) => ({
+            productId, measure, quantityMilli: milli(quantity),
+            ...(packaging ? { packaging: true as const } : usable?.trim() ? { usableMilli: milli(usable) } : {}),
+          })) }
         : { kind: "reference", cents: parseCheckoutMoney(reference) ?? 0 };
     try {
       await client.mutation(saveOrigin, { ...scope, expectedRevision: revision, origin });
@@ -159,10 +173,19 @@ function OriginEditor({ scope, source, origins, onClose }: { scope: Scope; sourc
             onClick={() => { setLines(current => [...current, { ...row, quantity: "" }]); setSearch(""); }}>{row.name}</Button>)}
         {lines.map(row => <div key={row.productId} className="grid gap-2 rounded-lg border border-border p-2">
           <strong>{row.name}</strong>
-          <label className="grid gap-1">Quantidade de {row.name} ({quantityLabel(row.measure)})
+          <label className="grid gap-1">{row.packaging ? "Quantidade de" : "Quantidade bruta de"} {row.name} ({quantityLabel(row.measure)})
             <Input className={readOnlyField} inputMode="decimal" value={row.quantity} onChange={event =>
               setLines(items => items.map(item => item.productId === row.productId ? { ...item, quantity: event.target.value } : item))} />
           </label>
+          {row.measure === "unidade" && <label className="flex min-h-11 items-center gap-3">
+            <Switch checked={Boolean(row.packaging)} onCheckedChange={packaging =>
+              setLines(items => items.map(item => item.productId === row.productId ? { ...item, packaging } : item))} />
+            Sachê ou embalagem para conferir em Prontos
+          </label>}
+          {!row.packaging && <label className="grid gap-1">Quantidade aproveitável ({quantityLabel(row.measure)}, opcional)
+            <Input className={readOnlyField} inputMode="decimal" value={row.usable ?? ""} onChange={event =>
+              setLines(items => items.map(item => item.productId === row.productId ? { ...item, usable: event.target.value } : item))} />
+          </label>}
           {origins.recipe.components.find(item => item.productId === row.productId)?.hasCost === false &&
             <p className="text-xs text-muted-foreground">Componente sem entrada de compra nesta unidade.</p>}
           <Button type="button" variant="ghost" className="min-h-11 justify-self-start"

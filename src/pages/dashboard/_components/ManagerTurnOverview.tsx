@@ -118,7 +118,11 @@ export function ManagerTurnOverview({
               }
               action={onEquipment}
             />
-            <SummaryRow label="Alertas de estoque" value="Em implantação" />
+            <SummaryRow label="Alertas de estoque" value={data.stock ? [
+              !data.stock.active && "Aguardando contagem inicial",
+              data.stock.negative.count > 0 && `${count(data.stock.negative)} com saldo negativo`,
+              data.stock.pendingInventory && "Inventário em aprovação",
+            ].filter(Boolean).join(" · ") || "Sem alerta registrado" : "Indisponível"} />
           </div>
         </>
       )}

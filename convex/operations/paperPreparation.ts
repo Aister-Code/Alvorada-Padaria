@@ -13,6 +13,7 @@ import {
   type MutationCtx,
 } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
+import { packagingReview } from "../stock/orderUsage";
 import { resolveOperatorSession } from "../auth/sessionUtils";
 import { hasOperationalRole, isManagerRole } from "../auth/rolePermissions";
 import { basketOrder, type BasketOrder } from "./basketContracts";
@@ -282,6 +283,8 @@ export const detail = query({
             i.sector === "atendimento"),
       ),
       received: items.every((i) => i.handoffChecked),
+      ...((c.submitted || c.legacyHandoff) && source.destination !== "table" && !c.released
+        ? { packaging: await packagingReview(ctx, args.unit, args.order) } : {}),
       preparingCorrectionBlocked: !args.readyDeliveryReview && await pendingDuringDeliveryPreparation(ctx, args, c),
       ...(args.readyDeliveryReview ? {
         correctionBlocked,

@@ -36,6 +36,8 @@ const reportProblem = makeFunctionReference<
 const confirmProblems = makeFunctionReference<
   "mutation", FulfillmentApi["confirmReadyDeliveryCorrections"]["_args"], FulfillmentApi["confirmReadyDeliveryCorrections"]["_returnType"]
 >("operations/fulfillment:confirmReadyDeliveryCorrections");
+const confirmPackaging = makeFunctionReference<"mutation", FulfillmentApi["confirmStockPackaging"]["_args"]>(
+  "operations/fulfillment:confirmStockPackaging");
 type PreparingApi = ApiFromModules<{ preparing: typeof import("./preparingDelivery") }>["preparing"];
 const preparingDetail = makeFunctionReference<"query", PreparingApi["detail"]["_args"], PreparingApi["detail"]["_returnType"]>("operations/preparingDelivery:detail");
 const preparingOverview = makeFunctionReference<"query", PreparingApi["overview"]["_args"], PreparingApi["overview"]["_returnType"]>("operations/preparingDelivery:overview");
@@ -271,6 +273,39 @@ async function fixture(
   };
 }
 describe("DEC531 — preparo em papel e conferência", () => {
+  it.each(["delivery", "retirada"] as const)("DEC-ERP-725 exige sachê da ficha antes de liberar para %s", async destination => {
+    const f = await fixture(destination);
+    await f.t.run(async ctx => {
+      const product = (await ctx.db.get(f.product))!;
+      const sachet = await ctx.db.insert("products", {
+        categoryId: product.categoryId, active: true, featured: false, name: "Sachê de ketchup", productClass: "supply",
+      });
+      await ctx.db.insert("productUnitRecipes", {
+        unit: "matriz", productId: f.product, measure: "unidade", yieldMilli: 1000, at: Date.now(), actorId: f.attendant.id, version: 1,
+        components: [{ productId: sachet, measure: "unidade", quantityMilli: 2000, packaging: true }],
+      });
+    });
+    await f.send(false);
+    if (destination === "delivery") await f.assign();
+    const paper = { ...f.scope(), ...(destination === "delivery" ? { readyHandoff: true, readyDeliveryReview: true as const } : {}) };
+    const action = async (value: "claim" | "receive" | "release", key?: string) => {
+      const state = (await f.t.query(detail, paper))!;
+      return f.t.mutation(change, { ...paper, action: value, expectedVersion: state.version, signature: state.signature,
+        ...(destination === "delivery" && value === "release" ? { readyDeliveryDirect: true as const } : {}),
+        ...(key ? { key, checked: true } : {}), operationId: f.nonce() });
+    };
+    await action("claim");
+    await action("receive", f.foodId);
+    await action("receive", f.drinkId);
+    const before = (await f.t.query(detail, paper))!.packaging!;
+    expect(before).toMatchObject({ rows: [{ name: "Sachê de ketchup", quantity: 2 }], confirmed: false });
+    await expect(action("release")).rejects.toThrow("stock_packaging_required");
+    await expect(f.t.mutation(confirmPackaging, { ...f.scope(f.otherCourier.credential), fingerprint: before.fingerprint })).rejects.toThrow("client_forbidden");
+    await f.t.mutation(confirmPackaging, { ...f.scope(), fingerprint: before.fingerprint });
+    expect((await f.t.query(detail, paper))?.packaging?.confirmed).toBe(true);
+    await expect(action("release")).resolves.toHaveProperty("transition");
+    expect(await f.t.run(ctx => ctx.db.query("stockMovements").collect())).toEqual([]);
+  });
   it("DEC641 bloqueia Em preparo até conferir o preparo e resolver cada ocorrência", async () => {
     const f = await fixture();
     const scope = f.scope(f.attendant.credential);

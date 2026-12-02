@@ -9717,6 +9717,14 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
     statement: "Recolher os itens da ficha de Entrega, resumir pedidos quitados e retirar o aviso repetido. Estruturar três classes de cadastro, venda avulsa interna e preços de venda independentes por unidade."
 
+  - id: DEC-ERP-725
+    status: approved_later
+    title: Estoque físico, ficha técnica e inventário
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-725-fonte.md
+      - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+    statement: "Baixar estoque por venda confirmada após a abertura aprovada por unidade, conferir sachês e embalagens em Prontos, registrar entradas e perdas e aprovar divergências de inventário."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

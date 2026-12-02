@@ -4,6 +4,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { requireManagerSession } from "../auth/sessionUtils";
 import { productCostOrigin, productCostScope, productCostSource, type ProductCostSource } from "./productReviewContracts";
 import { isOwnerRole } from "../auth/rolePermissions";
+import { resolveProductClass } from "./productClassContracts";
+import { assertStockItem, postStockMovement, validMilli } from "../stock/ledger";
 
 type Scope = ObjectType<typeof productCostScope>;
 const args = { credential: v.string(), ...productCostScope };
@@ -126,22 +128,32 @@ export const saveOrigin = mutation({
     let purchaseEntryId: Id<"productUnitPurchaseEntries"> | undefined;
     switch (origin.kind) {
       case "purchase": {
-        if (!positiveInteger(origin.quantityMilli) || !positiveInteger(origin.totalCents) ||
+        await assertStockItem(ctx, scope);
+        if (!validMilli(origin.quantityMilli, scope.measure, 1) || !positiveInteger(origin.totalCents) ||
           !moneyPerMeasure(BigInt(origin.totalCents) * 1000n, origin.quantityMilli))
           throw new ConvexError("Informe quantidade e valor total válidos para a entrada.");
         const previousEntry = await purchase(ctx, scope);
         const fields = { quantityMilli: origin.quantityMilli, totalCents: origin.totalCents, actorId };
         if (previousEntry && !origin.newEntry) {
           purchaseEntryId = previousEntry._id;
-          await ctx.db.patch(purchaseEntryId, { ...fields, version: previousEntry.version + 1 });
+          const version = previousEntry.version + 1;
+          await ctx.db.patch(purchaseEntryId, { ...fields, version });
+          if (previousEntry.physicalPosted && origin.quantityMilli !== previousEntry.quantityMilli)
+            await postStockMovement(ctx, { ...scope, key: `purchase:${purchaseEntryId}:${version}`,
+              kind: "purchase", deltaMilli: origin.quantityMilli - previousEntry.quantityMilli, at, actorId });
         } else {
-          purchaseEntryId = await ctx.db.insert("productUnitPurchaseEntries", { ...scope, ...fields, at, version: 1 });
+          purchaseEntryId = await ctx.db.insert("productUnitPurchaseEntries", { ...scope, ...fields, at, version: 1, physicalPosted: true });
+          await postStockMovement(ctx, { ...scope, key: `purchase:${purchaseEntryId}:1`, kind: "purchase",
+            deltaMilli: origin.quantityMilli, at, actorId });
         }
         break;
       }
       case "recipe": {
+        const product = await assertStockItem(ctx, scope);
+        if (product.productClass && product.productClass !== "own")
+          throw new ConvexError("Use a ficha técnica em um produto de fabricação própria.");
         const components = origin.components;
-        if (!positiveInteger(origin.yieldMilli) || components.length === 0 || components.length > 40 ||
+        if (!validMilli(origin.yieldMilli, scope.measure, 1) || components.length === 0 || components.length > 40 ||
             new Set(components.map(component => component.productId)).size !== components.length)
           throw new ConvexError("Informe o rendimento e adicione componentes diferentes à ficha.");
         for (const row of components) {
@@ -150,6 +162,13 @@ export const saveOrigin = mutation({
             throw new ConvexError("Confira o produto e a quantidade de cada componente.");
           if ((item.saleUnit ?? "unidade") !== row.measure)
             throw new ConvexError("A unidade de um componente mudou. Remova e selecione o item novamente.");
+          if (row.usableMilli !== undefined && (!positiveInteger(row.usableMilli) || row.usableMilli > row.quantityMilli))
+            throw new ConvexError("A parte aproveitável deve caber na quantidade bruta.");
+          if (row.packaging && (row.measure !== "unidade" || !validMilli(row.quantityMilli, row.measure, 1) ||
+            resolveProductClass(item) !== "supply" || row.usableMilli !== undefined))
+            throw new ConvexError("Cadastre o sachê ou a embalagem como insumo em unidades inteiras.");
+          if (row.packaging && scope.measure === "unidade" && row.quantityMilli % origin.yieldMilli !== 0)
+            throw new ConvexError("Informe uma quantidade inteira de sachês ou embalagens para cada unidade produzida.");
         }
         const previousRecipe = await recipe(ctx, scope);
         const fields = { yieldMilli: origin.yieldMilli, components, at, actorId, version: (previousRecipe?.version ?? 0) + 1 };

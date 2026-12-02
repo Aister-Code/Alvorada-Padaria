@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { Bike, ChevronRight, FolderOpen, House, Info, ListChecks, Map, Menu, NotebookPen, Package, Receipt, Search, Square, UserRound, Volume2, Wallet, type LucideIcon } from "lucide-react";
+import { Bike, ChevronRight, ClipboardList, FolderOpen, House, Info, ListChecks, Map, Menu, NotebookPen, Package, Receipt, Search, Square, UserRound, Volume2, Wallet, type LucideIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCredential";
 import { useOperatorAppearance } from "@/components/providers/operatorAppearance";
@@ -58,6 +58,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
+        { icon: Package, label: "Sachês e embalagens em Prontos", text: "Abra a ficha do pedido e confira a quantidade de cada sachê ou embalagem antes de fechar a sacola. Confirme a lista para liberar para entrega ou retirada no balcão. A baixa física é registrada na venda confirmada." },
         { icon: Bike, label: "Ficha na etapa Entrega", text: "O total conferido fica junto de Itens do pedido. Toque nessa linha para ver quantidades, observações e retiradas. Nos pedidos quitados, confira o total com o status de pagamento em uma linha. Quando houver saldo, use Ver recebimento. Antes de sair, marque Recebi e conferi o pedido." },
         { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte também Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
@@ -126,7 +127,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
     ],
   },
   estoque: {
-    name: "Estoque", title: "Guia do Estoque", description: "Cadastro de itens, preços e custos por unidade",
+    name: "Estoque", title: "Guia do Estoque", description: "Saldo, compras, ficha técnica, bancada e inventário por unidade",
     sections: [
       { title: "Topo e filtros", items: [
         { icon: Package, label: "Lista de preços", text: "Selecione Matriz ou Filial para consultar preços e disponibilidade. O perfil Dono pode abrir Consolidado para comparar preços e custos por unidade. Para editar custo, escolha a fonte e abra Editar custo originário." },
@@ -135,6 +136,10 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Ações da rotina", items: [
         { icon: FolderOpen, label: "Cadastro de itens", text: "Escolha Fabricação própria, Revenda ou Insumo, embalagem ou sachê. Use a ficha técnica para fabricação própria e a compra para revenda. Para ofertar insumos na Lista de Preços interna, no Balcão e no PDV, habilite Vender avulso e cadastre o preço. Insumos ficam fora do Catálogo Online e de Mesas." },
         { icon: FolderOpen, label: "Conferência de sachês", text: "Ajuste os sachês usados na conferência de pedidos com o acesso gerencial." },
+        { icon: Package, label: "Saldo e compras", text: "Selecione a unidade em Estoque físico. Busque o item e registre a quantidade recebida e o valor total. A entrada atualiza o saldo e o custo local. Revise os saldos negativos e os cadastros que precisarem de ajuste." },
+        { icon: Package, label: "Ficha técnica", text: "Selecione um produto de fabricação própria. Registre o rendimento e os componentes. Nos perecíveis, informe a quantidade bruta e a parte aproveitável. Marque sachês e embalagens para a conferência em Prontos." },
+        { icon: ClipboardList, label: "Fechamento da bancada", text: "Informe a quantidade aproveitável e onde será guardada. Para descarte, registre a quantidade e o motivo. O descarte diminui o saldo da unidade." },
+        { icon: ClipboardList, label: "Inventário da unidade", text: "Conte os itens e envie para aprovação. O gerente revisa as diferenças e aprova ou solicita recontagem. A primeira aprovação ativa a baixa por venda na unidade. Ajuste a frequência em dias para a próxima contagem." },
       ] },
     ],
   },

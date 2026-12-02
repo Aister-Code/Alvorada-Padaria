@@ -29,6 +29,8 @@ Requisitos aprovados na DEC-CATALOGO-710 para execução após o Lote 2B. A fich
 
 ### Aceite e implantação
 
+- A DEC-ERP-725 liga compras, ficha técnica e vendas confirmadas ao estoque físico de cada unidade e acrescenta Bancada e Inventário. A abertura é gerencial após a contagem inicial. A baixa vale a partir da abertura, mantém o Caixa operacional e destaca saldo negativo e cadastro faltante. Sachês e embalagens previstos na ficha aparecem em Prontos. O vínculo na ficha assume a conferência da linha e os controles antigos continuam atendendo linhas sem vínculo.
+- O inventário aplica apenas diferenças aprovadas e pede nova contagem quando o saldo mudou. A sobra de bancada registra o destino para reaproveitamento, enquanto o descarte gera movimento físico. Para reposição após devolução, o ajuste de saldo usa contagem aprovada. O evento financeiro guarda a identificação da venda, e o estoque preserva as versões da ficha efetivamente usadas.
 - Homologar o mesmo item na Matriz e Filial com compras e preços distintos. Conferir o acesso por perfil, o ajuste de compra e a composição do consolidado. Confirmar que insumos e sachês ficam fora do catálogo público e que apenas o sachê habilitado para venda interna aparece na lista e nos seletores internos.
 - Repetir o mesmo evento de venda e confirmar uma única baixa para cada item. Incluir venda do Cardápio, venda nativa, item fracionado, rendimento, embalagem e sachê. Conferir sobra aproveitável, perda, contagem física e divergência numa unidade sem efeitos sobre a outra.
 - Revisar o Checklist Vivo RondonIA Apps, os Guias `(i)`, a Lista Geral e a Busca a cada recorte, conforme a DEC-ERP-709.

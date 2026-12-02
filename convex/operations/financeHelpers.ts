@@ -13,7 +13,7 @@ import type { Doc } from "../_generated/dataModel";
 import { effectiveReceipt } from "./changesHelpers";
 import { netReceived, settlementRequired, totalFunds } from "./financeContracts";
 import { postAccounting } from "./accountingHelpers";
-import { recordSaleConfirmation } from "./saleConfirmation";
+import { recordCatalogSaleConfirmation, recordSaleConfirmation } from "./saleConfirmation";
 import { latestDeliveryPix, pendingDeliveryPix } from "./deliveryPixContracts";
 import { paymentBreakdown, paymentSetMethod } from "./paymentPlan";
 import {
@@ -356,6 +356,9 @@ export async function postOrderSale(
   const saleId = await ctx.db.insert("orderFinancialSales", {
     unit, order, orderKey: record.orderKey, totalCents: source.totalCents,
     method, payments: paymentParts, fact, ...(legacySaleId ? { legacySaleId } : {}),
+  });
+  if (order.kind === "catalog") await recordCatalogSaleConfirmation(ctx, {
+    unit, catalogRequestId: order.requestId, financialSaleId: saleId, at: fact.at,
   });
   await postAccounting(ctx, { unit, order, saleId, sourceKey: `sale:${saleId}`, kind: "sale", total: source.totalCents, previous: 0, fact });
   return saleId;

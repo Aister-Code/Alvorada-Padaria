@@ -1,99 +1,52 @@
 schema_version: 1
-task_id: erp-724-entrega-lote-3b
-summary: Simplificar a ficha de Entrega e implementar cadastro em três classes com preços e custos por unidade.
+task_id: erp-725-estoque-fisico-lote-3c
+summary: Implantar o estoque físico por unidade e integrar ficha técnica, conferência, venda, bancada e inventário.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-724
-  - DEC-CATALOGO-644
-  - DEC-CATALOGO-645
-  - DEC-ERP-723
-  - DEC-ERP-719
+  - DEC-ERP-725
   - DEC-ERP-718
-  - DEC-ERP-722
-  - DEC-ERP-721
-  - DEC-ERP-720
+  - DEC-ERP-723
+  - DEC-ERP-724
   - DEC-ERP-709
-  - DEC-CATALOGO-689
-  - DEC-CATALOGO-695
-  - DEC-ERP-700
 allowed_files:
-  - convex/catalog/productClassContracts.ts
-  - convex/catalog/unitProductPrices.ts
-  - convex/catalog/unitProductPrices.test.ts
-  - convex/catalog/products.ts
-  - convex/catalog/list.ts
-  - convex/catalog/customizations.ts
-  - convex/catalog/highlights.ts
-  - convex/catalog/bagResolver.ts
-  - convex/catalog/unitProductCosts.ts
-  - convex/venda/pedidos.ts
-  - convex/venda/cart.ts
-  - convex/venda/configuredItems.ts
-  - convex/venda/mesas.ts
-  - convex/operations/changes.ts
-  - convex/operations/dineIn.ts
-  - convex/encomendas/orders.ts
-  - src/pages/price-list/page.tsx
-  - src/pages/price-list/page.test.tsx
-  - src/pages/price-list/selection.ts
-  - src/pages/price-list/ProductRowEditor.tsx
-  - src/pages/price-list/UnitPrices.tsx
-  - src/pages/price-list/UnitPrices.test.tsx
-  - src/pages/estoque/page.tsx
-  - src/pages/estoque/page.test.tsx
-  - src/pages/catalog/_components/OperationalSaleEntry.tsx
-  - src/pages/catalog/_components/ProductSheet.tsx
-  - src/pages/catalog/_components/OperationalProductPicker.tsx
-  - src/pages/catalog/_components/OperationalItemEditor.tsx
-  - src/pages/catalog/_components/OrderConfiguredItemEditor.tsx
-  - src/pages/catalog/_components/OrderSummaryCard.tsx
-  - src/pages/catalog/_components/orderCardSurfaces.css
-  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
-  - src/pages/venda/_components/OrderReviewEditor.tsx
-  - src/App.tsx
-  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
-  - convex/dashboard/managerTurn.ts
-  - convex/dashboard/managerTurn.test.ts
-  - convex/dashboard/managerSales.ts
-  - src/pages/dashboard/page.tsx
-  - src/pages/dashboard/page.test.tsx
-  - src/pages/dashboard/catalogNavigation.test.tsx
-  - src/pages/dashboard/_components/OperationalDock.tsx
-  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
-  - src/pages/dashboard/_components/TurnChecklists.tsx
-  - src/pages/dashboard/_components/TurnChecklists.test.tsx
-  - src/pages/dashboard/_components/ManagerTurnOverview.tsx
-  - src/pages/dashboard/_components/CatalogOnlineSettings.tsx
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-722-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-725-fonte.md
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
   - convex/schema.ts
-  - convex/operations/orderJourney.ts
-  - convex/operations/orderJourneyContracts.ts
-  - convex/operations/orderJourney.test.ts
+  - convex/catalog/productReviewContracts.ts
+  - convex/catalog/unitProductCosts.ts
+  - convex/stock/contracts.ts
+  - convex/stock/ledger.ts
+  - convex/stock/operations.ts
+  - convex/stock/orderUsage.ts
+  - convex/stock/operations.test.ts
+  - convex/operations/saleConfirmation.ts
+  - convex/operations/financeHelpers.ts
+  - convex/operations/finance.test.ts
+  - convex/operations/fulfillment.ts
+  - convex/operations/paperPreparation.ts
+  - convex/operations/paperPreparation.test.ts
+  - convex/operations/deliverySachets.ts
+  - src/pages/estoque/page.tsx
+  - src/pages/estoque/StockWorkspace.tsx
+  - src/pages/estoque/page.test.tsx
+  - src/pages/estoque/StockWorkspace.test.tsx
+  - src/pages/price-list/ProductCostOrigin.tsx
+  - src/pages/catalog-reception/ReadyDeliveryRelease.tsx
+  - src/pages/operations/PaperPreparationChecklist.tsx
+  - src/pages/operations/PaperPreparationChecklist.test.tsx
+  - src/pages/operations/StockPackagingChecklist.tsx
+  - src/pages/operations/OrderConferenceBoard.tsx
+  - src/pages/operations/OrderConferenceBoard.test.tsx
+  - src/pages/operations/OrderConferenceActions.test.tsx
+  - src/pages/catalog/_components/OrderServiceIndicator.tsx
+  - src/pages/operations/ConferenceControl.tsx
+  - convex/dashboard/managerTurn.ts
+  - src/pages/dashboard/_components/ManagerTurnOverview.tsx
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-  - src/pages/operations/OrderJourney.tsx
-  - src/pages/operations/PaperPreparationChecklist.tsx
-  - src/pages/operations/operationalGuide.css
-  - src/pages/operations/OperationalGuide.tsx
-  - src/pages/operations/OperationalGuide.test.tsx
-  - src/pages/operations/PaperPreparationChecklist.test.tsx
-  - src/pages/operations/OrderJourney.test.tsx
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/operations/OrderActionsMenu.test.tsx
-  - src/pages/operations/DispatchPanel.tsx
-  - src/pages/operations/dispatch.test.tsx
-  - src/pages/catalog-reception/page.test.tsx
-  - src/pages/whatsapp/CatalogReceptionPanel.tsx
-  - src/pages/encomendas/page.tsx
-  - src/pages/presencial/TablesPanel.tsx
-  - src/pages/presencial/page.test.tsx
-  - src/pages/venda/page.tsx
-  - src/pages/venda/_components/OrderReview.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
 protected_files:
@@ -110,31 +63,21 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-644-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-645-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
-  - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-725-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
-  - src/pages/login/page.tsx
-  - src/index.css
-  - docs/arquitetura/decisoes/DEC-CATALOGO-689-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-695-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-722-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-721-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-720-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
-  - dist-ssr/visualize/jornada-gerencial-360.html
-  - convex/operations/orderHistoryPrelude.ts
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+  - convex/operations/saleConfirmation.ts
+  - convex/operations/fulfillment.ts
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologar a ficha compacta de Entrega, a cópia de preços, as três classes e a visibilidade de insumos e sachês.
+checklist_review_note: Validar abertura de estoque, baixa por venda, ficha técnica, conferência, bancada e inventário por unidade.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Cobrir Entrega, cadastro, Lista de Preços e Estoque no Guia, na Lista Geral, na Busca e no áudio.
+guide_review_note: Atualizar Estoque, Prontos, Lista Geral, Busca e áudio.

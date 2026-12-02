@@ -32,6 +32,7 @@ import { OrderCardStatus } from "../catalog/_components/ServiceCommunication";
 import { GuideWaiting } from "./OperationalGuide";
 import { ReadyDeliveryScope } from "../catalog-reception/DeliveryPendencies";
 import { ReadyDeliveryRelease } from "../catalog-reception/ReadyDeliveryRelease";
+import { packagingPending, StockPackagingChecklist } from "./StockPackagingChecklist";
 import { openOrderPendingCorrection, pendingControl, revealOrderPendingControl, usePendingActionNotice } from "./PendingActionNotice";
 type Api = ApiFromModules<{
   paper: typeof import("@/convex/operations/paperPreparation");
@@ -139,6 +140,7 @@ export function PaperPreparationChecklist({
   const handoff = data.phase === "handoff" || released,
     mine = data.receiver?.mine === true;
   const orderedReview = readyReview && handoff && data.destination === "delivery";
+  const pendingPackaging = packagingPending(data.packaging);
   const preparingDelivery = card?.preparingDeliverySummary && !handoff && data.destination === "delivery";
   const correctionBlocked = orderedReview && data.correctionBlocked === true;
   const itemView = presentation !== "action",
@@ -309,7 +311,7 @@ export function PaperPreparationChecklist({
   );
   const readyRelease = orderedReview ? (
     <ReadyDeliveryRelease
-      blocker={correctionBlocked ? "correction" : data.addressBlocked || card?.readyDeliveryHasPending ? "pending" : !data.received ? "conference" : undefined}
+      blocker={correctionBlocked ? "correction" : data.addressBlocked || card?.readyDeliveryHasPending ? "pending" : !data.received ? "conference" : pendingPackaging ? "packaging" : undefined}
       blocked={!mine || !data.received || Boolean(cashBlocked) || (!data.courier && !onlyCourier)}
       conferenceResponsible={!mine && !mayTakeOver && !mayClaimOnCheck ? data.receiver?.name || "Conferência" : undefined}
       busy={busy}
@@ -513,6 +515,7 @@ export function PaperPreparationChecklist({
                 </span>
               </button>
             )}
+          {handoff && <StockPackagingChecklist packaging={data.packaging} scope={{ credential, unit, order }} canConfirm={mine && !busy && !correctionBlocked} />}
           {handoff && !compactHandoff && data.canAssignCourier && showCourierIdentity && (
             <div data-pending-courier data-operational-guide-step={handoff && data.received && !data.courier && !onlyCourier ? 25 : undefined}><CourierAssignment
               scope={{ credential, unit }}
@@ -611,7 +614,7 @@ export function PaperPreparationChecklist({
               data-order-delivery-release={handoff && data.destination === "delivery" ? true : undefined}
               data-operational-guide-step={40}
               disabled={busy}
-              aria-disabled={(handoff ? !mine || !data.received || Boolean(cashBlocked) ||
+              aria-disabled={(handoff ? !mine || !data.received || pendingPackaging || Boolean(cashBlocked) ||
                 data.destination === "delivery" && !data.courier && !onlyCourier : !data.complete) || undefined}
               aria-busy={busy}
               onClick={(event) => {
@@ -625,6 +628,8 @@ export function PaperPreparationChecklist({
                     return pendingNotice.show("Aguarde a conferência do preparo.", undefined, "Responsável pelo preparo");
                   return pendingNotice.show("Confira os itens antes de avançar.", () => find("[data-pending-check]"));
                 }
+                if (handoff && pendingPackaging)
+                  return pendingNotice.show("Confira os sachês e as embalagens para liberar.", () => find("[data-pending-stock-packaging]"));
                 if (cashBlocked) return pendingNotice.show("Confira o troco antes de liberar.", () => find("[data-pending-cash]"),
                   pendingControl(checklist.current, "[data-pending-cash]") ? undefined : "Caixa");
                 if (handoff && data.destination === "delivery" && !data.courier && !onlyCourier)

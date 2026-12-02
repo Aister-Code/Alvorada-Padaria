@@ -22,6 +22,7 @@ import {
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ReadyDeliveryScope } from "../catalog-reception/DeliveryPendencies";
 import { ReadyDeliveryRelease } from "../catalog-reception/ReadyDeliveryRelease";
+import { packagingPending, StockPackagingChecklist } from "./StockPackagingChecklist";
 import { openOrderPendingCorrection, pendingCheckbox, pendingControl, usePendingActionNotice } from "./PendingActionNotice";
 import { useQuery } from "convex/react";
 import { ConferenceResponsibility } from "./ConferenceResponsibility";
@@ -61,7 +62,7 @@ import { ProductionPrintHistory } from "./ProductionPrintHistory";
 import { OperationalQueueBadge } from "../dashboard/_components/OperationalQueueBadge";
 type Conference = FunctionReturnType<
   typeof api.operations.fulfillment.queue
->[number];
+>[number] & Pick<NonNullable<FunctionReturnType<typeof api.operations.fulfillment.detail>>, "packaging">;
 import { ConferenceTimeline } from "./OperationalTimelines";
 import { OrderHistoryPrelude } from "./OrderHistoryPrelude";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
@@ -438,6 +439,11 @@ export function ConferenceConfirmation({
     !row.cancelled &&
     row.destination !== "delivery";
   const confirmed = !row.changed ? row.confirmed : null;
+  const packageDetail = useQuery(api.operations.fulfillment.detail,
+    !row.packaging && row.destination !== "table" && canConfirm && row.items.length && row.items.every(item => item.prepared)
+      ? { credential, unit, order: row.order } : "skip");
+  const packaging = row.packaging ?? packageDetail?.packaging;
+  const pendingPackaging = packagingPending(packaging);
   const choosingCourier = Boolean(
     row.courierRequired &&
     confirmed &&
@@ -768,7 +774,7 @@ export function ConferenceConfirmation({
   const needsCourierSelection = choosingCourier && !courierReady && !courierName;
   const readyRelease = readyReview && canConfirm && !row.released && !deliveryIssue;
   const needsProblemRouting = row.problemRoutingRequired || Boolean(row.impediment && !row.needsReconference);
-  const releaseBlocker = row.correctionsPending || needsProblemRouting ? "correction" : !confirmed ? "conference" : undefined;
+  const releaseBlocker = row.correctionsPending || needsProblemRouting ? "correction" : !confirmed ? "conference" : pendingPackaging ? "packaging" : undefined;
   const prepared = Boolean(row.items.length && row.items.every((item) => item.prepared));
   const conferenceAction = deliveryIssue ? (
           (row.canResolveDeliveryIssue ?? row.canAssignCourier) ? (
@@ -818,6 +824,7 @@ export function ConferenceConfirmation({
               busy ||
               waiting ||
               courierUnavailable ||
+              (Boolean(confirmed) && pendingPackaging && !canServe) ||
               (Boolean(confirmed) && Boolean(cashPending)) ||
               (!canServe && !prepared)
             }
@@ -853,6 +860,8 @@ export function ConferenceConfirmation({
       {card?.conferenceSupportHost
         ? createPortal(support, card.conferenceSupportHost)
         : support}
+      <StockPackagingChecklist packaging={packaging} scope={{ credential, unit, order: row.order }}
+        canConfirm={canConfirm && prepared && !needsProblemRouting && !row.correctionsPending} />
       <div className={readyReview ? "grid min-w-0 gap-1.5" : "grid min-w-0"}>
         {readyRelease ? (
           <ReadyDeliveryRelease
@@ -860,7 +869,7 @@ export function ConferenceConfirmation({
             blocked={!prepared || Boolean(row.courierRequired && !courierReady) || Boolean(cashPending)}
             busy={busy || waiting}
             supportHost={card?.readyReleaseSupportHost}
-            support={releaseBlocker || needsCourierSelection ? conferenceAction : undefined}
+            support={(releaseBlocker && releaseBlocker !== "packaging") || needsCourierSelection ? conferenceAction : undefined}
             onRelease={(event) => void record("release", event.currentTarget)}
           />
         ) : conferenceAction}

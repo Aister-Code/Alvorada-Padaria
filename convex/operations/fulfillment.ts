@@ -18,6 +18,7 @@ import { enqueueDeliveryPush } from "../notifications/deliveryPushModel";
 import { currentReceipt } from "../catalog/requests";
 import { readOrderHistoryPrelude } from "./orderHistoryPrelude";
 import { ConvexError, v, type Infer } from "convex/values";
+import { checkStockPackaging, packagingReview } from "../stock/orderUsage";
 import {
   mutation,
   query,
@@ -333,6 +334,7 @@ export const serviceDeliveryContext = query({
             quantity: item.quantity,
           })),
           number: data.source.number,
+          ...(data.source.destination === "counter" ? { packaging: await packagingReview(ctx, args.unit, args.order) } : {}),
         }
       : null;
   },
@@ -387,6 +389,7 @@ export const deliverServiceItems = mutation({
       args.keys.some((key) => !data.items.some((item) => item.key === key))
     )
       throw new ConvexError("conference_conflict");
+    if (data.source.destination === "counter") await requireStockPackaging(ctx, args.unit, args.order);
     if (
       args.quantities &&
       (new Set(args.quantities.map((i) => i.key)).size !==
@@ -1371,8 +1374,12 @@ export const detail = query({
         q.eq("unit", args.unit).eq("orderKey", row.orderKey),
       )
       .collect();
+    const current = await view(ctx, row, actor);
     return {
-      ...(await view(ctx, row, actor)),
+      ...current,
+      ...(current.destination !== "table" && !current.cancelled && !current.released &&
+        current.items.length > 0 && current.items.every(item => item.prepared)
+        ? { packaging: await packagingReview(ctx, args.unit, args.order) } : {}),
       historyPrelude: await readOrderHistoryPrelude(ctx, args.unit, args.order),
       events: await Promise.all(
         events.map(async (event) => {
@@ -1386,6 +1393,31 @@ export const detail = query({
     };
   },
 });
+async function requireStockPackaging(ctx: Ctx, unit: string, order: BasketOrder) {
+  const review = await packagingReview(ctx, unit, order);
+  if (review.rows.length && !review.confirmed)
+    throw new ConvexError("stock_packaging_required");
+}
+
+export const confirmStockPackaging = mutation({
+  args: { ...scope, order: basketOrder, fingerprint: v.string() },
+  handler: async (ctx, args) => {
+    const actor = await authorize(ctx, args.credential, args.unit);
+    const [row, source, paper] = await Promise.all([
+      conferenceForOrder(ctx, args.unit, args.order),
+      conferenceSource(ctx, args.unit, args.order),
+      paperRecord(ctx, args.unit, args.order),
+    ]);
+    if (!row || source.cancelled || source.destination === "table" ||
+      !(paper?.receiver?.actor.operatorId === actor._id ||
+        (isConferenceRecipient(row, actor) && await canSeparate(ctx, actor, args.unit)) ||
+        (source.destination === "counter" && await localDeliveryContext(ctx, { ...args, includePaid: true }))))
+      throw new ConvexError("client_forbidden");
+    if (!source.items.length || !source.items.every(item => item.prepared)) throw new ConvexError("conference_item_not_ready");
+    await checkStockPackaging(ctx, args.unit, args.order, args.fingerprint, fact(actor));
+  },
+});
+
 /** Resolve current native queue after a correction; never mutate its stage. */
 export const correctionDestination = query({
   args: { ...scope, order: basketOrder },
@@ -2138,6 +2170,7 @@ export async function changeConference(
         row.confirmation.fingerprint !== source.fingerprint
       )
         throw new ConvexError("conference_confirmation_required");
+      if (source.destination !== "table") await requireStockPackaging(ctx, args.unit, args.order);
       const deliveryDispatch =
         source.destination === "delivery"
           ? await dispatchForOrder(ctx, args.unit, args.order)

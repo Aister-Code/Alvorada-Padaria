@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getFunctionName } from "convex/server";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { ConferenceConfirmation } from "./OrderConferenceBoard";
 import { ReadyDeliveryScope } from "../catalog-reception/DeliveryPendencies";
 
@@ -42,6 +42,7 @@ vi.mock("@/components/providers/catalogOperationFeedback", () => ({
 }));
 vi.mock("./OrderQueueTransition", () => ({
   useOrderQueueTransition: () => state.begin,
+  useOrderTransferNotice: () => vi.fn(),
 }));
 vi.mock("./useReasonMedia", () => ({
   useReasonMedia: () => ({
@@ -76,7 +77,8 @@ vi.mock("../catalog/_components/OrderSummaryCard", () => ({
   OperationalOrderHeading: () => null,
 }));
 vi.mock("../dashboard/_components/OperationalDialog", () => ({
-  OperationalDialog: () => null,
+  OperationalDialog: ({ open, title, children, footer }: { open?: boolean; title?: string; children?: ReactNode; footer?: ReactNode }) =>
+    open && title === "Pendência" ? <div role="dialog" aria-label={title}>{children}{footer}</div> : null,
 }));
 
 type Row = ComponentProps<typeof ConferenceConfirmation>["row"];
@@ -109,6 +111,25 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it("DEC-ERP-725 confere sachês antes de habilitar a liberação", async () => {
+  const packaging = {
+    rows: [{ productId: "ketchup", name: "Sachê de ketchup", quantity: 2 }],
+    fingerprint: "receita-da-saida",
+    confirmed: false,
+  } as NonNullable<Row["packaging"]>;
+  const view = (snapshot: Row) => <ReadyDeliveryScope.Provider value><ConferenceConfirmation row={snapshot} credential="credential" unit="matriz" /></ReadyDeliveryScope.Provider>;
+  const { rerender } = render(view(row({ packaging })));
+  const release = () => screen.getByRole("button", { name: "Liberar para entrega" });
+  expect(screen.getByText("2 un.")).toBeInTheDocument();
+  expect(release()).toHaveAttribute("aria-disabled", "true");
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmar sachês e embalagens" })));
+  expect(state.write).toHaveBeenCalledExactlyOnceWith("operations/fulfillment:confirmStockPackaging", {
+    credential: "credential", unit: "matriz", order: row().order, fingerprint: packaging.fingerprint,
+  });
+  rerender(view(row({ packaging: { ...packaging, confirmed: true } })));
+  expect(release()).not.toHaveAttribute("aria-disabled");
+});
+
 it("DEC634 mantém a conferência legada do Delivery bloqueada e explica somente no toque", async () => {
   const view = (snapshot: Row) => <ReadyDeliveryScope.Provider value><ConferenceConfirmation row={snapshot} credential="credential" unit="matriz" /></ReadyDeliveryScope.Provider>;
   const mounted = render(view(row({ confirmed: null, correctionsPending: true })));
@@ -118,11 +139,13 @@ it("DEC634 mantém a conferência legada do Delivery bloqueada e explica somente
   fireEvent.click(release());
   expect(screen.getByRole("alert")).toHaveTextContent("Corrija o item para liberar.");
   expect(state.write).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "OK" }));
   mounted.rerender(view(row({ confirmed: null, version: 8 })));
   expect(screen.queryByRole("alert")).toBeNull();
   fireEvent.click(release());
-  expect(screen.getByRole("alert")).toHaveTextContent("Confirme a conferência final para liberar.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Confira os itens para liberar.");
   expect(state.write).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "OK" }));
   mounted.rerender(view(row({ version: 9 })));
   expect(release()).not.toHaveAttribute("aria-disabled");
   await act(async () => fireEvent.click(release()));

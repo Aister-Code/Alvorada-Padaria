@@ -12,6 +12,8 @@ export const productCostScope = {
 };
 export const productRecipeComponent = v.object({
   productId: v.id("products"), measure: saleUnitValidator, quantityMilli: v.number(),
+  usableMilli: v.optional(v.number()),
+  packaging: v.optional(v.literal(true)),
 });
 export const productCostOrigin = v.union(
   v.object({ kind: v.literal("purchase"), quantityMilli: v.number(), totalCents: v.number(), newEntry: v.boolean() }),

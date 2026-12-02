@@ -16,6 +16,7 @@ import {
 import { equipmentPrintSummary } from "../operations/equipmentWorkspace";
 import { pendingRefunds } from "../operations/refundModel";
 import { confirmedSalesTotals } from "./managerSales";
+import { stockControl } from "../stock/ledger";
 
 const scope = { credential: v.string(), unit: v.string() };
 type Scope = { credential: string; unit: string };
@@ -59,6 +60,9 @@ export const overview = query({
       print,
       terminals,
       taskBuckets,
+      inventory,
+      negativeStock,
+      pendingInventory,
     ] = await Promise.all([
       ctx.db
         .query("cashShifts")
@@ -101,6 +105,11 @@ export const overview = query({
             .take(limit + 1),
         ),
       ),
+      stockControl(ctx, unit),
+      ctx.db.query("stockBalances").withIndex("by_unit_balance", (q) =>
+        q.eq("unit", unit).lt("quantityMilli", 0)).take(limit + 1),
+      ctx.db.query("stockInventories").withIndex("by_unit_state", (q) =>
+        q.eq("unit", unit).eq("state", "pending")).first(),
     ]);
     const shift = open ?? closing.at(-1);
     const start =
@@ -140,6 +149,11 @@ export const overview = query({
         limited: cancellations.length > limit,
       },
       refunds: { count: refunds.length, limited: false },
+      stock: {
+        active: inventory?.openedAt !== undefined,
+        negative: { count: Math.min(negativeStock.length, limit), limited: negativeStock.length > limit },
+        pendingInventory: Boolean(pendingInventory),
+      },
       schedule: {
         count: tasks.length,
         limited: taskBuckets.some((rows) => rows.length > limit),

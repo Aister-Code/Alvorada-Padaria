@@ -131,6 +131,7 @@ import {
 } from "./operations/financeContracts";
 import { merchandisingValidator } from "./catalog/merchandisingUtils";
 import { commercialSector, photoMime, productCostScope, productCostSource, productRecipeComponent, reviewProductFields } from "./catalog/productReviewContracts";
+import { inventoryLine, movementKind, stockItem, stockRecipeRevision, stockUse } from "./stock/contracts";
 import { productClass, unitPriceFields } from "./catalog/productClassContracts";
 import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
@@ -703,17 +704,54 @@ export default defineSchema({
     .index("by_unit_fact", ["unit", "fact.at"]),
   saleConfirmations: defineTable({
     unit: v.string(),
-    pedidoId: v.id("pedidos"),
-    vendaId: v.id("vendas"),
+    pedidoId: v.optional(v.id("pedidos")),
+    vendaId: v.optional(v.id("vendas")),
+    catalogRequestId: v.optional(v.id("catalogOrderRequests")),
+    financialSaleId: v.optional(v.id("orderFinancialSales")),
     at: v.number(),
     items: v.array(v.object({
-      itemId: v.id("itensPedido"),
+      itemId: v.string(),
       productId: v.id("products"),
       quantity: v.number(),
     })),
   })
     .index("by_order", ["unit", "pedidoId"])
+    .index("by_catalog_order", ["unit", "catalogRequestId"])
     .index("by_unit_at", ["unit", "at"]),
+  stockControls: defineTable({
+    unit: v.string(), frequencyDays: v.number(),
+    openedAt: v.optional(v.number()), lastApprovedAt: v.optional(v.number()),
+  }).index("by_unit", ["unit"]),
+  stockBalances: defineTable({
+    unit: v.string(), ...stockItem, quantityMilli: v.number(), revision: v.number(),
+  }).index("by_item", ["unit", "productId", "measure"]).index("by_unit_balance", ["unit", "quantityMilli"]),
+  stockMovements: defineTable({
+    unit: v.string(), ...stockItem, key: v.string(), kind: movementKind,
+    deltaMilli: v.number(), at: v.number(), actorId: v.optional(v.id("operators")),
+    saleId: v.optional(v.id("saleConfirmations")), itemKey: v.optional(v.string()),
+    recipeVersion: v.optional(v.number()),
+  }).index("by_key", ["unit", "key"]).index("by_unit_at", ["unit", "at"]),
+  stockSaleApplications: defineTable({
+    unit: v.string(), saleId: v.id("saleConfirmations"), orderKey: v.string(),
+    appliedAt: v.number(), issues: v.array(v.string()), recipes: v.array(stockRecipeRevision),
+    needsReview: v.boolean(),
+  }).index("by_sale", ["saleId"]).index("by_unit_review", ["unit", "needsReview", "appliedAt"]),
+  stockOrderPlans: defineTable({
+    unit: v.string(), orderKey: v.string(), signature: v.string(), uses: v.array(stockUse),
+    issues: v.array(v.string()), recipes: v.array(stockRecipeRevision), packagingItemKeys: v.array(v.string()),
+    checked: v.optional(basketFact),
+  }).index("by_order", ["unit", "orderKey"]),
+  stockBenchEntries: defineTable({
+    unit: v.string(), ...stockItem, requestId: v.string(), day: v.string(), at: v.number(),
+    actorId: v.id("operators"), usableMilli: v.number(), discardedMilli: v.number(),
+    destination: v.string(), reason: v.string(),
+  }).index("by_request", ["unit", "requestId"]).index("by_day", ["unit", "day"]),
+  stockInventories: defineTable({
+    unit: v.string(), requestId: v.string(), state: v.union(v.literal("pending"), v.literal("approved"), v.literal("recount")),
+    opening: v.boolean(), lines: v.array(inventoryLine),
+    submitted: basketFact, reviewed: v.optional(basketFact),
+    note: v.optional(v.string()),
+  }).index("by_unit_state", ["unit", "state"]).index("by_request", ["unit", "requestId"]),
   orderDispatchConfirmations: defineTable({
     unit: v.string(),
     order: basketOrder,
@@ -1836,6 +1874,7 @@ export default defineSchema({
   productUnitPurchaseEntries: defineTable({
     ...productCostScope, quantityMilli: v.number(), totalCents: v.number(),
     at: v.number(), version: v.number(), actorId: v.id("operators"),
+    physicalPosted: v.optional(v.literal(true)),
   }).index("by_unit_product_measure_at", ["unit", "productId", "measure", "at"]),
   productUnitRecipes: defineTable({
     ...productCostScope, yieldMilli: v.number(), components: v.array(productRecipeComponent),

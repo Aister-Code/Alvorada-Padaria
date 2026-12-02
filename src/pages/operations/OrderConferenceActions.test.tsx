@@ -282,11 +282,15 @@ describe("DEC389: escolha de entregador antes de encaminhar", () => {
     const confirm = screen.getByRole("button", {
       name: "Confirmar conferência",
     });
-    expect(confirm.hasAttribute("disabled")).toBe(true);
+    expect(confirm.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(confirm);
+    expect(transport.write).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Confira os itens antes de confirmar.");
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Conferir Misto" }));
-    expect(confirm.hasAttribute("disabled")).toBe(true);
+    expect(confirm.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("checkbox", { name: "Conferir Suco" }));
-    expect(confirm.hasAttribute("disabled")).toBe(false);
+    expect(confirm.hasAttribute("aria-disabled")).toBe(false);
     expect(screen.queryByText("O pedido está completo e correto?")).toBeNull();
     row = { ...row, version: 2, reviewFingerprint: "z".repeat(64) };
     view.rerender(

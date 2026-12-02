@@ -6,6 +6,7 @@ import type { ServiceSummary } from "@/convex/operations/dineInContracts";
 import { formatServiceDuration } from "@/convex/operations/dineInTiming";
 import { CATALOG_STORE_TIME_ZONE } from "@/convex/catalog/merchandisingUtils";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
+import { packagingPending, StockPackagingChecklist } from "@/pages/operations/StockPackagingChecklist";
 import { ChevronLeft, ChevronRight, Clock, ClockAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatalogChoiceMarker } from "./CatalogChoicePrimitives";
@@ -258,7 +259,7 @@ export function ServiceDetails({
   const now = useServiceClock(data?.summary.serverNow ?? 0);
   const entry = data?.entryAt != null && Number.isFinite(data.entryAt) && data.entryAt > 0 ? data.entryAt : null;
   async function deliver() {
-    if ((!service && !attempt.current) || flight.current) return;
+    if ((!service && !attempt.current) || flight.current || packagingPending(service?.packaging)) return;
     const quantities = Object.entries(chosen).map(([key, quantity]) => ({
       key,
       quantity: parseOperationalQuantity(
@@ -421,11 +422,12 @@ export function ServiceDetails({
               </ServiceItemProgress>
             );
           })}
+          <StockPackagingChecklist packaging={service?.packaging} scope={{ credential, unit: "matriz", order }} canConfirm={!busy} />
           {error && <p role="alert">{error}</p>}
           {(Object.keys(chosen).length > 0 || retry) && (
             <Button
               className="w-full"
-              disabled={busy}
+              disabled={busy || packagingPending(service?.packaging)}
               onClick={() => void deliver()}
             >
               {retry ? "Tentar novamente" : "Confirmar entrega dos itens"}

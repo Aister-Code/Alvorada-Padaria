@@ -9,6 +9,7 @@ import { effectiveReceipt } from "./changesHelpers";
 import { basketOrder, type BasketOrder } from "./basketContracts";
 import { dispatchForOrder } from "./dispatchContracts";
 import { sachetCounts, sachetKinds, sachetSettings } from "./deliverySachetsContracts";
+import { managedPackagingLines } from "../stock/orderUsage";
 
 type Ctx = QueryCtx | MutationCtx;
 type Settings = Infer<typeof sachetSettings>;
@@ -122,7 +123,10 @@ function recommendations(lines: Awaited<ReturnType<typeof orderLines>>, setup: S
 export async function sachetChecklist(ctx: Ctx, dispatch: Doc<"orderDispatches">) {
   const setup = await settingsFor(ctx, dispatch.unit);
   if (!setup) return null;
-  const lines = (await orderLines(ctx, dispatch.unit, dispatch.order)).sort((a, b) => a.key.localeCompare(b.key));
+  const candidates = await orderLines(ctx, dispatch.unit, dispatch.order);
+  if (!candidates.length) return null;
+  const managed = await managedPackagingLines(ctx, dispatch.unit, dispatch.order, candidates.map(line => line.key));
+  const lines = candidates.filter(line => !managed.has(line.key)).sort((a, b) => a.key.localeCompare(b.key));
   if (!lines.length) return null;
   const fingerprint = JSON.stringify([dispatch.assignedTo, dispatch.assigned.at, lines]);
   const prior = await ctx.db.query("deliverySachetChecks")

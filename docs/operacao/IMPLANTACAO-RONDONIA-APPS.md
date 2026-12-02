@@ -92,6 +92,13 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 - Em **Revisar cadastro** e **Lista de Preços**, confira o setor sugerido e selecione a fonte acima do custo. Abra **Editar custo originário**, confira a unidade e salve uma compra, ficha técnica ou referência. Verifique o custo em branco quando faltar dado na fonte escolhida.
 - Pela **Lista de Preços**, selecione a Filial. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada.
 
+### Estoque físico, ficha técnica e inventário
+
+- Em **Estoque → Estoque físico**, selecione a unidade. Em **Saldo e compras**, registre uma entrada com a quantidade na unidade do cadastro e o valor total. Confira se o saldo e o custo foram atualizados na loja selecionada.
+- Em **Inventário**, inclua os itens e envie a contagem inicial. O gerente confere as divergências e usa **Aprovar e ativar baixa**. A partir desse momento, confira a baixa única em vendas locais e do Catálogo Online. Use a lista de saldos negativos e cadastros a conferir para localizar divergências.
+- Na **Ficha técnica**, informe quanto a receita rende, o consumo bruto e a quantidade aproveitável, quando aplicável. Marque os itens inteiros de embalagem ou sachê para conferência. Em **Prontos**, compare a quantidade exibida com a sacola e confirme antes de liberar para entrega ou retirada.
+- No fechamento, use **Bancada** para registrar a sobra aproveitável com destino ou o descarte com motivo. Confira a baixa do descarte. No **Inventário**, ajuste a frequência, envie uma contagem divergente e teste a recontagem em caso de movimentação posterior.
+
 ### Ficha de Entrega e Lote 3B
 
 - Em **Delivery → Entrega**, confira o total conferido em **Itens do pedido** antes de expandir. Em um pedido quitado, confirme o total em uma linha e verifique que **Ver recebimento** está reservado aos pedidos com saldo. Teste o bloqueio da saída até marcar **Recebi e conferi o pedido**.

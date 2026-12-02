@@ -4,11 +4,12 @@ import { LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { openOrderPendingCorrection, pendingOrderControl, revealOrderPendingControl, usePendingActionNotice } from "../operations/PendingActionNotice";
 
-export type DeliveryReleaseBlocker = "correction" | "conference" | "pending";
+export type DeliveryReleaseBlocker = "correction" | "conference" | "pending" | "packaging";
 const blockerMessage = {
   correction: "Corrija o item para liberar.",
   conference: "Confira os itens para liberar.",
   pending: "Resolva as pendências do pedido para liberar.",
+  packaging: "Confira os sachês e as embalagens para liberar.",
 };
 
 export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, supportHost, support, conferenceResponsible, compact = false }: {
@@ -45,7 +46,9 @@ export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, suppor
             const anchor = event.currentTarget;
             const order = anchor.closest("[data-operational-order-card]");
             const responsible = order?.getAttribute("data-pending-responsible") || undefined;
-            if (blocker === "conference") {
+            if (blocker === "packaging") {
+              notice.show(blockerMessage.packaging, () => revealOrderPendingControl(anchor, "[data-pending-stock-packaging]"), conferenceResponsible);
+            } else if (blocker === "conference") {
               if (conferenceResponsible) {
                 notice.show("Aguarde a conferência do pedido.", undefined, conferenceResponsible);
                 return;
