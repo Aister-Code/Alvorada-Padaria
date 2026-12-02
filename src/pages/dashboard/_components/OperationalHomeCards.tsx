@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, FolderOpen, LayoutDashboard } from "lucide-react";
+import { ChevronRight, FolderOpen } from "lucide-react";
 import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
@@ -24,32 +24,18 @@ function queueChange(queues: ReturnType<typeof useOperationalQueueNotices>["data
   return queues?.queues.filter(({ value }) => stages.includes(value));
 }
 
-export function OperationalHomeCards({ workspace, scope, deliveryReception = true, management }: {
+export function OperationalHomeCards({ workspace, scope, deliveryReception = true }: {
   workspace: OperationalHomeWorkspace;
   scope: Scope | null;
   deliveryReception?: boolean;
-  management?: ReactNode;
 }) {
   return <div data-home-sector-cards>
     <div className="mx-auto grid w-full max-w-2xl gap-[9px]">
       {[...workspace.sectors].sort((a, b) => homeOrder.indexOf(a.page) - homeOrder.indexOf(b.page)).map((sector) => (
         <HomeCard key={sector.page} sector={sector} workspace={workspace} scope={scope} deliveryReception={deliveryReception} />
       ))}
-      {management}
     </div>
   </div>;
-}
-
-export function HomeManagementCard({ onOpen, disabled }: { onOpen: () => void; disabled: boolean }) {
-  return <section className="home-sector-card home-management-card" aria-label="Gestão">
-    <Button type="button" variant="ghost" className="home-sector-heading" aria-label="Abrir Gestão" disabled={disabled} onClick={onOpen}>
-      <span className="home-sector-heading-row">
-        <span className="home-sector-glyph"><LayoutDashboard aria-hidden="true" /></span>
-        <span>Gestão <small className="home-management-caption">Painel gerencial</small></span>
-        <ChevronRight aria-hidden="true" className="ml-auto shrink-0 text-[#8c422d]" />
-      </span>
-    </Button>
-  </section>;
 }
 
 function HomeCard({ sector, workspace, scope, deliveryReception }: {

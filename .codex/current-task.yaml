@@ -1,43 +1,35 @@
 schema_version: 1
-task_id: erp-718-inicio-bloco-3
-summary: Integrar andamento em Ações do pedido e iniciar fontes de custo por unidade e classificação comercial.
+task_id: erp-719-gestao-rodape-home
+summary: Mover Gestão dos cartões para o quarto atalho do rodapé do Início autorizado.
 propostas_novas: false
 decision_ids:
-  - DEC-CATALOGO-710
+  - DEC-ERP-719
+  - DEC-ERP-714
   - DEC-ERP-709
-  - DEC-ERP-716
-  - DEC-ERP-718
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - convex/schema.ts
-  - convex/catalog/products.ts
-  - convex/catalog/unitProductCosts.ts
-  - convex/catalog/unitProductCosts.test.ts
   - convex/admin/deploymentCatalog.ts
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+  - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-  - src/pages/catalog/_components/OrderServiceIndicator.tsx
-  - src/pages/catalog/_components/OrderServiceIndicator.test.tsx
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/operations/OrderActionsMenu.test.tsx
-  - src/pages/price-list/selection.ts
-  - src/pages/price-list/ProductRowEditor.tsx
-  - src/pages/price-list/ProductRowEditor.test.tsx
-  - src/pages/price-list/ProductCostOrigin.tsx
-  - src/pages/dashboard/_components/ProductReviewWorkspace.tsx
-  - src/pages/dashboard/_components/ProductReviewWorkspace.test.tsx
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/catalogNavigation.test.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.css
+  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
+  - src/pages/dashboard/_components/OperationalDock.tsx
+  - src/pages/dashboard/_components/DashboardHeader.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - convex/catalog/productReviewContracts.ts
-  - src/pages/price-list/page.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.test.tsx
 protected_files:
   - .env*
   - .aws/**
   - .convex/**
   - convex.json
+  - convex/schema.ts
   - convex/_generated/**
   - convex/auth/**
   - src/auth/**
@@ -47,20 +39,19 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/dashboard/_components/ProductReviewWorkspace.tsx
-  - src/pages/price-list/ProductRowEditor.tsx
-  - convex/operations/saleConfirmation.ts
+  - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
+  - src/pages/dashboard/page.tsx
+  - src/pages/dashboard/_components/OperationalDock.tsx
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Conferir o modal e a busca de custos por fonte e unidade, incluindo ausência de valor e sugestão de setor.
+checklist_review_note: Homologar cinco setores e rodapé com três ou quatro atalhos conforme o perfil.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualizar a orientação do andamento no modal, das ocorrências e dos campos de fonte e custo nos cadastros.
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+guide_review_note: Registrar a posição de Gestão no rodapé e orientar os acessos permitidos na Lista Geral e na Busca.

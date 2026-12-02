@@ -52,8 +52,8 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 
 ### Início, Gestão e Caixa
 
-- Confira **Início**, **Pedidos** com contador e **Atenção** no rodapé. Abra a Agenda por um alerta de tarefa e confira Clientes pelo Caixa, PDV, Gestão e Busca.
-- Entre em Gestão com um perfil autorizado e expanda os quatro grupos. Confira que o acesso de administração técnica só aparece em uma sessão técnica autorizada.
+- No celular, confira **Delivery**, **Mesas**, **Balcão**, **PDV** e **Caixa** na ordem, conforme o acesso da unidade. Teste o rodapé em largura de 360 a 412 px e confirme as colunas iguais em uma linha. O operador vê **Início**, **Pedidos** com contador e **Atenção**. Dono e Gerente também veem **Gestão** em quarto.
+- Abra **Gestão** pelo rodapé e pela Busca e expanda os quatro grupos. Confira que o acesso de administração técnica só aparece em uma sessão técnica autorizada. Abra a Agenda por um alerta de tarefa e confira Clientes pelo Caixa, PDV, Gestão e Busca.
 - Em **Caixa → Turno**, compare o saldo esperado da gaveta com o fundo em circulação. Em **Vendas de hoje**, filtre período, unidade e setor. Compare o total com um pedido misto e confira que a soma dos setores bate com o consolidado.
 
 ### Centro de Atenção

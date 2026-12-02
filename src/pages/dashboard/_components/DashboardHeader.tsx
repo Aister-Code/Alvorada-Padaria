@@ -76,7 +76,11 @@ type Props = {
   inlineWorkspace?: boolean;
   hideRequestTabs?: boolean;
   menuContent?: (close: () => void) => ReactNode;
-  homeCards?: { searchTarget: (node: HTMLDivElement | null) => void; sectors?: OperationalSectorAccess["sectors"] };
+  homeCards?: {
+    searchTarget: (node: HTMLDivElement | null) => void;
+    sectors?: OperationalSectorAccess["sectors"];
+    onOpenManagement?: () => void;
+  };
   sector?: { label: string; onBack: () => void; disabled: boolean; menuHost?: HTMLElement | null; contextOnly?: boolean };
 };
 export default function DashboardHeader({
@@ -297,6 +301,7 @@ export default function DashboardHeader({
         onClose={() => setShowHelp(false)}
       />
       {homeCards && <OperationalHelpSearch unit={unit} title="Buscar opções do sistema"
+        onOpenManagement={homeCards.onOpenManagement}
         fromMenu={{ open: helpSearchOpen, onClose: () => setHelpSearchOpen(false) }} />}
       {areaOpen && access?.credential && (
         <CollaboratorArea

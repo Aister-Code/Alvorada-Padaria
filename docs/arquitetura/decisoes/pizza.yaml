@@ -9655,6 +9655,15 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
     statement: "Integrar andamento ao menu, organizar ocorrências, usar fontes de custo por unidade e definir o contrato para preços locais, compras, ficha técnica, estoque e inventário."
 
+  - id: DEC-ERP-719
+    status: approved_later
+    title: Gestão no rodapé do Início
+    supersedes_in_home_management_shortcut_scope:
+      - DEC-ERP-714
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
+    statement: "Retirar o cartão Gestão e mover seu acesso para a quarta posição no rodapé do Início, exclusivamente para Dono e Gerente. Manter os atalhos em uma única linha de colunas iguais."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

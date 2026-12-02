@@ -27,6 +27,7 @@ import {
   ClipboardList,
   ChartNoAxesColumn,
   House,
+  LayoutDashboard,
   Undo2,
 } from "lucide-react";
 import DashboardHeader from "./_components/DashboardHeader.tsx";
@@ -49,7 +50,7 @@ import { ProductReviewWorkspace } from "./_components/ProductReviewWorkspace";
 import { DelegationHistory } from "./_components/OperatorDelegation";
 import { OperationalPageHeader } from "./_components/OperationalPageHeader";
 import { HomeMenuTargetContext, HomeSearchTargetContext, HomeSectorCardsContext, HomeSectorMenuHostContext, OperationalHomeMenuSlot, OperationalHomeSectorTabs, type HomeMenuTarget, type OperationalHomeWorkspace, type OperationalSectorAccess } from "./_components/OperationalHome";
-import { HomeManagementCard, OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
+import { OperationalHomeCards, OperationalSectorPanels } from "./_components/OperationalHomeCards";
 import { OperationalReadingSurface } from "./_components/OperationalReadingSurface";
 import { agendaRange, readAgendaView } from "./_lib/agenda";
 import OperationalDock, {
@@ -298,6 +299,7 @@ export default function DashboardPage({
   );
 
   const isManager = isManagerRole(operator.role);
+  const canOpenHomeManagement = isManager && Boolean(credential);
   const showSales =
     activeWidgetView === "sales" && isManager && Boolean(credential);
   const canDelegateAgenda = hasOperationalRole(operator, [
@@ -406,6 +408,7 @@ export default function DashboardPage({
     } },
     { label: "Pedidos", icon: NotebookPen, onClick: () => setOrdersOpen(true) },
     { label: "Centro de Atenção", shortLabel: "Atenção", icon: Bell, onClick: openAdministrative },
+    ...(canOpenHomeManagement ? [{ label: "Gestão", icon: LayoutDashboard, onClick: openManagement }] : []),
   ] : [
     ...(hasOrderShortcut ? [{
       label: cashierHome ? "Início" : "Pedidos",
@@ -590,7 +593,6 @@ export default function DashboardPage({
   ];
   const stockGroup = managerMenuGroups.find(({ label }) => label === "Estoque");
   const salesScope = isManager && credential && hasModule("caixa") ? { credential, unit } : undefined;
-  const hasManagement = Boolean(credential && (isManager || stockGroup || operator.role === "financeiro"));
   const canManagePeople = isManager && hasModule("usuarios");
   function openManagement() {
     setManagementSection(undefined);
@@ -860,7 +862,8 @@ export default function DashboardPage({
           onOpenAttention={openAdministrative}
           compactMargins={isManager}
           inlineWorkspace={Boolean(workspace)}
-          homeCards={homeCards ? { searchTarget: setHomeSearchTarget, sectors: workspace?.sectors } : undefined}
+          homeCards={homeCards ? { searchTarget: setHomeSearchTarget, sectors: workspace?.sectors,
+            onOpenManagement: canOpenHomeManagement && !workspace?.disabled ? openManagement : undefined } : undefined}
           sector={sectorPage && workspace?.onBack ? {
             label: sectorPage.label, onBack: workspace.onBack, disabled: workspace.disabled,
             menuHost: menuBelowStages ? sectorMenuHost : undefined,
@@ -904,11 +907,7 @@ export default function DashboardPage({
                 {homeCards ? <>
                   <div hidden={Boolean(sectorPage)}>
                     <OperationalHomeCards key={JSON.stringify([credential, unit])} scope={credential ? { credential, unit } : null}
-                      deliveryReception={catalogAvailable} workspace={workspace}
-                      management={!sectorPage && hasManagement && <HomeManagementCard
-                        disabled={workspace.disabled}
-                        onOpen={() => openManagement()}
-                      />} />
+                      deliveryReception={catalogAvailable} workspace={workspace} />
                     {!isManager && homeMenuActions.length > 0 && (
                       <section aria-label="Outras rotinas" className="mx-auto w-full max-w-2xl p-2">
                         <DashboardMenuActions close={() => {}} actions={homeMenuActions} />
@@ -1117,7 +1116,7 @@ export default function DashboardPage({
               : <p className="p-3 text-sm text-muted-foreground">Nenhuma fila de pedidos disponível para este perfil.</p>)}
           </OperationalDialog>
         )}
-        {homeCards && hasManagement && managementOpen && (
+        {homeCards && canOpenHomeManagement && managementOpen && (
           <OperationalDialog open title={managementSection ? "Saúde do sistema" : "Gestão"} onClose={() => setManagementOpen(false)}
             headerActions={<OperationalPageGuide title="Gestão" guideId="management" unit={unit} />}
             footer={managementSection && <Button type="button" variant="outline" onClick={() => setManagementSection(undefined)}>Voltar à Gestão</Button>}>
@@ -1146,7 +1145,7 @@ export default function DashboardPage({
                   {stockGroup && workspace?.panels && isManager && onOpenStockSachets && managementLink("Cadastro de sachês", onOpenStockSachets)}
                   {isManager && plannedModule("Ficha Técnica e Custos (Fixo e Variável)")}
                 </OperationalMenuGroup>}
-                {(salesScope || receivableScope || hasModule("clientes") || operator.role === "financeiro") &&
+                {(salesScope || receivableScope || hasModule("clientes")) &&
                   <OperationalMenuGroup title="Financeiro & Resultados" icon={ChartNoAxesColumn}>
                     {salesScope && managementLink("Vendas e Faturamento por Setor", openHomeSales)}
                     {isManager && <>
@@ -1161,7 +1160,6 @@ export default function DashboardPage({
                     {canOpenRefunds && managementLink("Devoluções", openRefunds)}
                     {isManager && <p className="px-3 py-2 text-sm text-muted-foreground">Contas a Pagar · Planejado</p>}
                     {hasModule("clientes") && managementLink("Clientes", () => onNavigate("clientes"))}
-                    {operator.role === "financeiro" && managementLink("Conciliação e repasses", () => onNavigate("financeiro"))}
                   </OperationalMenuGroup>}
                 {isManager && <OperationalMenuGroup title="Canais & Estrutura" icon={Settings}>
                   {onOpenReceivingSettings && managementLink("Empresa e Recebimentos", () => onOpenReceivingSettings(unit))}

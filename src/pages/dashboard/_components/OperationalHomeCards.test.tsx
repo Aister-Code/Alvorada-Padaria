@@ -177,6 +177,7 @@ it("abre outro guia dentro do painel e interrompe a leitura ao trocar de aba", (
   expect(cancel).toHaveBeenCalledTimes(2);
   const list = within(dialog.getByRole("tabpanel", { name: "Lista Geral" }));
   expect(list.getByRole("button", { name: /^Gestão/ })).toBeTruthy();
+  expect(list.getByText("Atalho no rodapé do Início")).toBeTruthy();
   expect(list.getByRole("button", { name: /^Equipamentos do turno/ })).toBeTruthy();
   expect(list.queryByRole("button", { name: /Administração Técnica/ })).toBeNull();
   fireEvent.click(list.getByRole("button", { name: /Balcão/ }));
@@ -189,8 +190,8 @@ it("abre outro guia dentro do painel e interrompe a leitura ao trocar de aba", (
 });
 
 it.each([
-  ["atendente", "Início", ["Início", "Delivery", "Balcão", "Mesas", "PDV", "Estoque", "Clientes", "Separação e conferência"]],
-  ["delivery", "Minhas entregas", ["Minhas entregas"]],
+  ["atendente", "Início", ["Início", "Centro de Atenção", "Agenda", "Delivery", "Balcão", "Mesas", "PDV", "Estoque", "Clientes", "Separação e conferência"]],
+  ["delivery", "Minhas entregas", ["Agenda", "Minhas entregas"]],
 ])("filtra a Lista Geral conforme o perfil %s", (role, title, expected) => {
   const operator = { operatorId: "guia-teste", name: "Guia", role, units: ["matriz"] };
   const access = { credential: "sessao-teste", ready: true, operator, login: vi.fn(), logout: vi.fn() };

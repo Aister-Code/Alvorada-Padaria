@@ -32,7 +32,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
         { icon: NotebookPen, label: "Pedidos", text: "Mostra o total que você pode consultar e quantos desses pedidos têm novidades." },
         { icon: ListChecks, label: "Rodapé", text: "Início retorna aos setores. Pedidos abre as filas autorizadas. Em Atenção, abra o bloco desejado e confira quem precisa agir." },
-        { icon: Wallet, label: "Gestão", text: "Abra o cartão Gestão para consultar os quatro grupos gerenciais. Clientes também está no Caixa, no PDV e na Busca, conforme seu acesso." },
+        { icon: Wallet, label: "Gestão", text: "Dono e Gerente abrem a Central de Gestão pelo quarto atalho do rodapé. Clientes também está no Caixa, no PDV e na Busca, conforme seu acesso." },
         { icon: UserRound, label: "Multitarefas", text: "Quando ativa na unidade, a Operação Enxuta facilita alternar setores e concluir as etapas autorizadas com o mesmo login." },
       ] },
     ],
@@ -224,8 +224,9 @@ const guides: Record<GuideKey, GuideDefinition> = {
     ],
   },
   management: {
-    name: "Gestão", title: "Guia da Gestão", description: "Equipe, produtos, resultados e canais",
+    name: "Gestão", title: "Guia da Gestão", description: "Atalho no rodapé do Início",
     sections: [{ title: "Central de Gestão", items: [
+      { icon: House, label: "Abrir Gestão", text: "No Início, toque em Gestão no rodapé após Atenção. O atalho aparece para Dono e Gerente." },
       { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas, Comissionamento ou Histórico de representação." },
       { icon: Package, label: "Produtos, Estoque & Custos", text: "Consulte o catálogo, os preços e o estoque. Na Matriz, abra Revisões de cadastro para conferir e aprovar produtos." },
       { icon: Wallet, label: "Financeiro & Resultados", text: "Abra Vendas e Faturamento por Setor para consultar a unidade no Caixa. Clientes e Contas a Receber também ficam neste grupo." },

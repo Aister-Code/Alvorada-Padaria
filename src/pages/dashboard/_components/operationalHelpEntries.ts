@@ -8,6 +8,7 @@ type Target =
   | { equipment: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
+  | { homeManagement: true }
   | { productReviews: true }
   | { agenda: true }
   | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" };
@@ -22,6 +23,8 @@ export type HelpEntry = {
 const cashRoles = ["caixa", "gerente"];
 const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
+  { name: "Central de Gestão", path: "Início › Rodapé › Gestão", terms: "gerência painel gerencial atalho gestão rodapé início",
+    roles: manager, target: { homeManagement: true } },
   { name: "Centro de Atenção", path: "Início › Atenção › Pendências", terms: "pendências por blocos prioridades conferência preparo acerto retorno maquineta equipe agenda tarefa contas vencidas mensagens histórico tentar novamente",
     roles: ["gerente", "atendente", "caixa", "producao", "estoque", "financeiro", "delivery", "separacao"], target: { central: true } },
   { name: "Revisões de cadastro", path: "Gestão › Produtos, Estoque & Custos › Revisões de cadastro",
@@ -81,7 +84,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
   { name: "Minhas entregas e checklist antes de sair", path: "Minhas entregas › Antes de sair", terms: "rota endereço troco equipamento maquininha maquineta entregador pago online saldo",
     roles: ["delivery", "gerente"], target: { page: "entregas" }, matriz: true },
-  { name: "Consultar estoque e disponibilidade", path: "Gestão › Estoque", terms: "acabou item indisponível falta quantidade saldo reposição",
+  { name: "Consultar estoque e disponibilidade", path: "Estoque", terms: "inventário lista de preços acabou item indisponível falta quantidade saldo reposição",
     roles: ["estoque", "atendente", "caixa", "gerente"], target: { page: "estoque" } },
   { name: "Abrir comanda ou consultar mesa", path: "Mesas", terms: "salão mesa comanda rodada dividir rascunho observação salvo neste aparelho qr cozinha preparo whatsapp",
     roles: ["atendente", "gerente"], target: { page: "mesas" }, matriz: true },

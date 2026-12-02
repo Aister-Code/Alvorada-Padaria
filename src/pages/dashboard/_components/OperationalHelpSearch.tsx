@@ -15,11 +15,12 @@ import { EquipmentWorkspace } from "../../operations/EquipmentWorkspace";
 import { ProductReviewWorkspace } from "./ProductReviewWorkspace";
 import { useOpenOperationalAgenda } from "./OperationalRequestsFooter";
 
-export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral" }: {
+export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral", onOpenManagement }: {
   unit?: string;
   showLabel?: boolean;
   fromMenu?: { open: boolean; onClose: () => void };
   title?: string;
+  onOpenManagement?: () => void;
 }) {
   const access = useContext(OperatorContext);
   const delegation = useContext(OperatorDelegationContext);
@@ -43,6 +44,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const canOpenEstimates = canManageDeliveryEstimates(operator, activeUnit, Boolean(delegation?.active));
   const entries = operationalHelpEntries.filter(({ matriz, roles, target }) => {
     if (matriz && activeUnit !== "matriz") return false;
+    if ("homeManagement" in target) return Boolean(onOpenManagement) && !delegation?.active && isManagerRole(operator.role);
     if ("deliveryEstimates" in target) return canOpenEstimates;
     if ("equipment" in target) return !delegation?.active && hasOperationalRole(operator, roles, activeUnit);
     if ("productReviews" in target) return !delegation?.active && isManagerRole(operator.role);
@@ -78,6 +80,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     close();
     const target = entry.target;
     if ("deliveryEstimates" in target) setEstimateOpen(true);
+    else if ("homeManagement" in target) onOpenManagement?.();
     else if ("equipment" in target) setEquipmentOpen(true);
     else if ("productReviews" in target) setProductReviewsOpen(true);
     else if ("agenda" in target) openAgenda?.();
