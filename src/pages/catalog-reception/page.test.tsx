@@ -1978,8 +1978,15 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   expect(card.queryByRole("button", { name: /Corrigir/ })).toBeNull();
   expect(card.getByText("Aguardando aceite")).toBeTruthy();
   snapshot("640-recebidos-recolhida");
-  fireEvent.click(card.getByRole("button", { name: /Ações do pedido/ }));
+  const actions = card.getByRole("button", { name: /Ações do pedido/ });
+  const checklist = card.getByRole("button", { name: /^Checklists da ficha/ });
+  expect(checklist.nextElementSibling).toBe(actions);
+  fireEvent.click(checklist);
+  expect(screen.getByRole("dialog", { name: "Checklists da ficha" })).toBeTruthy();
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Checklists da ficha" })).getByRole("button", { name: /Fechar/ }));
+  fireEvent.click(actions);
   const menu = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
+  expect(menu.queryByRole("button", { name: /^Checklists da ficha/ })).toBeNull();
   expect(menu.getByText("Origem · Cardápio")).toBeTruthy();
   expect(menu.getByRole("button", { name: /Ver andamento do pedido.*Entrada \d{2}:\d{2} · há/ })).toBeTruthy();
   expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();

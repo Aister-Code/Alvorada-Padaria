@@ -131,7 +131,7 @@ export function InlineOrderSection({
   return (
     <section
       data-order-section-open={open || undefined}
-      className={`min-w-0 ${compact ? "" : "mt-2"} ${open && !cleanOrder && !compact ? "rounded-xl bg-[#fff1e8] px-2 text-[#26281f] dark:bg-[var(--surface-expanded)] dark:text-foreground" : ""}`}
+      className={`min-w-0 ${compact ? "" : "mt-2"} ${open && !cleanOrder && !compact ? "rounded-xl border border-muted-foreground/40 bg-card px-2 text-card-foreground" : ""}`}
     >
       {actions || chevronOnly || !canExpand ? (
         <div

@@ -86,8 +86,8 @@ describe("DEC-349 — metadados visíveis e chevron na linha do título", () => 
         section.contains(screen.getByText("Configuração registrada")),
       ).toBe(true);
       expect(metadata.parentElement?.parentElement).toBe(section);
-      expect(section.className).toContain("bg-[#fff1e8]");
-      expect(section.className).toContain("dark:bg-[var(--surface-expanded)]");
+      expect(section.className).toContain("bg-card");
+      expect(section.className).toContain("border-muted-foreground/40");
       fireEvent.click(button);
       expect(screen.queryByText("Configuração registrada")).toBeNull();
       expect(
@@ -163,10 +163,10 @@ describe("DEC-333 — partes internas independentes", () => {
       true,
     );
     expect(chevron.closest("section")!.className).toContain(
-      "dark:bg-[var(--surface-expanded)]",
+      "border-muted-foreground/40",
     );
   });
-  it("DEC-343 destaca toda a seção aberta nos dois temas e remove o foco ao recolher", () => {
+  it("DEC-ERP-721 destaca a seção aberta com cartão neutro e retira a borda ao recolher", () => {
     render(
       <InlineOrderSection title="Entrega">
         <p>Rua registrada</p>
@@ -174,16 +174,15 @@ describe("DEC-333 — partes internas independentes", () => {
     );
     const button = screen.getByRole("button", { name: "Entrega" });
     const section = button.closest("section")!;
-    expect(section.className).not.toContain("bg-[#fff1e8]");
+    expect(section.className).not.toContain("bg-card");
     fireEvent.click(button);
-    expect(section.className).toContain("bg-[#fff1e8]");
-    expect(section.className).toContain("dark:bg-[var(--surface-expanded)]");
-    expect(section.className).toContain("text-[#26281f]");
-    expect(section.className).toContain("dark:text-foreground");
+    expect(section.className).toContain("bg-card");
+    expect(section.className).toContain("border-muted-foreground/40");
+    expect(section.className).toContain("text-card-foreground");
     expect(section.contains(screen.getByText("Rua registrada"))).toBe(true);
     fireEvent.click(button);
     expect(section.getAttribute("data-order-section-open")).toBeNull();
-    expect(section.className).not.toContain("bg-[#fff1e8]");
+    expect(section.className).not.toContain("bg-card");
     expect(screen.queryByText("Rua registrada")).toBeNull();
   });
   it("DEC-342 abre só a parte controlada solicitada para revisão e conserva as outras partes", () => {

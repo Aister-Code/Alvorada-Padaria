@@ -9674,6 +9674,17 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-720-fonte.md
     statement: "Abrir o painel de Andamento ao tocar na linha Entrada do grupo Pedido, independentemente da setinha do acordeão, preservando o acesso pelo relógio da ficha."
 
+  - id: DEC-ERP-721
+    status: approved_later
+    title: Checklist no cabeçalho da ficha e acordeões neutros
+    supersedes_in_delivery_checklist_shortcut_scope:
+      - DEC-CATALOGO-586
+    supersedes_in_operational_accordion_surface_scope:
+      - DEC-CATALOGO-343
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-721-fonte.md
+    statement: "Abrir os checklists do Delivery pelo ícone da ficha, com a etapa atual aberta e indicação de pendência. Padronizar os grupos abertos do acordeão operacional compartilhado com fundo neutro e borda definida."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

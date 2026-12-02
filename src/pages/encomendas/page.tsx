@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import type { FunctionArgs, FunctionReturnType } from "convex/server";
 import { Plus } from "lucide-react";
-import { DeliveryChecklists, DispatchControl } from "../operations/DispatchPanel";
+import { DeliveryChecklistShortcut, DispatchControl } from "../operations/DispatchPanel";
 import { useOperatorAccess } from "@/auth/sessionCredential";
 import { hasOperationalRole } from "@/convex/auth/rolePermissions";
 import type {
@@ -598,8 +598,8 @@ export function EncomendaCard({
             order={order}
             hideEditAction
             disabled={!active}
-            deliveryChecklists={active && row.fulfillment === "delivery" ? (
-              <DeliveryChecklists scope={actionScope} order={order}
+            deliveryChecklistShortcut={active && row.fulfillment === "delivery" ? (
+              <DeliveryChecklistShortcut scope={actionScope} order={order}
                 journey={row.stage === "confirm" ? "received" : undefined} />
             ) : undefined}
           />

@@ -13,6 +13,7 @@ import { DeliveryLocationControl } from "./DeliveryLocationControl";
 import { OrderStatusMessage } from "./OrderStatusMessage";
 import { ConferenceIdentity } from "./ConferenceIdentity";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
 import { CashChangeHandoff } from "./CashChangeHandoff";
 import { cashHandoffDetail } from "./cashHandoffApi";
 import { OrderSearchVisitContext, useSearchDispatchSelection } from "./OrderSearchContext";
@@ -82,6 +83,7 @@ import {
   CircleAlert,
   CircleCheck,
   Clock3,
+  ClipboardCheck,
   MessageSquareWarning,
   Wrench,
   MapPinCheck,
@@ -2032,8 +2034,8 @@ export function DispatchRows({
                 hideEditAction
                 readOnly={readOnly}
                 deliverySettlement={row.dispatch?.state === "delivered" && Boolean(row.dispatch.storeReturn)}
-                deliveryChecklists={row.currentDelivery && !row.cancelled
-                  ? <DeliveryChecklists scope={scope} order={row.order} journey={journey} />
+                deliveryChecklistShortcut={row.currentDelivery && !row.cancelled
+                  ? <DeliveryChecklistShortcut scope={scope} order={row.order} journey={journey} />
                   : undefined}
                 deliveryDetails={focusDelivery ? {
                   canChangeCourier: scope.mode === "atendimento" && row.dispatch?.state === "assigned" && row.ready,
@@ -2250,25 +2252,90 @@ function DepartureChecklistBadge({ scope, order, courierHandoff = false }: {
   );
 }
 
-export function DeliveryChecklists({ scope, order, journey }: {
+type DeliveryChecklistProps = {
   scope: Scope;
   order: BasketOrder;
   journey?: DeliveryJourneyStage;
-}) {
-  const { data, cashReady } = useDepartureChecklist(scope, order);
-  if (!data) return <p role="status">Carregando checklists…</p>;
+};
+
+function deliveryChecklistState(
+  data: NonNullable<ReturnType<typeof useDepartureChecklist>["data"]>,
+  cashReady: boolean,
+  journey?: DeliveryJourneyStage,
+) {
   const dispatch = data.dispatch;
   const departed = Boolean(dispatch?.departed);
   const delivered = dispatch?.state === "delivered";
   const prepared = Boolean(data.ready || departed ||
     data.historyPrelude?.initial.some(step => step.icon === "ready"));
-  const received = Boolean(data.handoff.confirmed || departed);
   const returned = Boolean(dispatch?.storeReturn);
-  const paid = data.paymentProgress.balanceCents === 0 && data.paymentProgress.confirmed;
-  const active = !prepared && !dispatch ? 0
+  const paid = data.paymentProgress?.balanceCents === 0 && Boolean(data.paymentProgress.confirmed);
+  const showSachets = data.ready && !data.cancelled && dispatch?.state === "assigned" ? data.sachets : undefined;
+  const checks = {
+    accepted: journey !== "received",
+    address: Boolean(data.destination?.logradouro && data.destination?.numero),
+    payment: Boolean(data.payment?.method || paid),
+    prepared,
+    released: Boolean(data.ready || departed),
+    assigned: Boolean(dispatch && data.courierEligible !== false),
+    received: Boolean(data.handoff?.confirmed || departed),
+    terminal: departed || Boolean(data.departureBalance && !data.terminalBlocked),
+    cash: departed || cashReady,
+    sachets: !showSachets || Boolean(showSachets.check?.confirmed && !showSachets.check.adjustment),
+    delivered,
+    paid,
+    returned,
+    settled: Boolean(data.prepaidClosedAt || data.paymentProgress?.checkedAt),
+  };
+  const active = journey === "returning" || journey === "settlement" || journey === "completed" ? 4
+    : journey === "received" || journey === "preparing" || (journey !== "ready" && !prepared && !dispatch) ? 0
     : !departed && (!dispatch || !data.ready) ? 1
     : !departed ? 2
     : !delivered || (!paid && !returned) ? 3 : 4;
+  const pending = [
+    [checks.accepted, checks.address, checks.payment, checks.prepared],
+    [checks.released, checks.assigned],
+    [checks.received, checks.terminal, checks.cash, checks.sachets],
+    [checks.delivered, checks.paid],
+    [checks.returned, checks.settled],
+  ][active].some(checked => !checked);
+  return { active, checks, pending, departed, showSachets };
+}
+
+function DeliveryChecklistPending({ scope, order, journey, descriptionId }: DeliveryChecklistProps & { descriptionId: string }) {
+  const { data, cashReady } = useDepartureChecklist(scope, order);
+  const pending = data && !data.cancelled && deliveryChecklistState(data, cashReady, journey).pending;
+  return <>
+    {pending && <span data-checklist-pending aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-amber-600 ring-2 ring-background dark:bg-amber-400" />}
+    <span id={descriptionId} className="sr-only">{pending ? "Pendências nesta etapa" : null}</span>
+  </>;
+}
+
+export function DeliveryChecklistShortcut(props: DeliveryChecklistProps) {
+  const [open, setOpen] = useState(false);
+  const descriptionId = useId();
+  return <>
+    <Button type="button" variant="ghost" size="icon" title="Checklists da ficha" aria-haspopup="dialog"
+      aria-label="Checklists da ficha" aria-describedby={descriptionId}
+      aria-expanded={open} className="relative size-11 shrink-0 rounded-full" onClick={() => setOpen(true)}>
+      <ClipboardCheck className="size-5" aria-hidden="true" />
+      <OperationalActionReadBoundary fallback={<span id={descriptionId} />}>
+        <DeliveryChecklistPending {...props} descriptionId={descriptionId} />
+      </OperationalActionReadBoundary>
+    </Button>
+    <OperationalDialog open={open} title="Checklists da ficha" onClose={() => setOpen(false)}>
+      {open && <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar os checklists.</p>}>
+        <DeliveryChecklists {...props} />
+      </OperationalActionReadBoundary>}
+    </OperationalDialog>
+  </>;
+}
+
+function DeliveryChecklists({ scope, order, journey }: DeliveryChecklistProps) {
+  const { data, cashReady } = useDepartureChecklist(scope, order);
+  if (!data) return <p role="status">Carregando checklists…</p>;
+  const dispatch = data.dispatch;
+  const { active, checks, departed, showSachets } = deliveryChecklistState(data, cashReady, journey);
   const terminalStatus = data.terminalBlocked
     ? data.terminalAcceptancePending ? "Aguardando aceite do entregador" : "Aguardando registro do Caixa"
     : data.terminalRequired || (departed && data.equipment?.length)
@@ -2279,31 +2346,31 @@ export function DeliveryChecklists({ scope, order, journey }: {
   return (
     <div key={active} className="space-y-1">
       <InlineOrderSection title="Aceite e preparo" defaultOpen={active === 0}>
-        <DepartureCheckRow label="Pedido aceito" checked={journey !== "received"} />
-        <DepartureCheckRow label="Endereço da entrega informado" checked={Boolean(data.destination?.logradouro && data.destination?.numero)} />
-        <DepartureCheckRow label="Forma de pagamento informada" checked={Boolean(data.payment?.method || paid)}
+        <DepartureCheckRow label="Pedido aceito" checked={checks.accepted} />
+        <DepartureCheckRow label="Endereço da entrega informado" checked={checks.address} />
+        <DepartureCheckRow label="Forma de pagamento informada" checked={checks.payment}
           status={selectedPaymentLabel(data.selectedPayment)} />
-        <DepartureCheckRow label="Itens preparados" checked={prepared} />
+        <DepartureCheckRow label="Itens preparados" checked={checks.prepared} />
       </InlineOrderSection>
       <InlineOrderSection title="Conferência" defaultOpen={active === 1}>
-        <DepartureCheckRow label="Itens conferidos e pedido liberado" checked={Boolean(data.ready || departed)} />
+        <DepartureCheckRow label="Itens conferidos e pedido liberado" checked={checks.released} />
         <DepartureCheckRow label="Entregador designado"
-          checked={Boolean(dispatch && data.courierEligible !== false)}
+          checked={checks.assigned}
           status={data.courierEligible === false ? "Entregador indisponível" : dispatch?.assignedName} />
       </InlineOrderSection>
       <InlineOrderSection title="Antes de sair" defaultOpen={active === 2}>
         {data.selectedPayment && <DepartureCheckRow label="Forma escolhida" checked status={selectedPaymentLabel(data.selectedPayment)} />}
-        {data.paymentProgress.balanceCents > 0 && <p>A cobrar · {formatPaymentCents(data.paymentProgress.balanceCents)}</p>}
-        {data.ready && !data.cancelled && data.sachets && dispatch?.state === "assigned" && (
+        {data.paymentProgress?.balanceCents > 0 && <p>A cobrar · {formatPaymentCents(data.paymentProgress.balanceCents)}</p>}
+        {showSachets && dispatch && (
           <SachetDepartureChecklist
-            key={`${dispatch.version}:${data.sachets.version}:${data.sachets.mayonnaise.count}:${data.sachets.ketchup.count}`}
+            key={`${dispatch.version}:${showSachets.version}:${showSachets.mayonnaise.count}:${showSachets.ketchup.count}`}
             scope={{ credential: scope.credential, unit: scope.unit }}
-            order={order} sachets={data.sachets} dispatchVersion={dispatch.version} disabled={Boolean(dispatch.issue)}
+            order={order} sachets={showSachets} dispatchVersion={dispatch.version} disabled={Boolean(dispatch.issue)}
           />
         )}
-        <DepartureCheckRow label="Pedido recebido pelo entregador" checked={received} />
-        <DepartureCheckRow label="Maquineta" checked={departed || Boolean(data.departureBalance && !data.terminalBlocked)} status={terminalStatus} />
-        <DepartureCheckRow label="Liberação do Caixa" checked={departed || cashReady} />
+        <DepartureCheckRow label="Pedido recebido pelo entregador" checked={checks.received} />
+        <DepartureCheckRow label="Maquineta" checked={checks.terminal} status={terminalStatus} />
+        <DepartureCheckRow label="Liberação do Caixa" checked={checks.cash} />
         {data.departureBalance && (
           <p role="status">{data.departureBalance.orders > 0
             ? `${data.departureBalance.orders} pedido(s) com saldo · ${(data.departureBalance.cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`
@@ -2311,14 +2378,14 @@ export function DeliveryChecklists({ scope, order, journey }: {
         )}
       </InlineOrderSection>
       <InlineOrderSection title="Entrega e recebimento" defaultOpen={active === 3}>
-        <DepartureCheckRow label="Entrega ao cliente" checked={delivered} />
-        <DepartureCheckRow label="Pagamento quitado" checked={paid} />
+        <DepartureCheckRow label="Entrega ao cliente" checked={checks.delivered} />
+        <DepartureCheckRow label="Pagamento quitado" checked={checks.paid} />
       </InlineOrderSection>
       <InlineOrderSection title="Retorno e acerto" defaultOpen={active === 4}>
-        <DepartureCheckRow label="Volta à loja" checked={returned} />
+        <DepartureCheckRow label="Volta à loja" checked={checks.returned} />
         <DepartureCheckRow
           label={data.prepaidClosedAt ? "Pago antes da saída" : "Acerto conferido pelo Caixa"}
-          checked={Boolean(data.prepaidClosedAt || data.paymentProgress.checkedAt)}
+          checked={checks.settled}
         />
       </InlineOrderSection>
     </div>

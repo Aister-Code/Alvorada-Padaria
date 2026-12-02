@@ -82,6 +82,7 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 ### Ações do pedido e fontes de custo
 
 - Em **Delivery → Ações do pedido**, confira a pílula da origem. Use a setinha de **Pedido** para abrir ou recolher o grupo. Toque na linha **Entrada** em ambos os estados e confirme que o **Andamento do pedido** abre com as etapas, o tempo decorrido e a previsão quando houver. Teste **Voltar às ações do pedido** e o relógio da ficha. Em **Outras ações**, confira **Registrar problema** e o cancelamento permitido.
+- Abra **Checklists da ficha** pelo ícone ao lado dos três pontos em **Recebidos**, **Em preparo**, **Prontos**, **Entrega** e **Acerto**. Confira a etapa aberta e o ponto de pendência quando faltar algum item. Nos temas **Claro** e **Noite**, confira o fundo neutro e o contorno dos grupos abertos de **Checklists da ficha** e **Ações do pedido**.
 - Em **Revisar cadastro** e **Lista de Preços**, confira o setor sugerido e selecione a fonte acima do custo. Abra **Editar custo originário**, confira a unidade e salve uma compra, ficha técnica ou referência. Verifique o custo em branco quando faltar dado na fonte escolhida.
 - Pela **Lista de Preços**, selecione a Filial no recorte de custos. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada. Os preços locais e o estoque seguem os próximos recortes do Bloco 3.
 

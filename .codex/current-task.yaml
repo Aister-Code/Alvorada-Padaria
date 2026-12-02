@@ -1,24 +1,31 @@
 schema_version: 1
-task_id: erp-720-andamento-na-linha-entrada
-summary: Restaurar o painel Andamento pelo resumo de Entrada sem acionar o acordeão Pedido.
+task_id: erp-721-checklists-na-ficha-superficie-neutra
+summary: Abrir Checklists pelo cabeçalho da ficha e usar cartão neutro nos acordeões operacionais compartilhados.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-720
-  - DEC-ERP-718
-  - DEC-CATALOGO-710
+  - DEC-ERP-721
+  - DEC-CATALOGO-586
+  - DEC-CATALOGO-343
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/decisoes/DEC-ERP-720-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-721-fonte.md
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - src/pages/operations/OrderActionsMenu.tsx
   - src/pages/operations/OrderActionsMenu.test.tsx
+  - src/pages/operations/DispatchPanel.tsx
+  - src/pages/operations/dispatch.test.tsx
+  - src/pages/operations/OrderCancellations.test.tsx
+  - src/pages/operations/OrderChanges.test.tsx
+  - src/pages/catalog/_components/InlineOrderSection.tsx
+  - src/pages/catalog/_components/InlineOrderSection.test.tsx
+  - src/pages/catalog/_components/OrderTracking.tsx
   - src/pages/catalog-reception/page.test.tsx
-  - src/pages/catalog/_components/OrderServiceIndicator.tsx
-  - src/pages/catalog/_components/OrderServiceIndicator.test.tsx
+  - src/pages/whatsapp/CatalogReceptionPanel.tsx
+  - src/pages/encomendas/page.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
 protected_files:
@@ -36,19 +43,19 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-720-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-721-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-343-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-709-fonte.md
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/catalog/_components/OrderServiceIndicator.tsx
+  - docs/arquitetura/decisoes/pizza.yaml
+  - src/pages/operations/DispatchPanel.tsx
+  - src/pages/catalog/_components/InlineOrderSection.tsx
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Verificar toque em Entrada com Pedido aberto e recolhido e o retorno ao menu.
+checklist_review_note: Homologar ícone, ponto de pendência, fase inicial e superfície neutra nas filas do Delivery.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Informar no Guia, na Lista Geral e na Busca o acesso pela linha Entrada e a setinha de Pedido.
+guide_review_note: Ensinar o caminho do checklist na ficha pela Busca e no Guia do Delivery.

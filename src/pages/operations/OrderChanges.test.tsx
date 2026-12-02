@@ -1658,9 +1658,9 @@ describe("DEC-348: detalhes independentes no histórico de alterações", () => 
     fireEvent.click(firstChevron);
     const expanded = firstChevron.closest("section")!;
     expect(expanded.getAttribute("data-order-section-open")).toBe("true");
-    expect(expanded.classList.contains("bg-[#fff1e8]")).toBe(true);
+    expect(expanded.classList.contains("bg-card")).toBe(true);
     expect(
-      expanded.classList.contains("dark:bg-[var(--surface-expanded)]"),
+      expanded.classList.contains("border-muted-foreground/40"),
     ).toBe(true);
     expect(
       first.getByText(/02 un\. Misto quente.*Observação registrada/),

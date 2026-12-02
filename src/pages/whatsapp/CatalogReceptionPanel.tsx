@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { catalogReadingTextClassName } from "../catalog/_components/CatalogChoicePrimitives";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { DeliveryChecklists, DispatchControl } from "../operations/DispatchPanel";
+import { DeliveryChecklistShortcut, DispatchControl } from "../operations/DispatchPanel";
 import { PaymentControl } from "../operations/PaymentControl";
 import { OrderActionsMenu } from "../operations/OrderActionsMenu";
 import { GroupedOperationalOrders } from "./GroupedOperationalOrders";
@@ -294,16 +294,17 @@ function Reception({
               ),
               renderActions: (
                 requestId: CatalogRequestReceipt["requestId"],
-                deliveryChecklistEligible?: boolean,
+                deliveryChecklist?: "received" | "active",
               ) => (
                 <OrderActionsMenu
                   scope={{ credential, unit: "matriz", mode: "atendimento" }}
                   order={{ kind: "catalog", requestId }}
                   hideEditAction
-                  deliveryChecklists={deliveryChecklistEligible ? (
-                    <DeliveryChecklists
+                  deliveryChecklistShortcut={deliveryChecklist ? (
+                    <DeliveryChecklistShortcut
                       scope={{ credential, unit: "matriz", mode: "atendimento" }}
                       order={{ kind: "catalog", requestId }}
+                      journey={deliveryChecklist === "received" ? "received" : undefined}
                     />
                   ) : undefined}
                 />

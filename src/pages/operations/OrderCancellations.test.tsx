@@ -332,9 +332,9 @@ describe("DEC-350: análise e histórico reais dos cancelamentos", () => {
       );
       expect(screen.queryByText("02 un. · R$ 12,00")).toBeNull();
       expect(screen.getByText("Sem cebola", { exact: false })).toBeTruthy();
-      expect(products.closest("section")!.className).toContain("bg-[#fff1e8]");
+      expect(products.closest("section")!.className).toContain("bg-card");
       expect(products.closest("section")!.className).toContain(
-        "dark:bg-[var(--surface-expanded)]",
+        "border-muted-foreground/40",
       );
       expect(transport.write).not.toHaveBeenCalled();
     },

@@ -182,7 +182,7 @@ type HistoryPageProps = {
   cursor?: string | null;
   expandedId?: RequestId | null;
   renderExpanded?: (requestId: RequestId) => ReactNode;
-  renderActions?: (requestId: RequestId, deliveryChecklistEligible?: boolean) => ReactNode;
+  renderActions?: (requestId: RequestId, deliveryChecklist?: "received" | "active") => ReactNode;
   renderExpandedProgress?: (requestId: RequestId) => ReactNode;
   renderFooterAction?: (
     requestId: RequestId,
@@ -248,6 +248,12 @@ export function CatalogOperationalOrderCard({
   }, [active]);
   if (scope.audience !== "operator") return null;
   const cancelled = row.stage === "cancelled" || row.workState === "cancelled";
+  const awaitingAcceptance = row.workState === "received" || (!row.workState &&
+    (row.stage === "submitted" || row.stage === "changed"));
+  const deliveryChecklist = row.fulfillment === "delivery" && !cancelled
+    ? awaitingAcceptance ? "received"
+      : ["accepted", "preparing", "ready"].includes(row.workState ?? row.stage) ? "active" : undefined
+    : undefined;
   const showQueueWait = cleanReception && Boolean(row.acceptance) &&
     (row.stage === "submitted" || row.stage === "changed");
   const showAttentionWait = showQueueWait && !mobileReceived;
@@ -337,11 +343,7 @@ export function CatalogOperationalOrderCard({
           />
         </>
       }
-      actions={renderActions?.(
-        row.requestId,
-        row.fulfillment === "delivery" && !cancelled &&
-          ["accepted", "preparing", "ready"].includes(row.workState ?? ""),
-      )}
+      actions={renderActions?.(row.requestId, deliveryChecklist)}
       attention={
         cancelled ? (
           <OrderCardStatus tone="danger" role="alert">

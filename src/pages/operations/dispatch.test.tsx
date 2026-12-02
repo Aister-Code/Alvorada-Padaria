@@ -47,6 +47,7 @@ import { OperatorContext } from "@/auth/sessionCredential";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
 import { ROLE_OPTIONS } from "../dashboard/usuarios/_components/roleOptions";
 import {
+  DeliveryChecklistShortcut,
   DeliveryIssueAction,
   DispatchControl,
   DispatchPanel,
@@ -199,6 +200,32 @@ const detail = {
     numbers: ["311"],
   },
 };
+
+it.each([
+  ["received", false, null, "Aceite e preparo", true],
+  ["preparing", false, null, "Aceite e preparo", true],
+  ["ready", true, null, "Conferência", true],
+  ["ready", true, dispatch, "Antes de sair", false],
+  ["delivery", true, { ...dispatch, state: "en_route", departed: fact }, "Entrega e recebimento", true],
+  ["settlement", true, { ...dispatch, state: "delivered", departed: fact, storeReturn: fact }, "Retorno e acerto", false],
+] as const)("DEC-ERP-721 abre a etapa %s no checklist direto com os dados do pedido", (journey, ready, assignment, group, pending) => {
+  transport.read.mockImplementation(name => name === "operations/dispatch:detail" ? {
+    ...detail, ready, dispatch: assignment, departureCashBlocked: false, departureBalance: { cents: 0, orders: 0 },
+    paymentProgress: { balanceCents: 0, confirmed: true, checkedAt: journey === "settlement" ? fact.at : null },
+  } : undefined);
+  render(<DeliveryChecklistShortcut scope={{ ...scope, mode: "atendimento" }} order={order} journey={journey} />);
+  const shortcut = screen.getByRole("button", { name: "Checklists da ficha" });
+  expect(document.getElementById(shortcut.getAttribute("aria-describedby") ?? "")?.textContent)
+    .toBe(pending ? "Pendências nesta etapa" : "");
+  expect(Boolean(shortcut.querySelector("[data-checklist-pending]"))).toBe(pending);
+  fireEvent.click(shortcut);
+  const dialog = within(screen.getByRole("dialog", { name: "Checklists da ficha" }));
+  const expanded = dialog.getByRole("button", { name: group, expanded: true });
+  expect(dialog.getAllByRole("button", { expanded: true })).toEqual([expanded]);
+  expect(expanded.closest("section")?.classList.contains("bg-card")).toBe(true);
+  expect(expanded.closest("section")?.classList.contains("border-muted-foreground/40")).toBe(true);
+  expect(transport.write).not.toHaveBeenCalled();
+});
 function deliveryCashSummary() {
   return {
     customerName: detail.customer,

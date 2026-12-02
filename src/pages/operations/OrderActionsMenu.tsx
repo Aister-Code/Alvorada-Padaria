@@ -169,7 +169,7 @@ export function OrderActionsMenu({
   hideEditAction = false,
   deliveryControl,
   deliveryDetails,
-  deliveryChecklists,
+  deliveryChecklistShortcut,
   deliverySettlement = false,
 }: {
   scope: OrderActionScope;
@@ -177,7 +177,7 @@ export function OrderActionsMenu({
   commercialActions?: boolean;
   editing?: boolean;
   readOnly?: boolean;
-  deliveryChecklists?: ReactNode;
+  deliveryChecklistShortcut?: ReactNode;
   deliverySettlement?: boolean;
   disabled?: boolean;
   onCancelOrder?: () => void;
@@ -248,7 +248,7 @@ export function OrderActionsMenu({
   const [terminalOpen, setTerminalOpen] = useState(false);
   const terminalScope = { credential: scope.credential, unit: scope.unit };
   const dispatchMode = scope.mode === "delivery" ? "delivery" : "atendimento";
-  const canManageDepartureTerminal = deliveryChecklists && (open || terminalOpen) &&
+  const canManageDepartureTerminal = deliveryChecklistShortcut && (open || terminalOpen) &&
     !editing && !readOnly && !disabled && scope.unit === "matriz" &&
     hasOperationalRole(access?.operator, ["gerente", "caixa"], scope.unit) &&
     hasOperationalRole(
@@ -277,7 +277,6 @@ export function OrderActionsMenu({
       Pick<DeliveryRefundDetails, "recordId" | "version" | "amountCents">
     >();
   const [deliveryOpen, setDeliveryOpen] = useState(false);
-  const [checklistsOpen, setChecklistsOpen] = useState(false);
   const [deliveryBusy, setDeliveryBusy] = useState(false);
   const [fulfillmentOpen, setFulfillmentOpen] = useState(false);
   const [fulfillmentBusy, setFulfillmentBusy] = useState(false);
@@ -673,12 +672,6 @@ export function OrderActionsMenu({
               </>
             )}
           {flatMenu && (!cleanCounter || !editing) && menuTools}
-          {!editing && deliveryChecklists && (
-            <Button type="button" variant="ghost" className={actionClass}
-              onClick={() => choose(() => setChecklistsOpen(true))}>
-              Checklists da ficha
-            </Button>
-          )}
           {!editing && !readOnly && deliveryControl && (
             <Button
               type="button"
@@ -940,11 +933,6 @@ export function OrderActionsMenu({
           />,
           card.timingHost,
         )}
-      {checklistsOpen && deliveryChecklists && (
-        <OperationalDialog open title="Checklists da ficha" onClose={() => setChecklistsOpen(false)}>
-          {deliveryChecklists}
-        </OperationalDialog>
-      )}
       {terminalOpen && departureCourierId && (
         <OperationalDialog open title="Trocar maquineta" onClose={() => setTerminalOpen(false)}>
           <DepartureTerminalControl
@@ -1171,9 +1159,7 @@ export function OrderActionsMenu({
     return <>{host ? createPortal(action, host) : action}{overlays}</>;
   }
   if (nestedSection) return null;
-  return (
-    <AttendancePrintBoundary onEnter={() => setOpen(false)}>
-      {placement === "section" ? (
+  const menuControl = placement === "section" ? (
         <div className="flex shrink-0 items-center">
           <Button
             type="button"
@@ -1289,7 +1275,15 @@ export function OrderActionsMenu({
             </div>
           ) : actions}
         </OperationalActionsMenu>
-      )}
+      );
+  return (
+    <AttendancePrintBoundary onEnter={() => setOpen(false)}>
+      {placement === "menu" && !editing && deliveryChecklistShortcut ? (
+        <div className="flex shrink-0 items-center">
+          {deliveryChecklistShortcut}
+          {menuControl}
+        </div>
+      ) : menuControl}
       {integrated &&
         !cleanCounter &&
         !cleanTable &&
