@@ -16,6 +16,7 @@ import {
   type BagResolvedItem,
 } from "../catalog/bagContracts";
 import { resolveOperationalItem } from "../catalog/bagResolver";
+import { supportsInternalSupplies } from "../catalog/productClassContracts";
 import { authorize, operation, event } from "./presencialUtils";
 
 // Shared commercial resolution; no independent operational pricing policy.
@@ -23,6 +24,7 @@ export async function resolveConfiguredItems(
   ctx: QueryCtx,
   inputs: BagInput[],
   unit: string,
+  allowSupplies = false,
 ) {
   if (
     !inputs.length ||
@@ -32,7 +34,7 @@ export async function resolveConfiguredItems(
     throw new ConvexError("bag_invalid_items");
   const resolved = [];
   for (const input of inputs) {
-    const item = await resolveOperationalItem(ctx, input, unit);
+    const item = await resolveOperationalItem(ctx, input, unit, allowSupplies);
     if (item.unitCents !== input.expectedUnitCents)
       throw new ConvexError("bag_review_required");
     resolved.push(item);
@@ -184,7 +186,7 @@ export const add = mutation({
       ) !== state(args.expectedItems)
     )
       throw new ConvexError("mesas_conflict");
-    const resolved = await resolveConfiguredItems(ctx, args.items, args.unit);
+    const resolved = await resolveConfiguredItems(ctx, args.items, args.unit, supportsInternalSupplies(order));
     const itemIds = await insertConfiguredItems(ctx, order, resolved);
     await configuredOrderTotal(ctx, order);
     await event(ctx, order, actor, "item_adicionado", {

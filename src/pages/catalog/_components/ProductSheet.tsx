@@ -20,6 +20,7 @@ import { useQuery } from "convex/react";
 import { Button } from "@/components/ui/button.tsx";
 import { api } from "@/convex/_generated/api.js";
 import type { Id } from "@/convex/_generated/dataModel.d.ts";
+import type { OperationalCatalogScope } from "@/convex/catalog/productClassContracts";
 import { getProductEditTitle } from "./productEditTitle";
 import {
   CatalogChoiceLabel,
@@ -203,6 +204,7 @@ export type Product = {
 
 type Props = {
   product: Product | null;
+  catalogScope?: OperationalCatalogScope;
   isEditing?: boolean;
   initialSelection?: ProductCartSelection | null;
   initialDraftFields?: { quantity: number; note: string };
@@ -298,6 +300,7 @@ const getSheetPriceUnit = (
 
 export default function ProductSheet({
   product,
+  catalogScope,
   isEditing = false,
   initialSelection,
   initialDraftFields,
@@ -349,7 +352,7 @@ export default function ProductSheet({
   const remoteConfiguration = useQuery(
     api.catalog.customizations.getProductConfiguration,
     product && !hasLocalConfiguration(product)
-      ? { productId: product._id }
+      ? { productId: product._id, operational: catalogScope }
       : "skip",
   ) as ProductCustomization | null | undefined;
   const configuration =

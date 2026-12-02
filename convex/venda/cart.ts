@@ -8,6 +8,8 @@ import {
   type BagResolvedItem,
 } from "../catalog/bagContracts";
 import { resolveOperationalItem } from "../catalog/bagResolver";
+import { productCanAppearInSale, supportsInternalSupplies } from "../catalog/productClassContracts";
+import { effectiveUnitPrices } from "../catalog/unitProductPrices";
 import { isOptionCommerciallySellable } from "../catalog/helpers";
 import { authorize, event, operation } from "./presencialUtils";
 import {
@@ -219,6 +221,7 @@ async function reviewData(
   args: { unit: string; pedidoId: Id<"pedidos"> },
 ) {
   const data = await orderData(ctx, args);
+  const allowSupplies = supportsInternalSupplies(data.pedido);
   const issues: { itemId: Id<"itensPedido">; name: string }[] = [],
     conditions: unknown[] = [];
   for (const row of data.itens) {
@@ -228,6 +231,7 @@ async function reviewData(
           ctx,
           await inputForItem(ctx, row),
           args.unit,
+          allowSupplies,
         );
         conditions.push(current);
         if (
@@ -237,8 +241,8 @@ async function reviewData(
           issues.push({ itemId: row._id, name: row.nomeProdutoSnapshot });
       } else {
         // Legacy choices remain recorded; do not manufacture missing customizations.
-        const product = await ctx.db.get(row.produtoId),
-          category = product ? await ctx.db.get(product.categoryId) : null;
+        const master = await ctx.db.get(row.produtoId),
+          category = master ? await ctx.db.get(master.categoryId) : null;
         const availability = await ctx.db
           .query("productUnitAvailability")
           .withIndex("by_product_unit", (q) =>
@@ -246,9 +250,11 @@ async function reviewData(
           )
           .collect();
         const selected = row.catalogSnapshot?.selectedOption;
-        const option = selected?.optionId
+        const originalOption = selected?.optionId
           ? await ctx.db.get(selected.optionId)
           : null;
+        const prices = master ? await effectiveUnitPrices(ctx, args.unit, master, originalOption ? [originalOption] : []) : null;
+        const product = prices?.product, option = prices?.options[0];
         conditions.push({ product, category, availability, option });
         const selectedPriceChanged =
           selected &&
@@ -264,6 +270,7 @@ async function reviewData(
             : product.price) !== row.precoProdutoSnapshot;
         if (
           !product?.active ||
+          !productCanAppearInSale(product, allowSupplies) ||
           !category?.active ||
           availability.some(
             (a) => a.active && (!a.available || a.temporarilyUnavailable),
@@ -355,6 +362,7 @@ export const previewEdit = query({
       ctx,
       [args.input],
       args.unit,
+      supportsInternalSupplies(pedido),
     );
     return {
       item: {
@@ -444,6 +452,7 @@ export const saveReviewEdits = mutation({
           ctx,
           [change.input],
           args.unit,
+          supportsInternalSupplies(pedido),
         );
         prepared.push({ item, change, resolved });
       } else {
@@ -556,6 +565,7 @@ export const edit = mutation({
       ctx,
       [args.input],
       args.unit,
+      supportsInternalSupplies(pedido),
     );
     await ctx.db.patch(item._id, {
       ...configuredItemFields(pedido, resolved),

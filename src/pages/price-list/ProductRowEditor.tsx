@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { PriceProduct } from "./selection";
+import { productClassLabels } from "@/convex/catalog/productClassContracts";
 import { ProductCostValue, useProductCostOrigins } from "./ProductCostOrigin";
 import {
   commercialSectorLabels, productCostSourceLabels, suggestCommercialSector,
@@ -346,7 +347,10 @@ export function ProductRowEditor({
                   </SelectContent>
                 </Select>
               </label>
-              <label className="min-w-0 space-y-1 text-sm font-semibold">
+              {product.productClass ? <div className="min-w-0 space-y-1 text-sm">
+                <p className="font-semibold">Classe do item</p>
+                <p>{productClassLabels[product.productClass]}</p>
+              </div> : <label className="min-w-0 space-y-1 text-sm font-semibold">
                 Origem
                 <Select
                   value={draft.origin}
@@ -369,7 +373,7 @@ export function ProductRowEditor({
                     <SelectItem value="misto">Misto</SelectItem>
                   </SelectContent>
                 </Select>
-              </label>
+              </label>}
               <div className="grid min-w-0 gap-1 text-sm font-semibold sm:col-span-2">
                 <label htmlFor={`${id}-sector`}>Setor comercial</label>
                 <select id={`${id}-sector`} className="min-h-11 w-full rounded-md border border-[#a6a997] bg-background px-2 dark:border-[#79836d]"

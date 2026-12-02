@@ -203,6 +203,7 @@ type AppNavigation = {
   page: AppPage;
   workMode?: WorkMode["id"];
   selection?: PriceSelection;
+  saleUnit?: string;
   returnPage?: "estoque";
   orders?: OrderDestination;
   visitRevision?: number;
@@ -417,13 +418,16 @@ function AppRoutes() {
     page: AppPage,
     selection?: PriceSelection,
     returnPage?: "estoque",
+    saleUnit?: string,
   ) => {
     if (cashBusyGuard.current) return;
-    const workModeId = workMode &&
+    const workModeId = workMode && (!saleUnit || saleUnit === workUnit) &&
       (workMode.page === page || workMode.alternate?.page === page) ? workMode.id : undefined;
-    const previous = !selection && !returnPage ? rememberedSector(page) : undefined;
+    const previous = !selection && !returnPage && !saleUnit ? rememberedSector(page) : undefined;
     setNavigation({ ...previous, credential, page, workMode: workModeId,
-      ...(selection && { selection, visitRevision: ++destinationRevision.current }),
+      ...(selection && { selection }),
+      ...(saleUnit && { saleUnit }),
+      ...((selection || saleUnit) && { visitRevision: ++destinationRevision.current }),
       ...(returnPage && { returnPage }),
     });
   };
@@ -623,7 +627,7 @@ function AppRoutes() {
               key={navigation.visitRevision}
               initialSachets={navigation.stockSachets}
               onBack={() => navigate("dashboard")}
-              homePrices={hubEnabled ? <PriceListPage inlineHome onBack={() => navigate("estoque")} onStartSale={(selection) => navigate("venda", selection)} /> : undefined}
+              homePrices={hubEnabled ? <PriceListPage inlineHome onBack={() => navigate("estoque")} onStartSale={(selection, unit) => navigate("venda", selection, undefined, unit)} /> : undefined}
               onOpenPrices={() =>
                 navigate("precos", undefined, "estoque")
               }
@@ -639,8 +643,8 @@ function AppRoutes() {
                   ? "Voltar ao Estoque"
                   : undefined
               }
-              onStartSale={(selection) =>
-                navigate("venda", selection)
+              onStartSale={(selection, unit) =>
+                navigate("venda", selection, undefined, unit)
               }
             />
           ) : currentPage === "separacao" ? (
@@ -654,6 +658,7 @@ function AppRoutes() {
               key={`${operator.operatorId}:${navigation.visitRevision ?? ""}`}
               operator={operator}
               initialSelection={navigation.selection}
+              initialUnit={navigation.saleUnit}
               homeNewSaleRequest={navigation.newSaleRequest}
               onBack={() => navigate("dashboard")}
               onBusyChange={handleWorkBusyChange}

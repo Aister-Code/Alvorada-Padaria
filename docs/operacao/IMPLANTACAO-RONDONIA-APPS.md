@@ -90,7 +90,13 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 - Em **Delivery**, **Mesas** e **Balcão**, confira a **Jornada 360º** na ficha do pedido. No **PDV**, consulte a jornada no cabeçalho do pedido aberto e em **Revisar pedido**. Confira as etapas de cada canal, a marcação gerencial com nome e hora e os registros reais de operação. Repita com perfis distintos e nas unidades às quais cada um tem acesso.
 - Abra **Checklists da ficha** pelo ícone ao lado dos três pontos. Confira a etapa ativa e o ponto de pendência nas filas do Delivery. Nos temas **Claro** e **Noite**, confirme que etapas futuras aparecem em segundo plano e expandem para leitura de regras e prazos.
 - Em **Revisar cadastro** e **Lista de Preços**, confira o setor sugerido e selecione a fonte acima do custo. Abra **Editar custo originário**, confira a unidade e salve uma compra, ficha técnica ou referência. Verifique o custo em branco quando faltar dado na fonte escolhida.
-- Pela **Lista de Preços**, selecione a Filial no recorte de custos. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada. Os preços locais e o estoque seguem os próximos recortes do Bloco 3.
+- Pela **Lista de Preços**, selecione a Filial. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada.
+
+### Ficha de Entrega e Lote 3B
+
+- Em **Delivery → Entrega**, confira o total conferido em **Itens do pedido** antes de expandir. Em um pedido quitado, confirme o total em uma linha e verifique que **Ver recebimento** está reservado aos pedidos com saldo. Teste o bloqueio da saída até marcar **Recebi e conferi o pedido**.
+- Em **Estoque → Cadastro de itens**, teste fabricação própria com ficha técnica, revenda com compra e insumo com venda interna opcional. Confira o insumo habilitado no Balcão, PDV e Lista de Preços e confirme sua ausência no Catálogo Online e em Mesas.
+- Na **Lista de Preços**, troque entre Matriz e Filial. Prepare um preço local e copie preços base e de opções. Confirme que a cópia preserva o preço local e os custos e que editar a Filial não altera a Matriz. Confira os preços no carrinho e o **Consolidado** somente leitura com perfil Dono.
 
 ## Notebook do Caixa
 

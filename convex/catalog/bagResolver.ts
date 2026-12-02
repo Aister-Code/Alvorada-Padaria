@@ -22,6 +22,8 @@ import {
   type CampaignCombo,
 } from "./campaignContracts";
 import { allocateCents } from "../operations/accountingContracts";
+import { productCanAppearInSale } from "./productClassContracts";
+import { effectiveUnitPrices } from "./unitProductPrices";
 
 function fail(code: string): never {
   throw new ConvexError(code);
@@ -56,9 +58,9 @@ export async function productByKey(ctx: QueryCtx, key: string) {
         .withIndex("by_document_key", (q) => q.eq("documentKey", key))
         .unique();
 }
-async function validProduct(ctx: QueryCtx, key: string, unit: string) {
+async function validProduct(ctx: QueryCtx, key: string, unit: string, allowSupplies = false) {
   const product = await productByKey(ctx, key);
-  if (!product?.active) fail("bag_product_unavailable");
+  if (!product?.active || !productCanAppearInSale(product, allowSupplies)) fail("bag_product_unavailable");
   const category = await ctx.db.get(product.categoryId);
   if (!category?.active) fail("bag_category_unavailable");
   const availability = (
@@ -83,9 +85,8 @@ async function validProduct(ctx: QueryCtx, key: string, unit: string) {
       .collect()
   ).sort(compareCatalogOrder);
   return {
-    product,
+    ...await effectiveUnitPrices(ctx, unit, product, options),
     category,
-    options,
     availabilityVersion: availability[0]?.version ?? null,
   };
 }
@@ -426,6 +427,7 @@ export async function resolveOperationalItem(
   ctx: QueryCtx,
   input: BagInput,
   unit: string = "matriz",
+  allowSupplies = false,
 ): Promise<BagResolvedItem> {
   if (!unit || unit === "*") fail("bag_invalid_item");
   if (
@@ -436,7 +438,7 @@ export async function resolveOperationalItem(
     input.productKey.length > 200
   )
     fail("bag_invalid_item");
-  const primary = await validProduct(ctx, input.productKey, unit),
+  const primary = await validProduct(ctx, input.productKey, unit, allowSupplies),
     { product, category, options } = primary;
   if (!isValidSaleQuantity(input.quantity, product.saleUnit))
     fail("bag_invalid_quantity");

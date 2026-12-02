@@ -1118,6 +1118,7 @@ function Comanda({
   const consumptionEditor = (adding || (!accountOpen && active.length > 0)) &&
     continuing && (
       <Products
+        scope={scope}
         draft={entryDraft}
         onPendingChange={setEntryPending}
         data={data}
@@ -1472,12 +1473,14 @@ function RegisterTableRound({ actions, id, data, blocked, onRegistered, primary 
 }
 
 function Products({
+  scope,
   data,
   busy,
   add,
   onPendingChange,
   draft,
 }: {
+  scope: Scope;
   data: Detail;
   busy: boolean;
   add: (items: BagInput[], version: number, id?: string) => Promise<void>;
@@ -1536,6 +1539,7 @@ function Products({
       {attempt && !including ? <Button type="button" variant="outline" disabled={retrying || busy} onClick={() => void retry()}>
         Confirmar envio pendente
       </Button> : draft.ready && <OperationalSaleEntry
+        catalogScope={{ ...scope, allowSupplies: false }}
         onPendingChange={onPendingChange}
         focusKey={data.id}
         disabled={busy}

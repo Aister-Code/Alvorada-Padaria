@@ -131,6 +131,7 @@ import {
 } from "./operations/financeContracts";
 import { merchandisingValidator } from "./catalog/merchandisingUtils";
 import { commercialSector, photoMime, productCostScope, productCostSource, productRecipeComponent, reviewProductFields } from "./catalog/productReviewContracts";
+import { productClass, unitPriceFields } from "./catalog/productClassContracts";
 import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
   catalogCustomerUnit,
@@ -1786,6 +1787,8 @@ export default defineSchema({
     family: v.optional(v.string()),
     shortDescription: v.optional(v.string()),
     origin: v.optional(productOriginValidator),
+    productClass: v.optional(productClass),
+    internalSale: v.optional(v.boolean()),
     displayOrder: v.optional(v.number()),
     basePrice: v.optional(v.number()),
     priceStatus: v.optional(priceStatusValidator),
@@ -1816,6 +1819,14 @@ export default defineSchema({
     draft: v.optional(v.object({ version: v.number(), fingerprint: v.string(), fields: reviewProductFields })),
   }).index("by_product_unit", ["productId", "unit"]).index("by_unit", ["unit"]),
 
+  productUnitSalePrices: defineTable({
+    unit: v.string(), productId: v.id("products"), ...unitPriceFields,
+    version: v.number(), updated: basketFact,
+  }).index("by_unit_product", ["unit", "productId"]),
+  productUnitSalePriceHistory: defineTable({
+    unit: v.string(), productId: v.id("products"), ...unitPriceFields,
+    version: v.number(), updated: basketFact, copiedFrom: v.optional(v.literal("matriz")),
+  }).index("by_unit_product", ["unit", "productId", "version"]),
   productUnitCostProfiles: defineTable({
     ...productCostScope,
     source: v.optional(productCostSource),

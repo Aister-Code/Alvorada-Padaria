@@ -58,6 +58,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
+        { icon: Bike, label: "Ficha na etapa Entrega", text: "O total conferido fica junto de Itens do pedido. Toque nessa linha para ver quantidades, observações e retiradas. Nos pedidos quitados, confira o total com o status de pagamento em uma linha. Quando houver saldo, use Ver recebimento. Antes de sair, marque Recebi e conferi o pedido." },
         { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte também Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
@@ -125,13 +126,15 @@ const guides: Record<GuideKey, GuideDefinition> = {
     ],
   },
   estoque: {
-    name: "Estoque", title: "Guia do Estoque", description: "Lista de preços e sachês",
+    name: "Estoque", title: "Guia do Estoque", description: "Cadastro de itens, preços e custos por unidade",
     sections: [
       { title: "Topo e filtros", items: [
-        { icon: Package, label: "Lista de preços", text: "Localize o produto para consultar preço e disponibilidade. Com acesso à gestão, selecione a unidade do custo, confira o setor sugerido e escolha a fonte. Abra Editar custo originário para a compra, a ficha técnica ou a referência gerencial." },
+        { icon: Package, label: "Lista de preços", text: "Selecione Matriz ou Filial para consultar preços e disponibilidade. O perfil Dono pode abrir Consolidado para comparar preços e custos por unidade. Para editar custo, escolha a fonte e abra Editar custo originário." },
+        { icon: Package, label: "Copiar preços para a Filial", text: "Com acesso gerencial às duas unidades, selecione a Filial e confira a cópia de preços base e de opções. A cópia preserva preços locais e custos. Use Editar preços para alterar valores apenas da Filial." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: FolderOpen, label: "Cadastro de sachês", text: "O acesso a esse cadastro aparece conforme a autorização." },
+        { icon: FolderOpen, label: "Cadastro de itens", text: "Escolha Fabricação própria, Revenda ou Insumo, embalagem ou sachê. Use a ficha técnica para fabricação própria e a compra para revenda. Para ofertar insumos na Lista de Preços interna, no Balcão e no PDV, habilite Vender avulso e cadastre o preço. Insumos ficam fora do Catálogo Online e de Mesas." },
+        { icon: FolderOpen, label: "Conferência de sachês", text: "Ajuste os sachês usados na conferência de pedidos com o acesso gerencial." },
       ] },
     ],
   },

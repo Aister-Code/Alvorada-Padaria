@@ -1,4 +1,6 @@
 import { isValidSaleQuantity, saleTotalCents } from "../catalog/saleQuantity";
+import { productCanAppearInSale, supportsInternalSupplies } from "../catalog/productClassContracts";
+import { effectiveUnitPrices } from "../catalog/unitProductPrices";
 import {
   orderTotalsWithDelivery,
   storedDeliveryCents,
@@ -188,27 +190,30 @@ async function listarOpcoesAtivasDoProduto(
 async function resolverOpcaoProduto(
   ctx: QueryCtx | MutationCtx,
   args: {
-    productId: Id<"products">;
+    product: Doc<"products">;
+    unit: string;
     selectedOptionId?: Id<"productOptions">;
     pizzaSize?: PizzaSize;
   },
 ) {
-  const options = await listarOpcoesAtivasDoProduto(ctx, args.productId);
+  const originalOptions = await listarOpcoesAtivasDoProduto(ctx, args.product._id);
+  const { options } = await effectiveUnitPrices(ctx, args.unit, args.product, originalOptions);
   if (args.selectedOptionId) {
-    const selected = await ctx.db.get(args.selectedOptionId);
-    if (!selected)
+    const stored = await ctx.db.get(args.selectedOptionId);
+    if (!stored)
       throw new ConvexError({
         message: "Opcao nao encontrada",
         code: "NOT_FOUND",
       });
-    if (selected.productId !== args.productId) {
+    if (stored.productId !== args.product._id) {
       throw new ConvexError({
         message: "Opcao nao pertence ao produto",
         code: "BAD_REQUEST",
       });
     }
+    const selected = options.find(option => option._id === stored._id);
     if (
-      !selected.active ||
+      !selected?.active ||
       !selected.sellable ||
       !hasConfirmedPrice(selected.priceStatus, selected.price)
     ) {
@@ -275,21 +280,22 @@ export async function resolverSnapshotCatalogo(
     selections: CatalogSelections;
   },
 ) {
-  const produto = await ctx.db.get(args.produtoId);
-  if (!isValidSaleQuantity(args.quantidade, produto?.saleUnit)) {
+  const [master, pedido] = await Promise.all([ctx.db.get(args.produtoId), ctx.db.get(args.pedidoId)]);
+  if (!isValidSaleQuantity(args.quantidade, master?.saleUnit)) {
     throw new ConvexError({
       message: "Quantidade deve ser maior que zero",
       code: "BAD_REQUEST",
     });
   }
 
-  if (!produto)
+  if (!master || !pedido)
     throw new ConvexError({
       message: "Produto nao encontrado",
       code: "NOT_FOUND",
     });
-  if (!produto.active)
+  if (!master.active || !productCanAppearInSale(master, supportsInternalSupplies(pedido)))
     throw new ConvexError({ message: "Produto inativo", code: "BAD_REQUEST" });
+  const { product: produto } = await effectiveUnitPrices(ctx, pedido.unit, master, []);
   if (!produto.documentKey) {
     throw new ConvexError({
       message: "Produto sem documentKey para catalogo estruturado",
@@ -306,7 +312,8 @@ export async function resolverSnapshotCatalogo(
   }
 
   let selectedOption = await resolverOpcaoProduto(ctx, {
-    productId: args.produtoId,
+    product: master,
+    unit: pedido.unit,
     selectedOptionId: args.selections.selectedOptionId,
     pizzaSize: args.selections.pizza?.size,
   });
@@ -349,14 +356,15 @@ export async function resolverSnapshotCatalogo(
     const flavors = await Promise.all(
       args.selections.pizza.flavorProductIds.map(async (flavorProductId) => {
         const flavor = await ctx.db.get(flavorProductId);
-        if (!flavor || !flavor.active || !flavor.documentKey) {
+        if (!flavor || !flavor.active || !flavor.documentKey || !productCanAppearInSale(flavor)) {
           throw new ConvexError({
             message: "Sabor de pizza indisponivel",
             code: "BAD_REQUEST",
           });
         }
         const option = await resolverOpcaoProduto(ctx, {
-          productId: flavorProductId,
+          product: flavor,
+          unit: pedido.unit,
           pizzaSize: args.selections.pizza!.size,
         });
         if (!option || option.optionType !== "pizza_tamanho") {
@@ -748,7 +756,7 @@ export const adicionarItem = mutation({
         message: "Produto não encontrado",
         code: "NOT_FOUND",
       });
-    if (!produto.active)
+    if (!produto.active || !productCanAppearInSale(produto, supportsInternalSupplies(pedido)))
       throw new ConvexError({
         message: "Produto inativo",
         code: "BAD_REQUEST",
@@ -773,7 +781,10 @@ export const adicionarItem = mutation({
       catalogSnapshot = resolved.catalogSnapshot;
       dataAdicionado = resolved.dataAdicionado;
     } else {
-      if (!isLegacyProductPrice(produto.price))
+      const { product: priced } = await effectiveUnitPrices(ctx, pedido.unit, produto, []);
+      const price = priced === produto ? produto.price :
+        hasConfirmedPrice(priced.priceStatus, priced.basePrice) ? priced.basePrice : undefined;
+      if (!isLegacyProductPrice(price))
         throw new ConvexError({
           message: "Produto sem preço legado para venda operacional",
           code: "BAD_REQUEST",
@@ -782,8 +793,8 @@ export const adicionarItem = mutation({
         (acc, a) => acc + a.precoSnapshot * a.quantidade,
         0,
       );
-      precoProdutoSnapshot = produto.price;
-      subtotal = produto.price * args.quantidade + totalAdicionais;
+      precoProdutoSnapshot = price;
+      subtotal = price * args.quantidade + totalAdicionais;
     }
     const itemId = await ctx.db.insert("itensPedido", {
       pedidoId: args.pedidoId,

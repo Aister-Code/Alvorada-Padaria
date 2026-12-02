@@ -7,7 +7,8 @@ import {
   type QueryCtx,
 } from "../_generated/server";
 import { publicProductPresentation } from "./publicProductPresentation";
-import { requireManagerSession } from "../auth/sessionUtils";
+import { requireManagerSession, resolveOperatorSession } from "../auth/sessionUtils";
+import { hasOperationalRole, isManagerRole, isOwnerRole } from "../auth/rolePermissions";
 import type { DatabaseReader } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import {
@@ -35,6 +36,8 @@ import {
   commercialSector, photoMime, productCostSource, productReviewPhoto, productReviewPhotoLimit, reviewPriceValid, reviewProductFields,
 } from "./productReviewContracts";
 import { readProductCostOrigins, selectProductCostSource } from "./unitProductCosts";
+import { productCanAppearInSale, productClass } from "./productClassContracts";
+import { applyUnitPrice } from "./unitProductPrices";
 
 export const listByCategory = query({
   args: { categoryId: v.id("categories") },
@@ -93,7 +96,7 @@ async function buildPublicProduct(
   ctx: { db: DatabaseReader },
   product: Doc<"products"> | null,
 ) {
-  if (!product) return null;
+  if (!product || !productCanAppearInSale(product)) return null;
   const category = await ctx.db.get(product.categoryId);
   if (!category || !category.active || !product.active) return null;
   const options = await listActiveOptions(ctx, product._id);
@@ -173,7 +176,8 @@ export const getPublicByDocumentKey = query({
 export const getById = query({
   args: { productId: v.id("products") },
   handler: async (ctx, args) => {
-    return await ctx.db.get(args.productId);
+    const product = await ctx.db.get(args.productId);
+    return product && productCanAppearInSale(product) ? product : null;
   },
 });
 
@@ -181,14 +185,15 @@ export const listInternal = query({
   args: {},
   handler: async (ctx) => {
     const products = await ctx.db.query("products").collect();
-    return products.sort(compareCatalogOrder);
+    return products.filter(product => productCanAppearInSale(product)).sort(compareCatalogOrder);
   },
 });
 
 export const existsByDocumentKey = query({
   args: { documentKey: v.string() },
   handler: async (ctx, args) => {
-    return Boolean(await findByDocumentKey(ctx, "products", args.documentKey));
+    const product = await ctx.db.query("products").withIndex("by_document_key", q => q.eq("documentKey", args.documentKey)).first();
+    return Boolean(product && productCanAppearInSale(product));
   },
 });
 
@@ -197,7 +202,7 @@ export const listWithActiveOptions = query({
   handler: async (ctx) => {
     const products = await ctx.db.query("products").collect();
     return await Promise.all(
-      products.sort(compareCatalogOrder).map(async (product) => ({
+      products.filter(product => productCanAppearInSale(product)).sort(compareCatalogOrder).map(async (product) => ({
         ...product,
         options: await listActiveOptions(ctx, product._id),
       })),
@@ -226,11 +231,11 @@ export const listWithCatalogIssues = query({
     return products
       .filter(
         (product) =>
-          product.priceStatus === "pendente" ||
+          productCanAppearInSale(product) && (product.priceStatus === "pendente" ||
           product.priceStatus === "aguardando_confirmacao" ||
           product.migrationStatus === "dry_run" ||
           product.migrationStatus === "aplicado_com_pendencias" ||
-          product.migrationStatus === "rollback_necessario",
+          product.migrationStatus === "rollback_necessario"),
       )
       .sort(compareCatalogOrder);
   },
@@ -500,6 +505,77 @@ async function managementActor(
   return actor;
 }
 const managementArgs = { credential: v.string(), unit: v.string() };
+
+async function canBrowseUnit(ctx: QueryCtx, { credential, unit }: { credential: string; unit: string }) {
+  const session = await resolveOperatorSession(ctx, credential);
+  if (!session || !unit || unit === "*" || (!session.units.includes(unit) && !session.units.includes("*")) ||
+    !hasOperationalRole(session.operator, ["gerente", "atendente", "caixa", "estoque"], unit)) throw new ConvexError("client_forbidden");
+  return session.operator;
+}
+
+async function unitRows(ctx: QueryCtx, unit: string, managed: boolean) {
+  const [products, prices] = await Promise.all([ctx.db.query("products").collect(), unit === "matriz" ? [] :
+    ctx.db.query("productUnitSalePrices").withIndex("by_unit_product", q => q.eq("unit", unit)).collect()]);
+  const byProduct = new Map(prices.map(row => [row.productId, row]));
+  return Promise.all(products.filter(row => managed || row.active && productCanAppearInSale(row, true)).sort(compareCatalogOrder).map(async master => {
+    const [category, masterOptions, availability] = await Promise.all([ctx.db.get(master.categoryId), listActiveOptions(ctx, master._id),
+      ctx.db.query("productUnitAvailability").withIndex("by_product_unit", q => q.eq("productId", master._id).eq("unit", unit)).collect()]);
+    const local = byProduct.get(master._id);
+    const { product, options } = applyUnitPrice(master, masterOptions, local);
+    const sellability = determineProductSellability({ product, category, options });
+    const activeAvailability = availability.filter(row => row.active);
+    const available = activeAvailability.length <= 1 && !activeAvailability.some(row => !row.available || row.temporarilyUnavailable);
+    return { ...product, localPriceVersion: local?.version ?? 0, options: managed ? options : getSellableOptions(options),
+      hasOptions: options.length > 0 || Boolean(product.hasSizes), legacySizes: product.documentKey ? undefined : product.sizes,
+      legacySizeLabels: master.documentKey ? undefined : master.sizes?.map(size => size.label),
+      sellable: available && sellability.sellable && productCanAppearInSale(product, true), sellabilityReason: sellability.reason,
+      priceFrom: sellability.priceFrom, source: product.documentKey ? "structured" as const : "legacy" as const };
+  }));
+}
+
+export const listForUnit = query({
+  args: { ...managementArgs, stock: v.optional(v.boolean()) },
+  handler: async (ctx, args) => {
+    const operator = await canBrowseUnit(ctx, args);
+    if (args.stock && !hasOperationalRole(operator, ["gerente", "estoque"], args.unit))
+      throw new ConvexError("client_forbidden");
+    return unitRows(ctx, args.unit, args.stock === true || isManagerRole(operator.role));
+  },
+});
+
+export const compareUnitPrices = query({
+  args: managementArgs,
+  handler: async (ctx, args) => {
+    if (args.unit === "matriz" || !isOwnerRole((await canBrowseUnit(ctx, args)).role)) throw new ConvexError("client_forbidden");
+    await canBrowseUnit(ctx, { ...args, unit: "matriz" });
+    const [matriz, filial] = await Promise.all([unitRows(ctx, "matriz", true), unitRows(ctx, args.unit, true)]);
+    return { matriz, filial };
+  },
+});
+
+export const saveProductClass = mutation({
+  args: { ...managementArgs, productId: v.optional(v.id("products")), expectedVersion: v.optional(v.string()),
+    name: v.string(), categoryId: v.id("categories"), saleUnit: saleUnitValidator, productClass,
+    internalSale: v.boolean() },
+  handler: async (ctx, args) => {
+    const actor = await managementActor(ctx, args.credential, args.unit);
+    const name = args.name.trim();
+    if (!name || name.length > 200) throw new ConvexError("Informe o nome do item (até 200 caracteres).");
+    await assertCategoryExists(ctx, args.categoryId);
+    const current = args.productId ? await versionedProduct(ctx, args.productId, args.expectedVersion ?? "0") : null;
+    const doc = { name, categoryId: args.categoryId, saleUnit: args.saleUnit, productClass: args.productClass,
+      internalSale: args.productClass === "supply" && args.internalSale,
+      origin: args.productClass === "own" ? "produzido" as const : "revendido" as const,
+      updatedAt: new Date().toISOString(), updatedBy: actor.name, version: getNextVersion(current?.version) };
+    if (current) {
+      await ctx.db.patch(current._id, { ...doc,
+        ...(current.productClass === "supply" && args.productClass !== "supply" && { active: false }),
+      });
+      return current._id;
+    }
+    return ctx.db.insert("products", { ...doc, active: args.productClass === "supply", featured: false, priceStatus: "pendente" });
+  },
+});
 function productReviewRecord(ctx: QueryCtx, unit: string, productId: Id<"products">) {
   return ctx.db.query("catalogProductReviews").withIndex("by_product_unit", q =>
     q.eq("productId", productId).eq("unit", unit)).unique();
@@ -688,6 +764,7 @@ async function editManagedProduct(ctx: MutationCtx, args: ObjectType<typeof mana
     };
     if (
       product.active &&
+      productCanAppearInSale(product, true) &&
       !determineProductSellability({
         product: next,
         category,
@@ -720,7 +797,7 @@ async function editManagedProduct(ctx: MutationCtx, args: ObjectType<typeof mana
     await ctx.db.patch(product._id, {
       name,
       categoryId: args.categoryId,
-      origin: args.origin,
+      origin: product.productClass === "own" ? "produzido" : product.productClass ? "revendido" : args.origin,
       ...(args.commercialSector === undefined ? {} : { commercialSector: args.commercialSector }),
       description: args.description.trim(),
       shortDescription: args.description.trim(),

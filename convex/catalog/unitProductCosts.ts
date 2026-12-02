@@ -3,6 +3,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/
 import type { Doc, Id } from "../_generated/dataModel";
 import { requireManagerSession } from "../auth/sessionUtils";
 import { productCostOrigin, productCostScope, productCostSource, type ProductCostSource } from "./productReviewContracts";
+import { isOwnerRole } from "../auth/rolePermissions";
 
 type Scope = ObjectType<typeof productCostScope>;
 const args = { credential: v.string(), ...productCostScope };
@@ -51,7 +52,7 @@ export async function readProductCostOrigins(ctx: QueryCtx, scope: Scope) {
     sum + BigInt(input.component.quantityMilli) * BigInt(input.cents!), 0n), formula.yieldMilli) : undefined;
   const referenceCents = rows?.referenceCents ?? (legacy?.source === "reference" ? legacy.cents : undefined);
   return {
-    source: rows?.source ?? legacy?.source,
+    source: rows?.source ?? legacy?.source ?? (product.productClass ? product.productClass === "own" ? "recipe" as const : "purchase" as const : undefined),
     sources: {
       purchase: { cents: purchaseCents(receipt), revision: receipt ? `${receipt._id}:${receipt.version}` : "0",
         entry: receipt ? { id: receipt._id, quantityMilli: receipt.quantityMilli, totalCents: receipt.totalCents } : null },
@@ -73,6 +74,17 @@ export const read = query({
   handler: async (ctx, { credential, ...scope }) => {
     await requireManagerSession(ctx, credential, scope.unit);
     return readProductCostOrigins(ctx, scope);
+  },
+});
+
+export const compareForOwner = query({
+  args,
+  handler: async (ctx, { credential, ...scope }) => {
+    const actor = await requireManagerSession(ctx, credential, scope.unit);
+    if (!isOwnerRole(actor.role) || scope.unit === "matriz") throw new ConvexError("client_forbidden");
+    await requireManagerSession(ctx, credential, "matriz");
+    const [matriz, filial] = await Promise.all([readProductCostOrigins(ctx, { ...scope, unit: "matriz" }), readProductCostOrigins(ctx, scope)]);
+    return { matriz, filial };
   },
 });
 

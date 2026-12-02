@@ -1071,7 +1071,10 @@ function OrderSummaryCardBody({
   const deliveryWork = useDeliveryOrderPendencies(deliveryActionFooter ? orderIdentity : undefined);
   const legacyCorrection = useAdministrativeOrderCorrection(deliveryActionFooter && !readyDelivery && !deliveryWork ? orderIdentity : undefined);
   const preparingProblemIds = new Set(preparingWork?.summary?.ids);
-  const pendingItems = deliveryWork?.items.filter(item => !preparingProblemIds.has(item.key)) ?? [];
+  const stageBalance = (liveDeliveryPayment ?? facts?.deliveryPayment)?.balanceCents ?? facts?.payment?.balanceCents;
+  const pendingItems = deliveryWork?.items.filter(item => !preparingProblemIds.has(item.key) &&
+    !(deliveryStageSummary && item.status === "delivery_receipt_pending" && !(typeof stageBalance === "number" && stageBalance > 0))) ?? [];
+  const [deliveryItemsOpen, setDeliveryItemsOpen] = useState(false);
   const deliveryStageHasCorrection = deliveryStageSummary && Boolean(legacyCorrection || pendingItems.some((entry) =>
     isReadyCorrection(entry) ||
     entry.source === "delivery_pending" && entry.status === "dispatch_issue" ||
@@ -2524,8 +2527,13 @@ function OrderSummaryCardBody({
                     {deliveryStageSummary && (
                       <>
                         <section data-delivery-stage-items>
-                          {deliveryStageConference}
-                          {showBody && orderItems && <div data-delivery-stage-items-body>{orderItems}</div>}
+                          <button type="button" aria-expanded={deliveryItemsOpen}
+                            onClick={() => setDeliveryItemsOpen(open => !open)}
+                            className="flex min-h-11 w-full cursor-pointer items-center gap-1.5 text-left">
+                            <span className="min-w-0 flex-1">{deliveryStageConference}</span>
+                            <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${deliveryItemsOpen ? "rotate-180" : ""}`} />
+                          </button>
+                          {deliveryItemsOpen && orderItems && <div data-delivery-stage-items-body>{orderItems}</div>}
                         </section>
                         {!showBody && deliveryStageFinance}
                       </>

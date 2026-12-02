@@ -55,6 +55,8 @@ import {
 } from "./DispatchPanel";
 import {
   OrderSummaryCard,
+  DeliveryStageCardScope,
+  DeliveryOrderFooterScope,
   useOrderCardControls,
 } from "../catalog/_components/OrderSummaryCard";
 import {
@@ -2244,6 +2246,49 @@ describe("DEC412: Pedido e recebimento antes dos dados de apoio", () => {
       expect(transport.write).not.toHaveBeenCalled();
     },
   );
+});
+
+it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile de Entrega", () => {
+  const payment = { totalCents: 2400, receivedCents: 2400, balanceCents: 0, received: [{ method: "pix", amountCents: 2400 }],
+    remaining: [], status: "paid", tenderCents: null, changeCents: null, exactCash: false };
+  const row = {
+    ...detail, order, dispatch, currentDelivery: true, handoff: { ...detail.handoff, confirmed: null },
+    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment },
+    selectedPayment: { method: "credit" },
+    paymentProgress: payment,
+  };
+  transport.read.mockImplementation((name: string) => {
+    if (name === "operations/dispatch:list") return page([row]);
+    if (name === "operations/dispatch:detail") return row;
+    if (name === "operations/orderPrints:history") return [];
+    if (name === "venda/presencial:detail") return { itens: [] };
+    return undefined;
+  });
+  render(view(<DeliveryStageCardScope.Provider value>
+    <DeliveryOrderFooterScope.Provider value>
+      <DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }} journey="delivery"
+        selected={{ row, source: "delivery", position: 0 } as never} source="delivery" onSelect={vi.fn()} />
+    </DeliveryOrderFooterScope.Provider>
+  </DeliveryStageCardScope.Provider>, "delivery"));
+  const element = screen.getByRole("article", { name: "Pedido #001" });
+  const card = within(element);
+  const toggle = card.getByRole("button", { name: /^Itens do pedido/ });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(element.querySelector("[data-delivery-stage-items-body]")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(element.querySelector("[data-delivery-stage-items-body]")).toBeTruthy();
+  fireEvent.click(toggle);
+  expect(element.querySelector("[data-delivery-stage-items-body]")).toBeNull();
+  const finance = within(element.querySelector("[data-order-card-delivery-finance]")!);
+  expect(finance.getByText(/Total R\$\s*24,00/)).toBeTruthy();
+  expect(finance.getByText(/Pix Pago/)).toBeTruthy();
+  expect(finance.queryByText("Subtotal")).toBeNull();
+  expect(card.queryByText("Forma escolhida")).toBeNull();
+  expect(card.queryByText("Ver recebimento")).toBeNull();
+  expect(card.queryByText("Confirme o recebimento do pedido para sair.")).toBeNull();
+  expect(card.getByRole("checkbox", { name: "Recebi e conferi o pedido" })).toBeTruthy();
+  expect(card.getByRole("button", { name: "Sair para entrega" }).getAttribute("aria-disabled")).toBe("true");
 });
 
 it.each([false, true])(

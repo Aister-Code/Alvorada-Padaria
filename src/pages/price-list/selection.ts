@@ -6,6 +6,7 @@ import { hasConfirmedPrice, hasLegacyPrice } from "@/convex/catalog/helpers";
 export type PriceSelection = {
   productId: Id<"products">;
   selectedOptionId?: Id<"productOptions">;
+  legacySizeIndex?: number;
   name: string;
 };
 export type PriceProduct = FunctionReturnType<
@@ -13,6 +14,7 @@ export type PriceProduct = FunctionReturnType<
 >[number];
 export type PriceChoice = {
   optionId?: Id<"productOptions">;
+  legacySizeIndex?: number;
   label?: string;
   price: number;
 };
@@ -20,6 +22,12 @@ export type PriceChoice = {
 // Only concrete, confirmed choices from the canonical query are displayed.
 // An absent price or an unresolved option is never converted to zero.
 export function priceChoices(product: PriceProduct): PriceChoice[] {
+  const basePrice = hasConfirmedPrice(product.priceStatus, product.basePrice)
+    ? product.basePrice : product.priceStatus === undefined && hasLegacyPrice(product.price) ? product.price : undefined;
+  if (product.hasOptions && product.legacySizes?.length && !product.options.length)
+    return basePrice === undefined ? [] : product.legacySizes.map((size, index) => ({
+      legacySizeIndex: index, label: size.label, price: basePrice + size.extraPrice,
+    }));
   if (product.hasOptions)
     return product.options
       .filter(
@@ -33,11 +41,7 @@ export function priceChoices(product: PriceProduct): PriceChoice[] {
         label: option.label,
         price: option.price!,
       }));
-  if (hasConfirmedPrice(product.priceStatus, product.basePrice))
-    return [{ price: product.basePrice! }];
-  if (product.priceStatus === undefined && hasLegacyPrice(product.price))
-    return [{ price: product.price! }];
-  return [];
+  return basePrice === undefined ? [] : [{ price: basePrice }];
 }
 
 export function canSellChoice(product: PriceProduct, choice: PriceChoice) {

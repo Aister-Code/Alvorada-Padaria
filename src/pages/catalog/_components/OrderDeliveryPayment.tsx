@@ -128,6 +128,18 @@ export function DeliveryStageFinance({ payment, preference, charges, totalCents,
     : fallbackStatus === "partial" ? knownReceived : undefined;
   const expandedTotal = !compact && hasBalance ? totalCents : undefined;
   if (totalCents === undefined && !charges && !payment && !preference) return null;
+  if (totalCents !== undefined && (current?.status === "paid" || fallbackStatus === "paid" ||
+    !payment && preference?.onlinePaidAt !== undefined && !hasBalance)) {
+    const methods = new Set(current?.received.map(part => part.method));
+    const pix = methods.size ? methods.size === 1 && methods.has("pix") :
+      preference?.method === "pix" && preference.onlinePaidAt !== undefined;
+    return <div data-order-card-delivery-finance data-order-card-total data-preparing-order-amounts>
+      <div className="flex flex-wrap items-baseline gap-x-2 font-bold tabular-nums">
+        <span className="whitespace-nowrap">Total {money(totalCents)}</span>
+        <span className="whitespace-nowrap text-green-800 dark:text-green-300">· {pix ? "Pix Pago" : preference?.onlinePaidAt !== undefined ? "Pago online" : "Pago"}</span>
+      </div>
+    </div>;
+  }
 
   return (
     <div data-order-card-delivery-finance data-order-card-total data-preparing-order-amounts>

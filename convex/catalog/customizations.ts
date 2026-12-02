@@ -1,5 +1,8 @@
 import { ConvexError, v } from "convex/values";
-import { internalMutation, query } from "../_generated/server";
+import { internalMutation, query, type QueryCtx } from "../_generated/server";
+import { authorize } from "../venda/presencialUtils";
+import { operationalCatalogScope, productCanAppearInSale } from "./productClassContracts";
+import { effectiveUnitPrices } from "./unitProductPrices";
 import type { DatabaseReader } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import {
@@ -164,8 +167,9 @@ async function listUpgradesForProduct(
 }
 
 async function listPizzaFlavors(
-  ctx: { db: DatabaseReader },
+  ctx: QueryCtx,
   config: Doc<"pizzaConfigurations"> | null,
+  unit: string,
 ) {
   if (!config?.active) return [];
   const configs = await ctx.db
@@ -177,7 +181,10 @@ async function listPizzaFlavors(
   const flavors = await Promise.all(
     configs.map(async (candidateConfig) => {
       const product = await ctx.db.get(candidateConfig.productId);
-      if (!product || !product.active) return null;
+      if (!product || !product.active || !productCanAppearInSale(product)) return null;
+      const availability = (await ctx.db.query("productUnitAvailability").withIndex("by_product_unit", q =>
+        q.eq("productId", product._id).eq("unit", unit)).collect()).filter(row => row.active);
+      if (availability.length > 1 || availability.some(row => !row.available || row.temporarilyUnavailable)) return null;
       const options = (
         await ctx.db
           .query("productOptions")
@@ -190,7 +197,7 @@ async function listPizzaFlavors(
         _id: product._id,
         documentKey: product.documentKey,
         name: product.name,
-        options: options.filter(
+        options: (await effectiveUnitPrices(ctx, unit, product, options)).options.filter(
           (option) => option.optionType === "pizza_tamanho",
         ),
       };
@@ -211,10 +218,11 @@ async function getActivePizzaConfiguration(
 }
 
 export const getProductConfiguration = query({
-  args: { productId: v.id("products") },
+  args: { productId: v.id("products"), operational: v.optional(operationalCatalogScope) },
   handler: async (ctx, args) => {
+    if (args.operational) await authorize(ctx, args.operational);
     const product = await ctx.db.get(args.productId);
-    if (!product || !product.active) return null;
+    if (!product || !product.active || !productCanAppearInSale(product, args.operational?.allowSupplies)) return null;
     const pizzaConfiguration = await getActivePizzaConfiguration(
       ctx,
       args.productId,
@@ -227,7 +235,7 @@ export const getProductConfiguration = query({
       ),
       upgrades: await listUpgradesForProduct(ctx, args.productId),
       pizzaConfiguration,
-      pizzaFlavors: await listPizzaFlavors(ctx, pizzaConfiguration),
+      pizzaFlavors: await listPizzaFlavors(ctx, pizzaConfiguration, args.operational?.unit ?? "matriz"),
     };
   },
 });

@@ -1,8 +1,11 @@
 schema_version: 1
-task_id: erp-722-jornada-gerencial
-summary: Jornada 360º e Checklists do turno, resumo executivo, automações e células setoriais.
+task_id: erp-724-entrega-lote-3b
+summary: Simplificar a ficha de Entrega e implementar cadastro em três classes com preços e custos por unidade.
 propostas_novas: false
 decision_ids:
+  - DEC-ERP-724
+  - DEC-CATALOGO-644
+  - DEC-CATALOGO-645
   - DEC-ERP-723
   - DEC-ERP-719
   - DEC-ERP-718
@@ -14,6 +17,41 @@ decision_ids:
   - DEC-CATALOGO-695
   - DEC-ERP-700
 allowed_files:
+  - convex/catalog/productClassContracts.ts
+  - convex/catalog/unitProductPrices.ts
+  - convex/catalog/unitProductPrices.test.ts
+  - convex/catalog/products.ts
+  - convex/catalog/list.ts
+  - convex/catalog/customizations.ts
+  - convex/catalog/highlights.ts
+  - convex/catalog/bagResolver.ts
+  - convex/catalog/unitProductCosts.ts
+  - convex/venda/pedidos.ts
+  - convex/venda/cart.ts
+  - convex/venda/configuredItems.ts
+  - convex/venda/mesas.ts
+  - convex/operations/changes.ts
+  - convex/operations/dineIn.ts
+  - convex/encomendas/orders.ts
+  - src/pages/price-list/page.tsx
+  - src/pages/price-list/page.test.tsx
+  - src/pages/price-list/selection.ts
+  - src/pages/price-list/ProductRowEditor.tsx
+  - src/pages/price-list/UnitPrices.tsx
+  - src/pages/price-list/UnitPrices.test.tsx
+  - src/pages/estoque/page.tsx
+  - src/pages/estoque/page.test.tsx
+  - src/pages/catalog/_components/OperationalSaleEntry.tsx
+  - src/pages/catalog/_components/ProductSheet.tsx
+  - src/pages/catalog/_components/OperationalProductPicker.tsx
+  - src/pages/catalog/_components/OperationalItemEditor.tsx
+  - src/pages/catalog/_components/OrderConfiguredItemEditor.tsx
+  - src/pages/catalog/_components/OrderSummaryCard.tsx
+  - src/pages/catalog/_components/orderCardSurfaces.css
+  - src/pages/catalog/_components/OrderDeliveryPayment.tsx
+  - src/pages/venda/_components/OrderReviewEditor.tsx
+  - src/App.tsx
+  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
   - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
   - convex/dashboard/managerTurn.ts
@@ -72,6 +110,10 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-644-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-645-fonte.md
+  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
   - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
@@ -90,9 +132,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Validar Jornada 360º, Checklists no rodapé, acessos, Resumo do Turno e chaves de automação. Conferir a classificação e a visibilidade dos sachês na implantação do Bloco 3.
+checklist_review_note: Homologar a ficha compacta de Entrega, a cópia de preços, as três classes e a visibilidade de insumos e sachês.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualizar Guia, Lista Geral e Busca com Jornada 360º, Checklists do turno, Resumo, automações e células setoriais.
+guide_review_note: Cobrir Entrega, cadastro, Lista de Preços e Estoque no Guia, na Lista Geral, na Busca e no áudio.

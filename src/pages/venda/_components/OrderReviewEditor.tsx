@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
 import { OperationalDialog } from "@/pages/dashboard/_components/OperationalDialog";
 import { OperationalItemEditor } from "@/pages/catalog/_components/OperationalItemEditor";
+import { supportsInternalSupplies } from "@/convex/catalog/productClassContracts";
 import { OperationalSaleLineDialog } from "@/pages/catalog/_components/OperationalSaleReceipt";
 import { parseOperationalQuantity } from "@/pages/catalog/_components/OperationalQuantityField";
 import { withApprovedCatalogImages } from "@/pages/catalog/_components/catalogProductImages";
@@ -75,7 +76,8 @@ export function OrderReviewEditor({
   const [invalid, setInvalid] = useState<Set<string>>(() => new Set());
   const flight = useRef(false);
   const errorToken = useRef<number | undefined>(undefined);
-  const products = useQuery(api.catalog.list.listProducts);
+  const allowSupplies = supportsInternalSupplies(review.pedido);
+  const products = useQuery(api.catalog.list.listProducts, { operational: { credential, unit, allowSupplies } });
   const images = useMemo(
     () =>
       new Map(
@@ -234,6 +236,7 @@ export function OrderReviewEditor({
         key={selected.item._id}
         credential={credential}
         unit={unit}
+        allowSupplies={allowSupplies}
         pedidoId={review.pedido._id}
         itemId={selected.item._id}
         initialInput={selected.input}

@@ -112,7 +112,7 @@ function ConfiguredDraft(props: Props) {
           expectedFingerprint: props.expectedFingerprint,
         },
   );
-  const products = useQuery(api.catalog.list.listProducts);
+  const products = useQuery(api.catalog.list.listProducts, {});
   useEffect(() => {
     const source = props.previewDraft ?? draft;
     if (!pinned && source && products)

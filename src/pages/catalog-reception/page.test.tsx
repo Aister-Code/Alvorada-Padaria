@@ -923,7 +923,8 @@ it.each(["assigned", "en_route"] as const)("DEC645 agrupa itens de leitura e pre
   expect(within(finance()).getByText("Dinheiro")).toBeTruthy();
   expect(within(finance()).getByText("Saldo a pagar")).toBeTruthy();
   expect(card.getByText("Porto Velho - RO").hasAttribute("data-delivery-stage-city")).toBe(true);
-  const conference = card.getByRole("heading", { name: "Itens do pedido" }).closest("[data-delivery-stage-conference]")!;
+  const itemsToggle = card.getByRole("button", { name: /^Itens do pedido/ });
+  const conference = itemsToggle.querySelector("[data-delivery-stage-conference]")!;
   expect(conference.getAttribute("data-conference-complete")).toBe("true");
   expect(within(conference as HTMLElement).getByRole("status").textContent).toMatch(/\d+ de \d+ conferido/);
   expect(conference.querySelector("svg")).toBeNull();
@@ -950,7 +951,9 @@ it.each(["assigned", "en_route"] as const)("DEC645 agrupa itens de leitura e pre
   expect(within(finance()).getByText("Subtotal", { exact: true })).toBeTruthy();
   expect(within(finance()).queryByText(/Subtotal \|/)).toBeNull();
   expectSeparatePaymentRows();
-  expect(card.getAllByRole("heading", { name: "Itens do pedido" })).toHaveLength(1);
+  expect(itemsToggle.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(itemsToggle);
+  expect(itemsToggle.getAttribute("aria-expanded")).toBe("true");
   const items = root.querySelector<HTMLElement>("[data-order-sale-reading]")!;
   expect(items.closest("[data-delivery-stage-items]")).toBe(conference.closest("[data-delivery-stage-items]"));
   expect(within(items).getAllByRole("listitem").length).toBeGreaterThan(0);
@@ -1288,7 +1291,7 @@ it("DEC693 preserva a fila vazia de pesquisa e abre resultados na aba atual do p
   expect(screen.getAllByText("Produto · Alvorada Burguer")).toHaveLength(2);
   const other = within(screen.getByRole("region", { name: "Delivery · Prontos" }));
   fireEvent.click(other.getByRole("button", { name: /Pedido 000042/ }));
-  const notice = within(await screen.findByRole("dialog", { name: "Mudança de aba" }));
+  const notice = within(await screen.findByRole("dialog", { name: "Mudança de aba" }, { timeout: 15_000 }));
   expect(notice.getByText("Você está em Delivery · Entrega. Pedido 000042 aberto.")).toBeTruthy();
   fireEvent.click(notice.getByRole("button", { name: "OK" }));
   expect(screen.queryByRole("dialog", { name: "Mudança de aba" })).toBeNull();

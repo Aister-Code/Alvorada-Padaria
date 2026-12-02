@@ -540,7 +540,7 @@
   font-size: calc(13px * var(--catalog-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
-[data-delivery-stage-card="true"] [data-delivery-stage-conference] > h4 {
+[data-delivery-stage-card="true"] [data-delivery-stage-conference] > strong {
   margin: 0;
   font-weight: 700;
   color: var(--order-card-ink, var(--foreground));

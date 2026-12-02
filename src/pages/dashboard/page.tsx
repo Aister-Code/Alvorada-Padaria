@@ -590,7 +590,7 @@ export default function DashboardPage({
             actions: [
               { label: "Lista de preços", onClick: () => onNavigate("precos") },
               ...(workspace?.panels && isManager && onOpenStockSachets
-                ? [{ label: "Cadastro de sachês", onClick: onOpenStockSachets }] : []),
+                ? [{ label: "Conferência de sachês", onClick: onOpenStockSachets }] : []),
             ],
           },
         ]
@@ -1174,7 +1174,7 @@ export default function DashboardPage({
                   {managementLink("Catálogo e Lista de Preços", () => onNavigate("precos"))}
                   {isManager && credential && unit === "matriz" && managementLink("Revisões de cadastro", () => setProductReviewsOpen(true))}
                   {stockGroup && managementLink("Estoque e Inventário", () => onNavigate("estoque"))}
-                  {stockGroup && workspace?.panels && isManager && onOpenStockSachets && managementLink("Cadastro de sachês", onOpenStockSachets)}
+                  {stockGroup && workspace?.panels && isManager && onOpenStockSachets && managementLink("Conferência de sachês", onOpenStockSachets)}
                   {isManager && plannedModule("Ficha Técnica e Custos (Fixo e Variável)")}
                 </OperationalMenuGroup>}
                 {(salesScope || receivableScope || hasModule("clientes")) &&

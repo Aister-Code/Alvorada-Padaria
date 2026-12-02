@@ -9707,6 +9707,16 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-723-fonte.md
     statement: "Substituir Pedidos por Checklists no rodapé, consolidar as decisões do turno na Gestão, explicitar automações e aprovações e estruturar células setoriais por unidade. Integrar sachês de venda interna ao cadastro no Bloco 3."
 
+  - id: DEC-ERP-724
+    status: approved_later
+    title: Entrega compacta e cadastro em três classes por unidade
+    supersedes_in_delivery_compact_finance_and_items_scope:
+      - DEC-CATALOGO-644
+      - DEC-CATALOGO-645
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
+    statement: "Recolher os itens da ficha de Entrega, resumir pedidos quitados e retirar o aviso repetido. Estruturar três classes de cadastro, venda avulsa interna e preços de venda independentes por unidade."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

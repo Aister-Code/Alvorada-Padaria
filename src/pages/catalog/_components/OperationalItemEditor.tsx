@@ -27,6 +27,7 @@ type Draft = FunctionReturnType<typeof api.venda.cart.draft>;
 type Props = {
   credential: string;
   unit: string;
+  allowSupplies?: boolean;
   pedidoId: Id<"pedidos">;
   itemId: Id<"itensPedido">;
   busy?: boolean;
@@ -60,7 +61,9 @@ export function OperationalItemEditor(props: Props) {
           itemId: props.itemId,
         },
   );
-  const products = useQuery(api.catalog.list.listProducts);
+  const products = useQuery(api.catalog.list.listProducts, {
+    operational: { credential: props.credential, unit: props.unit, allowSupplies: props.allowSupplies ?? true },
+  });
   // Stop refreshing the draft once captured; unsaved choices and revision stay intact.
   useEffect(() => {
     if (!pinned && current && products) setPinned({ draft: current, products });
@@ -93,6 +96,9 @@ function EditorForm({
   initialOverride,
   initialInput,
   onDraftChange,
+  credential,
+  unit,
+  allowSupplies = true,
 }: Props & {
   draft: Draft;
   products: FunctionReturnType<typeof api.catalog.list.listProducts>;
@@ -108,6 +114,10 @@ function EditorForm({
     [catalog],
   );
   const product = catalog?.find((p) => p._id === draft.item.produtoId) ?? null;
+  const catalogScope = { credential, unit, allowSupplies };
+  const configuration = useQuery(api.catalog.customizations.getProductConfiguration, product && draft.input.pizza ? {
+    productId: product._id, operational: catalogScope,
+  } : "skip");
   const initial = useMemo(() => {
     const input = { ...(initialInput ?? draft.input), ...initialOverride },
       selectedComplements = Object.fromEntries(
@@ -232,6 +242,7 @@ function EditorForm({
                   ) ?? null
                 }
                 flavors={flavors}
+                fallbackConfiguration={configuration}
                 initialSelection={initial as PizzaCartSelection}
                 footerHelpControl={footerHelp}
                 onDraftFieldsChange={(fields) => onDraftChange?.(fields, draft.revision)}
@@ -245,6 +256,7 @@ function EditorForm({
             ) : (
               <ProductSheet
                 product={product}
+                catalogScope={catalogScope}
                 isEditing
                 initialSelection={initial as ProductCartSelection}
                 footerHelpControl={footerHelp}

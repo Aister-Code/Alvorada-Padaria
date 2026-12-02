@@ -795,6 +795,8 @@ function Control({
     : scope.unit === "matriz" && cash?.blocked ? { message: "Confira a liberação do Caixa.", responsible: "Caixa" }
     : null;
   const departureBlock = departureGuide?.message ?? null;
+  const showStageDepartureReason = stageCheckout && showDepartureChecklist && departureBlock &&
+    departureGuide?.selector !== "[data-pending-depart-receipt]";
   const guideWaiting = dispatch?.state === "assigned" && (!canDeliver || (departureGuide?.responsible === "Caixa" && !data.terminalAcceptancePending &&
     (data.departureSettlementBlocked || (cash !== undefined && !cash?.canDeliver)))) ? (
       <GuideWaiting unit={scope.unit} responsible={departureGuide?.responsible || dispatch.assignedName || "Entregador"}
@@ -959,7 +961,7 @@ function Control({
             : `min-h-11 w-full font-bold ${catalogReadingTextClassName}`
         } ${dispatch.state === "assigned" ? "disabled:!bg-muted disabled:!text-muted-foreground dark:disabled:!bg-muted dark:disabled:!text-muted-foreground" : ""}`}
         aria-busy={busy}
-        aria-describedby={stageCheckout && showDepartureChecklist && departureBlock
+        aria-describedby={showStageDepartureReason
           ? `${departureHintId}-reason` : showDepartureChecklist || departureBlock ? departureHintId : undefined}
         disabled={busy || (!data.ready && !departureBlock)}
         aria-disabled={Boolean(departureBlock) || undefined}
@@ -1122,7 +1124,7 @@ function Control({
     return !data.cancelled && dispatch ? (
       <div data-delivery-stage-checkout={stageCheckout && showDepartureChecklist || undefined}
         className={stageCheckout && showDepartureChecklist ? "min-w-0" : "min-w-0 space-y-2"}>
-        {!stagePaymentRepeated && !card?.settlementPaymentInFinance &&
+        {(!stageCheckout || awaitingPayment) && !stagePaymentRepeated && !card?.settlementPaymentInFinance &&
           !(card?.deliveryFocus && dispatch.state === "en_route") && paymentChoice}
         {failureSummary}
         {!showDepartureChecklist && !equipmentInFinance && (settlementEquipment !== undefined
@@ -1153,7 +1155,7 @@ function Control({
         {departureChecklist}
         {departureHint}
         {guideWaiting}
-        {stageCheckout && showDepartureChecklist && departureBlock && (
+        {showStageDepartureReason && (
           <p id={`${departureHintId}-reason`} data-delivery-stage-blocker role="status"
             data-operational-guide-blocker={highlightDepartureBlock || undefined} data-operational-guide-unit={scope.unit}>
             <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
@@ -2465,10 +2467,10 @@ function DeliveryStageConference({ scope, order, total, released, confirmed }: {
   const itemCount = detail?.items.length ?? total;
   const checked = complete ? itemCount : detail?.items.filter(item => item.handoffChecked).length ?? 0;
   return (
-    <div data-delivery-stage-conference data-conference-complete={itemCount > 0 && checked === itemCount && !pending}>
-      <h4>Itens do pedido</h4>
+    <span data-delivery-stage-conference data-conference-complete={itemCount > 0 && checked === itemCount && !pending}>
+      <strong>Itens do pedido</strong>
       <span role="status">{checked} de {itemCount}{itemCount > 0 && (itemCount === 1 ? " conferido" : " conferidos")}</span>
-    </div>
+    </span>
   );
 }
 

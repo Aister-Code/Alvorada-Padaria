@@ -1,4 +1,8 @@
+import { v } from "convex/values";
 import { query } from "../_generated/server";
+import { authorize } from "../venda/presencialUtils";
+import { operationalCatalogScope, productCanAppearInSale } from "./productClassContracts";
+import { applyUnitPrice } from "./unitProductPrices";
 import { publicProductPresentation } from "./publicProductPresentation";
 import {
   compareCatalogOrder,
@@ -18,23 +22,40 @@ export const listCategories = query({
 });
 
 export const listProducts = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { operational: v.optional(operationalCatalogScope) },
+  handler: async (ctx, { operational }) => {
+    if (operational) await authorize(ctx, operational);
+    const unit = operational?.unit;
+    const local = unit && unit !== "matriz" ? await ctx.db.query("productUnitSalePrices")
+      .withIndex("by_unit_product", q => q.eq("unit", unit)).collect() : [];
+    const localByProduct = new Map(local.map(row => [row.productId, row]));
+    const availability = unit ? await ctx.db.query("productUnitAvailability")
+      .withIndex("by_unit_available", q => q.eq("unit", unit)).collect() : [];
+    const counts = new Map<string, number>();
+    const unavailable = new Set<string>();
+    for (const row of availability) {
+      if (!row.active) continue;
+      const count = (counts.get(row.productId) ?? 0) + 1;
+      counts.set(row.productId, count);
+      if (count > 1 || !row.available || row.temporarilyUnavailable) unavailable.add(row.productId);
+    }
     const products = await ctx.db
       .query("products")
       .withIndex("by_active", (q) => q.eq("active", true))
       .collect();
     const mapped = await Promise.all(
-      products.sort(compareCatalogOrder).map(async (product) => {
-        const category = await ctx.db.get(product.categoryId);
-        const activeOptions = (
+      products.filter(product => productCanAppearInSale(product, operational?.allowSupplies) &&
+        !unavailable.has(product._id)).sort(compareCatalogOrder).map(async (master) => {
+        const category = await ctx.db.get(master.categoryId);
+        const masterOptions = (
           await ctx.db
             .query("productOptions")
             .withIndex("by_product_active_order", (q) =>
-              q.eq("productId", product._id).eq("active", true),
+              q.eq("productId", master._id).eq("active", true),
             )
             .collect()
         ).sort(compareCatalogOrder);
+        const { product, options: activeOptions } = applyUnitPrice(master, masterOptions, localByProduct.get(master._id));
         const sellability = determineProductSellability({
           product,
           category,
@@ -77,6 +98,7 @@ export const getPublicCatalog = query({
       .collect();
     const productsByCategory = new Map<string, typeof products>();
     for (const product of products.sort(compareCatalogOrder)) {
+      if (!productCanAppearInSale(product)) continue;
       const list = productsByCategory.get(product.categoryId) ?? [];
       list.push(product);
       productsByCategory.set(product.categoryId, list);

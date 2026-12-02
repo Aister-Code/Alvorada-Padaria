@@ -25,11 +25,12 @@ import {
 } from "@/convex/catalog/alvoradaCatalogData";
 import { OperatorContext } from "@/auth/sessionCredential";
 import PriceListPage from "./page";
-const transport = vi.hoisted(() => ({ read: vi.fn() }));
+const transport = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
 vi.mock("convex/react", () => ({
-  useMutation: () => vi.fn(),
-  useQuery: (ref: Parameters<typeof getFunctionName>[0]) =>
-    transport.read(getFunctionName(ref)),
+  useMutation: (ref: Parameters<typeof getFunctionName>[0]) =>
+    (args: unknown) => transport.write(getFunctionName(ref), args),
+  useQuery: (ref: Parameters<typeof getFunctionName>[0], args?: unknown) =>
+    args === "skip" ? undefined : transport.read(getFunctionName(ref), args),
 }));
 afterEach(() => {
   cleanup();
@@ -165,7 +166,7 @@ async function fixture() {
   const products = await t.query(api.catalog.list.listProducts, {}),
     categories = await t.query(api.catalog.list.listCategories, {});
   transport.read.mockImplementation((name) =>
-    name.endsWith("listProducts") || name.endsWith("listForManagement")
+    name.endsWith("listProducts") || name.endsWith("listForManagement") || name.endsWith("listForUnit")
       ? products
       : categories,
   );
@@ -177,6 +178,7 @@ function view(
   ready = true,
   credential: string | null = "a".repeat(64),
   back = vi.fn(),
+  units = ["matriz"],
 ) {
   return (
     <OperatorContext.Provider
@@ -187,7 +189,7 @@ function view(
           operatorId: "TEST",
           name: "Colaborador fictício",
           role,
-          units: ["matriz"],
+          units,
         },
         login: vi.fn(),
         logout: vi.fn(),
@@ -197,6 +199,47 @@ function view(
     </OperatorContext.Provider>
   );
 }
+it("DEC-ERP-724 consulta e edita preços da Filial e reserva Consolidado ao Dono", async () => {
+  const f = await fixture();
+  const matriz = { ...f.products[0], name: "Produto por unidade", options: [], hasOptions: false,
+    active: true, sellable: true, priceStatus: "confirmado", basePrice: 10 };
+  const filial = { ...matriz, basePrice: 12, localPriceVersion: 2 };
+  const start = vi.fn();
+  transport.read.mockImplementation(name => {
+    if (name.endsWith("listForManagement")) return [matriz];
+    if (name.endsWith("listForUnit")) return [filial];
+    if (name.endsWith("compareUnitPrices")) return { matriz: [matriz], filial: [filial] };
+    return f.categories;
+  });
+  transport.write.mockImplementation(async (name, args) => {
+    if (!name.endsWith("copyFromMatriz")) return;
+    return args.paginationOpts.cursor
+      ? { copied: 2, done: true, cursor: "end" }
+      : { copied: 1, done: false, cursor: "next" };
+  });
+  const units = ["matriz", "filial-1"];
+  const { rerender } = render(view(start, "proprietaria", true, "a".repeat(64), vi.fn(), units));
+  fireEvent.change(screen.getByLabelText("Unidade"), { target: { value: "filial-1" } });
+  fireEvent.click(screen.getByRole("button", { name: "PDV · Produto por unidade" }));
+  expect(start).toHaveBeenCalledWith({ productId: matriz._id, name: matriz.name }, "filial-1");
+  fireEvent.click(screen.getByRole("button", { name: "Editar preços" }));
+  const editor = within(screen.getByRole("dialog", { name: "Preços de venda" }));
+  fireEvent.change(editor.getByLabelText("Preço de venda (R$)"), { target: { value: "13,50" } });
+  fireEvent.click(editor.getByRole("button", { name: "Salvar preços" }));
+  await screen.findByRole("button", { name: "Editar preços" });
+  expect(transport.write).toHaveBeenCalledWith("catalog/unitProductPrices:save",
+    expect.objectContaining({ unit: "filial-1", basePrice: 13.5, expectedVersion: 2 }));
+  fireEvent.click(screen.getByRole("button", { name: "Copiar preços base da Matriz para Filial" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar cópia" }));
+  expect(await screen.findByText("3 itens receberam preços da Matriz.")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Unidade"), { target: { value: "consolidado" } });
+  expect(screen.getByText(/R\$\s*10,00/)).toBeTruthy();
+  expect(screen.getByText(/R\$\s*12,00/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Editar preços" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "PDV" })).toBeNull();
+  rerender(view(start, "gerente", true, "a".repeat(64), vi.fn(), units));
+  expect(screen.queryByRole("option", { name: "Consolidado" })).toBeNull();
+});
 describe("DEC-CATALOGO-251: Lista de preços", () => {
   it("DEC-CATALOGO-297: gerente recupera inativos pela linha e a equipe não recebe controles de edição", async () => {
     const f = await fixture();
@@ -210,7 +253,7 @@ describe("DEC-CATALOGO-251: Lista de preços", () => {
     transport.read.mockImplementation((name) =>
       name.endsWith("listForManagement")
         ? [...f.products, inactive]
-        : name.endsWith("listProducts")
+        : name.endsWith("listProducts") || name.endsWith("listForUnit")
           ? f.products
           : f.categories,
     );

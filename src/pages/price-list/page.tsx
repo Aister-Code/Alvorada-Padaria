@@ -1,5 +1,5 @@
 import { operationalViewportClassName } from "@/pages/dashboard/_components/OperationalViewport";
-import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, isManagerRole, isOwnerRole } from "@/convex/auth/rolePermissions";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { useState } from "react";
 import { useQuery } from "convex/react";
@@ -19,6 +19,8 @@ import { priceChoices, canSellChoice, type PriceProduct, type PriceSelection } f
 import { ProductRowEditor } from "./ProductRowEditor";
 import { UnitCostSettings } from "./ProductCostOrigin";
 import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
+import { productCanAppearInSale } from "@/convex/catalog/productClassContracts";
+import { compareUnitPrices, CopyUnitPrices, EditUnitPrice, listForUnit, UnitCostComparison, UnitPriceComparison } from "./UnitPrices";
 import {
   Select,
   SelectContent,
@@ -44,20 +46,13 @@ export default function PriceListPage({
   backLabel?: string;
   inlineHome?: boolean;
   onBack: () => void;
-  onStartSale: (selection?: PriceSelection) => void;
+  onStartSale: (selection?: PriceSelection, unit?: string) => void;
 }) {
   const access = useOperatorAccess();
   if (!access.ready) return <p role="status">Carregando...</p>;
-  if (
-    !access.credential ||
-    !access.operator ||
-    !hasOperationalRole(
-      access.operator,
-      ["gerente", "atendente", "caixa", "estoque"],
-      access.operator?.units.find((u) => u !== "*") ?? "matriz",
-    ) ||
-    !access.operator.units.length
-  )
+  const units = [...new Set(access.operator?.units.flatMap(unit => unit === "*" ? ["matriz", "filial-1"] : [unit]))]
+    .filter(unit => hasOperationalRole(access.operator, ["gerente", "atendente", "caixa", "estoque"], unit));
+  if (!access.credential || !access.operator || !units.length)
     return <p role="alert">Acesso não autorizado. Faça login novamente.</p>;
   return (
     <CatalogReadingSurface>
@@ -67,6 +62,7 @@ export default function PriceListPage({
         backLabel={backLabel}
         inlineHome={inlineHome}
         onStartSale={onStartSale}
+        units={units}
       />
     </CatalogReadingSurface>
   );
@@ -77,42 +73,52 @@ function Prices({
   onStartSale,
   backLabel,
   inlineHome,
+  units,
 }: {
   onBack: () => void;
   backLabel: string;
   inlineHome: boolean;
-  onStartSale: (selection?: PriceSelection) => void;
+  units: string[];
+  onStartSale: (selection?: PriceSelection, unit?: string) => void;
 }) {
   const access = useOperatorAccess();
-  const costUnits = access.credential && isManagerRole(access.operator?.role)
-    ? [...new Set(access.operator!.units.flatMap(unit => unit === "*" ? ["matriz", "filial-1"] : [unit]))] : [];
-  const [costUnit, setCostUnit] = useState("");
-  const unit = costUnits.includes(costUnit) ? costUnit : costUnits.includes("matriz") ? "matriz" : costUnits[0];
-  const manager = unit === "matriz";
+  const defaultUnit = units[0];
+  const filial = units.find(unit => unit !== "matriz");
+  const [selectedUnit, setSelectedUnit] = useState(defaultUnit);
+  const consolidated = selectedUnit === "consolidado" && Boolean(filial && units.includes("matriz") && isOwnerRole(access.operator?.role));
+  const unit = consolidated ? filial! : units.includes(selectedUnit) ? selectedUnit : defaultUnit;
+  const scope = { credential: access.credential!, unit };
+  const manager = isManagerRole(access.operator?.role);
+  const matrizEditor = !consolidated && manager && unit === "matriz";
+  const filialEditor = !consolidated && manager && unit !== "matriz";
+  const canSell = !consolidated && hasOperationalRole(access.operator, ["gerente", "atendente", "caixa"], unit);
+  const [priceProductId, setPriceProductId] = useState<PriceProduct["_id"]>();
   const [costProduct, setCostProduct] = useState<PriceProduct>();
   const managed = useQuery(
     api.catalog.products.listForManagement,
-    manager ? { credential: access.credential!, unit: "matriz" } : "skip",
+    matrizEditor ? scope : "skip",
   );
-  const publicProducts = useQuery(
-    api.catalog.list.listProducts,
-    manager ? "skip" : {},
-  );
-  const products = withApprovedCatalogImages(
-    manager ? managed : publicProducts,
-  );
+  const local = useQuery(listForUnit, matrizEditor || consolidated ? "skip" : scope);
+  const comparison = useQuery(compareUnitPrices, consolidated ? scope : "skip");
+  const comparedRows = new Map(comparison?.filial.map(product => [product._id, product]));
+  const products = withApprovedCatalogImages(consolidated ? comparison?.matriz : matrizEditor ? managed : local);
+  const priceProduct = local?.find(product => product._id === priceProductId);
   const categories = useQuery(api.catalog.list.listCategories);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [situation, setSituation] = useState("all");
   const filtered = products?.filter(
     (product) =>
-      (!category || product.categoryId === category) &&
+      productCanAppearInSale(product, true) && (!category || product.categoryId === category) &&
       (situation === "all" ||
         (situation === "active" ? product.active : !product.active)) &&
       searchText(product.name).includes(searchText(search.trim())),
   );
   const Surface = inlineHome ? "div" : "main";
+  const startSale = (selection?: PriceSelection) =>
+    unit === access.operator?.units.find(value => value !== "*") || unit === "matriz" && !access.operator?.units.some(value => value !== "*")
+      ? selection ? onStartSale(selection) : onStartSale()
+      : onStartSale(selection, unit);
   return (
     <Surface
       className={`flex ${operationalViewportClassName} flex-col overflow-hidden bg-[#fbfaf7] text-[#171717] dark:bg-background dark:text-foreground`}
@@ -123,26 +129,30 @@ function Prices({
         title="Lista de preços"
         onBack={onBack}
         backLabel={backLabel}
-        actions={
+        unit={consolidated ? undefined : unit}
+        actions={canSell &&
           <Button
             type="button"
             size="lg"
             className={`min-h-11 font-bold ${catalogReadingTextClassName}`}
-            onClick={() => onStartSale()}
+            onClick={() => startSale()}
           >
             PDV
           </Button>
         }
       />
       <div className="mx-auto w-full max-w-2xl shrink-0 space-y-3 p-3">
-        {costUnits.length > 1 && <label className="grid gap-1 text-sm font-semibold">
-          Unidade do custo
+        {units.length > 1 && <label className="grid gap-1 text-sm font-semibold">
+          Unidade
           <select className="min-h-11 w-full rounded-md border border-[#a6a997] bg-background px-2 dark:border-[#79836d]"
-            value={unit} onChange={event => { setCostProduct(undefined); setCostUnit(event.target.value); }}>
-            {costUnits.map(item => <option key={item} value={item}>{operationalUnitLabel(item)}</option>)}
+            value={consolidated ? "consolidado" : unit} onChange={event => {
+              setCostProduct(undefined); setPriceProductId(undefined); setSelectedUnit(event.target.value);
+            }}>
+            {units.map(item => <option key={item} value={item}>{operationalUnitLabel(item)}</option>)}
+            {filial && units.includes("matriz") && isOwnerRole(access.operator?.role) && <option value="consolidado">Consolidado</option>}
           </select>
         </label>}
-        {unit && !manager && <p className="text-sm text-muted-foreground">Preços do catálogo mestre · custos de {operationalUnitLabel(unit)}</p>}
+        {filialEditor && units.includes("matriz") && <CopyUnitPrices key={unit} scope={scope} />}
         <Input
           type="search"
           aria-label="Buscar produto"
@@ -207,6 +217,8 @@ function Prices({
           ) : (
             filtered?.map((product) => {
               const choices = priceChoices(product);
+              const compared = comparedRows.get(product._id);
+              const localVersion = local?.find(row => row._id === product._id)?.localPriceVersion;
               return (
                 <section
                   key={product._id}
@@ -228,7 +240,7 @@ function Prices({
                           )?.name
                         }
                       </p>
-                      {choices.length === 0 ? (
+                      {consolidated && compared ? <UnitPriceComparison first={product} second={compared} unit={unit} /> : choices.length === 0 ? (
                         <p
                           className={`${catalogReadingTextClassName} ${catalogProductDescriptionToneClassName}`}
                         >
@@ -237,7 +249,7 @@ function Prices({
                       ) : (
                         choices.map((choice) => (
                           <div
-                            key={choice.optionId ?? "base"}
+                            key={choice.optionId ?? choice.legacySizeIndex ?? "base"}
                             className="flex min-w-0 items-center gap-3 border-t border-[#e6dfd5] pt-3 dark:border-border/50"
                           >
                             <div
@@ -255,30 +267,31 @@ function Prices({
                                 {product.saleUnit === "kg" ? "/kg" : ""}
                               </p>
                             </div>
-                            <Button
+                            {canSell && <Button
                               type="button"
                               size="lg"
                               disabled={!canSellChoice(product, choice)}
                               aria-label={`PDV · ${product.name}${choice.label ? ` · ${choice.label}` : ""}`}
                               className={`min-h-11 shrink-0 font-bold ${catalogReadingTextClassName}`}
                               onClick={() =>
-                                onStartSale({
+                                startSale({
                                   productId: product._id,
                                   name: product.name,
                                   ...(choice.optionId
                                     ? { selectedOptionId: choice.optionId }
                                     : {}),
+                                  ...(choice.legacySizeIndex !== undefined && { legacySizeIndex: choice.legacySizeIndex }),
                                 })
                               }
                             >
                               PDV
-                            </Button>
+                            </Button>}
                           </div>
                         ))
                       )}
                     </div>
                   </div>
-                  {manager && categories && (
+                  {matrizEditor && categories && (
                     <div className="mt-3">
                       <ProductRowEditor
                         product={product}
@@ -287,16 +300,24 @@ function Prices({
                       />
                     </div>
                   )}
-                  {unit && !manager && <Button type="button" variant="outline" className="mt-3 min-h-11"
-                    onClick={() => setCostProduct(product)}>Editar custo de {product.name}</Button>}
+                  {filialEditor && <div className="mt-3 space-y-2">
+                    {localVersion === 0 && choices.length > 0 && <p className="text-sm text-muted-foreground">Preço da Matriz até cadastrar ou copiar.</p>}
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" onClick={() => setPriceProductId(product._id)}>Editar preços</Button>
+                      <Button type="button" variant="outline" onClick={() => setCostProduct(product)}>Editar custo</Button>
+                    </div>
+                  </div>}
+                  {consolidated && <Button type="button" variant="outline" className="mt-3" onClick={() => setCostProduct(product)}>Ver custos por unidade</Button>}
                 </section>
               );
             })
           )}
         </div>
       </div>
-      {unit && !manager && costProduct && <UnitCostSettings
-        scope={{ credential: access.credential!, unit, productId: costProduct._id, measure: costProduct.saleUnit ?? "unidade" }}
+      {filialEditor && priceProduct && <EditUnitPrice scope={scope} product={priceProduct} onClose={() => setPriceProductId(undefined)} />}
+      {consolidated && costProduct && <UnitCostComparison scope={scope} product={costProduct} onClose={() => setCostProduct(undefined)} />}
+      {filialEditor && costProduct && <UnitCostSettings
+        scope={{ ...scope, productId: costProduct._id, measure: costProduct.saleUnit ?? "unidade" }}
         title={costProduct.name} onClose={() => setCostProduct(undefined)} />}
     </Surface>
   );

@@ -3,6 +3,7 @@ import { verifyPin } from "../auth/pins";
 import { ConvexError, v } from "convex/values";
 import { mutation, query, type MutationCtx } from "../_generated/server";
 import { compareCatalogOrder } from "./helpers";
+import { productCanAppearInSale } from "./productClassContracts";
 import { initialMerchandising } from "./merchandisingUtils";
 import { initialAttendance } from "./attendance";
 import {
@@ -62,7 +63,7 @@ export const get = query({
         .withIndex("by_active", (q) => q.eq("active", true))
         .collect()
     )
-      .filter((product) => categoryIds.has(product.categoryId))
+      .filter((product) => productCanAppearInSale(product) && categoryIds.has(product.categoryId))
       .sort(compareCatalogOrder);
     const overrides = new Map(
       config.categoryLimits.map((item) => [item.categoryId, item.limit]),
@@ -152,10 +153,10 @@ export const save = mutation({
       .query("categories")
       .withIndex("by_active_order", (q) => q.eq("active", true))
       .collect();
-    const products = await ctx.db
+    const products = (await ctx.db
       .query("products")
       .withIndex("by_active", (q) => q.eq("active", true))
-      .collect();
+      .collect()).filter(product => productCanAppearInSale(product));
     if (
       args.categoryLimits.length > categories.length ||
       new Set(args.categoryLimits.map((item) => item.categoryId)).size !==

@@ -5,6 +5,7 @@ import { normalizeSearchText, rankNameMatch } from "@/convex/textSearch";
 import { NameSearchResults } from "./NameSearchResults";
 import { api } from "@/convex/_generated/api";
 import type { BagInput } from "@/convex/catalog/bagContracts";
+import type { OperationalCatalogScope } from "@/convex/catalog/productClassContracts";
 import type { PriceSelection } from "@/pages/price-list/selection";
 import { Button } from "@/components/ui/button";
 import { useCatalogOperationFeedback } from "@/components/providers/catalogOperationFeedback";
@@ -49,6 +50,7 @@ export function OperationalSaleEntry({
   initialDraft,
   onDraftChange,
   autoFocus = false,
+  catalogScope,
 }: {
   disabled?: boolean;
   onInclude: (items: BagInput[]) => Promise<void>;
@@ -60,8 +62,9 @@ export function OperationalSaleEntry({
   initialDraft?: SaleEntryDraft;
   onDraftChange?: (draft: SaleEntryDraft | null) => void;
   autoFocus?: boolean;
+  catalogScope?: OperationalCatalogScope;
 }) {
-  const products = useQuery(api.catalog.list.listProducts);
+  const products = useQuery(api.catalog.list.listProducts, { operational: catalogScope });
   const catalog = useMemo(
     () => withApprovedCatalogImages(products?.map(operationalProduct)) ?? [],
     [products],
@@ -92,7 +95,7 @@ export function OperationalSaleEntry({
   }, [catalog, initialDraft]);
   const configuration = useQuery(
     api.catalog.customizations.getProductConfiguration,
-    selected ? { productId: selected._id } : "skip",
+    selected ? { productId: selected._id, operational: catalogScope } : "skip",
   );
   const searchRef = useRef<HTMLInputElement>(null),
     quantityRef = useRef<HTMLInputElement>(null);
@@ -148,7 +151,15 @@ export function OperationalSaleEntry({
     [catalog],
   );
   const productSelection = useMemo(
-    () => selected ? operationalInitialSelection(selected, initialSelection) : undefined,
+    () => {
+      if (!selected) return undefined;
+      const sizeIdx = initialSelection?.productId === selected._id ? initialSelection.legacySizeIndex : undefined;
+      if (sizeIdx !== undefined && selected.legacySizes?.[sizeIdx]) return {
+        quantity: 1, sizeIdx, selectedOptionKey: null, selectedComplements: {},
+        selectedUpgradeKey: null, selectedSecondFlavorKey: null, observation: "",
+      };
+      return operationalInitialSelection(selected, initialSelection);
+    },
     [selected, initialSelection],
   );
   const rawText = search.trim().toLocaleLowerCase("pt-BR");
@@ -476,6 +487,7 @@ export function OperationalSaleEntry({
                       : (flavors.find((p) => p._id === selected._id) ?? null)
                   }
                   flavors={flavors}
+                  fallbackConfiguration={catalogScope ? configuration : undefined}
                   initialDraftFields={restoredFields}
                   onDraftFieldsChange={draftFields}
                   footerHelpControl={footerHelp}
@@ -489,6 +501,7 @@ export function OperationalSaleEntry({
               ) : (
                 <ProductSheet
                   product={selected}
+                  catalogScope={catalogScope}
                   initialDraftFields={restoredFields}
                   onDraftFieldsChange={draftFields}
                   initialSelection={productSelection}

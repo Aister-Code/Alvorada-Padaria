@@ -113,6 +113,7 @@ type Props = {
   operator: OperatorSession;
   onBack: () => void;
   initialSelection?: PriceSelection;
+  initialUnit?: string;
   initialOrder?: OpenOrder;
   onOrderClosed?: () => void;
   reviewOnOpen?: boolean;
@@ -125,6 +126,7 @@ function AuthorizedVendaPage({
   operator,
   onBack,
   initialSelection,
+  initialUnit,
   initialOrder,
   onOrderClosed,
   onBusyChange,
@@ -147,7 +149,7 @@ function AuthorizedVendaPage({
     };
   }, []);
 
-  const unit = operator.units?.find((value) => value !== "*") ?? "matriz";
+  const unit = initialUnit ?? operator.units?.find((value) => value !== "*") ?? "matriz";
   const receivableScope = clientReceivableScope(credential, operator, unit);
   const openingRequest = useRef<{ payload: string; id: string } | null>(null);
   const [selectedClientId, setSelectedClientId] =
@@ -1132,6 +1134,7 @@ function AuthorizedVendaPage({
               )}
               <OperationalSaleEntry
                 autoFocus
+                catalogScope={credential ? { credential, unit, allowSupplies: true } : undefined}
                 onPendingChange={setEntryPending}
                 focusKey={pedidoAberto?.pedidoId ?? "pdv-pending"}
                 disabled={locked || Boolean(editing || lineEditing || review)}
@@ -1510,6 +1513,7 @@ function AuthorizedVendaPage({
 
 export default function VendaPage(props: Props) {
   const access = useOperatorAccess();
+  const requestedUnit = props.initialUnit ?? access.operator?.units.find((value) => value !== "*") ?? "matriz";
   if (
     !access.ready ||
     !access.credential ||
@@ -1517,19 +1521,17 @@ export default function VendaPage(props: Props) {
     !hasOperationalRole(
       access.operator,
       ["gerente", "atendente", "caixa"],
-      access.operator?.units.find((u) => u !== "*") ?? "matriz",
-    )
+      requestedUnit,
+    ) || (!access.operator.units.includes(requestedUnit) && !access.operator.units.includes("*"))
   )
     return null;
-  const unit = access.operator.units.find((value) => value !== "*");
-  if (!unit) return null;
   return (
     <TrackingBoundary
-      key={access.credential + unit + access.operator.operatorId}
+      key={access.credential + requestedUnit + access.operator.operatorId}
       audience="operator"
       className="contents"
     >
-      <AuthorizedVendaPage {...props} operator={access.operator} />
+      <AuthorizedVendaPage {...props} initialUnit={requestedUnit} operator={access.operator} />
     </TrackingBoundary>
   );
 }

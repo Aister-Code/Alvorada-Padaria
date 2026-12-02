@@ -55,7 +55,7 @@ export function OperationalProductPicker({
   allowedProductIds?: readonly string[];
 }) {
   const feedback = useCatalogOperationFeedback();
-  const products = useQuery(api.catalog.list.listProducts),
+  const products = useQuery(api.catalog.list.listProducts, {}),
     categories = useQuery(api.catalog.list.listCategories);
   const [search, setSearch] = useState(initialSelection?.name ?? ""),
     [category, setCategory] = useState<string | null>(null);
