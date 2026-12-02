@@ -122,8 +122,8 @@ export function CourierRecurringPeriods({ scope, frequency, frequencyField, hour
   const activeSchedules = schedules?.rows.filter(row => row.frequency === frequency && (!row.endsOn || row.endsOn >= today));
   return (
     <>
-    <section className={cardClassName} aria-label="Formulário de lançamento">
-      <h3 className="font-semibold">Formulário de lançamento</h3>
+    <section className={cardClassName} aria-label="Formulário de novo período">
+      <h3 className="font-semibold">Formulário de novo período</h3>
       <fieldset disabled={busy} className="min-w-0 space-y-3" onChange={() => setStatus("")}>
         <div className="grid grid-cols-2 gap-2">
           {frequencyField}

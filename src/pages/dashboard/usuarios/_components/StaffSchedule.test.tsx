@@ -50,8 +50,9 @@ afterEach(() => {
 it("DEC-ERP-706 abre o Dia e reserva Histórico aos meses encerrados, sem edição", () => {
   render(<StaffSchedule scope={scope} directory={directory} query="" role="" />);
   expect(state.reads).toHaveBeenLastCalledWith("operations/staffSchedules:list", { ...scope, from: "2026-11-30", to: "2026-11-30" });
-  expect(screen.getByRole("heading", { name: "Hoje · 30/11" })).toBeTruthy();
+  const today = screen.getByRole("heading", { name: "Hoje · 30/11" });
   const filters = screen.getByRole("button", { name: "Filtros e período" });
+  expect(today.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(filters.getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByRole("button", { name: "Semana" })).toBeNull();
   expect(screen.queryByLabelText("Turno")).toBeNull();

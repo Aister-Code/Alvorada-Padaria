@@ -78,7 +78,7 @@ it("DEC702 abre o período futuro preenchido e salva as alterações no mesmo pe
   }];
   render(<CourierPeriodsControl scope={{ credential: "session", unit: "matriz" }} presentation="menu" />);
   fireEvent.click(screen.getByRole("button", { name: "Turnos e horas dos entregadores" }));
-  const form = within(screen.getByRole("region", { name: "Formulário de lançamento" }));
+  const form = within(screen.getByRole("region", { name: "Formulário de novo período" }));
   expect(form.getByRole("combobox", { name: "Frequência" })).toBeTruthy();
   expect(form.queryByText(/Escolha um período para preencher o horário/)).toBeNull();
   const periods = within(screen.getByRole("region", { name: "Períodos ativos" }));

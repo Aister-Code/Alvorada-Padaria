@@ -79,7 +79,11 @@ export function CourierPeriodsControl({
     </InlineOrderSection>
   );
 }
-const periodTabClassName = "min-h-11 min-w-0 rounded-lg border border-transparent px-1 py-1 text-sm font-semibold leading-tight text-muted-foreground data-[state=active]:border-border data-[state=active]:bg-[#fffdfa] data-[state=active]:text-foreground dark:data-[state=active]:bg-card";
+const courierPeriodTabs = [
+  ["new", "Nova escala"],
+  ["exceptions", "Exceções e acerto"],
+  ["hours", "Horários"],
+];
 
 function PeriodWorkspace({ scope }: { scope: Scope }) {
   const [frequency, setFrequency] = useState<"once" | "daily" | "weekly">("once");
@@ -100,10 +104,13 @@ function PeriodWorkspace({ scope }: { scope: Scope }) {
   );
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="min-w-0 space-y-3">
-      <Tabs.List aria-label="Configuração de entregadores" className="grid grid-cols-3 gap-1 border-b border-border pb-2">
-        <Tabs.Trigger value="new" className={periodTabClassName}>Nova escala</Tabs.Trigger>
-        <Tabs.Trigger value="exceptions" className={periodTabClassName}>Exceções e acerto</Tabs.Trigger>
-        <Tabs.Trigger value="hours" className={periodTabClassName}>Horários</Tabs.Trigger>
+      <Tabs.List aria-label="Configuração de entregadores" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1">
+        {courierPeriodTabs.map(([value, label]) => <Tabs.Trigger key={value} value={value} asChild>
+          <Button type="button" variant={tab === value ? "contextualSelected" : "ghost"}
+            className="h-auto min-h-11 min-w-0 whitespace-normal px-1 py-1.5 text-center text-xs font-semibold leading-tight">
+            {label}
+          </Button>
+        </Tabs.Trigger>)}
       </Tabs.List>
       <Tabs.Content value="new" forceMount hidden={tab !== "new"} className="min-w-0 space-y-3">
         {frequency === "once" ? <PeriodForm scope={scope} frequencyField={frequencyField} /> : (
@@ -257,8 +264,8 @@ function PeriodForm({
   }
   return (
     <div className={`space-y-3 ${catalogReadingTextClassName}`}>
-      <section className={frequencyField ? periodCard : undefined} aria-label={frequencyField ? "Formulário de lançamento" : undefined}>
-        {frequencyField && <h3 className="font-semibold">Formulário de lançamento</h3>}
+      <section className={frequencyField ? periodCard : undefined} aria-label={frequencyField ? "Formulário de novo período" : undefined}>
+        {frequencyField && <h3 className="font-semibold">Formulário de novo período</h3>}
         <fieldset disabled={busy} className="space-y-3">
           <div className={frequencyField ? "grid grid-cols-2 gap-2" : undefined}>
             {frequencyField}

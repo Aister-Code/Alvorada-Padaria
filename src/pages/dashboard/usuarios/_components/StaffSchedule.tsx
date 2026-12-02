@@ -188,6 +188,7 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
   }
 
   return <section aria-label="Escala de colaboradores" className="space-y-3">
+    <h2 className="font-semibold capitalize" aria-live="polite">{dateTitle}</h2>
     <div className="rounded-xl border border-border bg-card">
       <OperationalMenuGroup title="Filtros e período">
         <div className="space-y-3 border-t border-border px-3 pb-3 pt-2">
@@ -218,7 +219,6 @@ export default function StaffSchedule({ scope, directory, query = "", role = "",
         </div>
       </OperationalMenuGroup>
     </div>
-    <h2 className="font-semibold capitalize" aria-live="polite">{dateTitle}</h2>
     {locked ? <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm"><Lock size={16} /> Somente consulta · mês encerrado</p>
       : <>
         {retroactive && <p className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"><History size={16} /> Ajuste retroativo · requer PIN</p>}

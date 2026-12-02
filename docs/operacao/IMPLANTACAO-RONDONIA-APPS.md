@@ -40,7 +40,9 @@ Em homologação, simule falha na leitura de maquinetas. O contador fica oculto,
 
 Em um pedido de teste, vincule uma maquineta à saída e confira status, responsável, retirada e o acordeão **Pedidos vinculados**. Compare o total de cartão exibido com o valor registrado. No rodapé **Retorno à loja**, toque em **Ver saída** para abrir o Acerto. Após a solicitação do entregador, use **Confirmar recebimento da maquineta** com o perfil do Caixa. Confira que a devolução física atualiza o cartão e que o rodapé acompanha a volta da rota de forma independente. Registre nova retirada para outro entregador.
 
-Em **Turnos e horas dos entregadores**, confira que o formulário de lançamento e os períodos ativos estão em cartões distintos. Abra **Exceções e acerto** e **Horários**. No Guia do Delivery, confira a orientação de preenchimento. Em **Usuários e Permissões → Escala**, confira a lista de hoje com **Filtros e período** recolhido. Abra a barra e teste busca por nome ou código, turno, troca de unidade e navegação entre Dia, Semana, Mês e Histórico.
+No painel de Maquinetas, confira também a data e a hora completas da retirada ao lado do responsável. Na devolução pendente, o acordeão **Pedidos vinculados** abre com o cartão.
+
+Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de novo período** e **Períodos ativos**. Abra **Exceções e acerto** e **Horários**. No Guia do Delivery, confira a orientação de preenchimento. Em **Usuários e Permissões → Escala**, confira **Hoje** acima de **Filtros e período**, que inicia recolhido. Abra a barra e teste busca por nome ou código, turno, troca de unidade e navegação entre Dia, Semana, Mês e Histórico.
 
 ## Notebook do Caixa
 

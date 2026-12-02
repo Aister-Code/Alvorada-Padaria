@@ -50,8 +50,6 @@ const events: Record<TerminalAction, string> = {
   report_issue: "Problema registrado",
   resolve_issue: "Problema resolvido",
 };
-const panel =
-  "space-y-3 rounded-[14px] border border-[#e6dfd5] bg-white p-3 dark:border-border/50 dark:bg-card";
 const field = `mt-2 min-h-11 w-full rounded-[10px] border border-[#ded9cf] bg-background px-3 py-2 ${catalogReadingTextClassName}`;
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Manaus",
@@ -59,11 +57,6 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
   timeStyle: "short",
 });
 const when = (at: number) => dateTime.format(at);
-const terminalTime = new Intl.DateTimeFormat("pt-BR", {
-  timeZone: "America/Manaus",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 type Shift = NonNullable<Row["holderShift"]>;
 const shiftRange = ({ startAt, endAt }: Shift) => `${when(startAt)} → ${when(endAt)}`;
 
@@ -204,7 +197,7 @@ export function TerminalWorkspaceControl(props:
 
 function TerminalDialog({ scope, onClose, footer }: { scope: Scope; onClose: () => void; footer?: ReactNode }) {
   return (
-    <OperationalDialog open title="Maquinetas" onClose={onClose} footer={footer}>
+    <OperationalDialog open title="Maquinetas" subtitle={scope.unit === "matriz" ? "Matriz" : undefined} onClose={onClose} footer={footer}>
       <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as maquinetas. Feche e abra o painel para tentar novamente.</p>}>
         <TerminalPanel scope={scope} />
       </OperationalActionReadBoundary>
@@ -223,14 +216,14 @@ function TerminalDialogWithReturn({ scope, onClose, onOpenReturn }: {
   });
   const couriers = [...new Set(returns?.page.map(({ dispatch }) => dispatch.assignedName).filter(Boolean))];
   return <TerminalDialog scope={scope} onClose={onClose} footer={returns?.page.length ? (
-    <aside aria-label="Retorno à loja" className="flex flex-wrap items-center justify-between gap-2">
+    <aside aria-label="Retorno à loja" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
       <div className="min-w-0">
         <p className="font-semibold">Retorno à loja</p>
         <p className="break-words text-sm text-muted-foreground">
           Pendente{couriers[0] && ` · ${couriers[0]}`}{couriers.length > 1 && ` +${couriers.length - 1}`}
         </p>
       </div>
-      <Button type="button" variant="outline" className="min-h-11" onClick={onOpenReturn}>Ver saída <ChevronRight aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" className="min-h-11 shrink-0" onClick={onOpenReturn}>Ver saída <ChevronRight aria-hidden="true" /></Button>
     </aside>
   ) : undefined} />;
 }
@@ -275,13 +268,14 @@ function TerminalHolderAction({ scope, row }: { scope: Scope; row: Row }) {
     }
   }
   return (
-    <div className="col-span-2 space-y-1">
+    <div className="space-y-1.5">
       <p className={catalogReadingTextClassName}>
         {action === "accept"
           ? "Confirme quando estiver com a maquineta em mãos."
           : "Toque ao entregar a maquineta no Caixa."}
       </p>
-      <Button type="button" disabled={busy} onClick={() => void submit()}>{names[action]}</Button>
+      <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
+        disabled={busy} onClick={() => void submit()}>{names[action]}</Button>
     </div>
   );
 }
@@ -292,7 +286,7 @@ function TerminalStatus({ row }: { row: Row }) {
     : row.holderId ? "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100"
     : row.active ? "bg-[#e9efdd] text-[#405130] dark:bg-[#34412a] dark:text-[#e1efcb]"
     : "bg-muted text-muted-foreground";
-  return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${tone}`}>{status}</span>;
+  return <span className={`self-start rounded-md px-2 py-1 text-center text-xs font-bold leading-tight ${tone}`}>{status}</span>;
 }
 
 function TerminalOrders({ row }: { row: Row }) {
@@ -300,8 +294,9 @@ function TerminalOrders({ row }: { row: Row }) {
   if (!count) return null;
   return (
     <div className="border-t border-border">
-      <OperationalMenuGroup title={row.holderId ? "Pedidos vinculados" : "Pedidos da última saída"} summary={count}>
-        <ul className="divide-y divide-border px-2">
+      <OperationalMenuGroup title={row.holderId ? "Pedidos vinculados" : "Pedidos da última saída"} summary={count}
+        defaultOpen={Boolean(row.custody?.returnRequested)}>
+        <ul className="divide-y divide-border border-t border-border">
           {row.holderId ? row.deliveries?.map((order, index) => (
             <li key={`${order.number}:${index}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
@@ -329,16 +324,18 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
   const [history, setHistory] = useState<Id<"paymentTerminals"> | null>(null);
   const [report, setReport] = useState(false);
   return (
-    <section className="space-y-3 p-3" aria-label="Maquinetas">
+    <section className="space-y-2" aria-label="Maquinetas">
       {data.rows.length === 0 && (
-        <p className={catalogReadingTextClassName}>
+        <p className={`px-3 ${catalogReadingTextClassName}`}>
           {data.cashier
             ? "Nenhuma maquineta cadastrada."
             : "Nenhuma maquineta sob sua responsabilidade."}
         </p>
       )}
+      {data.rows.length > 0 && <ul aria-label="Equipamentos" className="divide-y divide-border">
       {data.rows.map((row) => (
-        <article key={row.id} className={panel} aria-label={row.name}>
+        <li key={row.id}>
+        <article className="space-y-2.5 px-3 py-3" aria-label={row.name}>
           <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <div className="flex min-w-0 items-center gap-2">
               <CreditCard className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -349,22 +346,34 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
             </div>
             <TerminalStatus row={row} />
           </header>
-          <dl className="grid grid-cols-2 gap-2 border-t border-border pt-2">
+          <dl className="grid grid-cols-2 gap-2 rounded-lg bg-muted px-2 py-2">
             <div className="min-w-0 break-words">
               <dt className="text-xs text-muted-foreground">Responsável</dt>
               <dd className="font-semibold">{row.holderId ? row.holderName : "Caixa"}</dd>
             </div>
             {row.holderId && row.issued && <div className="min-w-0 break-words">
               <dt className="text-xs text-muted-foreground">Retirada registrada</dt>
-              <dd className="font-semibold">{row.issued.actor.name} · {terminalTime.format(row.issued.at)}</dd>
+              <dd>
+                <span className="block font-semibold">{row.issued.actor.name}</span>
+                <time className="text-xs tabular-nums text-muted-foreground" dateTime={new Date(row.issued.at).toISOString()}>{when(row.issued.at)}</time>
+              </dd>
             </div>}
           </dl>
           <TerminalOrders row={row} />
           {data.cashier && row.custody?.returnRequested && (
-            <Button type="button" variant="orderPrimary" className="h-auto min-h-11 w-full whitespace-normal"
+            <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
               onClick={() => setEdit({ action: "return", row })}>
               <PackageCheck aria-hidden="true" /> Confirmar recebimento da maquineta
             </Button>
+          )}
+          {data.cashier && row.active && !row.issue && !row.holderId && data.people.length > 0 && (
+            <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
+              onClick={() => setEdit({ action: "issue", row })}>
+              {row.returned ? "Registrar nova retirada" : "Retirar"}
+            </Button>
+          )}
+          {row.holderId && (!data.cashier || row.holderId === data.actorId) && (
+            <TerminalHolderAction scope={scope} row={row} />
           )}
           {row.holderShift && <CustodyShift shift={row.holderShift} cancelled={row.shiftCancelled} />}
           {row.custody?.returnRequested ? (
@@ -398,26 +407,11 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
               </p>
             </OperationalMenuGroup>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            {data.cashier && row.active && !row.issue && !row.holderId && data.people.length > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                className="h-auto min-h-11 whitespace-normal"
-                onClick={() =>
-                  setEdit({ action: "issue", row })
-                }
-              >
-                {row.returned ? "Registrar nova retirada" : "Retirar"}
-              </Button>
-            )}
+          <div className="flex flex-wrap gap-2 border-t border-border pt-2">
             {data.manager && <EditIconButton
               label={`Editar maquineta ${row.name}`}
               onClick={() => setEdit({ action: "save", row })}
             />}
-            {row.holderId && (!data.cashier || row.holderId === data.actorId) && (
-              <TerminalHolderAction scope={scope} row={row} />
-            )}
             {!row.issue && (
               <Button
                 type="button"
@@ -454,7 +448,9 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
             <TerminalHistory scope={scope} terminalId={row.id} />
           )}
         </article>
+        </li>
       ))}
+      </ul>}
       {edit && (
         <TerminalChange
           scope={scope}
@@ -463,7 +459,7 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
           onClose={() => setEdit(null)}
         />
       )}
-      {(data.manager || (data.cashier && data.rows.length > 0)) && <div className="flex flex-wrap gap-2">
+      {(data.manager || (data.cashier && data.rows.length > 0)) && <div className="flex flex-wrap gap-2 px-3">
         {data.manager && <Button type="button" variant="outline" className="min-h-11" onClick={() => setEdit({ action: "save" })}>
           Nova maquineta
         </Button>}

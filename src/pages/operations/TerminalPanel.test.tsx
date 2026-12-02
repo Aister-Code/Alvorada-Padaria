@@ -102,7 +102,10 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     expect(card.getByText("Terminal T-001")).toBeTruthy();
     expect(card.getByText("Em uso")).toBeTruthy();
     expect(card.getByText("Motoboy")).toBeTruthy();
-    expect(card.getByText("Retirada registrada")).toBeTruthy();
+    const withdrawal = card.getByText("Retirada registrada").nextElementSibling!;
+    expect(within(withdrawal as HTMLElement).getByText(fact.actor.name)).toBeTruthy();
+    expect(withdrawal.querySelector("time")?.getAttribute("datetime")).toBe(new Date(fact.at).toISOString());
+    expect(withdrawal.querySelector("time")?.textContent).toMatch(/\d{2}\/\d{2}\/\d{4}.*\d{2}:\d{2}/);
     const linked = card.getByRole("button", { name: "Pedidos vinculados" });
     expect(linked.getAttribute("aria-description")).toBe("1");
     expect(card.queryByText("#000008")).toBeNull();
@@ -135,7 +138,8 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       manager: false,
       rows: [
         { ...device, holderId: "courier", holderName: "Motoboy", issued: fact,
-          custody: { accepted: fact, returnRequested: fact } },
+          custody: { accepted: fact, returnRequested: fact },
+          deliveries: [{ number: "#000008", state: "delivered", cardCents: 2700, returnedToStore: false }] },
       ],
     });
     render(<TerminalPanel scope={scope} />);
@@ -144,6 +148,8 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     ).toBeNull();
     expect(screen.queryByRole("button", { name: "Nova maquineta" })).toBeNull();
     expect(screen.getByText("Devolução pendente")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pedidos vinculados" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("#000008")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Trocar responsável" }));
     expect(screen.getByText(/registre a nova retirada para o próximo entregador/)).toBeTruthy();
     const receive = screen.getByRole("button", { name: "Confirmar recebimento da maquineta" });

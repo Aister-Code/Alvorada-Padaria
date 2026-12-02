@@ -1,6 +1,6 @@
 schema_version: 1
 task_id: erp-712-maquinetas-turnos-escala
-summary: Aplicar o visual aprovado de Maquinetas e dos Turnos e recolher os filtros da Escala.
+summary: Alinhar os componentes React de Maquinetas, Turnos e Escala à referência aprovada.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-691
@@ -43,6 +43,7 @@ protected_files:
 references:
   - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
   - dist-ssr/visualize/maquinetas-turnos-escala.html
+  - dist-ssr/visualize/menu-delivery-e-maquinetas.html
   - docs/arquitetura/decisoes/DEC-CATALOGO-691-fonte.md
   - docs/arquitetura/decisoes/DEC-CATALOGO-711-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-706-fonte.md
@@ -50,9 +51,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Inclui a verificação do layout de Maquinetas, da separação dos Turnos e da Escala com filtros recolhidos.
+checklist_review_note: Valida data e hora de retirada, ações de custódia, separação do formulário e dia atual acima dos filtros no aplicativo.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Atualiza o Guia, Lista Geral, áudio e Busca para Maquinetas, Turnos e Escala.
+guide_review_note: Registra os rótulos e a ordem de leitura dos componentes no Guia, Lista Geral, áudio e Busca.
