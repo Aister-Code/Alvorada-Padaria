@@ -40,7 +40,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
   turnChecklists: {
     name: "Checklists do turno", title: "Guia de Checklists do turno", description: "Pendências da Jornada 360º por setor e etapa",
     sections: [{ title: "Fila e revisão", items: [
-      { icon: ListChecks, label: "Pedidos pendentes", text: "Veja os pedidos autorizados da unidade e os prazos da etapa atual. Os mais urgentes aparecem primeiro. Use Carregar mais pedidos quando houver outros resultados." },
+      { icon: ListChecks, label: "Pedidos pendentes", text: "Veja os pedidos autorizados da unidade e os prazos da etapa atual. Os mais urgentes aparecem primeiro. Use Carregar mais pedidos quando houver outros resultados. Se a consulta falhar, use Tentar novamente no painel." },
       { icon: Receipt, label: "Checklist e Jornada", text: "Use Itens do checklist para marcar preparo e conferência na própria fila, conforme seu acesso. Dono e Gerente também podem marcar a revisão gerencial na prévia. Use Abrir Jornada 360º para ver o pedido completo." },
     ] }],
   },

@@ -746,7 +746,7 @@ export const detail = query({
 });
 
 export const turnPending = query({
-  args: { credential: v.string(), unit: v.string(), refreshMinute: v.number(),
+  args: { credential: v.string(), unit: v.string(), refreshMinute: v.number(), retry: v.optional(v.number()),
     before: v.optional(v.object({ at: v.number(), seen: v.array(v.string()) })) },
   handler: async (ctx, { credential, unit, before }): Promise<TurnChecklistsData> => {
     const session = await resolveOperatorSession(ctx, credential);

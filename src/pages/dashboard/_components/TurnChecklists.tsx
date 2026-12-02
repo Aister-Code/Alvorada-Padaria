@@ -1,5 +1,5 @@
-import { useState, type ComponentProps } from "react";
-import { useQueries, useQuery } from "convex/react";
+import { useMemo, useState, type ComponentProps } from "react";
+import { useQueries } from "convex/react";
 import { makeFunctionReference } from "convex/server";
 import { ListChecks } from "lucide-react";
 import {
@@ -8,7 +8,7 @@ import {
   type TurnChecklistEntry,
   type TurnChecklistsData,
 } from "@/convex/operations/orderJourneyContracts";
-import { cardOrderKey } from "@/convex/operations/orderCardHelpers";
+import { dispatchKey } from "@/convex/operations/dispatchContracts";
 import { Button } from "@/components/ui/button";
 import { CatalogChoiceMarker } from "../../catalog/_components/CatalogChoicePrimitives";
 import { useClientRequests } from "../../clientes/clientRequests";
@@ -25,7 +25,11 @@ type Scope = { credential: string; unit: string };
 type OrderScope = Scope & Pick<TurnChecklistEntry, "order" | "view">;
 const read = makeFunctionReference<
   "query",
-  Scope & { refreshMinute: number; before?: TurnChecklistCursor },
+  Scope & {
+    refreshMinute: number;
+    before?: TurnChecklistCursor;
+    retry?: number;
+  },
   TurnChecklistsData
 >("operations/orderJourney:turnPending");
 const review = makeFunctionReference<
@@ -45,16 +49,42 @@ const channelLabels = {
   pdv: "PDV",
 };
 
-function useTurnChecklists(scope: Scope) {
+type ChecklistQueryResult = TurnChecklistsData | Error | undefined;
+const firstPageOnly: readonly TurnChecklistCursor[] = [];
+
+function useChecklistPages(
+  { credential, unit }: Scope,
+  cursors = firstPageOnly,
+  retry?: number,
+) {
   const refreshMinute = useCourierMinute();
-  return useQuery(read, { ...scope, refreshMinute });
+  // Convex keeps the subscription keyed by the identity of this request map.
+  const requests = useMemo(() => {
+    const args = {
+      credential,
+      unit,
+      refreshMinute,
+      ...(retry !== undefined && { retry }),
+    };
+    return {
+      checklists: { query: read, args },
+      ...Object.fromEntries(
+        cursors.map((before, index) => [
+          index,
+          { query: read, args: { ...args, before } },
+        ]),
+      ),
+    };
+  }, [credential, unit, refreshMinute, cursors, retry]);
+  return useQueries(requests) as Record<string, ChecklistQueryResult>;
 }
 
 export function TurnChecklistDock({
   scope,
   ...props
 }: ComponentProps<typeof OperationalDock> & { scope: Scope }) {
-  const data = useTurnChecklists(scope);
+  const { checklists } = useChecklistPages(scope);
+  const data = checklists instanceof Error ? undefined : checklists;
   const actions = props.primaryActions.map((action) =>
     action.label === "Checklists"
       ? {
@@ -114,19 +144,25 @@ export function TurnChecklistsDialog({
       <OperationalActionReadBoundary
         key={attempt}
         fallback={
-          <div className="grid gap-2">
-            <p role="alert">
-              Não foi possível consultar os checklists desta unidade.
-            </p>
-            <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
-              Tentar novamente
-            </Button>
-          </div>
+          <ChecklistReadError onRetry={() => setAttempt(attempt + 1)} />
         }
       >
         <ChecklistGroups scope={scope} onOpen={setSelected} />
       </OperationalActionReadBoundary>
     </OperationalDialog>
+  );
+}
+
+function ChecklistReadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="grid gap-2">
+      <p role="alert">
+        Não foi possível consultar os checklists desta unidade.
+      </p>
+      <Button variant="outline" onClick={onRetry}>
+        Tentar novamente
+      </Button>
+    </div>
   );
 }
 
@@ -137,37 +173,33 @@ function ChecklistGroups({
   scope: Scope;
   onOpen: (order: OrderScope) => void;
 }) {
-  const data = useTurnChecklists(scope);
-  const refreshMinute = useCourierMinute();
   const [cursors, setCursors] = useState<TurnChecklistCursor[]>([]);
-  const additional = useQueries(
-    Object.fromEntries(
-      cursors.map((before, index) => [
-        index,
-        {
-          query: read,
-          args: { ...scope, before, refreshMinute },
-        },
-      ]),
-    ),
-  );
+  const [retry, setRetry] = useState<number>();
+  const pages = useChecklistPages(scope, cursors, retry);
+  const retryRead = () =>
+    setRetry((previous) => Math.max(Date.now(), (previous ?? 0) + 1));
+  const data = pages.checklists;
+  if (data instanceof Error) return <ChecklistReadError onRetry={retryRead} />;
   if (!data) return <p role="status">Carregando checklists…</p>;
-  const orders = new Map(
-    data.rows.map((row) => [cardOrderKey(row.order), row]),
-  );
+  const orders = new Map(data.rows.map((row) => [dispatchKey(row.order), row]));
   let tail = data;
   let loading = false;
+  let pageFailed = false;
   for (const index of cursors.keys()) {
-    const page = additional[index] as TurnChecklistsData | Error | undefined;
-    if (page instanceof Error) throw page;
+    const page = pages[index];
+    if (page instanceof Error) {
+      pageFailed = true;
+      break;
+    }
     if (!page) {
       loading = true;
       break;
     }
     tail = page;
-    for (const row of page.rows)
-      if (!orders.has(cardOrderKey(row.order)))
-        orders.set(cardOrderKey(row.order), row);
+    for (const row of page.rows) {
+      const key = dispatchKey(row.order);
+      if (!orders.has(key)) orders.set(key, row);
+    }
   }
   const groups = new Map<string, TurnChecklistEntry[]>();
   for (const row of [...orders.values()].sort(compareTurnChecklists)) {
@@ -196,7 +228,7 @@ function ChecklistGroups({
           <ul className="grid gap-2">
             {rows.map((row) => (
               <ChecklistRow
-                key={cardOrderKey(row.order)}
+                key={dispatchKey(row.order)}
                 scope={scope}
                 row={row}
                 now={data.now}
@@ -206,7 +238,8 @@ function ChecklistGroups({
           </ul>
         </OperationalMenuGroup>
       ))}
-      {tail.next && (
+      {pageFailed && <ChecklistReadError onRetry={retryRead} />}
+      {tail.next && !pageFailed && (
         <Button
           type="button"
           variant="outline"

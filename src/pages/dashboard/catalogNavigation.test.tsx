@@ -32,7 +32,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
 vi.mock("convex/react", () => ({
   useMutation: () => vi.fn(),
-  useQueries: () => ({}),
+  useQueries: (queries: { checklists?: unknown }) => queries.checklists ? { checklists: { rows: [], limited: false, now: 0 } } : {},
   usePaginatedQuery: () => state.history,
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
     const name = getFunctionName(ref);
@@ -42,7 +42,6 @@ vi.mock("convex/react", () => ({
     if (name === "operations/cashShift:headerShiftOwner") return state.shiftOwner;
     if (name === "operations/manualChannels:read") return state.channel;
     if (name === "dashboard/managerSales:read") return { count: 38, soldCents: 128450, limited: false };
-    if (name === "operations/orderJourney:turnPending") return { rows: [], limited: false, now: 0 };
     if (name === "dashboard/managerTurn:overview") return {
       start: 0, hasOpenShift: true, sales: { cents: 128450, count: 38, limited: false },
       cash: { count: 1, limited: false }, cancellations: { count: 0, limited: false }, refunds: { count: 0, limited: false },
