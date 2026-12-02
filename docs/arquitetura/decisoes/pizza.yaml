@@ -9611,6 +9611,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
     statement: "Organizar os dados e ações de custódia, separar lançamento de períodos e abrir a Escala no dia atual com filtros recolhidos."
 
+  - id: DEC-ERP-713
+    status: approved_later
+    title: Equipamentos do turno e transferência de custódia
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
+    statement: "Unificar maquinetas, impressão e fundo de troco no Caixa e na Gestão. Auditar a mudança de custódia, com aviso na ação gerencial e aceite ou autorização gerencial quando solicitada pelo Caixa."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

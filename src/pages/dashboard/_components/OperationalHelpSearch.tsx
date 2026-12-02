@@ -11,6 +11,7 @@ import { hasProductionFunction } from "../_lib/modules";
 import { OperationalDialog } from "./OperationalDialog";
 import { operationalHelpEntries, searchOperationalHelp, type HelpEntry } from "./operationalHelpEntries";
 import { canManageDeliveryEstimates, DeliveryEstimateSettings } from "../../operations/DeliveryEstimateSettings";
+import { EquipmentWorkspace } from "../../operations/EquipmentWorkspace";
 
 export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title = "Busca geral" }: {
   unit?: string;
@@ -23,6 +24,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const navigation = useContext(OperationalNavigationContext);
   const [open, setOpen] = useState(false);
   const [estimateOpen, setEstimateOpen] = useState(false);
+  const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [description, setDescription] = useState("");
   const [searched, setSearched] = useState("");
@@ -38,6 +40,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const entries = operationalHelpEntries.filter(({ matriz, roles, target }) => {
     if (matriz && activeUnit !== "matriz") return false;
     if ("deliveryEstimates" in target) return canOpenEstimates;
+    if ("equipment" in target) return !delegation?.active && hasOperationalRole(operator, roles, activeUnit);
     if ("team" in target || ("settings" in target && target.settings === "catalogo"))
       return !delegation?.active && isManagerRole(operator.role);
     if ("page" in target && target.page === "producao") {
@@ -69,6 +72,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     close();
     const target = entry.target;
     if ("deliveryEstimates" in target) setEstimateOpen(true);
+    else if ("equipment" in target) setEquipmentOpen(true);
     else if ("cash" in target) navigation.openCashSection?.(activeUnit, target.cash);
     else if ("settings" in target) navigation.openReceivingSettings?.(activeUnit, target.settings);
     else if ("central" in target) navigation.openHistory?.();
@@ -128,5 +132,11 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
       <DeliveryEstimateSettings scope={{ credential: access.credential, unit: activeUnit }}
         openFromMenu onClose={() => setEstimateOpen(false)} />
     )}
+    {equipmentOpen && activeUnit === "matriz" && !delegation?.active &&
+      hasOperationalRole(operator, ["gerente", "caixa"], activeUnit) && (
+        <OperationalDialog open title="Equipamentos do turno" onClose={() => setEquipmentOpen(false)}>
+          <EquipmentWorkspace scope={{ credential: access.credential, unit: activeUnit }} />
+        </OperationalDialog>
+      )}
   </>;
 }

@@ -123,6 +123,9 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       ? { page: [{ dispatch: { assignedName: "Motoboy" } }] } : { ...base, rows: [device] });
     rerender(<TerminalWorkspaceControl presentation="dialog" scope={scope} onClose={vi.fn()} onOpenReturn={onOpenReturn} />);
     expect(card.getByText("Disponível")).toBeTruthy();
+    expect(card.getByText("Responsável · Caixa")).toBeTruthy();
+    expect(card.queryByText("Retirada registrada")).toBeNull();
+    expect(card.queryByRole("button", { name: "Pedidos vinculados" })).toBeNull();
     expect(footer.getByText("Pendente · Motoboy")).toBeTruthy();
   });
   it("não cadastra equipamentos automaticamente e oferece cadastro apenas ao proprietário", () => {
@@ -131,6 +134,24 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     expect(screen.getByText("Nenhuma maquineta cadastrada.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Nova maquineta" })).toBeTruthy();
     expect(transport.write).not.toHaveBeenCalled();
+  });
+
+  it("DEC-ERP-713 permite escolher destino e abre o relatório da ficha selecionada", async () => {
+    const other = { ...device, id: "device-b", name: "Maquineta B", holderId: "courier", holderName: "Motoboy" };
+    transport.read.mockImplementation(name => name === "operations/terminals:history" ? { page: [], isDone: true } : {
+      ...base, rows: [device, other], custodyPeople: [{ id: "mesa", name: "Operadora de mesas", code: "011", delivery: false }],
+    });
+    render(<TerminalPanel scope={scope} />);
+    const card = within(screen.getByRole("article", { name: "Maquineta B" }));
+    fireEvent.click(card.getByRole("button", { name: "Relatório" }));
+    const report = within(screen.getByRole("dialog", { name: "Relatório de maquinetas" }));
+    expect((report.getByLabelText("Maquineta") as HTMLSelectElement).value).toBe("device-b");
+    fireEvent.click(card.getByRole("button", { name: "Trocar responsável" }));
+    fireEvent.change(card.getByLabelText("Setor"), { target: { value: "mesas" } });
+    fireEvent.change(card.getByLabelText("Colaborador"), { target: { value: "mesa" } });
+    fireEvent.click(card.getByRole("button", { name: "Confirmar transferência" }));
+    await waitFor(() => expect(transport.write).toHaveBeenCalledWith("operations/terminals:changeCustody",
+      expect.objectContaining({ action: "request", terminalId: "device-b", destination: { sector: "mesas", operatorId: "mesa" } })));
   });
   it("Caixa controla retirada/devolução, preservando cadastro restrito e toque amplo", async () => {
     transport.read.mockReturnValue({
@@ -151,7 +172,8 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     expect(screen.getByRole("button", { name: "Pedidos vinculados" }).getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("#000008")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Trocar responsável" }));
-    expect(screen.getByText(/registre a nova retirada para o próximo entregador/)).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Recolher para o Caixa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Solicitar troca" })).toBeTruthy();
     const receive = screen.getByRole("button", { name: "Confirmar recebimento da maquineta" });
     expect(receive.className).toContain("min-h-11");
     fireEvent.click(receive);
@@ -192,7 +214,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       "Transferir",
       "Confirmar recebimento da maquineta",
       "Histórico",
-      "Relatório de maquinetas",
+      "Relatório",
     ])
       expect(screen.queryByRole("button", { name })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Devolver maquineta" }));
@@ -349,7 +371,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     });
     render(<TerminalPanel scope={scope} />);
     expect(screen.queryByRole("button", { name: "Transferir" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Relatório de maquinetas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Relatório" }));
     const report = within(screen.getByRole("dialog", { name: "Relatório de maquinetas" }));
     expect(report.getByText("Com Motoboy")).toBeTruthy();
     expect(report.getByText("Caixa → Motoboy")).toBeTruthy();

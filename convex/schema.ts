@@ -38,7 +38,7 @@ import {
 } from "./catalog/managerIssueContracts";
 import {
   terminalFields,
-  terminalAction,
+  terminalEventAction,
 } from "./operations/terminalsContracts";
 import { changeFields, changeEventFields } from "./operations/changesContracts";
 import { orderPrintEmissionFields } from "./operations/orderPrintContracts";
@@ -632,7 +632,7 @@ export default defineSchema({
     unit: v.string(),
     terminalId: v.id("paymentTerminals"),
     actor: basketActor,
-    action: terminalAction,
+    action: terminalEventAction,
     version: v.number(),
     at: v.number(),
     before: v.string(),

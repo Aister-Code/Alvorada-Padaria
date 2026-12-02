@@ -31,6 +31,27 @@ export const terminalAction = v.union(
   v.literal("resolve_issue"),
 );
 export type TerminalAction = Infer<typeof terminalAction>;
+export const terminalSector = v.union(v.literal("caixa"), v.literal("balcao"), v.literal("mesas"), v.literal("delivery"));
+export type TerminalSector = Infer<typeof terminalSector>;
+export const terminalDestination = v.object({
+  sector: terminalSector,
+  operatorId: v.optional(v.id("operators")),
+});
+export const terminalHandoff = v.object({
+  destination: terminalDestination,
+  destinationName: v.optional(v.string()),
+  requested: basketFact,
+  approved: v.optional(basketFact),
+});
+export const terminalEventAction = v.union(
+  terminalAction,
+  v.literal("custody_requested"),
+  v.literal("custody_approved"),
+  v.literal("custody_transferred"),
+  v.literal("custody_collected"),
+  v.literal("custody_cancelled"),
+);
+export const terminalSectorLabels = { caixa: "Caixa", balcao: "Balcão", mesas: "Mesas", delivery: "Delivery" } satisfies Record<TerminalSector, string>;
 export const terminalShift = v.object({
   periodId: v.id("deliveryCourierPeriods"),
   startAt: v.number(),
@@ -40,6 +61,8 @@ export const terminalFields = {
   unit: v.string(),
   ...terminalIdentity.fields,
   version: v.number(),
+  sector: v.optional(terminalSector),
+  handoff: v.optional(terminalHandoff),
   holderId: v.optional(v.id("operators")),
   holderName: v.optional(v.string()),
   holderShift: v.optional(terminalShift),

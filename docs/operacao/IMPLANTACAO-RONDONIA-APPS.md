@@ -40,9 +40,15 @@ Em homologação, simule falha na leitura de maquinetas. O contador fica oculto,
 
 Em um pedido de teste, vincule uma maquineta à saída e confira status, responsável, retirada e o acordeão **Pedidos vinculados**. Compare o total de cartão exibido com o valor registrado. No rodapé **Retorno à loja**, toque em **Ver saída** para abrir o Acerto. Após a solicitação do entregador, use **Confirmar recebimento da maquineta** com o perfil do Caixa. Confira que a devolução física atualiza o cartão e que o rodapé acompanha a volta da rota de forma independente. Registre nova retirada para outro entregador.
 
-No painel de Maquinetas, confira também a data e a hora completas da retirada ao lado do responsável. Na devolução pendente, o acordeão **Pedidos vinculados** abre com o cartão.
+No painel de Maquinetas, confira um cartão com borda por equipamento. Em larguras de 360 a 412 px, teste um número de terminal longo e verifique se o selo permanece no cabeçalho à direita. Confira a data e a hora completas da retirada ao lado do responsável e a linha **Responsável · Caixa** quando a maquineta estiver disponível. Na devolução pendente, o acordeão **Pedidos vinculados** abre com o cartão.
 
 Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de novo período** e **Períodos ativos**. Abra **Exceções e acerto** e **Horários**. No Guia do Delivery, confira a orientação de preenchimento. Em **Usuários e Permissões → Escala**, confira **Hoje** acima de **Filtros e período**, que inicia recolhido. Abra a barra e teste busca por nome ou código, turno, troca de unidade e navegação entre Dia, Semana, Mês e Histórico.
+
+### Equipamentos do turno
+
+- Na Matriz, abra o mesmo painel pelo **Caixa** e pela **Gestão**. Confira setor e responsável em **Maquinetas**, cadastro gerencial no cabeçalho e **Relatório** antes de **Histórico** em cada ficha.
+- Teste uma troca gerencial com aviso ao portador anterior. Entre como Caixa e solicite uma troca. Confira que o responsável atual pode aceitar na tela inicial e que a Gestão pode autorizar pelo painel. Para recolher, confira a disponibilidade somente após o recebimento físico.
+- Em **Impressão**, compare a conectividade do agente, a disponibilidade da Elgin i9 e os trabalhos pendentes com a fila real. Em **Fundo de troco**, confira o saldo esperado da gaveta e o numerário com os entregadores como valores separados.
 
 ## Notebook do Caixa
 

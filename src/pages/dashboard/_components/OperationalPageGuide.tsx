@@ -12,7 +12,7 @@ import { OperationalDialog } from "./OperationalDialog";
 import { operationalMenuRowClassName } from "./OperationalMenuSection";
 import { OperationalSectorContext } from "./OperationalSectorSwitcher";
 
-export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "production" | "separation";
+export type GuideKey = "inicio" | QuickSectorPage | "people" | "schedule" | "permissions" | "customers" | "onlineCatalog" | "equipment" | "production" | "separation";
 type GuideItem = { label: string; text: string; icon: LucideIcon };
 type GuideSection = { title: string; items: GuideItem[] };
 type GuideDefinition = { name: string; title: string; description: string; sections: GuideSection[] };
@@ -50,7 +50,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
-        { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Para trocar de responsável, registre uma nova retirada depois da devolução." },
+        { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte as três rotinas em Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
         { icon: Wallet, label: "Pago online e A receber", text: "O Pix do catálogo chega à fila após confirmação do banco. Confira o saldo e a forma de pagamento na ficha antes de cobrar na entrega ou retirada." },
       ] },
@@ -183,6 +183,20 @@ const guides: Record<GuideKey, GuideDefinition> = {
       ] },
     ],
   },
+  equipment: {
+    name: "Equipamentos do turno", title: "Guia de Equipamentos do turno", description: "Maquinetas, impressão e fundo de troco",
+    sections: [
+      { title: "Maquinetas", items: [
+        { icon: Wallet, label: "Custódia e ações da ficha", text: "Confira o setor, o responsável e a retirada. Nova maquineta fica no cabeçalho para a gestão. Relatório abre na maquineta selecionada e Histórico mostra as movimentações." },
+        { icon: UserRound, label: "Trocar responsável", text: "Selecione transferir para colaborador ou setor, ou recolher para o Caixa. Dono e Gerente podem efetivar a troca e avisar o portador anterior. O Caixa solicita a troca, que depende do aceite do portador ou de autorização gerencial." },
+        { icon: ListChecks, label: "Recebimento físico", text: "Confirme o recolhimento com a maquineta em mãos no Caixa. O retorno da saída de Delivery é conferido separadamente." },
+      ] },
+      { title: "Conferência do turno", items: [
+        { icon: Receipt, label: "Impressão", text: "Confira a conexão da estação, se a Elgin i9 está pronta e quantos trabalhos aguardam ou estão em impressão." },
+        { icon: Wallet, label: "Fundo de troco", text: "Confira separadamente o saldo esperado da gaveta e o troco em circulação, incluindo os valores que ainda aguardam aceite do entregador." },
+      ] },
+    ],
+  },
   production: {
     name: "Produção", title: "Guia de Produção", description: "Postos, itens e preparo",
     sections: [{ title: "Fila e fichas", items: [
@@ -290,6 +304,7 @@ export function OperationalPageGuide({ title, guideId, sector, unit, sectors, on
         if (activeUnit === "matriz") entries.push({ id: "onlineCatalog", icon: Wallet });
       }
       if (activeUnit === "matriz") {
+        if (hasOperationalRole(operator, ["gerente", "caixa"], activeUnit)) entries.push({ id: "equipment", icon: Wallet });
         if (hasProductionFunction(operator, activeUnit)) entries.push({ id: "production", icon: ListChecks });
         if (hasOperationalRole(operator, ["separacao", "atendente", "caixa", "gerente"], activeUnit)) entries.push({ id: "separation", icon: Receipt });
       }

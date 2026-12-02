@@ -163,6 +163,18 @@ function page(
     </OperatorContext.Provider>
   );
 }
+it("DEC-ERP-713 abre Equipamentos do turno diretamente no menu do Caixa", () => {
+  render(page("matriz", "caixa"));
+  fireEvent.click(screen.getByRole("button", { name: "Mais do Caixa" }));
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Mais do Caixa" }))
+    .getByRole("button", { name: "Equipamentos do turno" }));
+  const equipment = within(screen.getByRole("region", { name: "Equipamentos do turno" }));
+  expect(equipment.getByRole("button", { name: "Maquinetas" }).getAttribute("aria-pressed")).toBe("true");
+  expect(equipment.getByRole("button", { name: "Impressão" })).toBeTruthy();
+  expect(equipment.getByRole("button", { name: "Fundo de troco" })).toBeTruthy();
+  expect(screen.queryByRole("dialog", { name: "Mais do Caixa" })).toBeNull();
+});
+
 it("DEC655 abre o Caixa do dia e alterna o turno sem entrar em filas de clientes", () => {
   transport.read.mockImplementation((name: string) => name.endsWith(":workspace") ? {
     shift: null, ledger: null, canOpen: true, canClose: false, canReceiveSafe: true, activeOwner: null,
@@ -344,7 +356,8 @@ describe("DEC-279 — acesso das comandas no Caixa", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mais do Caixa" }));
     fireEvent.click(screen.getByRole("button", { name: "Rotinas relacionadas" }));
     const routines = screen.getByRole("region", { name: "Rotinas relacionadas" });
-    expect(within(routines).getByRole("button", { name: "Maquinetas" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { name: "Mais do Caixa" }))
+      .getByRole("button", { name: "Equipamentos do turno" })).toBeTruthy();
     fireEvent.click(within(routines).getByRole("button", { name: "Pendências financeiras" }));
     assertFinanceQueue("completion");
     expect(transport.write).not.toHaveBeenCalled();

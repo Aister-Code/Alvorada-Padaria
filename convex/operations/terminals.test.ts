@@ -69,6 +69,110 @@ async function fixture() {
   };
 }
 describe("DEC-CATALOGO-276: responsabilidade física independente do pedido", () => {
+  it("DEC-ERP-713 transfere imediatamente por gestão, envia aviso e preserva a custódia na solicitação do Caixa", async () => {
+    const f = await fixture();
+    const { id: terminalId } = await f.create();
+    const row = async () => (await f.t.query(api.operations.terminals.list, f.owner.scope)).rows[0];
+    await f.t.mutation(api.operations.terminals.change, {
+      ...f.cashier.scope, terminalId, action: "issue", courierId: f.courier.id, expectedVersion: 1, operationId: f.next(),
+    });
+    await f.t.mutation(api.operations.terminals.change, {
+      ...f.courier.scope, terminalId, action: "accept", expectedVersion: 2, operationId: f.next(),
+    });
+    const direct = {
+      ...f.owner.scope, terminalId, action: "request" as const, expectedVersion: 3, operationId: f.next(),
+      destination: { sector: "mesas" as const, operatorId: f.attendant.id },
+    };
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, direct)).toEqual({ version: 4 });
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, direct)).toEqual({ version: 4 });
+    expect(await row()).toMatchObject({ holderId: f.attendant.id, sector: "mesas", version: 4 });
+    const notices = await f.t.run(ctx => ctx.db.query("administrativeMessages").collect());
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toMatchObject({ recipientIds: [f.courier.id], kind: "notice" });
+    const request = {
+      ...f.cashier.scope, terminalId, action: "request" as const, expectedVersion: 4, operationId: f.next(),
+      destination: { sector: "balcao" as const },
+    };
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, request)).toEqual({ version: 5 });
+    expect(await row()).toMatchObject({ holderId: f.attendant.id, sector: "mesas", handoff: { destination: { sector: "balcao" } } });
+    expect(await f.t.query(api.operations.terminals.custodyRequests, f.other.scope)).toEqual([]);
+    expect(await f.t.query(api.operations.terminals.custodyRequests, f.attendant.scope)).toHaveLength(1);
+    const approve = {
+      ...f.attendant.scope, terminalId, action: "approve" as const, expectedVersion: 5, operationId: f.next(),
+    };
+    await expect(f.t.mutation(api.operations.terminals.changeCustody, { ...approve, ...f.cashier.scope })).rejects.toThrow("client_forbidden");
+    await expect(f.t.mutation(api.operations.terminals.changeCustody, { ...approve, ...f.branch.scope })).rejects.toThrow("client_forbidden");
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, approve)).toEqual({ version: 6 });
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, approve)).toEqual({ version: 6 });
+    expect(await row()).toMatchObject({ sector: "balcao", version: 6 });
+    expect((await row()).handoff).toBeUndefined();
+    expect((await row()).holderId).toBeUndefined();
+    const history = await f.t.query(api.operations.terminals.history, {
+      ...f.owner.scope, terminalId, custodyOnly: true, paginationOpts: { cursor: null, numItems: 20 },
+    });
+    expect(history.page.map(event => event.action)).toEqual([
+      "custody_transferred", "custody_requested", "custody_transferred", "accept", "issue",
+    ]);
+  });
+
+  it("DEC-ERP-713 fecha recolhimento solicitado só após autorização e confirmação física", async () => {
+    const f = await fixture();
+    const { id: terminalId } = await f.create();
+    await f.t.mutation(api.operations.terminals.changeCustody, {
+      ...f.owner.scope, terminalId, action: "request", expectedVersion: 1, operationId: f.next(),
+      destination: { sector: "mesas", operatorId: f.attendant.id },
+    });
+    await f.t.mutation(api.operations.terminals.changeCustody, {
+      ...f.cashier.scope, terminalId, action: "request", expectedVersion: 2, operationId: f.next(),
+      destination: { sector: "caixa" },
+    });
+    const collect = {
+      ...f.cashier.scope, terminalId, action: "collect" as const, expectedVersion: 3,
+      operationId: f.next(), received: true,
+    };
+    await expect(f.t.mutation(api.operations.terminals.changeCustody, collect)).rejects.toThrow("terminal_physical_confirmation_required");
+    expect(await f.t.mutation(api.operations.terminals.changeCustody, {
+      ...f.owner.scope, terminalId, action: "approve", expectedVersion: 3, operationId: f.next(),
+    })).toEqual({ version: 4 });
+    const read = async () => (await f.t.query(api.operations.terminals.list, f.cashier.scope)).rows[0];
+    expect(await read()).toMatchObject({ holderId: f.attendant.id, handoff: { approved: { actor: { operatorId: f.owner.id } } } });
+    await expect(f.t.mutation(api.operations.terminals.changeCustody, {
+      ...collect, expectedVersion: 4, received: false,
+    })).rejects.toThrow("terminal_physical_confirmation_required");
+    await f.t.mutation(api.operations.terminals.changeCustody, { ...collect, expectedVersion: 4 });
+    expect(await read()).toMatchObject({ sector: "caixa", version: 5, returned: { actor: { operatorId: f.cashier.id } } });
+    expect((await read()).holderId).toBeUndefined();
+  });
+
+  it("DEC-ERP-713 mantém com o entregador a última maquineta necessária em rota", async () => {
+    const f = await fixture();
+    const { id: terminalId } = await f.create();
+    await f.t.mutation(api.operations.terminals.changeCustody, {
+      ...f.owner.scope, terminalId, action: "request", expectedVersion: 1, operationId: f.next(),
+      destination: { sector: "delivery", operatorId: f.courier.id },
+    });
+    await f.t.run(async ctx => {
+      const fact = { at: Date.now(), actor: { operatorId: f.courier.id, name: "Entregador", role: "delivery" } };
+      const pedidoId = await ctx.db.insert("pedidos", {
+        unit: "matriz", numero: "000008", canalOrigem: "balcao", modalidadeAtendimento: "delivery",
+        formaPagamento: "credit", status: "pronto", statusEntidade: "ativo",
+        operadorAberturaId: f.owner.id, operadorAberturaNomeSnapshot: "Gerência",
+        totalBruto: 27, totalLiquido: 27, dataAbertura: new Date(fact.at).toISOString(),
+      });
+      await ctx.db.insert("orderDispatches", {
+        unit: "matriz", order: { kind: "presencial", pedidoId }, orderKey: "pdv:" + pedidoId,
+        state: "en_route", assignedTo: f.courier.id, assignedName: "Entregador",
+        assigned: fact, departed: fact, version: 2, returnOpen: true,
+      });
+    });
+    await expect(f.t.mutation(api.operations.terminals.changeCustody, {
+      ...f.owner.scope, terminalId, action: "request", expectedVersion: 2, operationId: f.next(),
+      destination: { sector: "caixa" }, received: true,
+    })).rejects.toThrow("terminal_needed_on_route");
+    expect((await f.t.query(api.operations.terminals.list, f.owner.scope)).rows[0]).toMatchObject({ holderId: f.courier.id, version: 2 });
+    expect(await f.t.run(ctx => ctx.db.query("administrativeMessages").collect())).toEqual([]);
+  });
+
   it("DEC-CATALOGO-711 acompanha a custódia e o pedido da saída até a próxima retirada", async () => {
     const f = await fixture();
     const { id: terminalId } = await f.create();

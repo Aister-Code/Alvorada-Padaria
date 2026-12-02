@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { BusinessProfilePanel } from "../../operations/BusinessProfilePanel";
-import { TerminalPanel } from "../../operations/TerminalPanel";
+import { EquipmentWorkspace } from "../../operations/EquipmentWorkspace";
 import { CashPrintStationPanel } from "../../operations/CashPrintStationPanel";
 import { DeliveryPaymentSettings } from "../../operations/DeliveryPaymentSettings";
 import { useClientRequests } from "../../clientes/clientRequests";
@@ -25,6 +25,7 @@ const sections = {
   pix: "Pix e conexão bancária", cartao: "Cartões e maquinetas", concilia: "Conciliação e relatórios",
   whatsapp: "WhatsApp e comprovantes", fiscal: "Impressão e fiscal", implantacao: "Implantação e acessos",
   catalogo: "Catálogo Online e APIs",
+  equipamentos: "Equipamentos do turno",
 };
 export type ReceivingSection = keyof typeof sections;
 const serviceLabels: Record<ReceivingService, string> = {
@@ -49,7 +50,15 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
   scope: Scope; initialSection?: ReceivingSection; onBack: () => void; openReport: () => void;
 }) {
   const [section, setSection] = useState<ReceivingSection>(initialSection ?? "empresa");
-  const data = useQuery(read, scope);
+  const data = useQuery(read, section === "equipamentos" ? "skip" : scope);
+  if (section === "equipamentos") return (
+    <div className="flex min-h-0 flex-1 flex-col bg-background">
+      <OperationalPageHeader title="Equipamentos do turno" guideId="equipment" unit={scope.unit} onBack={onBack} />
+      <main className="mx-auto w-full max-w-2xl space-y-4 overflow-y-auto p-3">
+        {scope.unit === "matriz" ? <EquipmentWorkspace scope={scope} showTitle={false} /> : <p>Equipamentos do turno está disponível na Matriz.</p>}
+      </main>
+    </div>
+  );
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
       <OperationalPageHeader title={section === "catalogo" ? sections.catalogo : "Empresa e recebimentos"} guideId={section === "catalogo" ? "onlineCatalog" : undefined} unit={scope.unit} onBack={onBack} />
@@ -57,7 +66,8 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
         <label className="block space-y-1 font-semibold">
           Seção
           <select className={field} value={section} onChange={(event) => setSection(event.target.value as ReceivingSection)}>
-            {Object.entries(sections).map(([id, label], index) => <option key={id} value={id}>{index + 1}. {label}</option>)}
+            {Object.entries(sections).filter(([id]) => id !== "equipamentos" || scope.unit === "matriz")
+              .map(([id, label], index) => <option key={id} value={id}>{index + 1}. {label}</option>)}
           </select>
         </label>
         {data ? section === "catalogo" ? <CatalogOnlineSettings scope={scope}
@@ -67,6 +77,8 @@ export function ReceivingSettings({ scope, initialSection, onBack, openReport }:
           whatsappReady={data.whatsapp.catalogJourneyReady} />
           : <ReceivingSectionPanel key={section} {...{ scope, data, section, openReport }} />
           : <p role="status">Carregando configurações da unidade…</p>}
+        {section === "cartao" && scope.unit === "matriz" &&
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setSection("equipamentos")}>Equipamentos do turno</Button>}
       </main>
     </div>
   );
@@ -179,7 +191,6 @@ function ReceivingSectionPanel({ scope, data, section, openReport }: {
       <p>Mensagens e Cardápio seguem o canal do pedido. Contas a prazo seguem a política de crédito.</p>
       <DeliveryPaymentSettings scope={scope} />
     </section>}
-    {section === "cartao" && scope.unit === "matriz" && <TerminalPanel scope={scope} />}
     {section === "pix" && <p>A baixa do Pix depende da confirmação do banco. Cobranças já emitidas continuam em conferência durante a pausa.</p>}
     {section === "concilia" && <section className={panel}>
       <p>O Caixa confere o recebimento. Diferenças de valor, taxas ou repasses ficam para revisão da gerência.</p>

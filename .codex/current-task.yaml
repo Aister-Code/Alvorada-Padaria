@@ -1,6 +1,6 @@
 schema_version: 1
-task_id: erp-712-maquinetas-turnos-escala
-summary: Alinhar os componentes React de Maquinetas, Turnos e Escala à referência aprovada.
+task_id: erp-713-equipamentos-do-turno
+summary: Implantar Equipamentos do turno no Caixa e na Gestão conforme a prévia aprovada.
 propostas_novas: false
 decision_ids:
   - DEC-CATALOGO-691
@@ -8,7 +8,28 @@ decision_ids:
   - DEC-ERP-706
   - DEC-ERP-709
   - DEC-ERP-712
+  - DEC-ERP-713
 allowed_files:
+  - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
+  - convex/schema.ts
+  - convex/operations/terminalsContracts.ts
+  - convex/operations/terminals.ts
+  - convex/operations/terminals.test.ts
+  - convex/operations/equipmentWorkspace.ts
+  - convex/operations/equipmentWorkspace.test.ts
+  - convex/operations/printQueue.ts
+  - convex/operations/cashShift.ts
+  - convex/operations/cashShiftLedger.ts
+  - src/pages/operations/EquipmentWorkspace.tsx
+  - src/pages/operations/EquipmentWorkspace.test.tsx
+  - src/pages/operations/EquipmentCustodyControl.tsx
+  - src/pages/operations/CashPrintStationPanel.tsx
+  - src/pages/dashboard/page.tsx
+  - src/pages/caixa/page.tsx
+  - src/pages/caixa/page.test.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.test.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
+  - src/pages/dashboard/_components/ReceivingSettings.tsx
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/pizza.yaml
@@ -41,6 +62,8 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-713-fonte.md
+  - dist-ssr/visualize/equipamentos-do-turno.html
   - docs/arquitetura/decisoes/DEC-ERP-712-fonte.md
   - dist-ssr/visualize/maquinetas-turnos-escala.html
   - dist-ssr/visualize/menu-delivery-e-maquinetas.html
@@ -51,9 +74,9 @@ checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Valida data e hora de retirada, ações de custódia, separação do formulário e dia atual acima dos filtros no aplicativo.
+checklist_review_note: Validar os acessos do Caixa e da Gestão, os status de impressão e numerário e a custódia com aceite ou recolhimento físico.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Registra os rótulos e a ordem de leitura dos componentes no Guia, Lista Geral, áudio e Busca.
+guide_review_note: Registrar a visão unificada e os controles de transferência, autorização e devolução no Guia, na Lista Geral e na Busca.

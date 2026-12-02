@@ -31,6 +31,8 @@ import {
 } from "lucide-react";
 import DashboardHeader from "./_components/DashboardHeader.tsx";
 import { TechnicalManagementLink } from "@/pages/admin/page";
+import type { ReceivingSection } from "./_components/ReceivingSettings";
+import { EquipmentHolderRequests } from "../operations/EquipmentCustodyControl";
 import { CashierHomeModules, CashierHomeShortcut } from "./_components/CashierHomeModules";
 import { cashierName, isMarcosCashier, pendingCashHandoff, useCashShiftWorkspace } from "../caixa/_lib/cashierPresentation";
 import { ManagerDashboard } from "./_components/ManagerDashboard";
@@ -113,7 +115,7 @@ type OperatorSession = {
 };
 
 type Props = {
-  onOpenReceivingSettings?: (unit: string, section?: "catalogo") => void;
+  onOpenReceivingSettings?: (unit: string, section?: ReceivingSection) => void;
   onOpenStockSachets?: () => void;
   onOpenAdministrative?: () => void;
   onOpenCancellations?: () => void;
@@ -490,6 +492,9 @@ export default function DashboardPage({
                     ...(unit === "matriz" ? [{
                       label: "Catálogo Online e APIs",
                       onClick: () => onOpenReceivingSettings(unit, "catalogo"),
+                    }, {
+                      label: "Equipamentos do turno",
+                      onClick: () => { setManagementOpen(false); onOpenReceivingSettings(unit, "equipamentos"); },
                     }] : []),
                   ]
                 : []),
@@ -574,7 +579,7 @@ export default function DashboardPage({
   const administrativeActions = managerMenuGroups
     .filter(({ label }) => label === "Gestão")
     .flatMap(({ actions }) => actions)
-    .filter(({ label }) => label !== "Usuários e acessos" && label !== "Histórico e central");
+    .filter(({ label }) => !["Usuários e acessos", "Histórico e central", "Equipamentos do turno"].includes(label));
   const salesScope = isManager && credential && hasModule("caixa") ? { credential, unit } : undefined;
   const hasManagement = Boolean(credential && (isManager || stockGroup || operator.role === "financeiro"));
   const canManagePeople = isManager && hasModule("usuarios");
@@ -876,6 +881,11 @@ export default function DashboardPage({
         <Body className={cn("min-h-0 flex-1 overscroll-contain",
           openHomeRoutine && (sectorPage || !homeCards) ? "overflow-hidden" : "overflow-y-auto",
           sectorPage && "flex flex-col")}>
+          {credential && unit === "matriz" && !sectorPage && (
+            <AdministrativeReadBoundary scopeKey={JSON.stringify([credential, unit, "equipment-requests"])}>
+              <EquipmentHolderRequests scope={{ credential, unit }} />
+            </AdministrativeReadBoundary>
+          )}
           {workspace && (
             <Activity mode={openHomeRoutine ? "visible" : "hidden"}>
               <HomeMenuTargetContext.Provider value={homeMenuTarget}>
@@ -1137,6 +1147,11 @@ export default function DashboardPage({
                 {salesScope && <Button variant="ghost" className={operationalMenuRowClassName} onClick={openHomeSales}>Vendas de hoje</Button>}
                 {stockGroup && <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("stock")}>Estoque</Button>}
                 {visibleHealthItems.length > 0 && <Button variant="ghost" className={operationalMenuRowClassName} onClick={() => setManagementSection("health")}>Saúde do sistema</Button>}
+                {isManager && unit === "matriz" && onOpenReceivingSettings &&
+                  <Button variant="ghost" className={operationalMenuRowClassName}
+                    onClick={() => { setManagementOpen(false); onOpenReceivingSettings(unit, "equipamentos"); }}>
+                    Equipamentos do turno
+                  </Button>}
                 {managementLinks.map(({ label, onClick }) => (
                   <Button key={label} variant="ghost" className={operationalMenuRowClassName} onClick={onClick}>{label}</Button>
                 ))}

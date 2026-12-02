@@ -1,4 +1,4 @@
-import { ConvexError, v } from "convex/values";
+import { ConvexError, v, type Infer } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import {
   mutation,
@@ -17,7 +17,10 @@ import { hasPixBalance, pixPlannedOnTerminal, terminalSupportsPix, usesTerminalF
 import { eligibleCourier } from "./courierPeriods";
 import {
   terminalAction,
+  terminalDestination,
   terminalIdentity,
+  terminalSector,
+  terminalSectorLabels,
   type TerminalAction,
 } from "./terminalsContracts";
 
@@ -41,7 +44,7 @@ async function cashRequestTarget(
   if (source.cancelled || netReceived(record) >= source.totalCents) return null;
   const holder = record?.receipt?.courierId ??
     (dispatch?.departed && !dispatch.storeReturn ? dispatch.assignedTo : undefined);
-  const equipment = await paymentEquipment(ctx, { unit, order, mode }, holder);
+  const equipment = await paymentEquipment(ctx, { unit, order, mode }, holder, actor._id);
   if (equipment.rows.length) return null;
 
   const recipients = (await ctx.db.query("operators").collect()).filter(person =>
@@ -256,6 +259,7 @@ export async function terminalAccess(
     actor: resolved.operator,
     manager: isManagerRole(resolved.operator.role),
     cashier: hasOperationalRole(resolved.operator, ["gerente", "caixa"], args.unit),
+    custodyRestricted: Boolean(resolved.delegatedBy),
   };
 }
 function publicTerminal(row: Doc<"paymentTerminals">) {
@@ -266,6 +270,7 @@ function publicTerminal(row: Doc<"paymentTerminals">) {
     terminalNumber: row.terminalNumber,
     active: row.active,
     version: row.version,
+    sector: row.sector,
     holderId: row.holderId,
     holderName: row.holderName,
     holderShift: row.holderShift,
@@ -306,7 +311,7 @@ async function dispatchProtocol(ctx: Context, unit: string, reference: Doc<"orde
 export const list = query({
   args: scope,
   handler: async (ctx, args) => {
-    const { actor, manager, cashier } = await terminalAccess(ctx, args);
+    const { actor, manager, cashier, custodyRestricted } = await terminalAccess(ctx, args);
     const rows = cashier
       ? await ctx.db
           .query("paymentTerminals")
@@ -319,16 +324,15 @@ export const list = query({
           )
           .collect();
     const assignments = await ctx.db.query("productionAssignments").withIndex("by_unit_operator", q => q.eq("unit", args.unit)).collect();
-    const people = cashier
-      ? (await ctx.db.query("operators").collect())
-          .filter(
-            (p) =>
-              p.active &&
-              (p.role === "delivery" || assignments.some(g => g.operatorRef === p._id && g.functions?.includes("delivery"))) &&
-              (p.units.includes(args.unit) || p.units.includes("*")),
-          )
-          .map((p) => ({ id: p._id, name: p.name, code: p.operatorId }))
-      : [];
+    const operators = cashier ? (await ctx.db.query("operators").collect()).filter(person =>
+      person.active && person.role !== "superadmin" && person.role !== "admin" &&
+      (person.units.includes(args.unit) || person.units.includes("*"))) : [];
+    const custodyPeople = operators.map(person => ({
+      id: person._id, name: person.name, code: person.operatorId,
+      delivery: person.role === "delivery" || assignments.some(grant =>
+        grant.operatorRef === person._id && grant.functions?.includes("delivery")),
+    }));
+    const people = custodyPeople.filter(person => person.delivery).map(({ id, name, code }) => ({ id, name, code }));
     const holders = new Set(rows.flatMap((row) => row.holderId ? [row.holderId] : []));
     const outingsByHolder = new Map(await Promise.all([...holders].map(async (holderId) =>
       [holderId, await custodyDispatches(ctx, args.unit, holderId)] as const,
@@ -339,6 +343,7 @@ export const list = query({
         : null;
       const terminal = {
         ...publicTerminal(row),
+        handoff: row.handoff,
         shiftCancelled: Boolean(shift?.cancelled),
       };
       const outings = row.holderId ? outingsByHolder.get(row.holderId) ?? [] : [];
@@ -360,7 +365,8 @@ export const list = query({
       const returnEvent = cashier && !row.holderId && returnedAt !== undefined
         ? await ctx.db.query("paymentTerminalEvents")
             .withIndex("by_terminal_version", (q) => q.eq("terminalId", row._id))
-            .filter((q) => q.and(q.eq(q.field("action"), "return"), q.eq(q.field("at"), returnedAt)))
+            .filter(q => q.and(q.or(q.eq(q.field("action"), "return"), q.eq(q.field("action"), "custody_collected")),
+              q.eq(q.field("at"), returnedAt)))
             .order("desc").first()
         : null;
       return { ...terminal, deliveries, lastOutingOrders: returnEvent?.orderNumbers ?? [] };
@@ -368,10 +374,12 @@ export const list = query({
     return {
       manager,
       cashier,
+      custodyRestricted,
       actorId: actor._id,
       rows: withOuting
         .sort((a, b) => a.name.localeCompare(b.name)),
       people,
+      custodyPeople,
     };
   },
 });
@@ -440,6 +448,11 @@ export const history = query({
             q.eq(q.field("action"), "undo_return_request"),
             q.eq(q.field("action"), "return"),
             q.eq(q.field("action"), "correct_return"),
+            q.eq(q.field("action"), "custody_requested"),
+            q.eq(q.field("action"), "custody_approved"),
+            q.eq(q.field("action"), "custody_transferred"),
+            q.eq(q.field("action"), "custody_collected"),
+            q.eq(q.field("action"), "custody_cancelled"),
           ),
         )
       : events;
@@ -584,6 +597,7 @@ export const change = mutation({
     terminalId: v.optional(v.id("paymentTerminals")),
     action: terminalAction,
     identity: v.optional(terminalIdentity),
+    sector: v.optional(terminalSector),
     courierId: v.optional(v.id("operators")),
     shiftId: v.optional(v.id("deliveryCourierPeriods")),
     note: v.optional(v.string()),
@@ -644,6 +658,8 @@ export const change = mutation({
       throw new ConvexError("terminal_invalid");
     if (args.shiftId && args.action !== "issue" && args.action !== "transfer")
       throw new ConvexError("terminal_invalid");
+    if (args.sector && (args.action !== "save" || args.terminalId))
+      throw new ConvexError("terminal_invalid");
     const current = args.terminalId ? await ctx.db.get(args.terminalId) : null;
     if (args.terminalId && current?.unit !== args.unit)
       throw new ConvexError("client_forbidden");
@@ -661,6 +677,7 @@ export const change = mutation({
       ...(args.shiftId ? [args.shiftId] : []),
       ...(args.order ? [dispatchKey(args.order)] : []),
       ...(args.settlementOrder ? [dispatchKey(args.settlementOrder)] : []),
+      ...(args.sector ? [args.sector] : []),
     ]);
     const previous = await ctx.db
       .query("paymentTerminalOperations")
@@ -680,6 +697,8 @@ export const change = mutation({
       throw new ConvexError("client_forbidden");
     if ((current?.version ?? 0) !== args.expectedVersion)
       throw new ConvexError("terminal_conflict");
+    if (current?.handoff && args.action !== "report_issue" && args.action !== "resolve_issue")
+      throw new ConvexError("terminal_handoff_pending");
     const outing = args.settlementOrder ? await returnedOuting(ctx, args.unit, args.settlementOrder) : null;
     const outingEquipment = current && outing?.equipment.get(current._id);
     if (args.settlementOrder && (!outing || !outingEquipment || !current ||
@@ -716,6 +735,7 @@ export const change = mutation({
           brand: current.brand,
           terminalNumber: current.terminalNumber,
           active: current.active,
+          sector: current.sector,
           holderId: current.holderId,
           holderName: current.holderName,
           holderShift: current.holderShift,
@@ -729,6 +749,7 @@ export const change = mutation({
         }
       : {
           ...identity!,
+          sector: args.sector,
           unit: args.unit,
           version: 1,
           updated: fact,
@@ -793,6 +814,7 @@ export const change = mutation({
         }
         next.holderId = person._id;
         next.holderName = person.name;
+        next.sector = "delivery";
         next.holderShift = shift
           ? { periodId: shift._id, startAt: shift.startAt, endAt: shift.endAt }
           : undefined;
@@ -829,6 +851,7 @@ export const change = mutation({
           throw new ConvexError("terminal_invalid_state");
         next.holderId = undefined;
         next.holderName = undefined;
+        next.sector = "caixa";
         next.holderShift = undefined;
         next.custody = undefined;
         next.returned = fact;
@@ -840,6 +863,7 @@ export const change = mutation({
         if (!previous) throw new ConvexError("terminal_invalid_state");
         next.holderId = previous.holderId;
         next.holderName = previous.holderName;
+        next.sector = "delivery";
         next.holderShift = previous.holderShift;
         next.issued = previous.issued;
         next.custody = previous.custody?.accepted ? { accepted: previous.custody.accepted } : undefined;
@@ -859,32 +883,8 @@ export const change = mutation({
         next.issueFact = undefined;
         break;
     }
-    if (current?.holderId && (args.action === "transfer" || args.action === "return" || args.action === "request_return")) {
-      const holderId = current.holderId;
-      const [otherTerminals, routes] = await Promise.all([
-        ctx.db.query("paymentTerminals").withIndex("by_holder", (q) =>
-          q.eq("unit", args.unit).eq("holderId", holderId)).collect(),
-        ctx.db.query("orderDispatches").withIndex("by_courier_return", (q) =>
-          q.eq("unit", args.unit).eq("assignedTo", holderId).eq("returnOpen", true)).collect(),
-      ]);
-      for (const route of routes) {
-        const source = await financialSource(ctx, args.unit, route.order).catch((error: unknown) => {
-          if (error instanceof ConvexError && error.data === "finance_unavailable") return null;
-          throw error;
-        });
-        if (!source?.delivery || source.cancelled) continue;
-        const balance = { totalCents: source.totalCents, payment: { method: source.preference, portions: source.paymentPlan } };
-        const record = await financialRecord(ctx, args.unit, route.order);
-        const pix = hasPixBalance(balance, record) && await pixPlannedOnTerminal(ctx, args.unit, route.order);
-        if (usesTerminalForBalance(balance, record, pix) &&
-            (!pix || terminalSupportsPix(args.unit, current)) &&
-            !otherTerminals.some((item) =>
-              item._id !== current._id && item.active && !item.issue &&
-              (!item.custody || (item.custody.accepted && !item.custody.returnRequested)) &&
-              (!pix || terminalSupportsPix(args.unit, item)),
-            )) throw new ConvexError("terminal_needed_on_route");
-      }
-    }
+    if (current && (args.action === "transfer" || args.action === "return" || args.action === "request_return"))
+      await ensureTerminalCanLeaveHolder(ctx, current);
     const requestedAt = current?.custody?.returnRequested?.at;
     const requestEvent = args.action === "return" && current && requestedAt !== undefined
       ? await ctx.db.query("paymentTerminalEvents")
@@ -892,24 +892,14 @@ export const change = mutation({
           .filter(q => q.and(q.eq(q.field("action"), "request_return"), q.eq(q.field("at"), requestedAt)))
           .order("desc").first()
       : null;
-    const recentDispatches = args.action === "return" && current?.holderId && !requestEvent?.outingKey && !outing
-      ? terminalDispatches(current, await custodyDispatches(ctx, args.unit, current.holderId))
-          .filter((dispatch) => dispatch.storeReturn)
-          .sort((a, b) => b.storeReturn!.at - a.storeReturn!.at)
-      : [];
-    const lastDispatch = recentDispatches[0];
-    const lastOrders = lastDispatch
-      ? await Promise.all(recentDispatches
-          .filter((dispatch) => dispatch._id === lastDispatch._id ||
-            (lastDispatch.outingKey && dispatch.outingKey === lastDispatch.outingKey))
-          .map((dispatch) => dispatchProtocol(ctx, args.unit, dispatch.order)))
-      : [];
+    const lastOrders = args.action === "return" && current && !requestEvent?.outingKey && !outing
+      ? await lastReturnedOrders(ctx, current) : [];
     const linkedOuting = requestEvent?.outingKey
       ? { outingKey: requestEvent.outingKey, orderNumbers: requestEvent.orderNumbers }
       : outing && outingEquipment
         ? { outingKey: outing.outingKey, orderNumbers: outingEquipment.orders.map(({ number }) => number) }
         : lastOrders.length
-          ? { orderNumbers: lastOrders.filter((number) => number !== null) }
+          ? { orderNumbers: lastOrders }
           : {};
     const id = current
       ? (await ctx.db.patch(current._id, next), current._id)
@@ -941,12 +931,206 @@ export const change = mutation({
   },
 });
 
+async function ensureTerminalCanLeaveHolder(ctx: Context, current: Doc<"paymentTerminals">) {
+  const { holderId, unit } = current;
+  if (!holderId || (current.sector && current.sector !== "delivery")) return;
+  const [otherTerminals, routes] = await Promise.all([
+    ctx.db.query("paymentTerminals").withIndex("by_holder", q =>
+      q.eq("unit", unit).eq("holderId", holderId)).collect(),
+    ctx.db.query("orderDispatches").withIndex("by_courier_return", q =>
+      q.eq("unit", unit).eq("assignedTo", holderId).eq("returnOpen", true)).collect(),
+  ]);
+  for (const route of routes) {
+    const source = await financialSource(ctx, unit, route.order).catch((error: unknown) => {
+      if (error instanceof ConvexError && error.data === "finance_unavailable") return null;
+      throw error;
+    });
+    if (!source?.delivery || source.cancelled) continue;
+    const balance = { totalCents: source.totalCents, payment: { method: source.preference, portions: source.paymentPlan } };
+    const record = await financialRecord(ctx, unit, route.order);
+    const pix = hasPixBalance(balance, record) && await pixPlannedOnTerminal(ctx, unit, route.order);
+    if (usesTerminalForBalance(balance, record, pix) &&
+        (!pix || terminalSupportsPix(unit, current)) &&
+        !otherTerminals.some(item =>
+          item._id !== current._id && item.active && !item.issue &&
+          (!item.sector || item.sector === "delivery") &&
+          (!item.custody || (item.custody.accepted && !item.custody.returnRequested)) &&
+          (!pix || terminalSupportsPix(unit, item)),
+        )) throw new ConvexError("terminal_needed_on_route");
+  }
+}
+
+const custodyAction = v.union(v.literal("request"), v.literal("approve"), v.literal("collect"), v.literal("cancel"));
+type Terminal = Doc<"paymentTerminals">;
+type Handoff = NonNullable<Terminal["handoff"]>;
+
+async function custodySession(ctx: Context, args: { credential: string; unit: string }) {
+  const session = await resolveOperatorSession(ctx, args.credential);
+  if (!session || session.delegatedBy || args.unit !== "matriz" ||
+      !session.units.some(unit => unit === args.unit || unit === "*"))
+    throw new ConvexError("client_forbidden");
+  return session.operator;
+}
+
+export const custodyRequests = query({
+  args: scope,
+  handler: async (ctx, args) => {
+    const actor = await custodySession(ctx, args);
+    const rows = await ctx.db.query("paymentTerminals").withIndex("by_holder", q =>
+      q.eq("unit", args.unit).eq("holderId", actor._id)).collect();
+    return rows.filter(row => row.handoff && !row.handoff.approved).map(row => ({
+      id: row._id, name: row.name, version: row.version, handoff: row.handoff!,
+    }));
+  },
+});
+
+async function custodyRecipient(ctx: Context, unit: string, destination: Infer<typeof terminalDestination>) {
+  if (!destination.operatorId) return null;
+  const person = destination.sector === "delivery"
+    ? await eligibleCourier(ctx, unit, destination.operatorId)
+    : await eligibleOperator(ctx, unit, destination.operatorId);
+  if (!person || person.role === "admin" || person.role === "superadmin")
+    throw new ConvexError("client_forbidden");
+  return person;
+}
+
+async function notifyCustody(
+  ctx: MutationCtx, row: Terminal, actor: Doc<"operators">, operationId: string,
+  title: string, note: string, recipients: Doc<"operators">[],
+) {
+  const others = recipients.filter(person => person._id !== actor._id && person.active &&
+    person.units.some(unit => unit === row.unit || unit === "*"));
+  if (!others.length) return;
+  const now = new Date().toISOString();
+  await ctx.db.insert("administrativeMessages", {
+    unit: row.unit, senderId: actor._id, senderName: actor.name,
+    recipientIds: others.map(person => person._id), recipientNames: others.map(person => person.name),
+    kind: "notice", area: "financeiro", title, note, status: "pending", reason: "",
+    version: 1, createdAt: now, updatedAt: now, operationId,
+    operationFingerprint: JSON.stringify(["terminal_custody", row._id, row.version]),
+  });
+}
+
+async function lastReturnedOrders(ctx: Context, row: Terminal) {
+  if (!row.holderId) return [];
+  const dispatches = terminalDispatches(row, await custodyDispatches(ctx, row.unit, row.holderId))
+    .filter(dispatch => dispatch.storeReturn)
+    .sort((a, b) => b.storeReturn!.at - a.storeReturn!.at);
+  const last = dispatches[0];
+  if (!last) return [];
+  const orderNumbers = await Promise.all(dispatches
+    .filter(dispatch => dispatch._id === last._id || (last.outingKey && dispatch.outingKey === last.outingKey))
+    .map(dispatch => dispatchProtocol(ctx, row.unit, dispatch.order)));
+  return orderNumbers.filter((number): number is string => number !== null);
+}
+
+export const changeCustody = mutation({
+  args: {
+    ...scope, terminalId: v.id("paymentTerminals"), action: custodyAction,
+    expectedVersion: v.number(), operationId: v.string(),
+    destination: v.optional(terminalDestination), received: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const actor = await custodySession(ctx, args);
+    const manager = isManagerRole(actor.role);
+    const cashier = manager || hasOperationalRole(actor, ["caixa"], args.unit);
+    const row = await ctx.db.get(args.terminalId);
+    if (row?.unit !== args.unit) throw new ConvexError("client_forbidden");
+    const holder = row.holderId === actor._id;
+    if (!/^[a-f0-9]{64}$/.test(args.operationId) ||
+        !Number.isSafeInteger(args.expectedVersion) || args.expectedVersion < 1 ||
+        Boolean(args.destination) !== (args.action === "request") ||
+        (args.received && args.action !== "collect" && !(manager && args.action === "request")))
+      throw new ConvexError("terminal_invalid");
+    const fingerprint = JSON.stringify(["custody", args.terminalId, args.action, args.expectedVersion, args.destination, args.received]);
+    const previous = await ctx.db.query("paymentTerminalOperations").withIndex("by_operation", q =>
+      q.eq("actorId", actor._id).eq("unit", args.unit).eq("operationId", args.operationId)).unique();
+    if (previous) {
+      if (previous.fingerprint !== fingerprint) throw new ConvexError("terminal_operation_conflict");
+      return { version: previous.version };
+    }
+    if (args.action === "approve" ? !manager && !holder
+        : args.action === "cancel" ? !cashier && !holder : !cashier)
+      throw new ConvexError("client_forbidden");
+    if (row.version !== args.expectedVersion) throw new ConvexError("terminal_conflict");
+    if (!row.active) throw new ConvexError("terminal_invalid_state");
+    const pending = row.handoff;
+    if (args.action === "request" ? pending : !pending) throw new ConvexError("terminal_invalid_state");
+    if (args.action === "cancel" && !manager && !holder && pending?.requested.actor.operatorId !== actor._id)
+      throw new ConvexError("client_forbidden");
+    const fact = { at: Date.now(), actor: { operatorId: actor._id, name: actor.name, role: actor.role } };
+    const destination = (args.destination ?? pending?.destination)!;
+    const collecting = destination.sector === "caixa" && !destination.operatorId;
+    const sector = row.sector ?? (row.holderId ? "delivery" : "caixa");
+    if (args.action === "request" && destination.sector === "delivery" && !destination.operatorId)
+      throw new ConvexError("terminal_invalid");
+    if (args.action === "request" && sector === destination.sector && row.holderId === destination.operatorId)
+      throw new ConvexError("terminal_invalid_state");
+    const next: Partial<Terminal> = { version: row.version + 1, updated: fact };
+    let action: Doc<"paymentTerminalEvents">["action"];
+    let orderNumbers: string[] | undefined;
+    let note: string | undefined;
+    const physical = args.action === "collect" || (args.action === "request" && manager && collecting);
+    const immediate = args.action === "request" && manager;
+    const confirm = physical || (immediate && !collecting) || (args.action === "approve" && !collecting);
+    if (args.action === "approve" && pending?.approved) throw new ConvexError("terminal_invalid_state");
+    if (physical && (!collecting || !args.received || (args.action === "collect" && !pending?.approved)))
+      throw new ConvexError("terminal_physical_confirmation_required");
+    if (args.action === "cancel") {
+      action = "custody_cancelled";
+      next.handoff = undefined;
+    } else {
+      const person = await custodyRecipient(ctx, args.unit, destination);
+      if (!collecting && row.issue) throw new ConvexError("terminal_invalid_state");
+      const destinationLabel = [person?.name, terminalSectorLabels[destination.sector]].filter(Boolean).join(" · ");
+      note = destinationLabel;
+      if (confirm) {
+        await ensureTerminalCanLeaveHolder(ctx, row);
+        action = collecting ? "custody_collected" : "custody_transferred";
+        Object.assign(next, {
+          sector: destination.sector, holderId: person?._id, holderName: person?.name,
+          holderShift: undefined, custody: person ? { accepted: fact } : undefined,
+          issued: collecting ? row.issued : fact, returned: collecting ? fact : undefined, handoff: undefined,
+        });
+        orderNumbers = await lastReturnedOrders(ctx, row);
+        const priorHolder = row.holderId ? await ctx.db.get(row.holderId) : null;
+        if (manager && priorHolder) await notifyCustody(ctx, row, actor, args.operationId,
+          "Custódia de maquineta atualizada", row.name + " · " + destinationLabel, [priorHolder]);
+      } else if (args.action === "approve") {
+        action = "custody_approved";
+        next.handoff = { ...pending!, approved: fact };
+      } else {
+        action = "custody_requested";
+        next.handoff = { destination, destinationName: person?.name, requested: fact } satisfies Handoff;
+        const priorHolder = row.holderId ? await ctx.db.get(row.holderId) : null;
+        const recipients = priorHolder?.active && priorHolder._id !== actor._id ? [priorHolder] :
+          (await ctx.db.query("operators").collect()).filter(person => isManagerRole(person.role));
+        await notifyCustody(ctx, row, actor, args.operationId,
+          "Solicitação de troca de maquineta", row.name + " · " + destinationLabel, recipients);
+      }
+    }
+    await ctx.db.patch(row._id, next);
+    await ctx.db.insert("paymentTerminalEvents", {
+      unit: args.unit, terminalId: row._id, version: row.version + 1,
+      actor: fact.actor, at: fact.at, action, note, orderNumbers,
+      before: JSON.stringify({ ...publicTerminal(row), handoff: row.handoff }),
+      after: JSON.stringify({ ...publicTerminal({ ...row, ...next }), handoff: "handoff" in next ? next.handoff : row.handoff }),
+    });
+    await ctx.db.insert("paymentTerminalOperations", {
+      unit: args.unit, actorId: actor._id, terminalId: row._id, operationId: args.operationId,
+      version: row.version + 1, fingerprint,
+    });
+    return { version: row.version + 1 };
+  },
+});
+
 // A payment freezes the equipment and custodian facts at receipt time. Later
 // transfers or identity edits do not rewrite the payment or its reconciliation.
 export async function paymentEquipment(
   ctx: Context,
-  args: { unit: string; mode: string; order: BasketOrder },
+  args: { unit: string; mode: string; order: BasketOrder; credential?: string },
   receivingCourierId?: Id<"operators">,
+  receivingOperatorId?: Id<"operators">,
 ) {
   const rows =
     args.unit === "matriz"
@@ -960,8 +1144,13 @@ export async function paymentEquipment(
       ? await dispatchForOrder(ctx, args.unit, args.order)
       : null;
   const holderId = receivingCourierId ?? dispatch?.assignedTo;
+  const internalActor = receivingOperatorId ?? (!holderId && args.credential &&
+    rows.some(row => row.holderId && row.sector && row.sector !== "delivery")
+    ? (await resolveOperatorSession(ctx, args.credential))?.operator._id : undefined);
   const usable = rows.filter((row) =>
-    row.active && !row.issue && (holderId ? row.holderId === holderId : !row.holderId));
+    row.active && !row.issue && (holderId
+      ? row.holderId === holderId && (!row.sector || row.sector === "delivery")
+      : !row.holderId || (row.holderId === internalActor && row.sector && row.sector !== "delivery")));
   return {
     configured: rows.length > 0,
     ...(holderId ? {
@@ -976,7 +1165,7 @@ export async function paymentEquipment(
 }
 export async function resolvePaymentEquipment(
   ctx: Context,
-  args: { unit: string; mode: string; order: BasketOrder },
+  args: { unit: string; mode: string; order: BasketOrder; credential?: string },
   id: Id<"paymentTerminals">,
   version: number | undefined,
   receivingCourierId?: Id<"operators">,

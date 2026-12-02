@@ -5,6 +5,7 @@ type Target =
   | { cash: CashHelpSection }
   | { settings: ReceivingSection }
   | { deliveryEstimates: true }
+  | { equipment: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
   | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" };
@@ -27,6 +28,8 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: manager, target: { central: true } },
   { name: "Colaboradores", path: "Gestão › Usuários e Escala › Colaboradores", terms: "cadastro pessoa equipe entregador entregadores pin código telefone ativo inativo",
     roles: manager, target: { team: "people" } },
+  { name: "Equipamentos do turno", path: "Caixa ou Gestão › Equipamentos do turno", terms: "maquineta trocar responsável custódia impressão elgin fila fundo de troco numerário balcão mesas delivery",
+    roles: ["gerente", "caixa"], target: { equipment: true }, matriz: true },
   { name: "Escala de colaboradores", path: "Gestão › Usuários e Escala › Escala › Filtros e período", terms: "hoje nome código unidade filtros turno dia semana mês histórico cobertura disponibilidade substituição conciliar orientação tarefa áudio vídeo entregador entregadores",
     roles: manager, target: { team: "schedule" } },
   { name: "Operação Enxuta / Turno Sozinho", path: "Gestão › Usuários e Escala › Permissões", terms: "permissões multitarefa multitarefas sozinho autorização função unidade sachê cofre",

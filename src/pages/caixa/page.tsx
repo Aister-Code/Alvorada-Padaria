@@ -26,7 +26,8 @@ import { OperationalRequestRows } from "../dashboard/_components/OperationalRequ
 import { OperationalModuleRequests } from "../dashboard/_components/OperationalRequestsFooter";
 import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
 import { BusinessProfilePanel } from "../operations/BusinessProfilePanel";
-import { ReturnTerminalPanel, TerminalPanel } from "../operations/TerminalPanel";
+import { ReturnTerminalPanel } from "../operations/TerminalPanel";
+import { EquipmentWorkspace } from "../operations/EquipmentWorkspace";
 import { OrderChangesQueue } from "../operations/OrderChanges";
 import { AccountsPanel } from "../operations/AccountsPanel";
 import { ReceivableClientsPanel } from "../operations/ReceivableClientsPanel";
@@ -83,6 +84,7 @@ const expeditionViews = [
   ["settlement", "Prestar contas"],
 ] as const;
 const priorityViews = [
+  ["terminals", "Equipamentos do turno", CreditCard],
   ["check", "Conferência de pagamentos", ClipboardCheck],
   ["refunds", "Devoluções", Undo2],
 ] as const;
@@ -106,7 +108,6 @@ const otherViews = [
   ["completion", "Pendências financeiras", TriangleAlert],
   ["changes", "Alterações", FilePenLine],
   ["finalized", "Finalizados", CircleCheck],
-  ["terminals", "Maquinetas", CreditCard],
   ["business", "Empresa e impressão", Printer],
   ["legacy", "PDV / anteriores", ReceiptText],
 ] as const;
@@ -446,7 +447,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
         </TrackingBoundary>
       </CatalogReadingSurface>
     );
-  const expedition = expeditionViews.some(([value]) => value === view) || view === "terminals";
+  const expedition = expeditionViews.some(([value]) => value === view);
   const drawerView = drawerViews.some(([value]) => value === view);
   const cashAccountView = cashAccountViews.some(([value]) => value === view);
   const cashHeader = view === "shift";
@@ -502,7 +503,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
               >
                 <OperationalAppearanceMenu
                   title="Mais do Caixa"
-                  context={[drawerView ? undefined : expedition ? "Expedição" : "Clientes", viewLabel].filter(Boolean).join(" · ")}
+                  context={[drawerView || view === "terminals" ? undefined : expedition ? "Expedição" : "Clientes", viewLabel].filter(Boolean).join(" · ")}
                   related={
                     <div className="border-t border-border/60 px-1 py-2">
                       <OperationalMenuGroup title="Rotinas relacionadas" icon={Layers}>
@@ -534,7 +535,7 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
                 </Button>
               ))}
             </div>}
-            queueControl={drawerView && (!sector?.embedded || initialPaymentVisit || focusedHandoff) ? undefined : <>
+            queueControl={view === "terminals" || (drawerView && (!sector?.embedded || initialPaymentVisit || focusedHandoff)) ? undefined : <>
               {sector?.embedded && !homeCards && !initialPaymentVisit && !focusedHandoff && (
                 <OperationalHomeRoutineGrid label="Rotinas do Caixa" options={[
                   { label: "Recebimentos", icon: Banknote, selected: !drawerView,
@@ -638,7 +639,9 @@ function CashPageContent({ onBack, onBusyChange, initialPaymentVisit, initialHel
                 scope={{ credential: access.credential, unit, mode: "caixa" }}
               />
             ) : view === "terminals" ? (
-              <TerminalPanel scope={{ credential: access.credential, unit }} />
+              <EquipmentWorkspace scope={{ credential: access.credential, unit }}
+                onOpenReturn={() => setView("settlement")}
+                onOpenCashShift={() => { setDrawerPeriod("shift"); setView("shift"); }} />
             ) : (
               <>
                 <FinanceQueue

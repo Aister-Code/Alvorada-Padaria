@@ -13,6 +13,7 @@ import { paymentAccount, pixAccounts } from "./accountingPaymentLinks";
 import { deliveryPeriod, storeDay } from "./deliveryFilterContracts";
 import type { CashShiftRow } from "./cashShiftContracts";
 import { isFinancialAccount, planGroupFor, supportsCashDirection } from "./accountingContracts";
+import { financialRecord } from "./financeHelpers";
 
 const scope = { credential: v.string(), unit: v.string() };
 type Scope = { credential: string; unit: string };
@@ -93,6 +94,46 @@ async function activeShift(ctx: Ctx, unit: string) {
     if (shift) return shift;
   }
   return null;
+}
+
+export async function equipmentCashSummary(ctx: QueryCtx, unit: string, person: Doc<"operators">) {
+  const shift = await activeShift(ctx, unit);
+  if (!shift) return { state: "closed" as const };
+  if (shift.owner.operatorId !== person._id && !isManagerRole(person.role))
+    return { state: "restricted" as const };
+  const ledger = await drawerLedger(ctx, shift);
+  const orders = new Map(ledger.custodyRows.flatMap(({ origin }) =>
+    origin.kind === "order" ? [[dispatchKey(origin.order), origin.order] as const] : []));
+  const funds = new Map<Id<"operators">, { name: string; receivedCents: number; pendingCents: number }>();
+  const records = await Promise.all([...orders.values()].map(order => financialRecord(ctx, unit, order)));
+  for (const record of records) {
+    if (!record) continue;
+    let accounted = record.fundAccountedCents ?? 0;
+    let received = record.fundReceived?.amountCents ?? 0;
+    for (const fund of [record.fund, ...(record.additionalFunds ?? [])]) {
+      if (!fund) continue;
+      const paid = Math.min(accounted, fund.amountCents);
+      const accepted = Math.min(received, fund.amountCents);
+      accounted -= paid;
+      received -= accepted;
+      if (fund.amountCents === paid) continue;
+      let courier = funds.get(fund.courierId);
+      if (!courier) {
+        courier = { name: (await ctx.db.get(fund.courierId))?.name ?? "Entregador", receivedCents: 0, pendingCents: 0 };
+        funds.set(fund.courierId, courier);
+      }
+      courier.receivedCents += Math.max(0, accepted - paid);
+      courier.pendingCents += fund.amountCents - Math.max(accepted, paid);
+    }
+  }
+  const couriers = [...funds.entries()].map(([id, entry]) => ({ id, ...entry }));
+  return {
+    state: shift.status === "closing" ? "closing" as const : "open" as const,
+    openingCents: shift.openingCents,
+    drawerCents: ledger.balanceCents,
+    circulatingCents: couriers.reduce((sum, row) => sum + row.receivedCents + row.pendingCents, 0),
+    couriers,
+  };
 }
 
 async function latestShift(ctx: Ctx, unit: string, person: Id<"operators">) {

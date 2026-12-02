@@ -17,6 +17,31 @@ vi.mock("../../clientes/clientRequests", () => ({
 
 afterEach(cleanup);
 
+it.each([["caixa", true], ["proprietaria", true], ["atendente", false]] as const)(
+  "DEC-ERP-713 encontra Equipamentos do turno para %s conforme autorização",
+  (role, allowed) => {
+    reads.mockReset();
+    render(<OperatorContext.Provider value={{
+      operator: { operatorId: "1", name: "Operador", role, units: ["matriz"] },
+      ready: true, credential: "teste", login: vi.fn(), logout: vi.fn(),
+    }}>
+      <OperationalNavigationContext.Provider value={{ page: "dashboard", navigate: vi.fn() }}>
+        <OperationalHelpSearch unit="matriz" />
+      </OperationalNavigationContext.Provider>
+    </OperatorContext.Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "Busca geral" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "equipamentos do turno" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar opções" }));
+    const result = screen.queryByRole("button", { name: "Abrir Equipamentos do turno" });
+    expect(Boolean(result)).toBe(allowed);
+    if (result) {
+      fireEvent.click(result);
+      expect(screen.getByRole("dialog", { name: "Equipamentos do turno" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Fundo de troco" })).toBeTruthy();
+    }
+  },
+);
+
 it.each([["gerente", true], ["proprietaria", true], ["atendente", false]] as const)(
   "DEC-CATALOGO-710 a busca abre diretamente Prazos por etapa para %s quando autorizado",
   (role, permitted) => {

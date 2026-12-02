@@ -1,13 +1,13 @@
 import { EditIconButton } from "@/components/ui/EditIconButton";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "convex/react";
-import { ConvexError } from "convex/values";
+import { ConvexError, type Infer } from "convex/values";
 import type { FunctionReturnType } from "convex/server";
 import { CreditCard, AlertCircle, ChevronRight, PackageCheck } from "lucide-react";
 import { toast } from "@/components/providers/operationToast";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import type { TerminalAction } from "@/convex/operations/terminalsContracts";
+import { terminalSectorLabels, type TerminalSector, type TerminalAction, type terminalEventAction } from "@/convex/operations/terminalsContracts";
 import { Button } from "@/components/ui/button";
 import { formatCheckoutMoney } from "../catalog/_components/checkoutPayment";
 import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
@@ -20,6 +20,7 @@ import {
 } from "../catalog/_components/CatalogChoicePrimitives";
 import { clientRequestId, useClientRequests } from "../clientes/clientRequests";
 import { useCourierMinute } from "./courierPeriodApi";
+import { EquipmentCustodyControl } from "./EquipmentCustodyControl";
 
 type Scope = { credential: string; unit: string };
 type Data = FunctionReturnType<typeof api.operations.terminals.list>;
@@ -37,7 +38,7 @@ const names: Record<TerminalAction, string> = {
   report_issue: "Registrar problema",
   resolve_issue: "Resolver problema",
 };
-const events: Record<TerminalAction, string> = {
+const events: Record<Infer<typeof terminalEventAction>, string> = {
   save: "Cadastro atualizado",
   issue: "Maquineta retirada",
   transfer: "Maquineta transferida",
@@ -49,6 +50,11 @@ const events: Record<TerminalAction, string> = {
   correct_return: "Devolução corrigida",
   report_issue: "Problema registrado",
   resolve_issue: "Problema resolvido",
+  custody_requested: "Troca solicitada",
+  custody_approved: "Troca autorizada",
+  custody_transferred: "Custódia transferida",
+  custody_collected: "Recolhimento confirmado no Caixa",
+  custody_cancelled: "Solicitação de troca cancelada",
 };
 const field = `mt-2 min-h-11 w-full rounded-[10px] border border-[#ded9cf] bg-background px-3 py-2 ${catalogReadingTextClassName}`;
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
@@ -84,7 +90,7 @@ export function DepartureTerminalControl({
   if (!data) return <p role="status">Carregando maquinetas...</p>;
   const usable = data.rows.filter((row) => row.active && !row.issue);
   const assigned = (allowReplacement ? data.rows : usable).filter((row) => row.holderId === courierId);
-  const available = usable.filter((row) => !row.holderId);
+  const available = usable.filter((row) => !row.holderId && !row.handoff);
   const recipient = data.people.find((person) => person.id === courierId);
   const canIssue = data.cashier && (allowReplacement || !assigned.length);
   return (
@@ -131,7 +137,7 @@ export function DepartureTerminalControl({
 export function ReturnTerminalPanel({ scope }: { scope: Scope }) {
   const data = useQuery(api.operations.terminals.list, scope);
   const [selection, setSelection] = useState<Row | null>(null);
-  const held = data?.cashier ? data.rows.filter((row) => row.custody?.returnRequested) : [];
+  const held = data?.cashier ? data.rows.filter((row) => row.custody?.returnRequested && !row.handoff) : [];
   if (!held.length || !data) return null;
   return (
     <section className="mx-auto w-full max-w-2xl space-y-2 px-3 pb-3" aria-labelledby="cash-terminal-returns">
@@ -160,7 +166,18 @@ export function ReturnTerminalPanel({ scope }: { scope: Scope }) {
   );
 }
 
-export function TerminalPanel({ scope }: { scope: Scope }) {
+export function TerminalRegistrationControl({ scope }: { scope: Scope }) {
+  const data = useQuery(api.operations.terminals.list, scope);
+  const [open, setOpen] = useState(false);
+  if (!data?.manager) return null;
+  return <>
+    <Button type="button" variant="outline" className="min-h-11 max-w-full whitespace-normal"
+      onClick={() => setOpen(true)}>Nova maquineta</Button>
+    {open && <TerminalChange scope={scope} selection={{ action: "save" }} people={data.people} onClose={() => setOpen(false)} />}
+  </>;
+}
+
+export function TerminalPanel({ scope, registrationInHeader = false }: { scope: Scope; registrationInHeader?: boolean }) {
   const data = useQuery(api.operations.terminals.list, scope);
   if (!data) return <p role="status">Carregando maquinetas...</p>;
   return (
@@ -168,6 +185,7 @@ export function TerminalPanel({ scope }: { scope: Scope }) {
       key={`${scope.credential}:${scope.unit}`}
       scope={scope}
       data={data}
+      registrationInHeader={registrationInHeader}
     />
   );
 }
@@ -197,9 +215,10 @@ export function TerminalWorkspaceControl(props:
 
 function TerminalDialog({ scope, onClose, footer }: { scope: Scope; onClose: () => void; footer?: ReactNode }) {
   return (
-    <OperationalDialog open title="Maquinetas" subtitle={scope.unit === "matriz" ? "Matriz" : undefined} onClose={onClose} footer={footer}>
+    <OperationalDialog open compact title="Maquinetas" subtitle={scope.unit === "matriz" ? "Matriz" : undefined} onClose={onClose} footer={footer}
+      headerActions={<OperationalActionReadBoundary fallback={null}><TerminalRegistrationControl scope={scope} /></OperationalActionReadBoundary>}>
       <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as maquinetas. Feche e abra o painel para tentar novamente.</p>}>
-        <TerminalPanel scope={scope} />
+        <TerminalPanel scope={scope} registrationInHeader />
       </OperationalActionReadBoundary>
     </OperationalDialog>
   );
@@ -216,14 +235,14 @@ function TerminalDialogWithReturn({ scope, onClose, onOpenReturn }: {
   });
   const couriers = [...new Set(returns?.page.map(({ dispatch }) => dispatch.assignedName).filter(Boolean))];
   return <TerminalDialog scope={scope} onClose={onClose} footer={returns?.page.length ? (
-    <aside aria-label="Retorno à loja" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
+    <aside aria-label="Retorno à loja" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
       <div className="min-w-0">
         <p className="font-semibold">Retorno à loja</p>
-        <p className="break-words text-sm text-muted-foreground">
+        <p className="break-words text-xs text-muted-foreground">
           Pendente{couriers[0] && ` · ${couriers[0]}`}{couriers.length > 1 && ` +${couriers.length - 1}`}
         </p>
       </div>
-      <Button type="button" variant="outline" className="min-h-11 shrink-0" onClick={onOpenReturn}>Ver saída <ChevronRight aria-hidden="true" /></Button>
+      <Button type="button" variant="orderOutline" className="min-h-11 shrink-0" onClick={onOpenReturn}>Ver saída <ChevronRight aria-hidden="true" /></Button>
     </aside>
   ) : undefined} />;
 }
@@ -280,13 +299,13 @@ function TerminalHolderAction({ scope, row }: { scope: Scope; row: Row }) {
   );
 }
 function TerminalStatus({ row }: { row: Row }) {
-  const status = row.custody?.returnRequested ? "Devolução pendente"
+  const status = row.handoff ? "Troca pendente" : row.custody?.returnRequested ? "Devolução pendente"
     : row.holderId ? "Em uso" : row.active ? "Disponível" : "Inativa";
-  const tone = row.custody?.returnRequested ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+  const tone = row.handoff || row.custody?.returnRequested ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
     : row.holderId ? "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100"
     : row.active ? "bg-[#e9efdd] text-[#405130] dark:bg-[#34412a] dark:text-[#e1efcb]"
     : "bg-muted text-muted-foreground";
-  return <span className={`self-start rounded-md px-2 py-1 text-center text-xs font-bold leading-tight ${tone}`}>{status}</span>;
+  return <span className={`self-start rounded-full px-2 py-1 text-center text-xs font-bold leading-tight ${tone}`}>{status}</span>;
 }
 
 function TerminalOrders({ row }: { row: Row }) {
@@ -316,15 +335,19 @@ function TerminalOrders({ row }: { row: Row }) {
   );
 }
 
-function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
+function TerminalList({ scope, data, registrationInHeader }: { scope: Scope; data: Data; registrationInHeader: boolean }) {
   const [edit, setEdit] = useState<{
     action: TerminalAction;
     row?: Row;
   } | null>(null);
   const [history, setHistory] = useState<Id<"paymentTerminals"> | null>(null);
-  const [report, setReport] = useState(false);
+  const [report, setReport] = useState<Id<"paymentTerminals"> | null>(null);
   return (
     <section className="space-y-2" aria-label="Maquinetas">
+      {!registrationInHeader && data.manager && <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className={catalogSectionTitleClassName}>Maquinetas</h2>
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => setEdit({ action: "save" })}>Nova maquineta</Button>
+      </header>}
       {data.rows.length === 0 && (
         <p className={`px-3 ${catalogReadingTextClassName}`}>
           {data.cashier
@@ -332,47 +355,53 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
             : "Nenhuma maquineta sob sua responsabilidade."}
         </p>
       )}
-      {data.rows.length > 0 && <ul aria-label="Equipamentos" className="divide-y divide-border">
+      {data.rows.length > 0 && <ul aria-label="Equipamentos" className="space-y-2.5">
       {data.rows.map((row) => (
-        <li key={row.id}>
-        <article className="space-y-2.5 px-3 py-3" aria-label={row.name}>
-          <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <li key={row.id} className="min-w-0">
+        <article className="min-w-0 space-y-2.5 rounded-xl border border-border bg-card p-2.5" aria-label={row.name}>
+          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              <CreditCard className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <div className="min-w-0 break-words">
-                <h3 className={catalogSectionTitleClassName}>{row.name}</h3>
-                <p className="text-sm text-muted-foreground">Terminal {row.terminalNumber}</p>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+                <CreditCard className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <h3 className="text-sm font-bold leading-tight">{row.name}</h3>
+                <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                  Terminal {row.terminalNumber}{row.sector ? " · " + terminalSectorLabels[row.sector] : ""}
+                </p>
               </div>
             </div>
             <TerminalStatus row={row} />
           </header>
-          <dl className="grid grid-cols-2 gap-2 rounded-lg bg-muted px-2 py-2">
+          {row.holderId ? <dl className="grid grid-cols-2 gap-2 border-t border-border pt-2 text-sm">
             <div className="min-w-0 break-words">
               <dt className="text-xs text-muted-foreground">Responsável</dt>
-              <dd className="font-semibold">{row.holderId ? row.holderName : "Caixa"}</dd>
+              <dd className="font-semibold">{row.holderName}</dd>
             </div>
-            {row.holderId && row.issued && <div className="min-w-0 break-words">
+            {row.issued && <div className="min-w-0 break-words">
               <dt className="text-xs text-muted-foreground">Retirada registrada</dt>
               <dd>
-                <span className="block font-semibold">{row.issued.actor.name}</span>
-                <time className="text-xs tabular-nums text-muted-foreground" dateTime={new Date(row.issued.at).toISOString()}>{when(row.issued.at)}</time>
+                <span className="font-semibold">{row.issued.actor.name}</span>{" · "}
+                <time className="inline-block whitespace-nowrap text-xs tabular-nums text-muted-foreground" dateTime={new Date(row.issued.at).toISOString()}>{when(row.issued.at)}</time>
               </dd>
             </div>}
-          </dl>
+          </dl> : (
+            <p className="text-xs text-muted-foreground">Responsável · {terminalSectorLabels[row.sector ?? "caixa"]}</p>
+          )}
           <TerminalOrders row={row} />
-          {data.cashier && row.custody?.returnRequested && (
+          {data.cashier && row.custody?.returnRequested && !row.handoff && (
             <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
               onClick={() => setEdit({ action: "return", row })}>
               <PackageCheck aria-hidden="true" /> Confirmar recebimento da maquineta
             </Button>
           )}
-          {data.cashier && row.active && !row.issue && !row.holderId && data.people.length > 0 && (
+          {data.cashier && row.active && !row.issue && !row.holderId && !row.handoff && data.people.length > 0 && (
             <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
               onClick={() => setEdit({ action: "issue", row })}>
               {row.returned ? "Registrar nova retirada" : "Retirar"}
             </Button>
           )}
-          {row.holderId && (!data.cashier || row.holderId === data.actorId) && (
+          {row.holderId && !row.handoff && (!data.cashier || row.holderId === data.actorId) && (
             <TerminalHolderAction scope={scope} row={row} />
           )}
           {row.holderShift && <CustodyShift shift={row.holderShift} cancelled={row.shiftCancelled} />}
@@ -381,7 +410,7 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
           ) : row.custody && !row.custody.accepted ? (
             <p className="font-semibold">Aguardando aceite do entregador</p>
           ) : row.custody?.accepted && (
-            <p className={catalogReadingTextClassName}>Aceite registrado · {when(row.custody.accepted.at)}</p>
+            <p className="text-xs text-muted-foreground">Aceite registrado · {when(row.custody.accepted.at)}</p>
           )}
           {row.returned && !row.holderId && (
             <p className={catalogReadingTextClassName}>
@@ -398,25 +427,18 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
               {row.issue}
             </p>
           )}
-          {data.cashier && row.holderId && (
-            <OperationalMenuGroup title="Trocar responsável">
-              <p className={`px-3 pb-2 ${catalogReadingTextClassName}`}>
-                {row.custody?.returnRequested
-                  ? "Confirme o recebimento físico no Caixa. Depois, registre a nova retirada para o próximo entregador."
-                  : "Peça ao responsável para solicitar a devolução. Depois que o Caixa receber a maquineta, registre uma nova retirada."}
-              </p>
-            </OperationalMenuGroup>
-          )}
-          <div className="flex flex-wrap gap-2 border-t border-border pt-2">
-            {data.manager && <EditIconButton
+          <EquipmentCustodyControl scope={scope} row={row} data={data} />
+          <div className="flex flex-wrap items-center gap-x-1 border-t border-border pt-1">
+            {data.manager && !row.handoff && <EditIconButton
               label={`Editar maquineta ${row.name}`}
+              appearance="plain"
               onClick={() => setEdit({ action: "save", row })}
             />}
             {!row.issue && (
               <Button
                 type="button"
-                variant="outline"
-                className="h-auto min-h-11 whitespace-normal"
+                variant="ghost"
+                className="h-auto min-h-11 whitespace-normal px-2 text-xs text-muted-foreground"
                 onClick={() => setEdit({ action: "report_issue", row })}
               >
                 Informar problema
@@ -425,18 +447,22 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
             {data.cashier && row.issue && (
               <Button
                 type="button"
-                variant="outline"
-                className="h-auto min-h-11 whitespace-normal"
+                variant="ghost"
+                className="h-auto min-h-11 whitespace-normal px-2 text-xs text-muted-foreground"
                 onClick={() => setEdit({ action: "resolve_issue", row })}
               >
                 Resolver problema
               </Button>
             )}
             {data.cashier && (
+              <Button type="button" variant="ghost" className="min-h-11 px-2 text-xs text-muted-foreground"
+                onClick={() => setReport(row.id)}>Relatório</Button>
+            )}
+            {data.cashier && (
               <Button
                 type="button"
-                variant="outline"
-                className="min-h-11"
+                variant="ghost"
+                className="min-h-11 px-2 text-xs text-muted-foreground"
                 aria-expanded={history === row.id}
                 onClick={() => setHistory(history === row.id ? null : row.id)}
               >
@@ -459,15 +485,7 @@ function TerminalList({ scope, data }: { scope: Scope; data: Data }) {
           onClose={() => setEdit(null)}
         />
       )}
-      {(data.manager || (data.cashier && data.rows.length > 0)) && <div className="flex flex-wrap gap-2 px-3">
-        {data.manager && <Button type="button" variant="outline" className="min-h-11" onClick={() => setEdit({ action: "save" })}>
-          Nova maquineta
-        </Button>}
-        {data.cashier && data.rows.length > 0 && (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setReport(true)}>Relatório de maquinetas</Button>
-        )}
-      </div>}
-      {report && <TerminalReport scope={scope} rows={data.rows} onClose={() => setReport(false)} />}
+      {report && <TerminalReport scope={scope} rows={data.rows} initial={report} onClose={() => setReport(null)} />}
     </section>
   );
 }
@@ -496,6 +514,7 @@ function TerminalChange({
     [active, setActive] = useState(row?.active ?? true),
     [courier, setCourier] = useState<string>(recipient?.id ?? ""),
     [note, setNote] = useState("");
+  const [sector, setSector] = useState<TerminalSector>("caixa");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [denied, setDenied] = useState(false);
@@ -536,6 +555,7 @@ function TerminalChange({
             },
           }
         : {}),
+      ...(action === "save" && !row && sector !== "caixa" ? { sector } : {}),
       ...(movesCustody
         ? { courierId: courier as Id<"operators"> }
         : {}),
@@ -683,6 +703,13 @@ function TerminalChange({
                 onChange={(e) => setNumber(e.target.value)}
               />
             </label>
+            {!row && <label className={`block ${catalogReadingTextClassName}`}>
+              Setor inicial
+              <select className={field} value={sector} disabled={busy}
+                onChange={event => setSector(event.target.value as TerminalSector)}>
+                {Object.entries(terminalSectorLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>}
             <Button
               type="button"
               role="checkbox"
@@ -780,13 +807,15 @@ function TerminalChange({
 function TerminalReport({
   scope,
   rows,
+  initial,
   onClose,
 }: {
   scope: Scope;
   rows: Row[];
+  initial: Row["id"];
   onClose: () => void;
 }) {
-  const [selected, setSelected] = useState<Row["id"] | undefined>(rows[0]?.id);
+  const [selected, setSelected] = useState<Row["id"] | undefined>(initial);
   const row = rows.find((item) => item.id === selected) ?? rows[0];
   return (
     <OperationalDialog open title="Relatório de maquinetas" onClose={onClose}>
@@ -804,7 +833,9 @@ function TerminalReport({
           </label>
           <section className="space-y-1 rounded-lg bg-muted p-3" aria-label="Custódia atual">
             <h3 className={catalogSectionTitleClassName}>Custódia atual</h3>
-            <p className={catalogReadingTextClassName}>{row.holderName ? `Com ${row.holderName}` : "No Caixa"}</p>
+            <p className={catalogReadingTextClassName}>
+              {row.holderName ? "Com " + row.holderName : terminalSectorLabels[row.sector ?? "caixa"]}
+            </p>
             {row.holderId && row.issued && <p className={catalogReadingTextClassName}>Desde {when(row.issued.at)} · Registrado por {row.issued.actor.name}</p>}
             {row.holderShift && <CustodyShift shift={row.holderShift} cancelled={row.shiftCancelled} />}
             {row.holderId && !row.holderShift && (
@@ -844,7 +875,7 @@ function TerminalHistory({
     <div className="space-y-3 border-t border-[#e6dfd5] pt-3 dark:border-border/50">
       {data.isDone && !cursor && !data.page.length && <p>Nenhuma movimentação registrada.</p>}
       {data.page.map((event) => {
-        type Custody = { holderName?: string; holderShift?: Shift };
+        type Custody = { holderName?: string; holderShift?: Shift; sector?: TerminalSector };
         const before = JSON.parse(event.before) as Custody | null;
         const after = JSON.parse(event.after) as Custody;
         return (
@@ -853,9 +884,9 @@ function TerminalHistory({
             <p>
               {event.actor.name} · {when(event.at)}
             </p>
-            {["issue", "transfer", "return"].includes(event.action) && (
+            {["issue", "transfer", "return", "custody_transferred", "custody_collected"].includes(event.action) && (
               <>
-                <p>{before?.holderName ?? "Caixa"} → {after.holderName ?? "Caixa"}</p>
+                <p>{before?.holderName ?? terminalSectorLabels[before?.sector ?? "caixa"]} → {after.holderName ?? terminalSectorLabels[after.sector ?? "caixa"]}</p>
                 {before?.holderShift && <p>Turno de origem · {shiftRange(before.holderShift)}</p>}
                 {after.holderShift && <p>Turno de destino · {shiftRange(after.holderShift)}</p>}
               </>
