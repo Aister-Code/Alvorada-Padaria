@@ -9664,6 +9664,16 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-719-fonte.md
     statement: "Retirar o cartão Gestão e mover seu acesso para a quarta posição no rodapé do Início, exclusivamente para Dono e Gerente. Manter os atalhos em uma única linha de colunas iguais."
 
+  - id: DEC-ERP-720
+    status: approved_later
+    title: Andamento pela linha Entrada no menu do pedido
+    supersedes_in_order_progress_shortcut_scope:
+      - DEC-CATALOGO-710
+      - DEC-ERP-718
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-720-fonte.md
+    statement: "Abrir o painel de Andamento ao tocar na linha Entrada do grupo Pedido, independentemente da setinha do acordeão, preservando o acesso pelo relógio da ficha."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

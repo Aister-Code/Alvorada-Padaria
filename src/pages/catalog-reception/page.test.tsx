@@ -1521,13 +1521,14 @@ it.each(["conference", "courier", "departure", "terminal", "change", "unclaimed"
   expect(within(operator).getByText("Ruth", { exact: true })).toBeTruthy();
   expect(within(operator).getByLabelText("Operador: 001 | Ruth")).toBeTruthy();
   const orderMenu = screen.getByRole("dialog", { name: "Ações do pedido" });
-  expect(within(orderMenu).queryByRole("button", { name: /Ver andamento do pedido/ })).toBeNull();
+  expect(within(orderMenu).getByRole("button", { name: /Ver andamento do pedido.*Entrada/ })).toBeTruthy();
   if (situation === "conference") {
-    const registerFirst = within(orderMenu).getByRole("button", { name: "Registrar problema" });
-    expect(registerFirst.querySelector(".lucide-flag")).toBeTruthy();
-    expect(registerFirst.compareDocumentPosition(operator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const register = within(orderMenu).getByRole("button", { name: "Registrar problema" });
+    const otherActions = within(orderMenu).getByRole("button", { name: "Outras ações" });
+    expect(register.querySelector(".lucide-flag")).toBeTruthy();
+    expect(document.getElementById(otherActions.getAttribute("aria-controls") ?? "")?.contains(register)).toBe(true);
     snapshot("638-menu-primeiro-problema");
-    fireEvent.click(registerFirst);
+    fireEvent.click(register);
     const report = await screen.findByRole("dialog", { name: "Registrar problema" });
     expect(within(report).getByText(`Pedido ${f.sent.protocol}`)).toBeTruthy();
     expect(within(report).getByRole("option", { name: "Embalagem danificada" })).toBeTruthy();
@@ -1980,7 +1981,7 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   fireEvent.click(card.getByRole("button", { name: /Ações do pedido/ }));
   const menu = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
   expect(menu.getByText("Origem · Cardápio")).toBeTruthy();
-  expect(menu.getByRole("button", { name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há/ })).toBeTruthy();
+  expect(menu.getByRole("button", { name: /Ver andamento do pedido.*Entrada \d{2}:\d{2} · há/ })).toBeTruthy();
   expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();
   fireEvent.click(menu.getByRole("button", { name: "Registrar problema" }));
   const report = within(await screen.findByRole("dialog", { name: "Registrar problema" }));

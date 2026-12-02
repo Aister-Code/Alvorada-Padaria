@@ -6,7 +6,7 @@ import type { ServiceSummary } from "@/convex/operations/dineInContracts";
 import { formatServiceDuration } from "@/convex/operations/dineInTiming";
 import { CATALOG_STORE_TIME_ZONE } from "@/convex/catalog/merchandisingUtils";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
-import { ChevronLeft, Clock, ClockAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, ClockAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatalogChoiceMarker } from "./CatalogChoicePrimitives";
 import {
@@ -106,11 +106,15 @@ export function OrderTimingSummary({
   submittedAt,
   elapsed,
   estimate,
+  onOpen,
+  disabled,
 }: {
   presentation?: ReturnType<typeof serviceSummaryPresentation>;
   submittedAt?: number;
   elapsed?: string;
   estimate?: { earliestAt: number; latestAt: number } | null;
+  onOpen?: () => void;
+  disabled?: boolean;
 }) {
   const now = useServiceClock(0);
   const Icon = presentation?.kind === "late" ? ClockAlert : Clock;
@@ -120,17 +124,21 @@ export function OrderTimingSummary({
   const forecast = estimate
     ? `Previsão de entrega · ${storeClock.format(estimate.earliestAt)} às ${storeClock.format(estimate.latestAt)}`
     : undefined;
-  return (
-    <div data-service-menu-summary className="flex min-w-0 items-start gap-2 px-1 pb-2 text-sm">
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 leading-snug">
-        <p className="font-semibold tabular-nums">
-          {timing}
-        </p>
-        {forecast && <p className="mt-0.5 tabular-nums">{forecast}</p>}
-      </div>
-    </div>
-  );
+  const content = <>
+    <Icon className="size-4 shrink-0" aria-hidden="true" />
+    <span className="min-w-0 flex-1 leading-snug">
+      <span className="block font-semibold tabular-nums">{timing}</span>
+      {forecast && <span className="mt-0.5 block tabular-nums">{forecast}</span>}
+    </span>
+  </>;
+  if (!onOpen) return <div data-service-menu-summary className="flex min-w-0 items-center gap-2 px-1 pb-2 text-sm">{content}</div>;
+  return <Button type="button" variant="ghost" data-service-menu-summary aria-haspopup="dialog"
+    className="h-auto min-h-11 w-full min-w-0 justify-start gap-2 whitespace-normal px-1 py-1.5 text-left text-sm"
+    disabled={disabled} onClick={onOpen}>
+    <span className="sr-only">Ver andamento do pedido</span>
+    {content}
+    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+  </Button>;
 }
 
 /** The clock owns timing; the adjacent order menu keeps its ordinary actions. */

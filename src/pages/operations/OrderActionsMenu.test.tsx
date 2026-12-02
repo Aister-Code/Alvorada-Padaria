@@ -633,21 +633,33 @@ it("DEC526 confia na ausência de andamento da ficha e não abre uma segunda con
 });
 
 it.each([false, true])(
-  "DEC-ERP-718 mantém entrada e previsão no cabeçalho de Pedido; mobile=%s",
+  "DEC-ERP-720 abre Andamento pela Entrada com Pedido aberto ou recolhido; mobile=%s",
   (mobile) => {
     transport.mobile = mobile;
     serviceReads526();
     render(<OrderActionsMenu scope={scope} order={order} />);
-    const menu = openActions();
-    const entry = within(menu).getByText(/Entrada \d{2}:\d{2} · há 4 min/);
-    const timing = entry.closest("[data-service-menu-summary]")!;
-    expect(within(timing as HTMLElement).getByText(/Previsão de entrega/)).toBeTruthy();
-    expect(entry.closest("button")).toBeNull();
-    const pedido = within(menu).getByRole("button", { name: "Pedido" });
-    fireEvent.click(pedido);
-    expect(entry.closest("[hidden]")).toBeNull();
-    expect(within(menu).queryByRole("button", { name: /^Ver andamento do pedido:/ })).toBeNull();
-    expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
+    openActions();
+    const menu = () => within(screen.getByRole("dialog", { name: "Ações do pedido" }));
+    const toggle = () => menu().getByRole("button", { name: "Pedido e atendimento" });
+    const entry = () => menu().getByRole("button", { name: /^Ver andamento do pedido.*Entrada \d{2}:\d{2} · há 4 min/ });
+    for (const expanded of [true, false]) {
+      expect(toggle().getAttribute("aria-expanded")).toBe(String(expanded));
+      expect(within(entry()).getByText(/Previsão de entrega/)).toBeTruthy();
+      expect(toggle().contains(entry())).toBe(false);
+      fireEvent.click(entry());
+      expect(screen.queryByRole("dialog", { name: "Ações do pedido" })).toBeNull();
+      const detail = within(screen.getByRole("dialog", { name: "Andamento do pedido" }));
+      expect(detail.getByText("Entrada")).toBeTruthy();
+      expect(detail.getByText("Tempo decorrido")).toBeTruthy();
+      expect(detail.getByText("Previsão de entrega")).toBeTruthy();
+      expect(detail.getByText("Pizza M – Tradicional / Moda Alvorada")).toBeTruthy();
+      fireEvent.click(detail.getByRole("button", { name: "Voltar às ações do pedido" }));
+      expect(toggle().getAttribute("aria-expanded")).toBe(String(expanded));
+      expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
+      if (expanded) fireEvent.click(toggle());
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+      expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
+    }
     expect(transport.write).not.toHaveBeenCalled();
   },
 );
@@ -690,7 +702,7 @@ it("DEC-CATALOGO-710 mostra entrada em Recebidos sem prazo e omite o retorno sem
   expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();
 });
 
-it("DEC-CATALOGO-710 usa apenas o relógio da ficha quando ele abre Andamento", () => {
+it("DEC-ERP-720 mantém o relógio da ficha e a linha Entrada como acessos ao mesmo Andamento", () => {
   serviceReads526();
   render(
     <OrderSummaryCard
@@ -703,8 +715,13 @@ it("DEC-CATALOGO-710 usa apenas o relógio da ficha quando ele abre Andamento", 
   );
   const timing = screen.getByRole("button", { name: /^Ver andamento do pedido:/ });
   expect(timing.closest("[data-order-card-timing-host]")).toBeTruthy();
+  fireEvent.click(timing);
+  const detail = within(screen.getByRole("dialog", { name: "Andamento do pedido" }));
+  expect(detail.queryByRole("button", { name: "Voltar às ações do pedido" })).toBeNull();
+  fireEvent.click(detail.getByRole("button", { name: /Fechar/ }));
+  transport.read.mockClear();
   const menu = within(openActions());
-  expect(menu.queryByRole("button", { name: /^Ver andamento do pedido:/ })).toBeNull();
+  expect(menu.getAllByRole("button", { name: /^Ver andamento do pedido.*Entrada/ })).toHaveLength(1);
   expect(transport.read.mock.calls.some(([name]) => name === "operations/dineIn:detail")).toBe(false);
 });
 

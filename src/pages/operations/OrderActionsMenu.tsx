@@ -281,7 +281,9 @@ export function OrderActionsMenu({
   const [deliveryBusy, setDeliveryBusy] = useState(false);
   const [fulfillmentOpen, setFulfillmentOpen] = useState(false);
   const [fulfillmentBusy, setFulfillmentBusy] = useState(false);
-  const [serviceOpen, setServiceOpen] = useState(false);
+  const [serviceOrigin, setServiceOrigin] = useState<"card" | "menu" | null>(null);
+  const serviceOpen = serviceOrigin !== null;
+  const [orderActionsExpanded, setOrderActionsExpanded] = useState(true);
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [editor, setEditor] = useState<
     "edit" | "add" | "remove" | "resume" | "cancel" | null
@@ -504,6 +506,8 @@ export function OrderActionsMenu({
         submittedAt={submittedAt}
         elapsed={servicePresentation?.orderElapsed}
         estimate={menuServiceDetail?.estimate}
+        disabled={disabled || deliveryBusy || fulfillmentBusy}
+        onOpen={scope.unit === "matriz" ? () => choose(() => setServiceOrigin("menu")) : undefined}
       />
     ) : null;
   const deliveryStageMenu = availability?.isDelivery ??
@@ -567,7 +571,9 @@ export function OrderActionsMenu({
           title="Pedido e atendimento"
           titleContent="Pedido"
           headerDetails={serviceEntry}
-          defaultOpen
+          chevronOnly={Boolean(serviceEntry)}
+          open={orderActionsExpanded}
+          onOpenChange={setOrderActionsExpanded}
         >
           {estimateSettingsAvailable && <Button type="button" variant="ghost" className={actionClass}
             onClick={() => choose(() => setEstimateOpen(true))}>
@@ -929,7 +935,7 @@ export function OrderActionsMenu({
             disabled={disabled || deliveryBusy || fulfillmentBusy}
             onClick={() => {
               setOpen(false);
-              setServiceOpen(true);
+              setServiceOrigin("card");
             }}
           />,
           card.timingHost,
@@ -982,7 +988,11 @@ export function OrderActionsMenu({
         <ServiceDetails
           credential={scope.credential}
           order={serviceOrder}
-          onClose={() => setServiceOpen(false)}
+          onClose={() => setServiceOrigin(null)}
+          onBack={serviceOrigin === "menu" ? () => {
+            setServiceOrigin(null);
+            setOpen(true);
+          } : undefined}
         />
       )}
       {estimateOpen && estimateSettingsAvailable && <DeliveryEstimateSettings
@@ -1228,7 +1238,10 @@ export function OrderActionsMenu({
         <OperationalActionsMenu
           title={deliveryDetails ? "Detalhes do pedido" : "Ações do pedido"}
           open={open}
-          onOpenChange={setOpen}
+          onOpenChange={(next) => {
+            if (next) setOrderActionsExpanded(true);
+            setOpen(next);
+          }}
           trigger={trigger}
           onCloseAutoFocus={(event) => {
             if (
