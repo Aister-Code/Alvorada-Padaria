@@ -1,43 +1,24 @@
 schema_version: 1
-task_id: erp-726-bloco-4-resultados-e-acerto
-summary: Custos reais, resultados por setor, comparativos, comissões comerciais e ficha compacta de Acerto.
+task_id: erp-726-correcao-ficha-compacta-acerto
+summary: Corrigir o cartão compacto de Acerto aprovado na DEC-ERP-726 com informações alinhadas e ação primária direta.
 propostas_novas: false
 decision_ids:
   - DEC-ERP-726
-  - DEC-ERP-714
-  - DEC-ERP-725
-  - DEC-ERP-709
   - DEC-CATALOGO-599
   - DEC-CATALOGO-601
+  - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
-  - docs/arquitetura/decisoes/pizza.yaml
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-  - convex/schema.ts
-  - convex/management/results.ts
-  - convex/management/resultsModel.ts
-  - convex/management/resultsContracts.ts
-  - convex/management/results.test.ts
-  - convex/operations/saleConfirmation.ts
-  - convex/operations/accountingHelpers.ts
-  - convex/stock/orderUsage.ts
-  - convex/stock/operations.ts
   - convex/admin/deploymentCatalog.ts
-  - src/pages/dashboard/page.tsx
-  - src/pages/dashboard/_components/CommissionManagement.tsx
-  - src/pages/dashboard/_components/BusinessResults.tsx
-  - src/pages/dashboard/_components/businessResultsApi.ts
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/price-list/page.tsx
   - src/pages/operations/DispatchPanel.tsx
   - src/pages/operations/DeliveryFinanceAction.tsx
-  - src/pages/operations/DeliverySettlementControls.tsx
-  - src/pages/operations/dispatch.test.tsx
   - src/pages/operations/DeliveryFinanceAction.test.tsx
+  - src/pages/operations/dispatch.test.tsx
   - src/pages/catalog/_components/OrderSummaryCard.tsx
 protected_files:
   - .env*
@@ -56,19 +37,19 @@ protected_files:
   - vite.config.ts
 references:
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
-  - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
-  - docs/arquitetura/decisoes/DEC-ERP-714-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-725-fonte.md
-  - convex/operations/saleConfirmation.ts
-  - convex/operations/accountingHelpers.ts
+  - docs/arquitetura/decisoes/pizza.yaml
+  - src/pages/catalog/_components/OrderSummaryCard.tsx
   - src/pages/operations/DispatchPanel.tsx
+  - src/pages/operations/DeliveryFinanceAction.tsx
+  - codex-clipboard-0f51eb2c-02a3-4758-9459-af37be2cfb52.jpg
+  - codex-clipboard-21001046-19ac-4f55-9306-f164204cc713.jpg
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Homologar custos, pedidos mistos, comissões por meta, devoluções, comparativos e Acerto.
+checklist_review_note: Homologar o cartão de Acerto recolhido, valores e as ações diretas de retorno, devolução física e acerto por perfil.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Revisar Gestão, Lista de Preços, Acerto, Lista Geral, Busca e áudio.
+guide_review_note: Orientar como expandir Detalhes e usar a ação direta de Acerto no Guia, na Lista Geral, na Busca e no áudio.

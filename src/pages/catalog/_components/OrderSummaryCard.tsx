@@ -149,6 +149,7 @@ type CardControls = {
   deliveryStageHasCorrection?: boolean;
   deferDeliveryItems: boolean;
   expandedSettlement: boolean;
+  compactSettlement: boolean;
   settlementPaymentInFinance: boolean;
   deliveryAddressProvided: boolean;
   deliveryAddress?: OrderCardSummary["deliveryAddress"];
@@ -1208,9 +1209,10 @@ function OrderSummaryCardBody({
       {headerWhatsApp && <OperationalOrderWhatsApp href={headerWhatsApp} />}
     </>
   );
+  const compactSettlement = Boolean(settlement?.compact);
   const resolvedHeading =
-    isValidElement(heading) && heading.type === OperationalOrderHeading ? (
-      heading
+    compactSettlement || (isValidElement(heading) && heading.type === OperationalOrderHeading) ? (
+      heading ?? title
     ) : (
       <>
         {heading ?? title}
@@ -1263,7 +1265,7 @@ function OrderSummaryCardBody({
   const headerExpansionAvailable =
     operational && !draftSummary && !accountOpen && (flatSummary || grid) && !deliveryActionFooter;
   const expansionInHeading =
-    headerExpansionAvailable && showBody && metadataToggleHost !== null;
+    headerExpansionAvailable && !compactSettlement && showBody && metadataToggleHost !== null;
   useLayoutEffect(() => {
     if (
       restoreExpansionFocus.current &&
@@ -1346,7 +1348,9 @@ function OrderSummaryCardBody({
             : "contextual"
         }
         className={
-          deliveryActionFooter
+          compactSettlement
+            ? "min-h-11 shrink-0 gap-1 px-2 font-semibold text-[length:var(--catalog-text-sm,13px)]"
+            : deliveryActionFooter
             ? "min-h-11 w-auto shrink-0 gap-1 px-1 font-semibold text-[length:var(--catalog-text-sm,13px)]"
             : receivedSource
             ? "flex min-h-11 w-full justify-between px-0 font-semibold text-foreground"
@@ -1356,7 +1360,7 @@ function OrderSummaryCardBody({
         }
         data-order-card-expansion-control
         style={
-          operational && !receivedSource && !deliveryActionFooter
+          operational && !compactSettlement && !receivedSource && !deliveryActionFooter
             ? {
                 color: onNavigate
                   ? "var(--order-card-secondary)"
@@ -1365,7 +1369,7 @@ function OrderSummaryCardBody({
             : undefined
         }
         data-order-card-heading-expansion={expansionInHeading || undefined}
-        aria-label={settlement?.compact ? `Detalhes do pedido ${number ? `#${number}` : title}` : deliveryActionFooter
+        aria-label={compactSettlement ? `Detalhes do pedido ${number ? `#${number}` : title}` : deliveryActionFooter
           ? `${detailsOpen ? "Ver menos" : "Ver mais"} do pedido ${number ? `#${number}` : title}`
           : `${onNavigate ? "Abrir" : detailsOpen ? "Recolher" : "Expandir"} pedido ${number ? `#${number}` : title}`}
         aria-expanded={onNavigate ? undefined : detailsOpen}
@@ -1374,7 +1378,7 @@ function OrderSummaryCardBody({
         onClick={toggleExpansion}
       >
         <span>
-          {settlement?.compact ? "Detalhes do pedido" : onNavigate ? "Ver pedido" : receivedSource && !deliveryActionFooter
+          {compactSettlement ? "Detalhes" : onNavigate ? "Ver pedido" : receivedSource && !deliveryActionFooter
             ? (detailsOpen ? "Recolher itens" : "Ver itens") : detailsOpen ? "Ver menos" : "Ver mais"}
         </span>
         <span
@@ -1457,7 +1461,8 @@ function OrderSummaryCardBody({
     deliveryStageSummary,
     deliveryStageHasCorrection,
     deferDeliveryItems,
-    expandedSettlement: Boolean(expandedSettlement || settlement?.compact),
+    expandedSettlement: Boolean(expandedSettlement || compactSettlement),
+    compactSettlement,
     settlementPaymentInFinance: Boolean(
       focusedDeliveryPayment && expandedSettlement?.paymentMethod,
     ),
@@ -1616,10 +1621,17 @@ function OrderSummaryCardBody({
     factualPayment,
     deliveryMethods,
   );
-  const compactPaidSettlement = settlement?.compact && paymentComplete && totalCents !== undefined;
-  const focusedPayment = compactPaidSettlement ? (
-    <p className="rounded-lg bg-muted px-3 py-2 font-bold tabular-nums">Pago · {formatCheckoutMoney(totalCents)}</p>
-  ) : focusedDeliveryPayment ? (
+  const settlementBalance = deliveryMethods?.totalCents === totalCents
+    ? deliveryMethods?.balanceCents
+    : factualPayment?.balanceCents;
+  const settlementPaid = paymentComplete && (deliveryMethods === undefined || deliveryMethods.totalCents === totalCents);
+  const settlementFinancialLabel = settlementPaid ? "Pago" :
+    settlementBalance !== undefined && settlementBalance < 0 ? "A devolver" :
+    (settlementBalance ?? 0) > 0 ? "A receber" : "Total";
+  const settlementAmount = settlementPaid || settlementFinancialLabel === "Total"
+    ? totalCents
+    : Math.abs(settlementBalance ?? 0);
+  const focusedPayment = focusedDeliveryPayment ? (
     <OrderDeliveryPayment
       payment={focusedDeliveryPayment}
       placement="deliveryFocus"
@@ -1657,8 +1669,8 @@ function OrderSummaryCardBody({
           ? {
               ...facts,
               phone: undefined,
-              ...(settlement?.compact && { deliveryAddress: undefined }),
-              payment: cleanCounter || compactPaidSettlement ? undefined : facts.payment,
+              ...(compactSettlement && { deliveryAddress: undefined }),
+              payment: cleanCounter ? undefined : facts.payment,
             }
           : facts
       }
@@ -1791,11 +1803,11 @@ function OrderSummaryCardBody({
   ));
   const deliveryFooter = showBody ? (
     <>
-      {!compactPaidSettlement && deliveryMethods && deliveryMethods.totalCents === totalCents && (
+      {deliveryMethods && deliveryMethods.totalCents === totalCents && (
         <OrderDeliveryPayment payment={deliveryMethods} placement={deliveryFocus && deliveryMethods.status === "attention" ? "methods" : "change"} />
       )}
       {footerIdentity}
-      {!settlement?.compact && expandedSettlement?.footerContent && (
+      {!compactSettlement && expandedSettlement?.footerContent && (
         <div data-order-card-primary-action className="min-w-0">
           {expandedSettlement.footerContent}
         </div>
@@ -1948,7 +1960,7 @@ function OrderSummaryCardBody({
                 inert={paymentBusy || undefined}
                 aria-label={title}
                 data-operational-order-card
-                data-operational-guide-active={operational && showBody && (detailsOpen || accountOpen) || undefined}
+                data-operational-guide-active={operational && (compactSettlement || showBody && (detailsOpen || accountOpen)) || undefined}
                 data-pending-responsible={externalPending?.responsibleName || externalPending?.responsibleSectorLabel}
                 data-order-card-header-dense={
                   (operational && showBody) || undefined
@@ -1974,7 +1986,7 @@ function OrderSummaryCardBody({
                         ...internalOrderReadingStyle,
                         containerType: "inline-size",
                         padding: gridSummary ? "8px" : undefined,
-                        minHeight: compactCounter && !preparingSummary ? "196px" : undefined,
+                        minHeight: compactCounter && !preparingSummary && !compactSettlement ? "196px" : undefined,
                         "--catalog-receipt-gap": "8px",
                         "--catalog-reading-text": compact
                           ? "calc(14px * var(--catalog-text-scale,1))"
@@ -2057,9 +2069,29 @@ function OrderSummaryCardBody({
                       ? `A sequência depende da correção de ${externalPending.correctionItemName}.`
                       : `Ação necessária · ${deliveryPendingAction(externalPending)}.`} />
                 )}
-                {unifiedHeader ? (
+                {compactSettlement ? (
                   <>
-                    {headingLeading && !deliveryStageSummary && !settlement?.compact && <div className="mb-1.5">{headingLeading}</div>}
+                    <div data-order-card-header className="flex min-w-0 items-center gap-2 rounded-md">
+                      <h3 className="min-w-0 flex-1 truncate font-extrabold" title={typeof resolvedHeading === "string" ? resolvedHeading : undefined}>
+                        {resolvedHeading}
+                      </h3>
+                      <div data-order-card-tools className="flex shrink-0 items-center gap-1 empty:hidden">
+                        {tools}{actions}
+                      </div>
+                    </div>
+                    {headingLeading}
+                    <div data-order-card-settlement-finance className="mt-2 flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-muted px-2">
+                      {settlementAmount !== undefined && (
+                        <p className="min-w-0 py-1 font-bold tabular-nums">
+                          {settlementFinancialLabel} · <span className="whitespace-nowrap">{formatCheckoutMoney(settlementAmount)}</span>
+                        </p>
+                      )}
+                      {expansionToggle}
+                    </div>
+                  </>
+                ) : unifiedHeader ? (
+                  <>
+                    {headingLeading && !deliveryStageSummary && <div className="mb-1.5">{headingLeading}</div>}
                     <div
                       data-order-card-header
                       className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1"
@@ -2083,7 +2115,6 @@ function OrderSummaryCardBody({
                       </div>
                       {deliveryStageSummary && headingLeading && <div data-delivery-stage-heading>{headingLeading}</div>}
                     </div>
-                    {settlement?.compact && headingLeading && <div className="mt-1">{headingLeading}</div>}
                     {readySummary && readyNotice}
                     {showBody && expandedDestination && (
                       <div data-delivery-expanded-destination className="mt-2 min-w-0">
@@ -2519,7 +2550,26 @@ function OrderSummaryCardBody({
                 {cleanReception && !deliveryWork && (
                   <AdministrativeOrderAttention identity={orderIdentity} hideCorrections={deliveryActionFooter} />
                 )}
-                {operational ? (
+                {compactSettlement ? (
+                  <>
+                    <div id={detailsId} data-order-card-details hidden={!showBody} className="mt-2 min-w-0 space-y-2 border-t pt-2">
+                      {showBody && <>
+                        <div ref={setDetailsHost} />
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                          <OrderHeaderConference />
+                          <OrderHeaderAttendant inline />
+                          {count !== undefined && <span>{formatItemCount(count)}</span>}
+                        </div>
+                        {markedOrderItems}
+                        {orderFacts}
+                        {sections}
+                      </>}
+                    </div>
+                    {settlement?.footerContent && <div data-order-card-primary-action className="mt-2 min-w-0 empty:hidden">
+                      {settlement.footerContent}
+                    </div>}
+                  </>
+                ) : operational ? (
                   <div
                     id={detailsId}
                     data-order-card-reading-flow
@@ -2588,14 +2638,9 @@ function OrderSummaryCardBody({
                       {showBody ? body : null}
                     </div>
                     {footer}
-                    {settlement?.compact && settlement.footerContent && (
-                      <div data-order-card-primary-action className="mt-2 min-w-0">
-                        {settlement.footerContent}
-                      </div>
-                    )}
                   </>
                 )}
-                {deliveryActionFooter && (
+                {deliveryActionFooter && !compactSettlement && (
                   <div data-delivery-order-footer data-delivery-correction-available={Boolean(deliveryAction) || (!showBody && preparingCanCorrect) || undefined} data-ready-delivery-correction={footerCorrectionPulse || Boolean(inlinePreparingCorrection) || (preparingDeliverySummary && preparingCanCorrect) || undefined}>
                     {deliveryAction && (!receivedDeliverySummary || showBody || !receivedHasOccurrences) &&
                       deliveryActionButton(deliveryAction.label, deliveryAction.open, footerCorrectionPulse)}

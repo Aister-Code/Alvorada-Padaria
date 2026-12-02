@@ -2291,35 +2291,81 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
   expect(card.getByRole("button", { name: "Sair para entrega" }).getAttribute("aria-disabled")).toBe("true");
 });
 
-it("DEC-ERP-726 mostra o acerto quitado com detalhes recolhidos", () => {
+it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes recolhidos", () => {
   const payment = { totalCents: 2400, receivedCents: 2400, balanceCents: 0, received: [{ method: "credit", amountCents: 2400 }],
     remaining: [], status: "paid", tenderCents: null, changeCents: null, exactCash: false };
   const row = {
-    ...detail, order, currentDelivery: true, dispatch: { ...dispatch, state: "delivered", storeReturn: fact },
-    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment },
+    ...detail, number: "##001", order, currentDelivery: true, dispatch: { ...dispatch, state: "delivered", storeReturn: fact },
+    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment,
+      conference: { kind: "handoff", actor: { id: "001", name: "Ruth" } },
+      attendant: { id: "002", name: "Atendente fictício" } },
     selectedPayment: { method: "credit" }, paymentProgress: payment,
   };
   transport.read.mockImplementation((name: string) => {
     if (name === "operations/dispatch:detail") return row;
+    if (name === "operations/finance:detail") return {
+      balanceCents: 0, storeReturn: fact, completion: { completed: false },
+      settlementRequired: true, record: { presented: { fact } },
+    };
+    if (name === "operations/terminals:settlement") return null;
     if (name === "operations/orderPrints:history") return [];
     return undefined;
   });
   const open = vi.fn();
   const cardView = (expanded: boolean) => view(<DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
     journey="settlement" source="settlement" selected={expanded ? { row, source: "settlement", position: 0 } as never : null}
-    onSelect={open} />, "settlement");
+    onSelect={open} />);
   const { rerender } = render(cardView(false));
   const card = within(screen.getByRole("article", { name: /Pedido #?001/ }));
-  expect(card.getByText(/Pedido #.*001.*Cliente fictício.*Entregador fictício/)).toBeTruthy();
-  expect(card.getAllByText(/Pago · R\$\s*24,00/)).toHaveLength(1);
+  const heading = card.getByRole("heading", { name: "Pedido #001 · Cliente fictício" });
+  expect(heading.classList.contains("truncate")).toBe(true);
+  const controls = heading.parentElement!.querySelector("[data-order-card-tools]")!;
+  expect(controls.classList.contains("shrink-0")).toBe(true);
+  expect(within(controls as HTMLElement).getByRole("button", { name: "Checklists da ficha" })).toBeTruthy();
+  expect(within(controls as HTMLElement).getByRole("button", { name: "Ações do pedido" })).toBeTruthy();
+  expect(card.getByText("Entregador fictício").parentElement?.textContent).toContain("Acerto pendente");
+  expect(card.queryByText(/Conferido/)).toBeNull();
+  expect(card.queryByText("Atendente fictício")).toBeNull();
+  expect(card.queryByText(/01 item/)).toBeNull();
+  expect(card.getAllByText(/^Pago ·/)).toHaveLength(1);
+  expect(card.getByText(/^Pago ·/).textContent).toMatch(/Pago · R\$\s*24,00/);
   expect(card.queryByText("Forma escolhida")).toBeNull();
+  expect(card.queryByRole("region", { name: "Maquinetas da saída" })).toBeNull();
   const details = card.getByRole("button", { name: /^Detalhes do pedido/ });
   expect(details.getAttribute("aria-expanded")).toBe("false");
+  expect(details.closest("[data-order-card-settlement-finance]")?.textContent).toContain("Pago");
+  expect(card.getByRole("button", { name: "Concluir acerto" }).closest("[data-order-card-primary-action]")).toBeTruthy();
   fireEvent.click(details);
   expect(open).toHaveBeenCalledTimes(1);
   rerender(cardView(true));
   expect(card.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("true");
-  expect(card.getAllByText(/Pago · R\$\s*24,00/)).toHaveLength(1);
+  expect(card.getAllByText(/^Pago ·/)).toHaveLength(1);
+  const audit = card.getByText(/Conferido/).closest("[data-order-card-details]")!;
+  expect(audit.textContent).toMatch(/Ruth.*Atendente fictício.*item/);
+  expect(audit.textContent).toContain("Rua exemplo");
+  fireEvent.click(card.getByRole("button", { name: "Concluir acerto" }));
+  expect(screen.getByRole("dialog", { name: "Concluir acerto" })).toBeTruthy();
+});
+
+it("DEC-ERP-726 registra a volta direto no cartão fechado, conforme a permissão", async () => {
+  const row = { ...detail, order, currentDelivery: true,
+    dispatch: { ...dispatch, state: "delivered", version: 7, storeReturn: null },
+    cardSummary: deliveryCashSummary() };
+  transport.read.mockImplementation(name => name === "operations/dispatch:detail" ? row : undefined);
+  const cardView = (role: string) => view(<DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
+    journey="returning" source="returning" selected={null} onSelect={vi.fn()} />, role);
+  const { rerender } = render(cardView("atendente"));
+  expect(screen.queryByRole("button", { name: "Registrar volta à loja" })).toBeNull();
+  expect(screen.getByText("Retorno a registrar por Entregador fictício.")).toBeTruthy();
+  rerender(cardView("gerente"));
+  const card = within(screen.getByRole("article", { name: "Pedido #001" }));
+  expect(card.getByText(/^A receber ·/).textContent).toMatch(/A receber · R\$\s*24,00/);
+  expect(card.getByRole("button", { name: "Detalhes do pedido #001" }).getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(card.getByRole("button", { name: "Registrar volta à loja" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledExactlyOnceWith(
+    "operations/dispatch:change",
+    expect.objectContaining({ action: "return_store", order, mode: "delivery", expectedVersion: 7, operationId: expect.stringMatching(/^[0-9a-f]{64}$/) }),
+  ));
 });
 
 it.each([false, true])(

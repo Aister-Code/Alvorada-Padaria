@@ -1024,19 +1024,22 @@ function Control({
       </OperationalDialog>
     </>
   ) : progressButton;
-  const returnLabel = busy ? "Confirmando…" : "Voltei à loja";
+  const compactSettlement = receiptOnly && card?.compactSettlement;
+  const returnLabel = busy ? "Confirmando…" : compactSettlement ? "Registrar volta à loja" : "Voltei à loja";
   const returnDisabled = busy || !data.ready || !!dispatch?.issue || !canDeliver || data.returnBlocked;
   const returnButton =
     dispatch?.state === "delivered" &&
     !dispatch.storeReturn &&
     !data.completion?.completed ? (
       <div className="space-y-1">
-        <p id={returnHintId} className={catalogReadingTextClassName}>Toque no botão quando chegar à loja.</p>
-        <p className={catalogReadingTextClassName}>A confirmação vale para todos os pedidos desta saída.</p>
-        {data.returnBlocked && <p role="status" className={catalogReadingTextClassName}>Há pedidos desta saída com entrega ou devolução pendente.</p>}
+        {!compactSettlement && <>
+          <p id={returnHintId} className={catalogReadingTextClassName}>Toque no botão quando chegar à loja.</p>
+          <p className={catalogReadingTextClassName}>A confirmação vale para todos os pedidos desta saída.</p>
+        </>}
+        {data.returnBlocked && <p id={compactSettlement ? returnHintId : undefined} role="status" className={catalogReadingTextClassName}>Há pedidos desta saída com entrega ou devolução pendente.</p>}
         <DeliveryActionButton tone="return" icon={<Store aria-hidden="true" />}
           data-operational-guide-unit={scope.unit} data-operational-guide-step={30}
-          aria-describedby={returnHintId}
+          aria-describedby={!compactSettlement || data.returnBlocked ? returnHintId : undefined}
           className="disabled:!bg-muted disabled:!text-muted-foreground dark:disabled:!bg-muted dark:disabled:!text-muted-foreground"
           disabled={returnDisabled} onClick={() => void act("return_store")}>
           {returnLabel}
@@ -1120,6 +1123,17 @@ function Control({
     return !data.cancelled && !courierPresented ? (
       <OrderFooterLabel>{courierState(data)}</OrderFooterLabel>
     ) : null;
+  if (compactSettlement && dispatch?.state === "delivered" && !data.cancelled) return (
+    <>
+      {failureSummary}
+      {dispatch.storeReturn || data.completion?.completed ? financeAction
+        : canDeliver ? returnButton
+        : <p role="status" className="text-sm text-muted-foreground">
+          Retorno a registrar por {dispatch.assignedName || "quem fez a entrega"}.
+        </p>}
+      {feedback.node}
+    </>
+  );
   if (receiptOnly)
     return !data.cancelled && dispatch ? (
       <div data-delivery-stage-checkout={stageCheckout && showDepartureChecklist || undefined}
@@ -1726,6 +1740,18 @@ export function DispatchRows({
           const facts = dispatchCardFacts(row);
           const settlementCard = focusDelivery &&
             (journey === "returning" || journey === "settlement");
+          const compactSettlement = settlementCard && scope.mode === "atendimento";
+          const protocol = compactSettlement ? row.number.trim().replace(/^(?:Pedido\s*)?#*\s*/i, "") : row.number;
+          const outingDetails = outing && outing.length > 1 && (
+            <div className={catalogReadingTextClassName}>
+              <p className="font-semibold">Pedidos desta saída</p>
+              <ul className="space-y-1">
+                {outing.map(order => <li key={JSON.stringify(order.order)}>
+                  Pedido {order.number} · {order.customer} · {formatPaymentCents(order.totalCents)}
+                </li>)}
+              </ul>
+            </div>
+          );
           const footerAction = (
             !readOnly &&
             !row.cancelled &&
@@ -1752,18 +1778,7 @@ export function DispatchRows({
                 />
               ) : (
                 <>
-                {outing && outing.length > 1 && (
-                  <div className={catalogReadingTextClassName}>
-                    <p className="font-semibold">Pedidos desta saída</p>
-                    <ul className="space-y-1">
-                      {outing.map((order) => (
-                        <li key={JSON.stringify(order.order)}>
-                          Pedido {order.number} · {order.customer} · {formatPaymentCents(order.totalCents)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                {!compactSettlement && outingDetails}
                 <DispatchControl
                   credential={scope.credential}
                   unit={scope.unit}
@@ -1790,7 +1805,7 @@ export function DispatchRows({
             ) : undefined
           );
           const settlement = settlementCard ? {
-            compact: scope.mode === "atendimento",
+            compact: compactSettlement,
             footerContent: footerAction,
             paymentMethod: scope.mode === "atendimento" ? undefined : selectedPaymentLabel(
               selectedKey === JSON.stringify(row.order) && detail
@@ -1876,9 +1891,16 @@ export function DispatchRows({
               ) : undefined
             }
             key={JSON.stringify(row.order)}
-            title={`Pedido ${row.number}`}
-            protocol={row.number}
-            headingLeading={headingDelivery ? (
+            title={`Pedido ${compactSettlement ? `#${protocol}` : row.number}`}
+            protocol={protocol}
+            headingLeading={compactSettlement ? (
+              <div className="mt-1 flex min-w-0 items-center justify-between gap-2">
+                <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{row.dispatch?.assignedName || "Sem entregador"}</span>
+                <OperationalQueueBadge stage={journey === "returning" ? "returning" : "settlement"}
+                  label={journey === "returning" ? "Aguardando volta à loja" : "Acerto pendente"}
+                  className="max-w-[60%] shrink-0 text-sm" />
+              </div>
+            ) : headingDelivery ? (
               <CourierCardHeading
                 address={address}
                 location={{ ...scope, order: row.order }}
@@ -1914,9 +1936,7 @@ export function DispatchRows({
             ) : undefined}
             heading={
               settlement?.compact ? (
-                <div className="col-start-1 row-start-1 min-w-0 break-words pr-2 font-bold">
-                  Pedido #{row.number} · {row.customer} · {row.dispatch?.assignedName || "Sem entregador"}
-                </div>
+                `Pedido #${protocol} · ${row.customer}`
               ) :
               <OperationalOrderHeading
                 keepProtocolDetail={expandedDestination || settlementCard || (row.cancelled && readOnly)}
@@ -1968,6 +1988,7 @@ export function DispatchRows({
               <>
                 {settlement?.compact && <CourierOrderDestination address={address} customer={row.customer}
                   showCustomer={false} location={{ ...scope, order: row.order }} />}
+                {compactSettlement && outingDetails}
                 {!readOnly && scope.mode === "atendimento" && row.currentDelivery &&
                   !row.cancelled && selectedKey === JSON.stringify(row.order) &&
                   ["received", "preparing", "ready"].includes(journey ?? "") && (

@@ -123,14 +123,14 @@ export function DeliveryFinanceAction({
     (!groupedSettlement || outing === null) && checkTerminalReturn ? terminalScope : "skip",
   );
   const settlementCard = settlementEquipment !== undefined;
-  const compactSettlement = settlementCard && scope.mode === "atendimento";
+  const compactSettlement = card?.compactSettlement || (settlementCard && scope.mode === "atendimento");
   const checkingEquipment = (groupedSettlement && outing === undefined) ||
     ((!groupedSettlement || outing === null) && checkTerminalReturn && !terminals);
   const recordedEquipment = settlementEquipment?.length ? settlementEquipment
     : receipt?.equipment ? [receipt.equipment] : [];
   const equipmentSummary = showEquipment && (courierHome
     ? Boolean(outing?.equipment.length || recordedEquipment.length || checkingEquipment)
-    : settlementCard || outing?.equipment.length) ? (
+    : (settlementCard && (!compactSettlement || recordedEquipment.length || checkingEquipment)) || outing?.equipment.length) ? (
     <DeliverySettlementEquipment scope={scope} order={order} outing={outing} compact={compactSettlement}
       linkedOrderAction={linkedOrderAction}
       fallback={recordedEquipment.length || !data || checkingEquipment ? (
@@ -275,7 +275,7 @@ export function DeliveryFinanceAction({
         : presenting
           ? "Apresentar acerto"
           : cashier
-            ? compactSettlement ? "Confirmar acerto" : "Conferir acerto da entrega"
+            ? card?.compactSettlement ? "Concluir acerto" : compactSettlement ? "Confirmar acerto" : "Conferir acerto da entrega"
             : "Aguardando caixa";
   const mode = presenting || deliveryVersion !== undefined
     ? ("delivery" as const)

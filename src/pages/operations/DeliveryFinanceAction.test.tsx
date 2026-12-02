@@ -286,15 +286,19 @@ describe("DEC381 próxima ação financeira", () => {
         ...terminal, status, version: 1, canConfirm: status === "pending", orders: [{ key: "pdv:fixture", number: "000004" }],
       }] };
     };
-    const view = () => <DeliveryFinanceAction scope={{ ...scope, mode: "atendimento" }} order={order} settlementEquipment={[terminal]} />;
+    const view = () => <OrderSummaryCard title="Pedido #000004" protocol="000004" operational counterSheet deliveryFocus
+      settlement={{ compact: true, footerContent: <DeliveryFinanceAction scope={{ ...scope, mode: "atendimento" }}
+        order={order} settlementEquipment={[terminal]} /> }} />;
     setTerminal("pending");
     const mounted = render(view());
-    fireEvent.click(screen.getByRole("button", { name: "Recolher maquineta" }));
+    const recolher = screen.getByRole("button", { name: "Recolher maquineta" });
+    expect(recolher.closest("[data-order-card-primary-action]")).toBeTruthy();
+    fireEvent.click(recolher);
     expect(within(screen.getByRole("dialog", { name: "Devolução de maquineta" }))
       .getByRole("button", { name: "Confirmar recebimento" })).toBeTruthy();
     setTerminal("returned");
     mounted.rerender(view());
-    expect(screen.getByRole("button", { name: "Confirmar acerto" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Concluir acerto" })).toBeTruthy();
   });
 
   it.each(["caixa", "delivery"])("DEC601 mostra no menu mobile as correções autorizadas para %s", (role) => {
