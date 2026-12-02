@@ -16,6 +16,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { PriceProduct } from "./selection";
+import { ProductCostValue, useProductCostOrigins } from "./ProductCostOrigin";
+import {
+  commercialSectorLabels, productCostSourceLabels, suggestCommercialSector,
+  type CommercialSector, type ProductCostSource,
+} from "@/convex/catalog/productReviewContracts";
 
 type Category = { _id: Id<"categories">; name: string };
 type Draft = {
@@ -28,6 +33,8 @@ type Draft = {
   optionPrices: Record<string, string>;
   version: string;
   optionVersions: Record<string, string>;
+  sector?: CommercialSector;
+  costSource?: ProductCostSource;
 };
 const priceText = (value?: number) =>
   value === undefined ? "" : value.toFixed(2).replace(".", ",");
@@ -61,7 +68,7 @@ export function ProductRowEditor({
   reviewPhoto = false,
   compactReview = false,
 }: {
-  product: PriceProduct;
+  product: PriceProduct & { commercialSector?: CommercialSector };
   categories: Category[];
   credential: string;
   initiallyEditing?: boolean;
@@ -96,11 +103,17 @@ export function ProductRowEditor({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const costScope = { credential, unit: "matriz", productId: product._id, measure: product.saleUnit ?? "unidade" as const };
+  const costDetails = useProductCostOrigins(costScope, draft !== null && !compact);
+  const costSource = draft?.costSource ?? costDetails?.source;
+  const suggestedSector = draft && suggestCommercialSector(categories.find(category => category._id === draft.categoryId)?.name, draft.name);
+  const sector = draft?.sector ?? suggestedSector ?? undefined;
   function initialDraft(): Draft {
     return {
       name: product.name,
       categoryId: product.categoryId,
       origin: product.origin ?? "",
+      sector: product.commercialSector,
       description: product.shortDescription ?? product.description ?? "",
       imageUrl: product.imageUrl ?? "",
       basePrice: priceText(product.basePrice ?? product.price),
@@ -161,6 +174,8 @@ export function ProductRowEditor({
         name: draft.name,
         categoryId: draft.categoryId as Id<"categories">,
         origin: draft.origin,
+        ...(!compact && sector ? { commercialSector: sector } : {}),
+        ...(!compact && costSource ? { costSource } : {}),
         description: draft.description,
         ...(draft.imageUrl !== initial.imageUrl
           ? { imageUrl: draft.imageUrl }
@@ -355,6 +370,16 @@ export function ProductRowEditor({
                   </SelectContent>
                 </Select>
               </label>
+              <div className="grid min-w-0 gap-1 text-sm font-semibold sm:col-span-2">
+                <label htmlFor={`${id}-sector`}>Setor comercial</label>
+                <select id={`${id}-sector`} className="min-h-11 w-full rounded-md border border-[#a6a997] bg-background px-2 dark:border-[#79836d]"
+                  aria-describedby={!draft.sector && suggestedSector ? `${id}-sector-suggestion` : undefined}
+                  value={sector ?? ""} disabled={busy} onChange={event => update({ sector: event.target.value as CommercialSector })}>
+                  <option value="" disabled>Selecionar</option>
+                  {Object.entries(commercialSectorLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+                {!draft.sector && suggestedSector && <span id={`${id}-sector-suggestion`} className="text-xs font-normal text-muted-foreground">Setor sugerido</span>}
+              </div>
               <label
                 htmlFor={`${id}-description`}
                 className="space-y-1 text-sm font-semibold sm:col-span-2"
@@ -404,6 +429,18 @@ export function ProductRowEditor({
           )}
           {!compact && (
             <>
+              <label className="grid min-w-0 gap-1 text-sm font-semibold sm:col-span-2" htmlFor={`${id}-cost-source`}>
+                Fonte do custo
+                <select id={`${id}-cost-source`} className="min-h-11 w-full rounded-md border border-[#a6a997] bg-background px-2 dark:border-[#79836d]"
+                  value={costSource ?? ""} disabled={busy} onChange={event => update({ costSource: event.target.value as ProductCostSource })}>
+                  <option value="" disabled>Selecionar</option>
+                  {Object.entries(productCostSourceLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+              <div className="grid min-w-0 gap-1 sm:col-span-2">
+                <label htmlFor={`${id}-cost`} className="text-sm font-semibold">Preço de custo ({costScope.measure === "kg" ? "R$/kg" : "R$/un."})</label>
+                <ProductCostValue id={`${id}-cost`} scope={costScope} source={costSource} origins={costDetails?.sources} disabled={busy} />
+              </div>
               {!product.hasOptions && (
                 <label
                   htmlFor={`${id}-price`}

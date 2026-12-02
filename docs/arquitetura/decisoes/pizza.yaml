@@ -9648,6 +9648,13 @@ decisions:
       - docs/arquitetura/decisoes/DEC-ERP-717-fonte.md
     statement: "Recuperar rascunhos de Mesas, Pagamentos e Agenda no IndexedDB, consultar tentativas de pagamento antes de reenviar e encaminhar o QR de Mesa diretamente ao preparo com aviso na tela e WhatsApp quando houver consentimento."
 
+  - id: DEC-ERP-718
+    status: approved_later
+    title: Início do Bloco 3 e acabamento de Ações do pedido
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-718-fonte.md
+    statement: "Integrar andamento ao menu, organizar ocorrências, usar fontes de custo por unidade e definir o contrato para preços locais, compras, ficha técnica, estoque e inventário."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

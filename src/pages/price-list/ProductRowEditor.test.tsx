@@ -15,10 +15,11 @@ const transport = vi.hoisted(() => ({
   edit: vi.fn(),
   toggle: vi.fn(),
   availability: undefined as unknown,
+  unitCosts: undefined as unknown,
 }));
 vi.mock("convex/react", () => ({
-  useQuery: (_ref: unknown, args: unknown) =>
-    args === "skip" ? undefined : transport.availability,
+  useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
+    args === "skip" ? undefined : getFunctionName(ref) === "catalog/unitProductCosts:read" ? transport.unitCosts : transport.availability,
   useMutation: (ref: Parameters<typeof getFunctionName>[0]) =>
     getFunctionName(ref).endsWith("editForManagement")
       ? transport.edit
@@ -50,9 +51,26 @@ const view = () =>
 beforeEach(() => {
   transport.edit.mockReset().mockResolvedValue(undefined);
   transport.toggle.mockReset().mockResolvedValue(undefined);
+  transport.unitCosts = undefined;
 });
 afterEach(cleanup);
 describe("DEC-CATALOGO-297: edição na linha", () => {
+  it("DEC-ERP-718 começa pela fonte, lê só o custo escolhido e deixa trocar o setor", () => {
+    transport.unitCosts = { source: "purchase", sources: {
+      purchase: { revision: "entry", cents: 450, entry: null },
+      recipe: { revision: "0", components: [] }, reference: { revision: "0" },
+    } };
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Editar Biscoito de polvilho" }));
+    const source = screen.getByLabelText("Fonte do custo");
+    const cost = screen.getByLabelText(/Preço de custo/);
+    expect(source.compareDocumentPosition(cost) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cost).toHaveProperty("value", "4,50");
+    expect(screen.getByLabelText("Setor comercial")).toHaveProperty("value", "padaria");
+    fireEvent.change(source, { target: { value: "recipe" } });
+    expect(cost).toHaveProperty("value", "");
+    expect(screen.getByRole("button", { name: "Editar custo originário" })).toBeTruthy();
+  });
   it("abre e cancela o rascunho sem gravar", () => {
     view();
     fireEvent.click(

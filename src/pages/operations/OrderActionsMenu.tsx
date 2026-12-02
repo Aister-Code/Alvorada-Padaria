@@ -70,6 +70,7 @@ import {
   catalogSectionTitleClassName,
 } from "../catalog/_components/CatalogChoicePrimitives";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
+import { OperationalQueueBadge } from "../dashboard/_components/OperationalQueueBadge";
 import { clientRequestId, useClientRequests } from "../clientes/clientRequests";
 import type { FinanceScope } from "./PaymentControl";
 import { OrderChangeEditor, OrderChangeHistory } from "./OrderChanges";
@@ -94,7 +95,7 @@ import { DineInVisitControl } from "./DineInVisitControl";
 import { dineInRefs } from "./dineInReferences";
 import {
   ServiceDetails,
-  ServiceStatusMenuEntry,
+  OrderTimingSummary,
   ServiceTimingControl,
   useServiceStatus,
 } from "../catalog/_components/OrderServiceIndicator";
@@ -281,7 +282,6 @@ export function OrderActionsMenu({
   const [fulfillmentOpen, setFulfillmentOpen] = useState(false);
   const [fulfillmentBusy, setFulfillmentBusy] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
-  const [serviceFromMenu, setServiceFromMenu] = useState(false);
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [editor, setEditor] = useState<
     "edit" | "add" | "remove" | "resume" | "cancel" | null
@@ -376,7 +376,7 @@ export function OrderActionsMenu({
   const hasCardEntry = cardEntryAt !== undefined && cardEntryAt > 0 && Number.isFinite(cardEntryAt);
   const menuServiceDetail = useQuery(
     dineInRefs.detail,
-    open && serviceSummary && serviceOrder && !editing && !timingInHeader &&
+    open && serviceSummary && serviceOrder && !editing &&
       (!hasCardEntry || availability?.isDelivery || card?.deliveryOrder)
       ? { credential: scope.credential, unit: scope.unit, order: serviceOrder }
       : "skip",
@@ -498,14 +498,12 @@ export function OrderActionsMenu({
       </Button>
     ) : null;
   const serviceEntry =
-    servicePresentation && serviceOrder && !editing && !timingInHeader ? (
-      <ServiceStatusMenuEntry
-        presentation={servicePresentation}
+    serviceOrder && !editing && (servicePresentation || submittedAt !== undefined) ? (
+      <OrderTimingSummary
+        presentation={servicePresentation ?? undefined}
         submittedAt={submittedAt}
-        elapsed={servicePresentation.orderElapsed}
+        elapsed={servicePresentation?.orderElapsed}
         estimate={menuServiceDetail?.estimate}
-        disabled={disabled}
-        onClick={() => choose(() => { setServiceFromMenu(true); setServiceOpen(true); })}
       />
     ) : null;
   const deliveryStageMenu = availability?.isDelivery ??
@@ -542,6 +540,14 @@ export function OrderActionsMenu({
       </Button>
     </div>
   );
+  const problemEntry = (readyProblemOrder || receivedProblemOrder || preparingProblemOrder) && (
+    <Button type="button" variant="ghost" className={`${actionClass} text-[#8b3e23] dark:text-[#f3b393]`}
+      disabled={disabled} onClick={() => choose(() => setReadyReportOpen(true))}>
+      <ReadyProblemFlag />
+      Registrar problema
+    </Button>
+  );
+  const orderOrigin = card?.receivedSource ?? (resolvedOrder?.kind === "catalog" ? "Cardápio" : undefined);
   const actions =
     readOnly && cleanCounter ? (
       <div className="space-y-1">
@@ -560,13 +566,52 @@ export function OrderActionsMenu({
         <InlineOrderSection
           title="Pedido e atendimento"
           titleContent="Pedido"
+          headerDetails={serviceEntry}
           defaultOpen
         >
-          {serviceEntry}
           {estimateSettingsAvailable && <Button type="button" variant="ghost" className={actionClass}
             onClick={() => choose(() => setEstimateOpen(true))}>
             <Clock3 className="size-5 shrink-0" aria-hidden="true" />Prazos por etapa
           </Button>}
+          {!deliveryDetails && paymentEntry}
+          {card?.deliveryOrder &&
+            !editing &&
+            !readOnly &&
+            !card.directActions.fulfillment &&
+            changes?.canChangeFulfillment &&
+            changes.fulfillmentOptions?.eligible && (
+              <Button
+                type="button"
+                variant="ghost"
+                className={actionClass}
+                onClick={() => choose(() => setFulfillmentOpen(true))}
+              >
+                <MapPin className="size-5 shrink-0" aria-hidden="true" />
+                Alterar entrega
+              </Button>
+            )}
+          {!editing &&
+            (integrated ? !card.directActions.edit : !(hideEditAction && sectionEligible)) &&
+            commercial &&
+            changes &&
+            !changes.cancelled && (
+              <Button
+                variant="ghost"
+                className={actionClass}
+                onClick={() => choose(() => setEditor("edit"))}
+              >
+                <Pencil className="size-5 shrink-0" aria-hidden="true" />
+                Editar pedido
+              </Button>
+            )}
+        </InlineOrderSection>
+        {customerControl.actions && (
+          <InlineOrderSection title="Cliente">
+            {customerControl.actions}
+          </InlineOrderSection>
+        )}
+        <InlineOrderSection title="Outras ações" defaultOpen>
+          {problemEntry}
           {stageReturnEntry}
           {!deliveryDetails && settlementEntries}
           {commercial && !editing && !readOnly && resolvedOrder && (
@@ -622,7 +667,6 @@ export function OrderActionsMenu({
               </>
             )}
           {flatMenu && (!cleanCounter || !editing) && menuTools}
-          {!deliveryDetails && paymentEntry}
           {!editing && deliveryChecklists && (
             <Button type="button" variant="ghost" className={actionClass}
               onClick={() => choose(() => setChecklistsOpen(true))}>
@@ -649,22 +693,6 @@ export function OrderActionsMenu({
               >
                 <CreditCard aria-hidden="true" className="size-5 shrink-0" />
                 Trocar maquineta
-              </Button>
-            )}
-          {card?.deliveryOrder &&
-            !editing &&
-            !readOnly &&
-            !card.directActions.fulfillment &&
-            changes?.canChangeFulfillment &&
-            changes.fulfillmentOptions?.eligible && (
-              <Button
-                type="button"
-                variant="ghost"
-                className={actionClass}
-                onClick={() => choose(() => setFulfillmentOpen(true))}
-              >
-                <MapPin className="size-5 shrink-0" aria-hidden="true" />
-                Alterar entrega
               </Button>
             )}
           {transfer?.eligible && (
@@ -711,27 +739,6 @@ export function OrderActionsMenu({
                 Adicionar produto
               </Button>
             )}
-          {!editing &&
-            (integrated ? !card.directActions.edit : !(hideEditAction && sectionEligible)) &&
-            commercial &&
-            changes &&
-            !changes.cancelled && (
-              <Button
-                variant="ghost"
-                className={actionClass}
-                onClick={() => choose(() => setEditor("edit"))}
-              >
-                <Pencil className="size-5 shrink-0" aria-hidden="true" />
-                Editar pedido
-              </Button>
-            )}
-        </InlineOrderSection>
-        {customerControl.actions && (
-          <InlineOrderSection title="Cliente">
-            {customerControl.actions}
-          </InlineOrderSection>
-        )}
-        <InlineOrderSection title="Outras ações" defaultOpen>
           {!editing &&
             !readOnly &&
             commercial &&
@@ -922,7 +929,6 @@ export function OrderActionsMenu({
             disabled={disabled || deliveryBusy || fulfillmentBusy}
             onClick={() => {
               setOpen(false);
-              setServiceFromMenu(false);
               setServiceOpen(true);
             }}
           />,
@@ -977,10 +983,6 @@ export function OrderActionsMenu({
           credential={scope.credential}
           order={serviceOrder}
           onClose={() => setServiceOpen(false)}
-          onBack={serviceFromMenu ? () => {
-            setServiceOpen(false);
-            setOpen(true);
-          } : undefined}
         />
       )}
       {estimateOpen && estimateSettingsAvailable && <DeliveryEstimateSettings
@@ -1244,14 +1246,10 @@ export function OrderActionsMenu({
               event.preventDefault();
           }}
         >
-          {receivedProblemOrder && card?.receivedSource && <p className="px-2 pb-1 text-xs text-muted-foreground">Origem · {card.receivedSource}</p>}
-          {(readyProblemOrder || receivedProblemOrder || preparingProblemOrder) && (
-            <Button type="button" variant="ghost" className={`${actionClass} text-[#8b3e23] dark:text-[#f3b393]`}
-              disabled={disabled} onClick={() => choose(() => setReadyReportOpen(true))}>
-              <ReadyProblemFlag />
-              Registrar problema
-            </Button>
-          )}
+          {orderOrigin && <div className="mb-3">
+            <OperationalQueueBadge label={`Origem · ${orderOrigin}`}
+              className="rounded-full bg-[#e8ecdc] px-3 font-semibold text-[#38432d] dark:bg-[#3b4732] dark:text-[#e8eedd]" />
+          </div>}
           {(card?.readySummary || card?.preparingDeliverySummary) && card.attendant && (
             <div data-order-menu-operator className="mb-1 flex min-w-0 items-center gap-2 border-b border-border py-2 pb-3">
               <UserRound className="size-4 shrink-0" aria-hidden="true" />

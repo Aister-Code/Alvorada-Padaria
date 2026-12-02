@@ -1,5 +1,5 @@
 import { operationalViewportClassName } from "@/pages/dashboard/_components/OperationalViewport";
-import { hasOperationalRole } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
 import { OperationalPageHeader } from "@/pages/dashboard/_components/OperationalPageHeader";
 import { useState } from "react";
 import { useQuery } from "convex/react";
@@ -15,8 +15,10 @@ import {
   catalogSectionTitleClassName,
   catalogProductDescriptionToneClassName,
 } from "../catalog/_components/CatalogChoicePrimitives";
-import { priceChoices, canSellChoice, type PriceSelection } from "./selection";
+import { priceChoices, canSellChoice, type PriceProduct, type PriceSelection } from "./selection";
 import { ProductRowEditor } from "./ProductRowEditor";
+import { UnitCostSettings } from "./ProductCostOrigin";
+import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
 import {
   Select,
   SelectContent,
@@ -82,17 +84,12 @@ function Prices({
   onStartSale: (selection?: PriceSelection) => void;
 }) {
   const access = useOperatorAccess();
-  const manager = Boolean(
-    access.credential &&
-    access.operator &&
-    hasOperationalRole(
-      access.operator,
-      ["gerente"],
-      access.operator?.units.find((u) => u !== "*") ?? "matriz",
-    ) &&
-    (access.operator.units.includes("matriz") ||
-      access.operator.units.includes("*")),
-  );
+  const costUnits = access.credential && isManagerRole(access.operator?.role)
+    ? [...new Set(access.operator!.units.flatMap(unit => unit === "*" ? ["matriz", "filial-1"] : [unit]))] : [];
+  const [costUnit, setCostUnit] = useState("");
+  const unit = costUnits.includes(costUnit) ? costUnit : costUnits.includes("matriz") ? "matriz" : costUnits[0];
+  const manager = unit === "matriz";
+  const [costProduct, setCostProduct] = useState<PriceProduct>();
   const managed = useQuery(
     api.catalog.products.listForManagement,
     manager ? { credential: access.credential!, unit: "matriz" } : "skip",
@@ -138,6 +135,14 @@ function Prices({
         }
       />
       <div className="mx-auto w-full max-w-2xl shrink-0 space-y-3 p-3">
+        {costUnits.length > 1 && <label className="grid gap-1 text-sm font-semibold">
+          Unidade do custo
+          <select className="min-h-11 w-full rounded-md border border-[#a6a997] bg-background px-2 dark:border-[#79836d]"
+            value={unit} onChange={event => { setCostProduct(undefined); setCostUnit(event.target.value); }}>
+            {costUnits.map(item => <option key={item} value={item}>{operationalUnitLabel(item)}</option>)}
+          </select>
+        </label>}
+        {unit && !manager && <p className="text-sm text-muted-foreground">Preços do catálogo mestre · custos de {operationalUnitLabel(unit)}</p>}
         <Input
           type="search"
           aria-label="Buscar produto"
@@ -282,12 +287,17 @@ function Prices({
                       />
                     </div>
                   )}
+                  {unit && !manager && <Button type="button" variant="outline" className="mt-3 min-h-11"
+                    onClick={() => setCostProduct(product)}>Editar custo de {product.name}</Button>}
                 </section>
               );
             })
           )}
         </div>
       </div>
+      {unit && !manager && costProduct && <UnitCostSettings
+        scope={{ credential: access.credential!, unit, productId: costProduct._id, measure: costProduct.saleUnit ?? "unidade" }}
+        title={costProduct.name} onClose={() => setCostProduct(undefined)} />}
     </Surface>
   );
 }

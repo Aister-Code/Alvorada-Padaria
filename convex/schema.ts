@@ -130,7 +130,7 @@ import {
   paymentMethod,
 } from "./operations/financeContracts";
 import { merchandisingValidator } from "./catalog/merchandisingUtils";
-import { commercialSector, photoMime, productCostSource, reviewProductFields } from "./catalog/productReviewContracts";
+import { commercialSector, photoMime, productCostScope, productCostSource, productRecipeComponent, reviewProductFields } from "./catalog/productReviewContracts";
 import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
   catalogCustomerUnit,
@@ -1795,6 +1795,25 @@ export default defineSchema({
     approval: v.optional(v.object({ at: v.string(), operator: v.string() })),
     draft: v.optional(v.object({ version: v.number(), fingerprint: v.string(), fields: reviewProductFields })),
   }).index("by_product_unit", ["productId", "unit"]).index("by_unit", ["unit"]),
+
+  productUnitCostProfiles: defineTable({
+    ...productCostScope,
+    source: v.optional(productCostSource),
+    referenceCents: v.optional(v.number()),
+    referenceRevision: v.optional(v.number()),
+  }).index("by_unit_product_measure", ["unit", "productId", "measure"]),
+  productUnitPurchaseEntries: defineTable({
+    ...productCostScope, quantityMilli: v.number(), totalCents: v.number(),
+    at: v.number(), version: v.number(), actorId: v.id("operators"),
+  }).index("by_unit_product_measure_at", ["unit", "productId", "measure", "at"]),
+  productUnitRecipes: defineTable({
+    ...productCostScope, yieldMilli: v.number(), components: v.array(productRecipeComponent),
+    at: v.number(), version: v.number(), actorId: v.id("operators"),
+  }).index("by_unit_product_measure", ["unit", "productId", "measure"]),
+  productUnitCostHistory: defineTable({
+    ...productCostScope, source: productCostSource, at: v.number(), actorId: v.id("operators"),
+    before: v.string(), after: v.string(),
+  }).index("by_unit_product_at", ["unit", "productId", "at"]),
 
   catalogProductPhotoUploads: defineTable({
     unit: v.string(),

@@ -633,47 +633,21 @@ it("DEC526 confia na ausência de andamento da ficha e não abre uma segunda con
 });
 
 it.each([false, true])(
-  "DEC526 andamento é a primeira ação e retorna ao mesmo menu; mobile=%s",
+  "DEC-ERP-718 mantém entrada e previsão no cabeçalho de Pedido; mobile=%s",
   (mobile) => {
     transport.mobile = mobile;
     serviceReads526();
-    const ui = render(<OrderActionsMenu scope={scope} order={order} />);
-    expect(
-      ui.container.querySelectorAll("[data-service-menu-control]"),
-    ).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
-    const entry = screen.getByRole("button", {
-      name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min · Previsão de entrega/,
-    });
-    const correction = screen.getByRole("button", { name: "Pedir correção" });
-    expect(
-      entry.compareDocumentPosition(correction) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    fireEvent.click(entry);
-    expect(
-      screen.getByRole("dialog", { name: "Andamento do pedido" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Entrada").nextElementSibling?.textContent).toMatch(/^\d{2}:\d{2}$/);
-    expect(screen.getByText("há 4 min")).toBeTruthy();
-    expect(screen.getByText("Previsão de entrega")).toBeTruthy();
-    expect(screen.getByText("2 min")).toBeTruthy();
-    expect(
-      screen.getByRole("heading", {
-        name: "Pizza M – Tradicional / Moda Alvorada",
-      }),
-    ).toBeTruthy();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Voltar às ações do pedido" }),
-    );
-    expect(
-      screen.queryByRole("dialog", { name: "Andamento do pedido" }),
-    ).toBeNull();
-    expect(
-      screen.getByRole("button", {
-        name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min · Previsão de entrega/,
-      }),
-    ).toBeTruthy();
+    render(<OrderActionsMenu scope={scope} order={order} />);
+    const menu = openActions();
+    const entry = within(menu).getByText(/Entrada \d{2}:\d{2} · há 4 min/);
+    const timing = entry.closest("[data-service-menu-summary]")!;
+    expect(within(timing as HTMLElement).getByText(/Previsão de entrega/)).toBeTruthy();
+    expect(entry.closest("button")).toBeNull();
+    const pedido = within(menu).getByRole("button", { name: "Pedido" });
+    fireEvent.click(pedido);
+    expect(entry.closest("[hidden]")).toBeNull();
+    expect(within(menu).queryByRole("button", { name: /^Ver andamento do pedido:/ })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Andamento do pedido" })).toBeNull();
     expect(transport.write).not.toHaveBeenCalled();
   },
 );
@@ -709,7 +683,8 @@ it("DEC-CATALOGO-710 mostra entrada em Recebidos sem prazo e omite o retorno sem
     </ReceivedQueueClock>,
   );
   const menu = within(openActions());
-  expect(menu.getByRole("button", { name: /Ver andamento do pedido: Entrada \d{2}:\d{2} · há 4 min/ })).toBeTruthy();
+  expect(menu.getByText("Origem · Cardápio").classList.contains("rounded-full")).toBe(true);
+  expect(menu.getByText(/Entrada \d{2}:\d{2} · há 4 min/)).toBeTruthy();
   expect(menu.queryByText("Prazo não configurado")).toBeNull();
   expect(menu.queryByText(/Previsão de entrega/)).toBeNull();
   expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();

@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "convex/react";
+import { ChevronDown } from "lucide-react";
 import { ConvexError } from "convex/values";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { productReviewPhotoLimit, reviewPriceValid, type ReviewProductFields } from "@/convex/catalog/productReviewContracts";
+import {
+  commercialSectorLabels, productCostSourceLabels, productReviewPhotoLimit, reviewPriceValid,
+  suggestCommercialSector, type ProductCostSource, type ReviewProductFields,
+} from "@/convex/catalog/productReviewContracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { localConvexProxyTarget, resolveConvexClientUrl } from "@/components/providers/convexUrl";
@@ -14,6 +18,7 @@ import { useClientRequests } from "@/pages/clientes/clientRequests";
 import { OperationalDialog } from "./OperationalDialog";
 import { OperationalPageGuide } from "./OperationalPageGuide";
 import { OperationalActionReadBoundary } from "./OperationalActionReadBoundary";
+import { ProductCostValue, useProductCostOrigins } from "../../price-list/ProductCostOrigin";
 
 type Scope = { credential: string; unit: string };
 type Detail = FunctionReturnType<typeof api.catalog.products.reviewDetail>;
@@ -31,12 +36,6 @@ const amount = (value: string) => {
 const errorText = (error: unknown, fallback: string) =>
   error instanceof ConvexError && typeof error.data === "string" ? error.data : fallback;
 
-const sectors: Record<NonNullable<ReviewProductFields["sector"]>, string> = {
-  padaria: "Padaria", lanchonete: "Lanchonete", pizzaria: "Pizzaria", conveniencia: "Conveniência",
-};
-const costSources: Record<NonNullable<ReviewProductFields["costSource"]>, string> = {
-  purchase: "Compra", recipe: "Ficha técnica", reference: "Referência gerencial",
-};
 const origins: Record<NonNullable<ReviewProductFields["origin"]>, string> = {
   produzido: "Produção própria", revendido: "Revenda", misto: "Misto",
 };
@@ -127,18 +126,27 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
 }) {
   const transport = useClientRequests();
   const formRef = useRef<HTMLFormElement>(null);
+  const pendingToggleRef = useRef<HTMLButtonElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const initial = useRef(live).current;
   const [draftVersion, setDraftVersion] = useState(initial.draftVersion);
   const [draft, setDraft] = useState(initial.fields);
   const [sale, setSale] = useState(money(initial.fields.basePrice));
-  const [cost, setCost] = useState(money(initial.fields.costCents === undefined ? undefined : initial.fields.costCents / 100));
+  const [costSelection, setCostSelection] = useState<ProductCostSource | "" | undefined>();
+  const costScope = { ...scope, productId, measure: draft.saleUnit ?? "unidade" as const };
+  const costDetails = useProductCostOrigins(costScope);
+  const hasSavedDraft = initial.draftVersion > 0 && !initial.staleDraft;
+  const source = (costSelection ?? (hasSavedDraft ? draft.costSource : costDetails?.source ?? draft.costSource)) || undefined;
+  const costOrigin = source ? costDetails?.sources[source] : undefined;
+  const suggestedSector = suggestCommercialSector(categories.find(row => row._id === draft.categoryId)?.name, draft.name);
+  const sector = draft.sector ?? suggestedSector;
   const [prices, setPrices] = useState(() => Object.fromEntries(initial.fields.optionPrices.map(row => [row.optionId, money(row.price)])));
   const [photoUrl, setPhotoUrl] = useState(initial.photoUrl);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pulsing, setPulsing] = useState<string>();
+  const [pendingOpen, setPendingOpen] = useState(false);
   const lock = useRef(false);
   const labelId = useId();
   const stale = live.fingerprint !== initial.fingerprint || live.draftVersion > draftVersion;
@@ -148,15 +156,15 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
   if (!draft.name.trim()) missing.push({ field: "name", label: "Nome" });
   if (!draft.categoryId) missing.push({ field: "category", label: "Categoria" });
   if (!draft.origin) missing.push({ field: "origin", label: "Origem" });
-  if (!draft.sector) missing.push({ field: "sector", label: "Setor" });
+  if (!sector) missing.push({ field: "sector", label: "Setor" });
   if (!draft.saleUnit) missing.push({ field: "unit", label: "Unidade" });
   if (initial.hasLegacySizes) missing.push({ field: "price", label: "Configuração das opções" });
   else if (!initial.options.length && !reviewPriceValid(amount(sale))) missing.push({ field: "price", label: "Preço" });
   initial.options.forEach(row => {
     if (!reviewPriceValid(amount(prices[row.id] ?? ""))) missing.push({ field: row.id, label: "Preço · " + row.label });
   });
-  if (!(Number(cents(cost)) > 0)) missing.push({ field: "cost", label: "Custo" });
-  if (!draft.costSource) missing.push({ field: "cost-source", label: "Fonte do custo" });
+  if (!source) missing.push({ field: "cost-source", label: "Fonte do custo" });
+  if (costOrigin?.cents === undefined) missing.push({ field: "cost", label: "Custo" });
   if (draft.available === undefined) missing.push({ field: "availability", label: "Disponibilidade" });
   if (draft.available === false && draft.unavailableReason.trim().length < 3) missing.push({ field: "reason", label: "Motivo" });
   if (!hasPhoto) missing.push({ field: "photo", label: "Foto" });
@@ -233,12 +241,13 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
     }, "Não foi possível enviar a foto. Tente novamente.");
   }
   function save(approve: boolean) {
-    if (approve && missing.length) return;
     run(async () => {
       const response = await transport.mutation(api.catalog.products.saveProductReview, {
         ...scope, productId, fingerprint: initial.fingerprint, draftVersion, approve,
+        ...(approve && costOrigin ? { expectedCostRevision: costOrigin.revision } : {}),
         fields: {
-          ...draft, basePrice: initial.options.length ? undefined : amount(sale), costCents: cents(cost),
+          ...draft, sector, costSource: source, costCents: costOrigin?.cents,
+          basePrice: initial.options.length ? undefined : amount(sale),
           optionPrices: initial.options.map(({ id }) => ({ optionId: id, price: amount(prices[id] ?? "") })),
         },
       });
@@ -251,10 +260,16 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
   }
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (missing.length) {
+      setPendingOpen(true);
+      pendingToggleRef.current?.scrollIntoView?.({ block: "nearest" });
+      pendingToggleRef.current?.focus({ preventScroll: true });
+      return;
+    }
     save(true);
   }
   const actions = <div role="group" aria-label="Ações da revisão" className="grid gap-1.5 bg-background">
-    <Button type="submit" form={labelId} disabled={busy || stale || missing.length > 0} className="h-auto min-h-11 whitespace-normal">
+    <Button type="submit" form={labelId} disabled={busy || stale} className="h-auto min-h-11 whitespace-normal">
       Salvar e ir para o próximo
     </Button>
     <div className="grid grid-cols-2 gap-1">
@@ -267,11 +282,17 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
       <h2 className="text-lg font-bold">{initial.name}</h2>
       {!initial.active && <p className="text-sm text-muted-foreground">Produto inativo.</p>}
     </div>
-    {missing.length > 0 && <section className="rounded-lg bg-amber-100 p-2 text-amber-950 dark:bg-amber-950 dark:text-amber-100" aria-label="Campos pendentes">
-      <p className="font-semibold" aria-live="polite">Falta preencher · {missing.length}</p>
-      <div className="flex flex-wrap gap-x-1">
-        {missing.map(item => <Button type="button" key={item.field} variant="ghost" className="min-h-11 px-2 underline"
-          onClick={() => focusField(item.field)}>{item.label}</Button>)}
+    {missing.length > 0 && <section className="rounded-lg border border-amber-700/25 bg-amber-50 text-amber-950 dark:border-amber-400/30 dark:bg-amber-950/30 dark:text-amber-100" aria-label="Campos pendentes">
+      <Button ref={pendingToggleRef} type="button" variant="ghost" className="w-full justify-between px-3 text-sm font-semibold"
+        aria-expanded={pendingOpen} aria-controls={`${labelId}-pending`} onClick={() => setPendingOpen(open => !open)}>
+        <span aria-live="polite">Falta preencher · {missing.length}</span>
+        <ChevronDown aria-hidden="true" className={pendingOpen ? "rotate-180" : undefined} />
+      </Button>
+      <div id={`${labelId}-pending`} hidden={!pendingOpen}>
+        <div className="flex flex-wrap gap-x-1 px-2 pb-1">
+          {missing.map(item => <Button type="button" key={item.field} variant="ghost" className="min-h-11 px-2 underline"
+            onClick={() => focusField(item.field)}>{item.label}</Button>)}
+        </div>
       </div>
     </section>}
     {initial.staleDraft && <p role="status" className="text-sm">O produto mudou desde o rascunho anterior. Confira os dados atuais.</p>}
@@ -280,29 +301,38 @@ function ReviewEditor({ scope, productId, live, categories, notes, onApproved, o
       <Button type="button" variant="outline" onClick={onReload}>Recarregar ficha</Button>
     </div>}
     <fieldset disabled={busy || stale} className="grid min-w-0 gap-2">
-      <legend className="font-semibold">Venda e custo</legend>
+      <legend className="font-semibold">Preços de venda</legend>
       <div className="grid grid-cols-2 gap-1">
         {initial.hasLegacySizes ? <p data-review-field="price" className="col-span-2 text-sm">
           Cadastre os preços por opção na configuração do cardápio.
-        </p> : initial.options.length ? initial.options.map(option => renderField(option.id, option.label + " (R$)", props =>
+        </p> : initial.options.length ? initial.options.map(option => renderField(option.id, option.label + " · Venda (R$)", props =>
           <Input {...props} className={fieldAppearance} inputMode="decimal" value={prices[option.id] ?? ""} onChange={event =>
             setPrices(previous => ({ ...previous, [option.id]: event.target.value }))} />))
-          : renderField("price", "Preço de venda (" + suffix + ")", props =>
+          : renderField("price", draft.saleUnit === "kg" ? "Preço de venda (R$/kg)" : "Preço de venda (R$)", props =>
             <Input {...props} className={fieldAppearance} inputMode="decimal" value={sale} onChange={event => setSale(event.target.value)} />)}
-        {renderField("cost", "Custo de referência (" + suffix + ")", props =>
-          <Input {...props} className={fieldAppearance} inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} />)}
-        {renderField("sector", "Setor comercial", props => <select {...props} className={select} value={draft.sector ?? ""}
-          onChange={event => update({ sector: (event.target.value || undefined) as ReviewProductFields["sector"] })}>
-          <option value="">Selecionar</option>{Object.entries(sectors).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>)}
+      </div>
+    </fieldset>
+    <fieldset disabled={busy || stale} className="grid min-w-0 gap-2">
+      <legend className="w-full border-t border-border pt-2 font-semibold">Classificação e custo</legend>
+      <div className="grid grid-cols-2 gap-1">
+        {renderField("sector", "Setor comercial", props => <>
+          <select {...props} className={select} value={sector ?? ""}
+            onChange={event => update({ sector: (event.target.value || undefined) as ReviewProductFields["sector"] })}>
+            <option value="">Selecionar</option>{Object.entries(commercialSectorLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          {!draft.sector && suggestedSector && <p className="text-xs text-muted-foreground">Setor sugerido</p>}
+        </>)}
         {renderField("unit", "Unidade de venda", props => <select {...props} className={select} value={draft.saleUnit ?? ""}
           onChange={event => update({ saleUnit: (event.target.value || undefined) as ReviewProductFields["saleUnit"] })}>
           <option value="">Selecionar</option><option value="unidade">Unidade</option><option value="kg">Quilo (kg)</option>
         </select>)}
-        {renderField("cost-source", "Fonte do custo", props => <select {...props} className={select} value={draft.costSource ?? ""}
-          onChange={event => update({ costSource: (event.target.value || undefined) as ReviewProductFields["costSource"] })}>
-          <option value="">Selecionar</option>{Object.entries(costSources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        {renderField("cost-source", "Fonte do custo", props => <select {...props} className={select} value={source ?? ""}
+          onChange={event => setCostSelection(event.target.value as ProductCostSource | "")}>
+          <option value="">Selecionar</option>{Object.entries(productCostSourceLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>, true)}
+        {renderField("cost", "Preço de custo (" + suffix + ")", props =>
+          <ProductCostValue id={props.id} invalid={props["aria-invalid"]} className={fieldAppearance}
+            scope={costScope} source={source} origins={costDetails?.sources} disabled={busy || stale} />, true)}
       </div>
     </fieldset>
     <fieldset disabled={busy || stale} className="grid min-w-0 gap-1 border-t border-border pt-3">

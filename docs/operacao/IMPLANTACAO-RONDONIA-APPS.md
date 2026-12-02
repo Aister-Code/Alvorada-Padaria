@@ -67,7 +67,7 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 
 ### Revisões de cadastro
 
-- Em **Gestão → Produtos, Estoque & Custos → Revisões de cadastro**, confira o resumo e toque em um campo faltante. Teste preço por unidade, quilo e opção, custo de referência com fonte e foto JPG, PNG ou WebP enviada pelo celular.
+- Em **Gestão → Produtos, Estoque & Custos → Revisões de cadastro**, confira que **Falta preencher** inicia recolhido. Abra pela seta e toque em um campo faltante. Recolha a faixa e tente aprovar com dados pendentes. Ela deve reabrir e manter a ficha em edição. Confira **Preços de venda** por unidade, quilo e opção, os campos de **Classificação e custo** e a foto enviada pelo celular.
 - No celular, confira a borda de **Buscar produto** e dos campos da ficha. Em **Dados do produto**, selecione **Produção própria** em **Origem** e confira o rótulo inteiro. Use **Selecionar foto** ou **Trocar foto**. Role até o último campo e confira que o rodapé opaco permanece visível abaixo da área de rolagem.
 - Salve um rascunho e reabra a ficha. Confirme o bloqueio da aprovação com preço zerado, foto ausente ou indisponibilidade sem motivo. Use duas sessões para testar a proteção contra alteração concorrente.
 - Aprove um produto e confira o avanço na mesma fila. Verifique que a condição corrigida consta no histórico. Cadastros ativos legados entram na fila gerencial para revisão enquanto continuam operando conforme a disponibilidade já registrada.
@@ -78,6 +78,12 @@ Em **Turnos e horas dos entregadores**, confira os cartões **Formulário de nov
 - Digite forma, valor e troco no pagamento e recarregue. Simule a perda da resposta após a gravação. Ao tocar em **Tentar novamente**, confira o resultado da tentativa original e um único recebimento no histórico.
 - Na Agenda, reabra um rascunho e simule a edição do compromisso em outra sessão. Confirme que os campos digitados permanecem disponíveis e que a gravação só prossegue depois de revisar a versão atual.
 - Pelo QR de Mesa, envie uma rodada e confira a entrada na fila de preparo e a confirmação no celular. Repita o mesmo envio e confira uma única rodada. Teste o QR de Balcão com aceite manual. Com o WhatsApp habilitado e o modelo de preparo aprovado, confirme um aviso por rodada com consentimento. Confira que o pedido entra no preparo mesmo sem opção de WhatsApp disponível.
+
+### Ações do pedido e fontes de custo
+
+- Em **Delivery → Ações do pedido**, confira a pílula da origem e a hora de entrada, tempo decorrido e previsão no cabeçalho de **Pedido**. Em **Outras ações**, confira **Registrar problema** e o cancelamento permitido. Use o relógio da ficha para conferir o detalhe quando disponível.
+- Em **Revisar cadastro** e **Lista de Preços**, confira o setor sugerido e selecione a fonte acima do custo. Abra **Editar custo originário**, confira a unidade e salve uma compra, ficha técnica ou referência. Verifique o custo em branco quando faltar dado na fonte escolhida.
+- Pela **Lista de Preços**, selecione a Filial no recorte de custos. Registre uma compra diferente da Matriz e confira que cada unidade usa sua última entrada confirmada. Os preços locais e o estoque seguem os próximos recortes do Bloco 3.
 
 ## Notebook do Caixa
 

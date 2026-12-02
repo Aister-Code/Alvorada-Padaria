@@ -4,10 +4,32 @@ Requisitos aprovados na DEC-CATALOGO-710 para execução após o Lote 2B. A fich
 
 ## Bloco 3 — Estoque e inventário
 
+### Cadastro mestre e operação por unidade
+
+- A DEC-ERP-718 define três classes no cadastro mestre compartilhado. **Produto de fabricação própria** tem receita e rendimento. **Mercadoria de revenda** recebe custo de compra. **Insumo, matéria-prima, embalagem ou sachê** tem unidade de consumo e permanece fora da Lista de Preços ao consumidor e dos seletores de venda. Preço de venda e custo são campos distintos. Cadastros legados com origem **Misto** entram em revisão antes da classificação.
+- Persistir preço base e por opção, fonte e histórico de custo, compras, saldo, inventário, perdas e fechamento pela chave da unidade. O cadastro mestre fornece a identidade do item. Os serviços de leitura e escrita validam unidade e perfil no servidor. A gestão local vê seu recorte. O perfil Dono consulta Matriz, Filial ou o consolidado, com composição por unidade e acesso restrito à leitura no consolidado.
+- Fazer uma cópia explícita e auditada dos preços vigentes para a Filial. Usar cópia idempotente por item e opção, preservar preços locais já existentes e registrar valor, origem e responsáveis. Homologar os mesmos preços em Lista de Preços, Catálogo, PDV, Balcão e Mesas antes de ativar a edição independente. Produtos com preço local pendente têm status próprio.
+
+### Fonte do custo e compras
+
+- O primeiro recorte liga os dois editores de produto à fonte local. **Compra** usa o valor total dividido pela quantidade normalizada da última entrada confirmada e conserva a entrada original e suas revisões. **Ficha técnica** calcula o custo com o rendimento da receita e as compras locais dos componentes. **Referência gerencial** registra o valor informado. Fonte sem dados fica em branco. A sugestão de setor vem da categoria ou do nome e pode ser corrigida na ficha.
+- Conectar o registro confirmado de entrada à movimentação de estoque com identificador estável. Correções geram ajuste auditado da diferença. Validar unidade de compra e unidade de consumo antes de lançar movimento. A Ficha Técnica Mínima versiona ingredientes, medidas e rendimento. Vincular a versão efetivamente usada à venda para que edições futuras não alterem o consumo passado.
+
+### Baixa, fracionamento e fechamento
+
+- Auditar a cobertura de `saleConfirmations` em todos os canais antes de ativar a baixa. Os fechamentos com `pedidos` e `vendas` nativos já alimentam o evento. As vendas do Cardápio também têm registro financeiro em `orderFinancialSales` e precisam da mesma chave de confirmação ou de uma ponte deduplicada.
+- Registrar a aplicação por unidade, venda e ID estável do item. Usar os vínculos da ficha técnica vigente na venda e a seleção de embalagens e sachês. Confirmar movimento e marcação de consumo de evento na mesma transação. Tratar retorno, cancelamento e correção como lançamentos compensatórios auditáveis. Definir abertura operacional e saldo inicial antes de habilitar o consumo de vendas históricas.
+
 - Fracionar perecíveis, como alface, tomate e frios, na unidade de consumo da ficha técnica. Registrar quantidade bruta, quantidade aproveitável, rendimento do lote e perda.
 - No fechamento diário, apresentar um checklist rápido por unidade para registrar **sobra aproveitável**, com destino e quantidade, ou **descarte/perda**, com motivo e responsável.
 - Incluir sachês e embalagens na composição por pedido. Consumir o evento de venda confirmado pela unidade, com ID estável por item. A repetição de um evento deve resultar na mesma baixa.
 - Sugerir inventário semanal, com periodicidade personalizável pela gerência. Registrar contagem, saldo de referência e divergência antes do ajuste de estoque.
+
+### Aceite e implantação
+
+- Homologar o mesmo item na Matriz e Filial com compras e preços distintos. Conferir o acesso por perfil, o ajuste de compra e a composição do consolidado. Confirmar que um insumo nunca aparece no catálogo público ou como item de venda.
+- Repetir o mesmo evento de venda e confirmar uma única baixa para cada item. Incluir venda do Cardápio, venda nativa, item fracionado, rendimento, embalagem e sachê. Conferir sobra aproveitável, perda, contagem física e divergência numa unidade sem efeitos sobre a outra.
+- Revisar o Checklist Vivo RondonIA Apps, os Guias `(i)`, a Lista Geral e a Busca a cada recorte, conforme a DEC-ERP-709.
 
 ## Bloco 4 — Ficha técnica e custos de fabricação
 

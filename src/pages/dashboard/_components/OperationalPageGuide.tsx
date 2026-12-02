@@ -46,7 +46,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Menu do Delivery", text: "Os pedidos do Delivery aparecem em lista. No menu, abra Conversas e WhatsApp ou Turnos e horas dos entregadores, conforme seu acesso." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Os três pontos mostram as ações que ainda não estão disponíveis na ficha. Em Recebidos, veja a hora de entrada, o tempo decorrido e a faixa prevista, quando configurada, na linha Andamento do menu. Quando o relógio da ficha abre o detalhe, use esse atalho. Retornar etapa aparece quando há destino anterior disponível." },
+        { icon: ListChecks, label: "Ações e andamento do pedido", text: "Abra os três pontos e veja a origem no topo. O grupo Pedido mostra a entrada, o tempo decorrido e a previsão disponível. Para o detalhe, use o relógio da ficha quando disponível. Abra Outras ações para registrar problema, solicitar cancelamento ou retornar a uma etapa anterior disponível." },
         { icon: ListChecks, label: "Prazos por etapa", text: "Na gestão, abra Prazos por etapa em Ações do pedido ou pelo resultado correspondente da Busca. Os dois atalhos abrem o formulário da unidade." },
         { icon: Wallet, label: "Venda a prazo / convênio", text: "Abra Cliente em Ações do pedido. Se a ficha estiver sem cliente vinculado, selecione ou cadastre um antes de abrir as condições." },
         { icon: Bike, label: "Liberar para entrega", text: "Em Prontos, abra a ficha, confira os itens e selecione o entregador. Use Liberar para entrega quando a conferência estiver concluída." },
@@ -117,7 +117,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
     name: "Estoque", title: "Guia do Estoque", description: "Lista de preços e sachês",
     sections: [
       { title: "Topo e filtros", items: [
-        { icon: Package, label: "Lista de preços", text: "Localize o produto para consultar preço e disponibilidade." },
+        { icon: Package, label: "Lista de preços", text: "Localize o produto para consultar preço e disponibilidade. Com acesso à gestão, selecione a unidade do custo, confira o setor sugerido e escolha a fonte. Abra Editar custo originário para a compra, a ficha técnica ou a referência gerencial." },
       ] },
       { title: "Ações da rotina", items: [
         { icon: FolderOpen, label: "Cadastro de sachês", text: "O acesso a esse cadastro aparece conforme a autorização." },
@@ -213,7 +213,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
     name: "Revisões de cadastro", title: "Guia da revisão de cadastro", description: "Conferência de produtos na Gestão da Matriz",
     sections: [
       { title: "Preenchimento", items: [
-        { icon: ListChecks, label: "Campos pendentes", text: "Toque no campo ambarino do resumo para abrir a parte correspondente da ficha. Confira preço por unidade, quilo ou opção e informe o custo de referência com sua fonte." },
+        { icon: ListChecks, label: "Falta preencher", text: "Abra a faixa recolhida e toque em um atalho para ir ao campo. Se tentar salvar com pendências, a faixa abre para mostrar o que falta." },
+        { icon: Receipt, label: "Preços de venda e classificação e custo", text: "Confira os preços cobrados do cliente em Preços de venda. Em Classificação e custo, confira o setor sugerido, a unidade de venda e a fonte antes de conferir o custo. Se faltar valor, abra Editar custo originário." },
         { icon: Package, label: "Disponibilidade e foto", text: "Confirme a disponibilidade na Matriz. Informe o motivo se estiver indisponível. Use Selecionar foto ou Trocar foto para abrir um arquivo JPG, PNG ou WebP do aparelho." },
         { icon: ListChecks, label: "Dados do produto", text: "Abra Dados do produto para conferir nome, categoria, origem e descrição. A ficha registra a fonte informada para o custo de referência." },
       ] },

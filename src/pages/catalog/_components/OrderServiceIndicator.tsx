@@ -6,7 +6,7 @@ import type { ServiceSummary } from "@/convex/operations/dineInContracts";
 import { formatServiceDuration } from "@/convex/operations/dineInTiming";
 import { CATALOG_STORE_TIME_ZONE } from "@/convex/catalog/merchandisingUtils";
 import type { BasketOrder } from "@/convex/operations/basketContracts";
-import { ChevronLeft, ChevronRight, Clock, ClockAlert } from "lucide-react";
+import { ChevronLeft, Clock, ClockAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CatalogChoiceMarker } from "./CatalogChoicePrimitives";
 import {
@@ -101,50 +101,35 @@ export function useServiceStatus(summary?: ServiceSummary | null, inlinePreparat
   } : null;
 }
 
-export function ServiceStatusMenuEntry({
+export function OrderTimingSummary({
   presentation,
   submittedAt,
   elapsed,
   estimate,
-  onClick,
-  disabled,
 }: {
-  presentation: ReturnType<typeof serviceSummaryPresentation>;
+  presentation?: ReturnType<typeof serviceSummaryPresentation>;
   submittedAt?: number;
   elapsed?: string;
   estimate?: { earliestAt: number; latestAt: number } | null;
-  onClick: () => void;
-  disabled?: boolean;
 }) {
-  const Icon = presentation.kind === "late" ? ClockAlert : Clock;
-  const timing = submittedAt !== undefined && elapsed
-    ? `Entrada ${storeClock.format(submittedAt)} · há ${elapsed}`
-    : presentation.kind === "unconfigured" ? "Horário não registrado" : presentation.text;
+  const now = useServiceClock(0);
+  const Icon = presentation?.kind === "late" ? ClockAlert : Clock;
+  const timing = submittedAt !== undefined && submittedAt > 0 && Number.isFinite(submittedAt)
+    ? `Entrada ${storeClock.format(submittedAt)} · há ${elapsed ?? formatServiceDuration(Math.max(0, (now - submittedAt) / 60_000))}`
+    : !presentation || presentation.kind === "unconfigured" ? "Horário não registrado" : presentation.text;
   const forecast = estimate
     ? `Previsão de entrega · ${storeClock.format(estimate.earliestAt)} às ${storeClock.format(estimate.latestAt)}`
     : undefined;
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      disabled={disabled}
-      onClick={onClick}
-      data-service-menu-entry
-      aria-label={`Ver andamento do pedido: ${timing}${forecast ? ` · ${forecast}` : ""}`}
-      className={`h-auto min-h-[72px] w-full min-w-0 justify-start gap-3 whitespace-normal rounded-xl border p-3 text-left ${serviceSurfaceTones[presentation.tone]}`}
-    >
-      <Icon className="size-5 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 flex-1 break-words">
-        <span className="block text-[length:var(--catalog-text-sm,15px)] font-medium">
-          {presentation.stage} · Andamento
-        </span>
-        <strong className="block text-[length:var(--catalog-reading-text,17px)] font-extrabold leading-snug">
+    <div data-service-menu-summary className="flex min-w-0 items-start gap-2 px-1 pb-2 text-sm">
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 leading-snug">
+        <p className="font-semibold tabular-nums">
           {timing}
-        </strong>
-        {forecast && <span className="block text-sm">{forecast}</span>}
-      </span>
-      <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
-    </Button>
+        </p>
+        {forecast && <p className="mt-0.5 tabular-nums">{forecast}</p>}
+      </div>
+    </div>
   );
 }
 

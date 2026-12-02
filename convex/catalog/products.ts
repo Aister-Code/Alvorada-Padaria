@@ -32,8 +32,9 @@ import {
 } from "./helpers";
 import { catalogReviewIssues, resolveCorrectedCatalogReviewIssues } from "./managerIssues";
 import {
-  photoMime, productReviewPhoto, productReviewPhotoLimit, reviewPriceValid, reviewProductFields,
+  commercialSector, photoMime, productCostSource, productReviewPhoto, productReviewPhotoLimit, reviewPriceValid, reviewProductFields,
 } from "./productReviewContracts";
+import { readProductCostOrigins, selectProductCostSource } from "./unitProductCosts";
 
 export const listByCategory = query({
   args: { categoryId: v.id("categories") },
@@ -619,6 +620,8 @@ const managedEditArgs = {
     description: v.string(),
     imageUrl: v.optional(v.string()),
     basePrice: v.optional(v.number()),
+    commercialSector: v.optional(commercialSector),
+    costSource: v.optional(productCostSource),
     optionPrices: v.array(
       v.object({
         optionId: v.id("productOptions"),
@@ -718,6 +721,7 @@ async function editManagedProduct(ctx: MutationCtx, args: ObjectType<typeof mana
       name,
       categoryId: args.categoryId,
       origin: args.origin,
+      ...(args.commercialSector === undefined ? {} : { commercialSector: args.commercialSector }),
       description: args.description.trim(),
       shortDescription: args.description.trim(),
       ...(args.imageUrl !== undefined
@@ -735,12 +739,15 @@ async function editManagedProduct(ctx: MutationCtx, args: ObjectType<typeof mana
       args.optionPrices.some(row => options.some(option => option._id === row.optionId &&
         (option.price !== row.price || option.priceStatus !== "confirmado")));
     if (imageChanged || name !== product.name || args.categoryId !== product.categoryId || args.origin !== product.origin ||
-        priceChanged) {
+        args.commercialSector !== undefined && args.commercialSector !== product.commercialSector || priceChanged) {
       const review = await productReviewRecord(ctx, args.unit, product._id);
       if (review?.approval || (review?.photoStorageId && imageChanged)) await ctx.db.patch(review._id, {
         approval: undefined, ...(imageChanged ? { photoStorageId: undefined } : {}),
       });
     }
+    if (args.costSource) await selectProductCostSource(ctx, {
+      unit: args.unit, productId: product._id, measure: product.saleUnit ?? "unidade",
+    }, args.costSource);
       if (args.availability) {
         const now = new Date().toISOString();
         const current = availabilityRows.find(row => row.active) ?? availabilityRows[0];
@@ -886,6 +893,7 @@ export const saveProductReview = mutation({
     fingerprint: v.string(),
     draftVersion: v.number(),
     approve: v.boolean(),
+    expectedCostRevision: v.optional(v.string()),
     fields: reviewProductFields,
   },
   handler: async (ctx, args) => {
@@ -928,6 +936,13 @@ export const saveProductReview = mutation({
       throw new ConvexError("Cadastre os preços por opção deste produto na configuração do cardápio.");
     if (options.length ? missingOptions : !reviewPriceValid(fields.basePrice))
       throw new ConvexError("Informe preços de venda positivos antes de aprovar.");
+    if (args.expectedCostRevision !== undefined) {
+      const costScope = { unit: args.unit, productId: product._id, measure: fields.saleUnit };
+      const current = (await readProductCostOrigins(ctx, costScope)).sources[fields.costSource];
+      if (current.revision !== args.expectedCostRevision || current.cents !== costCents)
+        throw new ConvexError("O custo mudou na origem. Confira o valor atualizado antes de aprovar.");
+      await selectProductCostSource(ctx, costScope, fields.costSource);
+    }
     const before = await catalogReviewIssues(ctx, args.unit, args.productId);
     await editManagedProduct(ctx, {
       ...args, expectedVersion: product.version ?? "0", name,
