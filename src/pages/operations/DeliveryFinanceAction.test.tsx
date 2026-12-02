@@ -276,6 +276,27 @@ describe("DEC381 próxima ação financeira", () => {
     expect(screen.getByRole("button", { name: "Conferir acerto da entrega" })).toBeTruthy();
   });
 
+  it("DEC-ERP-726 exibe o recolhimento da maquineta e o acerto diretamente na ficha do Caixa", () => {
+    mock.role = "caixa";
+    mock.data.storeReturn = { at: 2 };
+    mock.data.record = { presented: { fact: { at: 2 } } };
+    const terminal = { id: "sipag" as never, name: "Sipag" };
+    const setTerminal = (status: "pending" | "returned") => {
+      mock.outing = { courier: "Entregador 01", equipment: [{
+        ...terminal, status, version: 1, canConfirm: status === "pending", orders: [{ key: "pdv:fixture", number: "000004" }],
+      }] };
+    };
+    const view = () => <DeliveryFinanceAction scope={{ ...scope, mode: "atendimento" }} order={order} settlementEquipment={[terminal]} />;
+    setTerminal("pending");
+    const mounted = render(view());
+    fireEvent.click(screen.getByRole("button", { name: "Recolher maquineta" }));
+    expect(within(screen.getByRole("dialog", { name: "Devolução de maquineta" }))
+      .getByRole("button", { name: "Confirmar recebimento" })).toBeTruthy();
+    setTerminal("returned");
+    mounted.rerender(view());
+    expect(screen.getByRole("button", { name: "Confirmar acerto" })).toBeTruthy();
+  });
+
   it.each(["caixa", "delivery"])("DEC601 mostra no menu mobile as correções autorizadas para %s", (role) => {
     mock.role = role;
     const terminal = { id: "sipag", name: "Sipag", status: "returned", canCorrect: role === "caixa",

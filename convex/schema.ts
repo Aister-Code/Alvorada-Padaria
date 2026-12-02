@@ -132,6 +132,7 @@ import {
 import { merchandisingValidator } from "./catalog/merchandisingUtils";
 import { commercialSector, photoMime, productCostScope, productCostSource, productRecipeComponent, reviewProductFields } from "./catalog/productReviewContracts";
 import { inventoryLine, movementKind, stockItem, stockRecipeRevision, stockUse } from "./stock/contracts";
+import { commissionTarget, fixedCostFields, resultsSale } from "./management/resultsContracts";
 import { productClass, unitPriceFields } from "./catalog/productClassContracts";
 import { highlightsConfigValidator } from "./catalog/highlightsUtils";
 import {
@@ -709,6 +710,7 @@ export default defineSchema({
     catalogRequestId: v.optional(v.id("catalogOrderRequests")),
     financialSaleId: v.optional(v.id("orderFinancialSales")),
     at: v.number(),
+    results: v.optional(resultsSale),
     items: v.array(v.object({
       itemId: v.string(),
       productId: v.id("products"),
@@ -718,6 +720,17 @@ export default defineSchema({
     .index("by_order", ["unit", "pedidoId"])
     .index("by_catalog_order", ["unit", "catalogRequestId"])
     .index("by_unit_at", ["unit", "at"]),
+  unitFixedCosts: defineTable({
+    unit: v.string(), month: v.string(), key: v.string(), ...fixedCostFields,
+    active: v.boolean(), version: v.number(), fact: basketFact,
+  }).index("by_period", ["unit", "month", "key", "version"]),
+  unitMarginPolicies: defineTable({
+    unit: v.string(), minimumBps: v.number(), fact: basketFact,
+  }).index("by_unit", ["unit"]),
+  commercialCommissionRules: defineTable({
+    unit: v.string(), target: commissionTarget, key: v.string(), starts: v.string(),
+    bps: v.number(), goalCents: v.number(), version: v.number(), fact: basketFact,
+  }).index("by_target", ["unit", "key", "starts", "version"]),
   stockControls: defineTable({
     unit: v.string(), frequencyDays: v.number(),
     openedAt: v.optional(v.number()), lastApprovedAt: v.optional(v.number()),
@@ -730,6 +743,7 @@ export default defineSchema({
     deltaMilli: v.number(), at: v.number(), actorId: v.optional(v.id("operators")),
     saleId: v.optional(v.id("saleConfirmations")), itemKey: v.optional(v.string()),
     recipeVersion: v.optional(v.number()),
+    costCents: v.optional(v.number()), commercialSector: v.optional(commercialSector),
   }).index("by_key", ["unit", "key"]).index("by_unit_at", ["unit", "at"]),
   stockSaleApplications: defineTable({
     unit: v.string(), saleId: v.id("saleConfirmations"), orderKey: v.string(),

@@ -21,6 +21,8 @@ import {
 import { OperationalDialog } from "./OperationalDialog";
 import { useClientRequests } from "../../clientes/clientRequests";
 import { operationalUnitLabel } from "../_lib/unitLabel";
+import { CommercialCommissions } from "./BusinessResults";
+import { OperationalActionReadBoundary } from "./OperationalActionReadBoundary";
 
 type Scope = { credential: string; unit: string };
 type Rules = FunctionReturnType<typeof api.operations.commissions.settings>;
@@ -52,7 +54,7 @@ export function CommissionManagement({
 }) {
   const [unit, setUnit] = useState(initialScope.unit);
   const availableUnits = Array.from(
-    new Set([initialScope.unit, ...units.filter((value) => value !== "*")]),
+    new Set([initialScope.unit, ...units.flatMap(value => value === "*" ? ["matriz", "filial-1"] : [value])]),
   );
   const scope = { ...initialScope, unit };
   const settings = useQuery(api.operations.commissions.settings, scope);
@@ -82,6 +84,11 @@ export function CommissionManagement({
             </SelectContent>
           </Select>
         )}
+        <InlineOrderSection title="Comissões comerciais">
+          <OperationalActionReadBoundary key={unit} fallback={<p role="alert">Não foi possível consultar as comissões comerciais.</p>}>
+            <CommercialCommissions scope={scope} />
+          </OperationalActionReadBoundary>
+        </InlineOrderSection>
         {settings === undefined ? (
           <p role="status">Carregando regras…</p>
         ) : (

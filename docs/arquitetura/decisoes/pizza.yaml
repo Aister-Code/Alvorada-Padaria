@@ -9725,6 +9725,16 @@ decisions:
       - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
     statement: "Baixar estoque por venda confirmada após a abertura aprovada por unidade, conferir sachês e embalagens em Prontos, registrar entradas e perdas e aprovar divergências de inventário."
 
+  - id: DEC-ERP-726
+    status: approved_later
+    title: Bloco 4 — custos reais, resultados, comissões e Acerto compacto
+    supersedes_in_settlement_paid_summary_scope:
+      - DEC-CATALOGO-600
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
+      - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
+    statement: "Apurar custos e resultados por unidade e setor com rateio mensal pela receita líquida, comparar períodos, calcular comissões de venda por colaborador ou setor e compactar a ficha de Acerto do Delivery."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

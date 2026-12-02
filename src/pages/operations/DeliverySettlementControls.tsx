@@ -93,13 +93,14 @@ function useSettlementSave() {
 }
 
 function TerminalActionRow({
-  scope, order, terminal, courier, correcting = false, onCorrected, linkedOrderAction,
+  scope, order, terminal, courier, correcting = false, onCorrected, linkedOrderAction, compact = false,
 }: {
   scope: FinanceScope;
   order: BasketOrder;
   terminal: Equipment;
   courier: string;
   correcting?: boolean;
+  compact?: boolean;
   onCorrected?: () => void;
   linkedOrderAction?: (key: string) => (() => void) | undefined;
 }) {
@@ -124,14 +125,15 @@ function TerminalActionRow({
   const kept = terminal.status === "kept";
   const status = {
     kept: "Mantida para próximas saídas",
-    pending: terminalLabels.request_return,
+    pending: compact ? "Aguardando confirmação física pelo Caixa" : terminalLabels.request_return,
     returned: terminalLabels.return,
   }[terminal.status as "kept" | "pending" | "returned"];
   return (
     <section className="min-w-0 space-y-2 border-t border-border pt-2" aria-label={terminal.name}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="inline-flex items-center gap-2"><CreditCard className="size-5 shrink-0" aria-hidden="true" />{terminal.name}</strong>
-        <span>{terminal.orders.length} {terminal.orders.length === 1 ? "pedido" : "pedidos"}</span>
+        {compact && terminal.status === "ready" ? <span role="status">Aguardando devolução</span> :
+          <span>{terminal.orders.length} {terminal.orders.length === 1 ? "pedido" : "pedidos"}</span>}
       </div>
       {terminal.orders.length > 0 && (
         <ul className="flex flex-wrap items-center gap-2" aria-label={`Pedidos vinculados a ${terminal.name}`}>
@@ -170,7 +172,7 @@ function TerminalActionRow({
             <div className={terminal.canKeep ? "grid grid-cols-2 gap-2" : "flex"}>
               <Button type="button"
                 className="min-h-11" disabled={busy} aria-label={`Devolver ${terminal.name}`}
-                onClick={() => void act("request_return")}><RotateCcw aria-hidden="true" />Devolver</Button>
+                onClick={() => void act("request_return")}><RotateCcw aria-hidden="true" />{compact ? "Devolver maquineta" : "Devolver"}</Button>
               {terminal.canKeep && (
                 <Button type="button" variant="outline" className="min-h-11" disabled={busy}
                   aria-label={`Manter ${terminal.name}`} onClick={() => void act("keep_for_outing")}><Check aria-hidden="true" />Manter</Button>
@@ -183,7 +185,7 @@ function TerminalActionRow({
           )}
           {terminal.canConfirm && (
             <Button type="button" className="min-h-11 w-full" disabled={busy}
-              onClick={() => setConfirmationVersion(terminal.version)}>Conferir recebimento</Button>
+              onClick={() => setConfirmationVersion(terminal.version)}>{compact ? "Recolher maquineta" : "Conferir recebimento"}</Button>
           )}
         </>
       )}
@@ -204,18 +206,19 @@ function TerminalActionRow({
   );
 }
 
-export function DeliverySettlementEquipment({ scope, order, outing, fallback, linkedOrderAction }: {
+export function DeliverySettlementEquipment({ scope, order, outing, fallback, linkedOrderAction, compact = false }: {
   scope: FinanceScope; order: BasketOrder; outing?: Outing | null;
   fallback?: ReactNode;
+  compact?: boolean;
   linkedOrderAction?: (key: string) => (() => void) | undefined;
 }) {
   const card = useOrderCardControls();
   return (
     <section className={`space-y-3 ${catalogReadingTextClassName}`} aria-label="Maquinetas da saída">
-      {!card?.expandedSettlement && <h3 className="font-semibold">Maquinetas da saída</h3>}
+      {!compact && !card?.expandedSettlement && <h3 className="font-semibold">Maquinetas da saída</h3>}
       {outing?.equipment.length ? outing.equipment.map(terminal => (
         <TerminalActionRow key={terminal.id} scope={scope} order={order} terminal={terminal} courier={outing.courier}
-          linkedOrderAction={linkedOrderAction} />
+          linkedOrderAction={linkedOrderAction} compact={compact} />
       )) : fallback ?? <p className="text-muted-foreground">Nenhuma maquineta vinculada a esta saída.</p>}
     </section>
   );

@@ -1790,8 +1790,9 @@ export function DispatchRows({
             ) : undefined
           );
           const settlement = settlementCard ? {
+            compact: scope.mode === "atendimento",
             footerContent: footerAction,
-            paymentMethod: selectedPaymentLabel(
+            paymentMethod: scope.mode === "atendimento" ? undefined : selectedPaymentLabel(
               selectedKey === JSON.stringify(row.order) && detail
                 ? detail.selectedPayment
                 : deliveryPreference(facts.payment),
@@ -1912,6 +1913,11 @@ export function DispatchRows({
               />
             ) : undefined}
             heading={
+              settlement?.compact ? (
+                <div className="col-start-1 row-start-1 min-w-0 break-words pr-2 font-bold">
+                  Pedido #{row.number} · {row.customer} · {row.dispatch?.assignedName || "Sem entregador"}
+                </div>
+              ) :
               <OperationalOrderHeading
                 keepProtocolDetail={expandedDestination || settlementCard || (row.cancelled && readOnly)}
                 name={!deliveryStageSummary && (courierView || focusDelivery) ? (
@@ -1960,6 +1966,8 @@ export function DispatchRows({
             totalCents={row.totalCents}
             orderItems={
               <>
+                {settlement?.compact && <CourierOrderDestination address={address} customer={row.customer}
+                  showCustomer={false} location={{ ...scope, order: row.order }} />}
                 {!readOnly && scope.mode === "atendimento" && row.currentDelivery &&
                   !row.cancelled && selectedKey === JSON.stringify(row.order) &&
                   ["received", "preparing", "ready"].includes(journey ?? "") && (

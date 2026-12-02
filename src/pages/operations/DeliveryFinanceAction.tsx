@@ -123,6 +123,7 @@ export function DeliveryFinanceAction({
     (!groupedSettlement || outing === null) && checkTerminalReturn ? terminalScope : "skip",
   );
   const settlementCard = settlementEquipment !== undefined;
+  const compactSettlement = settlementCard && scope.mode === "atendimento";
   const checkingEquipment = (groupedSettlement && outing === undefined) ||
     ((!groupedSettlement || outing === null) && checkTerminalReturn && !terminals);
   const recordedEquipment = settlementEquipment?.length ? settlementEquipment
@@ -130,7 +131,7 @@ export function DeliveryFinanceAction({
   const equipmentSummary = showEquipment && (courierHome
     ? Boolean(outing?.equipment.length || recordedEquipment.length || checkingEquipment)
     : settlementCard || outing?.equipment.length) ? (
-    <DeliverySettlementEquipment scope={scope} order={order} outing={outing}
+    <DeliverySettlementEquipment scope={scope} order={order} outing={outing} compact={compactSettlement}
       linkedOrderAction={linkedOrderAction}
       fallback={recordedEquipment.length || !data || checkingEquipment ? (
         <>
@@ -166,7 +167,8 @@ export function DeliveryFinanceAction({
   if (heldTerminals?.length) {
     if (courierHome && !showEquipment) return null;
     const returnRequested = heldTerminals.some((terminal) => terminal.custody?.returnRequested);
-    const terminalLabel = cashier && returnRequested ? "Conferir devolução da maquineta" : "Devolver maquineta";
+    const terminalLabel = cashier && returnRequested
+      ? compactSettlement ? "Recolher maquineta" : "Conferir devolução da maquineta" : "Devolver maquineta";
     const heldEquipment = heldTerminals.map((terminal) => ({
       id: terminal.id,
       name: terminal.name,
@@ -177,7 +179,7 @@ export function DeliveryFinanceAction({
     return (
       <div className="space-y-2">
         {settlementEquipment ? (
-          <DeliverySettlementEquipment scope={scope} order={order} fallback={<DeliveryEquipmentSummary equipment={[
+          <DeliverySettlementEquipment scope={scope} order={order} compact={compactSettlement} fallback={<DeliveryEquipmentSummary equipment={[
             ...settlementEquipment.filter(({ id }) => !heldEquipment.some((terminal) => terminal.id === id)),
             ...heldEquipment,
           ]} />} />
@@ -273,7 +275,7 @@ export function DeliveryFinanceAction({
         : presenting
           ? "Apresentar acerto"
           : cashier
-            ? "Conferir acerto da entrega"
+            ? compactSettlement ? "Confirmar acerto" : "Conferir acerto da entrega"
             : "Aguardando caixa";
   const mode = presenting || deliveryVersion !== undefined
     ? ("delivery" as const)

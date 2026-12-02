@@ -18,6 +18,7 @@ import {
 import { priceChoices, canSellChoice, type PriceProduct, type PriceSelection } from "./selection";
 import { ProductRowEditor } from "./ProductRowEditor";
 import { UnitCostSettings } from "./ProductCostOrigin";
+import { businessMargins, businessToday } from "../dashboard/_components/businessResultsApi";
 import { operationalUnitLabel } from "../dashboard/_lib/unitLabel";
 import { productCanAppearInSale } from "@/convex/catalog/productClassContracts";
 import { compareUnitPrices, CopyUnitPrices, EditUnitPrice, listForUnit, UnitCostComparison, UnitPriceComparison } from "./UnitPrices";
@@ -94,6 +95,10 @@ function Prices({
   const canSell = !consolidated && hasOperationalRole(access.operator, ["gerente", "atendente", "caixa"], unit);
   const [priceProductId, setPriceProductId] = useState<PriceProduct["_id"]>();
   const [costProduct, setCostProduct] = useState<PriceProduct>();
+  const [showMargins, setShowMargins] = useState(false);
+  const margins = useQuery(businessMargins, manager && !consolidated && showMargins
+    ? { ...scope, month: businessToday().slice(0, 7) } : "skip");
+  const costs = new Map(margins?.items.map(row => [row.productId, row.unitCents]));
   const managed = useQuery(
     api.catalog.products.listForManagement,
     matrizEditor ? scope : "skip",
@@ -153,6 +158,8 @@ function Prices({
           </select>
         </label>}
         {filialEditor && units.includes("matriz") && <CopyUnitPrices key={unit} scope={scope} />}
+        {manager && !consolidated && <Button type="button" variant="outline" aria-pressed={showMargins}
+          onClick={() => setShowMargins(value => !value)}>Margens deste mês</Button>}
         <Input
           type="search"
           aria-label="Buscar produto"
@@ -266,6 +273,8 @@ function Prices({
                                 {money(choice.price)}
                                 {product.saleUnit === "kg" ? "/kg" : ""}
                               </p>
+                              {manager && !consolidated && showMargins && <PriceMargin price={choice.price}
+                                cents={costs.get(product._id)} loading={!margins} minimum={margins?.minimumBps ?? null} />}
                             </div>
                             {canSell && <Button
                               type="button"
@@ -321,4 +330,20 @@ function Prices({
         title={costProduct.name} onClose={() => setCostProduct(undefined)} />}
     </Surface>
   );
+}
+
+function PriceMargin({ price, cents, minimum, loading }: {
+  price: number; cents: number | null | undefined; minimum: number | null; loading: boolean;
+}) {
+  if (loading) return <p className="text-sm text-muted-foreground">Consultando custo…</p>;
+  if (cents == null || price <= 0) return <p className="text-sm text-muted-foreground">Margem pendente de apuração</p>;
+  const margin = 1 - cents / (price * 100);
+  const below = minimum !== null && margin * 10000 < minimum;
+  return <div className="text-sm">
+    <p>Custo médio real {money(cents / 100)}</p>
+    <p className={below ? "font-bold text-amber-800 dark:text-amber-200" : "text-muted-foreground"}>
+      Margem {new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(margin)}
+      {below && " · Abaixo da mínima"}
+    </p>
+  </div>;
 }

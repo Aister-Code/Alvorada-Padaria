@@ -45,6 +45,8 @@ Requisitos aprovados na DEC-CATALOGO-710 para execução após o Lote 2B. A fich
 
 Escopo aprovado na DEC-ERP-714.
 
+A DEC-ERP-726 registra as regras de apuração. A venda nova guarda a classificação comercial, valores, custo e regra comercial aplicados no momento da confirmação. Lançamentos históricos sem esses dados mantêm o faturamento comprovado e ficam identificados como custo não apurado. O descarte usa o custo comprovado do insumo no lançamento. O custo disponível na Lista de Preços é a média apurada no mês por produto da unidade. As despesas mensais são registradas por competência.
+
 ### Lucro líquido por setor
 
 - Apurar Padaria, Lanchonete, Pizzaria e Conveniência por unidade e período. Usar vendas confirmadas com identificação de setor no item. Em pedido com itens de setores distintos, atribuir a receita pelos itens e os ajustes comuns pelo critério de rateio registrado.

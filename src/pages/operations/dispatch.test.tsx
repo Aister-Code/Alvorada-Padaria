@@ -2291,6 +2291,37 @@ it("DEC-ERP-724 abre os itens só ao tocar e resume o Pix pago na ficha mobile d
   expect(card.getByRole("button", { name: "Sair para entrega" }).getAttribute("aria-disabled")).toBe("true");
 });
 
+it("DEC-ERP-726 mostra o acerto quitado com detalhes recolhidos", () => {
+  const payment = { totalCents: 2400, receivedCents: 2400, balanceCents: 0, received: [{ method: "credit", amountCents: 2400 }],
+    remaining: [], status: "paid", tenderCents: null, changeCents: null, exactCash: false };
+  const row = {
+    ...detail, order, currentDelivery: true, dispatch: { ...dispatch, state: "delivered", storeReturn: fact },
+    cardSummary: { number: detail.number, itemCount: 1, deliveryPayment: payment },
+    selectedPayment: { method: "credit" }, paymentProgress: payment,
+  };
+  transport.read.mockImplementation((name: string) => {
+    if (name === "operations/dispatch:detail") return row;
+    if (name === "operations/orderPrints:history") return [];
+    return undefined;
+  });
+  const open = vi.fn();
+  const cardView = (expanded: boolean) => view(<DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
+    journey="settlement" source="settlement" selected={expanded ? { row, source: "settlement", position: 0 } as never : null}
+    onSelect={open} />, "settlement");
+  const { rerender } = render(cardView(false));
+  const card = within(screen.getByRole("article", { name: /Pedido #?001/ }));
+  expect(card.getByText(/Pedido #.*001.*Cliente fictício.*Entregador fictício/)).toBeTruthy();
+  expect(card.getAllByText(/Pago · R\$\s*24,00/)).toHaveLength(1);
+  expect(card.queryByText("Forma escolhida")).toBeNull();
+  const details = card.getByRole("button", { name: /^Detalhes do pedido/ });
+  expect(details.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(details);
+  expect(open).toHaveBeenCalledTimes(1);
+  rerender(cardView(true));
+  expect(card.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("true");
+  expect(card.getAllByText(/Pago · R\$\s*24,00/)).toHaveLength(1);
+});
+
 it.each([false, true])(
   "DEC358 entregador confirma antes da saída, sem duplicar envio, noite=%s",
   async (night) => {

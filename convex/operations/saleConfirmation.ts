@@ -2,6 +2,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { ConvexError } from "convex/values";
 import { applySaleStock, stockOrderLines } from "../stock/orderUsage";
+import { captureSaleResults } from "../management/resultsModel";
 
 export async function recordSaleConfirmation(ctx: MutationCtx, sale: {
   unit: string;
@@ -19,7 +20,10 @@ export async function recordSaleConfirmation(ctx: MutationCtx, sale: {
   const order = { kind: "presencial" as const, pedidoId: sale.pedidoId };
   const lines = (await stockOrderLines(ctx, sale.unit, order)).filter(row => Number.isFinite(row.quantity) && row.quantity > 0);
   const items = lines.map(({ itemId, productId, quantity }) => ({ itemId, productId, quantity }));
-  const id = await ctx.db.insert("saleConfirmations", { ...sale, items });
+  const financial = await ctx.db.get(sale.vendaId);
+  const results = await captureSaleResults(ctx, sale.unit, order, lines, sale.at,
+    financial ? Math.round(financial.totalLiquido * 100) : undefined);
+  const id = await ctx.db.insert("saleConfirmations", { ...sale, items, results });
   await applySaleStock(ctx, sale.unit, order, id, sale.at, lines);
   return id;
 }
@@ -37,7 +41,9 @@ export async function recordCatalogSaleConfirmation(ctx: MutationCtx, sale: {
   const order = { kind: "catalog" as const, requestId: sale.catalogRequestId };
   const lines = (await stockOrderLines(ctx, sale.unit, order)).filter(row => Number.isFinite(row.quantity) && row.quantity > 0);
   const items = lines.map(({ itemId, productId, quantity }) => ({ itemId, productId, quantity }));
-  const id = await ctx.db.insert("saleConfirmations", { ...sale, items });
+  const financial = await ctx.db.get(sale.financialSaleId);
+  const results = await captureSaleResults(ctx, sale.unit, order, lines, sale.at, financial?.totalCents);
+  const id = await ctx.db.insert("saleConfirmations", { ...sale, items, results });
   await applySaleStock(ctx, sale.unit, order, id, sale.at, lines);
   return id;
 }

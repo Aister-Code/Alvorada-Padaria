@@ -3,6 +3,7 @@ import { mutation, query } from "../_generated/server";
 import { requireManagerSession } from "../auth/sessionUtils";
 import { normalizeSearchText } from "../textSearch";
 import { stockItem, stockScope } from "./contracts";
+import { purchasedCost } from "../management/resultsModel";
 import {
   actorFact, assertStockItem, postStockMovement, requireStockAccess, stockBalance, stockControl, validMilli,
 } from "./ledger";
@@ -86,7 +87,7 @@ export const recordBench = mutation({
     const actor = await requireStockAccess(ctx, { credential, unit });
     validateRequest(requestId);
     const item = { productId, measure };
-    await assertStockItem(ctx, item);
+    const product = await assertStockItem(ctx, item);
     const target = destination.trim(), detail = reason.trim();
     if (!validMilli(usableMilli, measure) || !validMilli(discardedMilli, measure) || usableMilli + discardedMilli === 0 ||
       (usableMilli > 0 && target.length < 3) || (discardedMilli > 0 && detail.length < 3) || target.length > 400 || detail.length > 400)
@@ -103,7 +104,8 @@ export const recordBench = mutation({
     const id = await ctx.db.insert("stockBenchEntries", { unit, ...item, requestId, day: day(at), at, actorId: actor._id,
       usableMilli, discardedMilli, destination: target, reason: detail });
     if (discardedMilli > 0) await postStockMovement(ctx, { unit, ...item, key: `bench:${id}`, kind: "discard",
-      deltaMilli: -discardedMilli, actorId: actor._id, at });
+      deltaMilli: -discardedMilli, actorId: actor._id, at, commercialSector: product.commercialSector,
+      costCents: await purchasedCost(ctx, unit, productId, measure, discardedMilli, at) });
     return id;
   },
 });

@@ -8,6 +8,7 @@ import {
 } from "@/pages/dashboard/_components/OperationalViewport";
 import {
   isManagerRole,
+  isOwnerRole,
   hasOperationalRole,
 } from "@/convex/auth/rolePermissions";
 import { Activity, useLayoutEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
@@ -96,6 +97,7 @@ import {
 } from "./_components/DashboardModuleMenu";
 import { OperationalDialog } from "./_components/OperationalDialog";
 import { CommissionManagement } from "./_components/CommissionManagement";
+import { BusinessResults } from "./_components/BusinessResults";
 import { OperationalRequestRows } from "./_components/OperationalRequestNavigation";
 import { OperationalMenuGroup, operationalMenuRowClassName } from "./_components/OperationalMenuSection";
 import { OperationalPageGuide } from "./_components/OperationalPageGuide";
@@ -246,6 +248,7 @@ export default function DashboardPage({
   const [productReviewsOpen, setProductReviewsOpen] = useState(false);
   const [delegationHistoryOpen, setDelegationHistoryOpen] = useState(false);
   const [commissionsOpen, setCommissionsOpen] = useState(false);
+  const [resultsMode, setResultsMode] = useState<"result" | "fixed">();
   const [configPanel, setConfigPanel] = useState<"journey" | null>(null);
   const [activeWidgetView, setActiveWidgetView] = useState<
     "journey" | "sales" | null
@@ -616,7 +619,6 @@ export default function DashboardPage({
     return <Button type="button" variant="ghost" className={operationalMenuRowClassName}
       onClick={() => { setManagementOpen(false); action(); }}>{label}</Button>;
   }
-  const plannedModule = (label: string) => <p className="px-3 py-2 text-sm text-muted-foreground">{label} · Bloco 4</p>;
   const healthLabels = { online: "Online", warning: "Atenção", offline: "Offline", pending: "A verificar" } as const;
 
   if (attentionOpen) {
@@ -1175,15 +1177,12 @@ export default function DashboardPage({
                   {isManager && credential && unit === "matriz" && managementLink("Revisões de cadastro", () => setProductReviewsOpen(true))}
                   {stockGroup && managementLink("Estoque e Inventário", () => onNavigate("estoque"))}
                   {stockGroup && workspace?.panels && isManager && onOpenStockSachets && managementLink("Conferência de sachês", onOpenStockSachets)}
-                  {isManager && plannedModule("Ficha Técnica e Custos (Fixo e Variável)")}
+                  {isManager && credential && managementLink("Custos fixos e margem mínima", () => setResultsMode("fixed"))}
                 </OperationalMenuGroup>}
-                {(salesScope || receivableScope || hasModule("clientes")) &&
+                {(isManager || salesScope || receivableScope || hasModule("clientes")) &&
                   <OperationalMenuGroup title="Financeiro & Resultados" icon={ChartNoAxesColumn}>
                     {salesScope && managementLink("Vendas e Faturamento por Setor", openHomeSales)}
-                    {isManager && <>
-                      {plannedModule("Custo e Lucro Líquido por Setor")}
-                      {plannedModule("Comparativo entre Períodos")}
-                    </>}
+                    {isManager && credential && managementLink("Lucro líquido por setor e comparativo", () => setResultsMode("result"))}
                     {receivableScope && managementLink("Contas a Receber", () => setReceivablesOpen(true))}
                     {isManager && unit === "matriz" && managementLink("Cancelamentos", () => {
                       setAttentionInitialKey("cancellations");
@@ -1233,6 +1232,10 @@ export default function DashboardPage({
             units={operator.units ?? [unit]}
             onClose={() => setCommissionsOpen(false)}
           />
+        )}
+        {isManager && credential && resultsMode && (
+          <BusinessResults key={resultsMode} scope={{ credential, unit }} units={operator.units ?? [unit]}
+            owner={isOwnerRole(operator.role)} mode={resultsMode} onClose={() => setResultsMode(undefined)} />
         )}
         {isManager && managerPendingOpen && (
           <OperationalDialog

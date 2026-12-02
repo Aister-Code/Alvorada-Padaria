@@ -944,7 +944,7 @@ function OrderSummaryCardBody({
   deliveryStageConference?: ReactNode;
   deferDeliveryItems?: boolean;
   hideDuplicatePaidBadge?: boolean;
-  settlement?: { paymentMethod?: string; footerContent?: ReactNode };
+  settlement?: { compact?: boolean; paymentMethod?: string; footerContent?: ReactNode };
   compactPaymentEditor?: ReactNode;
   showOrderItemsLabel?: boolean;
   queueStatus?: OperationalQueueStatus;
@@ -1365,7 +1365,7 @@ function OrderSummaryCardBody({
             : undefined
         }
         data-order-card-heading-expansion={expansionInHeading || undefined}
-        aria-label={deliveryActionFooter
+        aria-label={settlement?.compact ? `Detalhes do pedido ${number ? `#${number}` : title}` : deliveryActionFooter
           ? `${detailsOpen ? "Ver menos" : "Ver mais"} do pedido ${number ? `#${number}` : title}`
           : `${onNavigate ? "Abrir" : detailsOpen ? "Recolher" : "Expandir"} pedido ${number ? `#${number}` : title}`}
         aria-expanded={onNavigate ? undefined : detailsOpen}
@@ -1374,7 +1374,7 @@ function OrderSummaryCardBody({
         onClick={toggleExpansion}
       >
         <span>
-          {onNavigate ? "Ver pedido" : receivedSource && !deliveryActionFooter
+          {settlement?.compact ? "Detalhes do pedido" : onNavigate ? "Ver pedido" : receivedSource && !deliveryActionFooter
             ? (detailsOpen ? "Recolher itens" : "Ver itens") : detailsOpen ? "Ver menos" : "Ver mais"}
         </span>
         <span
@@ -1457,7 +1457,7 @@ function OrderSummaryCardBody({
     deliveryStageSummary,
     deliveryStageHasCorrection,
     deferDeliveryItems,
-    expandedSettlement: Boolean(expandedSettlement),
+    expandedSettlement: Boolean(expandedSettlement || settlement?.compact),
     settlementPaymentInFinance: Boolean(
       focusedDeliveryPayment && expandedSettlement?.paymentMethod,
     ),
@@ -1616,7 +1616,10 @@ function OrderSummaryCardBody({
     factualPayment,
     deliveryMethods,
   );
-  const focusedPayment = focusedDeliveryPayment ? (
+  const compactPaidSettlement = settlement?.compact && paymentComplete && totalCents !== undefined;
+  const focusedPayment = compactPaidSettlement ? (
+    <p className="rounded-lg bg-muted px-3 py-2 font-bold tabular-nums">Pago · {formatCheckoutMoney(totalCents)}</p>
+  ) : focusedDeliveryPayment ? (
     <OrderDeliveryPayment
       payment={focusedDeliveryPayment}
       placement="deliveryFocus"
@@ -1654,7 +1657,8 @@ function OrderSummaryCardBody({
           ? {
               ...facts,
               phone: undefined,
-              payment: cleanCounter ? undefined : facts.payment,
+              ...(settlement?.compact && { deliveryAddress: undefined }),
+              payment: cleanCounter || compactPaidSettlement ? undefined : facts.payment,
             }
           : facts
       }
@@ -1787,11 +1791,11 @@ function OrderSummaryCardBody({
   ));
   const deliveryFooter = showBody ? (
     <>
-      {deliveryMethods && deliveryMethods.totalCents === totalCents && (
+      {!compactPaidSettlement && deliveryMethods && deliveryMethods.totalCents === totalCents && (
         <OrderDeliveryPayment payment={deliveryMethods} placement={deliveryFocus && deliveryMethods.status === "attention" ? "methods" : "change"} />
       )}
       {footerIdentity}
-      {expandedSettlement?.footerContent && (
+      {!settlement?.compact && expandedSettlement?.footerContent && (
         <div data-order-card-primary-action className="min-w-0">
           {expandedSettlement.footerContent}
         </div>
@@ -2055,7 +2059,7 @@ function OrderSummaryCardBody({
                 )}
                 {unifiedHeader ? (
                   <>
-                    {headingLeading && !deliveryStageSummary && <div className="mb-1.5">{headingLeading}</div>}
+                    {headingLeading && !deliveryStageSummary && !settlement?.compact && <div className="mb-1.5">{headingLeading}</div>}
                     <div
                       data-order-card-header
                       className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1"
@@ -2079,6 +2083,7 @@ function OrderSummaryCardBody({
                       </div>
                       {deliveryStageSummary && headingLeading && <div data-delivery-stage-heading>{headingLeading}</div>}
                     </div>
+                    {settlement?.compact && headingLeading && <div className="mt-1">{headingLeading}</div>}
                     {readySummary && readyNotice}
                     {showBody && expandedDestination && (
                       <div data-delivery-expanded-destination className="mt-2 min-w-0">
@@ -2583,6 +2588,11 @@ function OrderSummaryCardBody({
                       {showBody ? body : null}
                     </div>
                     {footer}
+                    {settlement?.compact && settlement.footerContent && (
+                      <div data-order-card-primary-action className="mt-2 min-w-0">
+                        {settlement.footerContent}
+                      </div>
+                    )}
                   </>
                 )}
                 {deliveryActionFooter && (

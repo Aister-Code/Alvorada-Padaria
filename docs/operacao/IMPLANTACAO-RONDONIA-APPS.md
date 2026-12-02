@@ -94,6 +94,10 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 
 ### Estoque físico, ficha técnica e inventário
 
+- Em **Gestão → Produtos, Estoque e Custos**, cadastre o custo fixo de cada mês e a margem mínima da própria unidade. Na Lista de Preços, abra **Margens deste mês** após confirmar uma venda com custos comprovados.
+- Em **Gestão → Financeiro e Resultados**, compare janelas da mesma unidade e confira um pedido misto com devolução parcial. O Dono pode conferir a soma da Matriz e da Filial. Em **Equipe e Operação → Comissionamento**, configure as regras comerciais e valide a meta e o resumo individual.
+- Em **Delivery → Acerto**, abra **Detalhes do pedido** e confira a linha de valor do pedido quitado. Valide a solicitação de devolução do entregador e a confirmação com a maquineta em mãos no Caixa.
+
 - Em **Estoque → Estoque físico**, selecione a unidade. Em **Saldo e compras**, registre uma entrada com a quantidade na unidade do cadastro e o valor total. Confira se o saldo e o custo foram atualizados na loja selecionada.
 - Em **Inventário**, inclua os itens e envie a contagem inicial. O gerente confere as divergências e usa **Aprovar e ativar baixa**. A partir desse momento, confira a baixa única em vendas locais e do Catálogo Online. Use a lista de saldos negativos e cadastros a conferir para localizar divergências.
 - Na **Ficha técnica**, informe quanto a receita rende, o consumo bruto e a quantidade aproveitável, quando aplicável. Marque os itens inteiros de embalagem ou sachê para conferência. Em **Prontos**, compare a quantidade exibida com a sacola e confirme antes de liberar para entrega ou retirada.

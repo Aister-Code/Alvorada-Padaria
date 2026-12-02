@@ -9,10 +9,12 @@ import { normalizeSearchText } from "../textSearch";
 import { postStockMovement, stockBalance, stockControl } from "./ledger";
 
 type Plan = Pick<Doc<"stockOrderPlans">, "signature" | "uses" | "issues" | "recipes" | "packagingItemKeys">;
-type Line = {
+export type StockOrderLine = {
   itemId: string; productId: Id<"products">; quantity: number; note: string;
   saleUnit?: "unidade" | "kg"; flavors?: Id<"products">[];
+  grossCents: number; categoryKey?: string;
 };
+type Line = StockOrderLine;
 
 export async function stockOrderLines(ctx: QueryCtx, unit: string, order: BasketOrder): Promise<Line[]> {
   if (order.kind === "catalog") {
@@ -20,6 +22,7 @@ export async function stockOrderLines(ctx: QueryCtx, unit: string, order: Basket
     if (!row || row.unit !== unit || row.cancelled) return [];
     return effectiveReceipt(row).bag.items.map(item => ({
       itemId: item.itemKey, productId: item.productId, quantity: item.quantity, note: item.note,
+      grossCents: item.totalCents, categoryKey: `category:${item.categoryId}`,
       saleUnit: item.saleUnit, flavors: item.pizza?.flavors.map(flavor => flavor.id),
     }));
   }
@@ -31,6 +34,8 @@ export async function stockOrderLines(ctx: QueryCtx, unit: string, order: Basket
     const flavors = item.configurationSnapshot?.pizza?.flavors.map(flavor => flavor.id) ??
       (legacy?.firstFlavorProductId && legacy?.secondFlavorProductId ? [legacy.firstFlavorProductId, legacy.secondFlavorProductId] : undefined);
     return { itemId: item._id, productId: item.produtoId, quantity: item.quantidade,
+      grossCents: Math.round(item.subtotal * 100),
+      categoryKey: item.configurationSnapshot?.categoryId ? `category:${item.configurationSnapshot.categoryId}` : undefined,
       note: [row.observacoes, item.observacaoItem, item.configurationSnapshot?.note, item.catalogSnapshot?.customerNote].filter(Boolean).join(" · "),
       saleUnit: item.configurationSnapshot?.saleUnit ?? item.catalogSnapshot?.saleUnit, flavors };
   });
@@ -123,9 +128,10 @@ async function buildPlan(ctx: QueryCtx, unit: string, order: BasketOrder, lines:
     packagingItemKeys: [...new Set(packagingItemKeys)] };
 }
 
-async function orderPlan(ctx: QueryCtx, unit: string, order: BasketOrder, lines?: Line[]) {
+export async function orderPlan(ctx: QueryCtx, unit: string, order: BasketOrder, lines?: Line[]) {
   const source = lines ?? await stockOrderLines(ctx, unit, order);
-  const signature = await digest(JSON.stringify(source.slice().sort((a, b) => a.itemId.localeCompare(b.itemId))));
+  const stockLines = source.map(({ grossCents: _gross, categoryKey: _category, ...line }) => line);
+  const signature = await digest(JSON.stringify(stockLines.sort((a, b) => a.itemId.localeCompare(b.itemId))));
   const orderKey = dispatchKey(order);
   const row = await ctx.db.query("stockOrderPlans").withIndex("by_order", q => q.eq("unit", unit).eq("orderKey", orderKey)).unique();
   const match = row?.signature === signature ? row : null;
