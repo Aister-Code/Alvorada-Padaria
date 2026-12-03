@@ -9,6 +9,7 @@ import { useOrderCardControls, useOrderProtocol } from "./OrderSummaryCard";
 import {
   ChronologicalHistory,
   HistoryPortalHost,
+  HistoryReadBoundary,
   isOrderHistoryTitle,
 } from "../../operations/OperationalHistory";
 
@@ -27,6 +28,7 @@ export function InlineOrderSection({
   expandable = true,
   compact = false,
   keepSummaryTogether = false,
+  insideMenu = false,
 }: {
   title: string;
   summary?: ReactNode;
@@ -41,12 +43,14 @@ export function InlineOrderSection({
   expandable?: boolean;
   compact?: boolean;
   keepSummaryTogether?: boolean;
+  insideMenu?: boolean;
 }) {
   const [localOpen, setLocalOpen] = useState(defaultOpen);
   const requestedOpen = controlledOpen ?? localOpen;
   const contentId = useId();
   const protocol = useOrderProtocol();
-  const card = useOrderCardControls();
+  const cardControls = useOrderCardControls();
+  const card = insideMenu ? null : cardControls;
   // Delivery destination is already visible below contact in the expanded header.
   if (title === "Entrega" && card?.deliveryAddressProvided) return null;
   if ((card?.cleanCounter || (card?.deliveryFocus && !card.deferDeliveryItems)) && title === "Pedido")
@@ -181,12 +185,14 @@ export function InlineOrderSection({
           {open ? (
             <>
               {isOrderHistoryTitle(title) ? (
-                <ChronologicalHistory>
-                  {children}
-                  {card && title !== "Histórico financeiro" && (
-                    <HistoryPortalHost onHost={card.setHistoryHost} />
-                  )}
-                </ChronologicalHistory>
+                <HistoryReadBoundary>
+                  <ChronologicalHistory>
+                    {children}
+                    {card && title !== "Histórico financeiro" && (
+                      <HistoryPortalHost onHost={card.setHistoryHost} />
+                    )}
+                  </ChronologicalHistory>
+                </HistoryReadBoundary>
               ) : (
                 children
               )}

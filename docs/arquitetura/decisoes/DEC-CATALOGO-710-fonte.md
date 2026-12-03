@@ -20,3 +20,5 @@ Na revisão do commit `e0900a9`, o usuário aprovou corrigir os cliques em Prazo
 Se o servidor ainda devolver somente a versão e as faixas de prazo, use os campos disponíveis e informe que os ajustes por produto, categoria e aceite exigem a atualização do servidor.
 
 Ao tocar em Venda a prazo / convênio numa ficha sem cliente vinculado, exibir a seleção ou o cadastro de um cliente. Abrir as condições somente após confirmar o vínculo. O servidor continua validando o acesso à unidade e a ação financeira.
+
+Na revisão após `54f053e`, os grupos Pedido, Cliente e Outras ações começam recolhidos nos menus do pedido. Os resumos diretos e o acesso pela linha de Entrada continuam visíveis quando disponíveis.

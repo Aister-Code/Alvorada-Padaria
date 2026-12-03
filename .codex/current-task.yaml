@@ -1,24 +1,32 @@
 schema_version: 1
-task_id: erp-724-726-auditoria-e-itens-em-detalhes
-summary: Separar a auditoria e a contagem de itens nos Detalhes de Entrega e Acerto, mantendo nomes completos.
+task_id: erp-726-historico-e-detalhes-delivery
+summary: Isolar as consultas do histórico, iniciar os grupos de opções dos menus de pedido recolhidos e formatar o telefone nos detalhes do Delivery.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-724
   - DEC-ERP-726
+  - DEC-CATALOGO-710
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/catalog/_components/OrderAttendant.tsx
-  - src/pages/catalog/_components/OrderSummaryCard.tsx
+  - src/pages/catalog/_components/InlineOrderSection.tsx
+  - src/pages/catalog/_components/OperationalOrderFacts.tsx
+  - src/pages/operations/OperationalHistory.tsx
+  - src/pages/operations/OrderActionsMenu.tsx
+  - src/pages/operations/OrderActionsMenu.test.tsx
   - src/pages/operations/DispatchPanel.tsx
   - src/pages/operations/dispatch.test.tsx
+  - src/pages/catalog-reception/page.test.tsx
+  - src/pages/operations/finance.test.tsx
+  - src/pages/operations/DispatchCourierBeforeRelease.test.tsx
+  - src/pages/presencial/TablesPanel.test.tsx
+  - src/pages/presencial/page.test.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -35,20 +43,20 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-724-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - src/pages/catalog/_components/OrderSummaryCard.tsx
-  - src/pages/catalog/_components/OrderAttendant.tsx
+  - src/pages/catalog/_components/InlineOrderSection.tsx
+  - src/pages/operations/OrderActionsMenu.tsx
   - src/pages/operations/DispatchPanel.tsx
-  - codex-clipboard-c74293a5-bf5d-42ef-9775-95d197689d55.jpg
+  - src/lib/brazilianPhone.ts
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Conferir nomes completos e quantidade junto do título de itens nos Detalhes de Entrega e Acerto.
+checklist_review_note: Conferir abertura recolhida do menu, isolamento do histórico, nova tentativa e telefone formatado.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Documentar onde achar conferência, atendimento e contagem nos Detalhes e ajustar os termos de busca.
+guide_review_note: Explicar os grupos recolhidos, o acesso ao histórico, a recuperação local e a exibição do telefone.

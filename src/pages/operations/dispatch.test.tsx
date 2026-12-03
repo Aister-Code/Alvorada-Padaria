@@ -908,6 +908,7 @@ it("DEC590 mostra Expedição apenas na pendência e permite trocar nos três po
     fireEvent.click(card.getByRole("button", { name: "Ações do pedido" }));
     const menu = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
     fireEvent.click(menu.getByRole("button", { name: "Ações do pedido" }));
+    fireEvent.click(menu.getByRole("button", { name: "Outras ações" }));
     return menu;
   }
   fireEvent.click(openActions().getByRole("button", { name: "Trocar maquineta" }));
@@ -2236,8 +2237,9 @@ describe("DEC412: Pedido e recebimento antes dos dados de apoio", () => {
 
       fireEvent.click(card.getByRole("button", { name: "Ações do pedido" }));
       const menu = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
+      fireEvent.click(menu.getByRole("button", { name: "Informações do pedido" }));
       expect(menu.getByRole("link", {
-        name: `Abrir WhatsApp do cliente: ${detail.phone}`,
+        name: "Abrir WhatsApp do cliente: (69) 99999-9999",
       })).toBeTruthy();
       expect(menu.getByRole("button", {
         name: "Histórico do pedido",
@@ -2394,6 +2396,68 @@ it("DEC-ERP-726 mantém cabeçalho e faixa de Acerto limpos com os detalhes reco
   const reopened = within(screen.getByRole("article", { name: "Pedido #001" }));
   expect(reopened.getByRole("button", { name: /^Detalhes do pedido/ }).getAttribute("aria-expanded")).toBe("false");
   expect(reopened.queryByText(/Conferido/)).toBeNull();
+});
+
+it("DEC-ERP-726 isola a abertura, a falha e a recuperação do Histórico no Acerto", () => {
+  const row = { ...detail, order, currentDelivery: true, phone: "69992720689",
+    dispatch: { ...dispatch, state: "delivered", delivered: fact, storeReturn: fact },
+    cardSummary: deliveryCashSummary() };
+  let printingUnavailable = true;
+  transport.read.mockImplementation((name: string) => {
+    if (name === "operations/dispatch:detail") return row;
+    if (name === "operations/dispatch:events") return page([{
+      id: "return-event", action: "return_store", note: "Volta registrada no turno", actorName: "Ruth",
+      timestamp: fact.at,
+    }]);
+    if (name === "operations/orderPrints:history") {
+      if (printingUnavailable) throw new ConvexError("client_forbidden");
+      return [];
+    }
+    if (name === "operations/finance:events") return page([]);
+    if (name === "venda/presencial:detail") return { itens: [] };
+    return undefined;
+  });
+  const reactError = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    render(view(<DispatchRows rows={[row] as never} scope={{ ...scope, mode: "atendimento" }}
+      journey="settlement" source="settlement" selected={null} onSelect={vi.fn()} />));
+    const card = within(screen.getByRole("article", { name: "Pedido #001" }));
+    const details = card.getByRole("button", { name: "Detalhes do pedido #001" });
+    fireEvent.click(card.getByRole("button", { name: "Ações do pedido" }));
+    const menu = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
+    for (const name of ["Informações do pedido", "Valores e pagamento", "Histórico do pedido", "Ações do pedido"])
+      expect(menu.getByRole("button", { name }).getAttribute("aria-expanded")).toBe("false");
+    expect(transport.read.mock.calls.some(([name]) => name === "operations/dispatch:events")).toBe(false);
+
+    const history = menu.getByRole("button", { name: "Histórico do pedido" });
+    fireEvent.click(history);
+    expect(history.getAttribute("aria-expanded")).toBe("true");
+    expect(details.getAttribute("aria-expanded")).toBe("false");
+    expect(menu.getByText("Volta registrada no turno")).toBeTruthy();
+    expect(menu.getByRole("alert").textContent).toBe("Não foi possível carregar as impressões do pedido.");
+
+    printingUnavailable = false;
+    fireEvent.click(menu.getByRole("button", { name: "Tentar novamente" }));
+    expect(menu.queryByRole("alert")).toBeNull();
+    expect(menu.getByText("Volta registrada no turno")).toBeTruthy();
+    fireEvent.click(history);
+    expect(history.getAttribute("aria-expanded")).toBe("false");
+    expect(menu.queryByText("Volta registrada no turno")).toBeNull();
+    fireEvent.click(history);
+    expect(menu.getByText("Volta registrada no turno")).toBeTruthy();
+
+    fireEvent.click(menu.getByRole("button", { name: "Informações do pedido" }));
+    const phone = menu.getByRole("link", { name: "Abrir WhatsApp do cliente: (69) 99272-0689" });
+    expect(phone.getAttribute("href")).toBe("https://wa.me/5569992720689");
+    expect(details.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(menu.getByRole("button", { name: "Fechar painel" }));
+    fireEvent.click(card.getByRole("button", { name: "Ações do pedido" }));
+    const reopened = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
+    expect(reopened.getByRole("button", { name: "Histórico do pedido", expanded: false })).toBeTruthy();
+    expect(reopened.getByRole("button", { name: "Informações do pedido", expanded: false })).toBeTruthy();
+  } finally {
+    reactError.mockRestore();
+  }
 });
 
 it("DEC-ERP-726 registra a volta direto no cartão fechado, conforme a permissão", async () => {
@@ -3479,6 +3543,7 @@ describe("DEC409: conclusão do motivo no cartão sem avançar etapa", () => {
       const openCourierActions = () => {
         fireEvent.click(card.getByRole("button", { name: "Ações do pedido" }));
         const menu = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
+        fireEvent.click(menu.getByRole("button", { name: "Outras ações" }));
         fireEvent.click(menu.getByRole("button", { name: "Entregador" }));
         return within(screen.getByRole("dialog", { name: "Entregador" }));
       };

@@ -920,8 +920,6 @@ it.each(["assigned", "en_route"] as const)("DEC645 agrupa itens de leitura e pre
   const card = within(root);
   const finance = () => root.querySelector<HTMLElement>("[data-order-card-delivery-finance]")!;
   expect(root.hasAttribute("data-delivery-stage-card")).toBe(true);
-  expect(within(finance()).getByText("Dinheiro")).toBeTruthy();
-  expect(within(finance()).getByText("Saldo a pagar")).toBeTruthy();
   expect(card.getByText("Porto Velho - RO").hasAttribute("data-delivery-stage-city")).toBe(true);
   const itemsToggle = card.getByRole("button", { name: /^Itens do pedido/ });
   const conference = itemsToggle.querySelector("[data-delivery-stage-conference]")!;
@@ -936,12 +934,10 @@ it.each(["assigned", "en_route"] as const)("DEC645 agrupa itens de leitura e pre
     expect(card.getByRole("button", { name: "Alterar entregador · Entregador Teste 642" }).hasAttribute("data-delivery-courier-compact")).toBe(true);
     expect(card.getByRole("link", { name: "Abrir rota" }).closest("[data-delivery-order-footer]")).toBeTruthy();
   } else expect(card.getByText("A caminho")).toBeTruthy();
-  const expectSeparatePaymentRows = () => {
-    const method = within(finance()).getByText("Dinheiro").closest("[data-delivery-stage-method]");
-    const amount = within(finance()).getByText("Saldo a pagar").closest("dl");
-    expect(method?.nextElementSibling).toBe(amount);
+  const expectPaymentLine = () => {
+    expect(finance().querySelector("[data-order-card-balance] p")?.textContent).toMatch(/^A receber · Dinheiro · R\$/);
   };
-  expectSeparatePaymentRows();
+  expectPaymentLine();
   expect(root.querySelector("[data-delivery-stage-items-body]")).toBeNull();
   snapshot(`645-${state}-recolhida`);
   fireEvent.click(card.getByRole("button", { name: /Ver mais do pedido/ }));
@@ -950,7 +946,7 @@ it.each(["assigned", "en_route"] as const)("DEC645 agrupa itens de leitura e pre
   expect(within(finance()).getByText("Total do pedido")).toBeTruthy();
   expect(within(finance()).getByText("Subtotal", { exact: true })).toBeTruthy();
   expect(within(finance()).queryByText(/Subtotal \|/)).toBeNull();
-  expectSeparatePaymentRows();
+  expectPaymentLine();
   expect(itemsToggle.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(itemsToggle);
   expect(itemsToggle.getAttribute("aria-expanded")).toBe("true");
@@ -1532,8 +1528,9 @@ it.each(["conference", "courier", "departure", "terminal", "change", "unclaimed"
   const orderMenu = screen.getByRole("dialog", { name: "Ações do pedido" });
   expect(within(orderMenu).getByRole("button", { name: /Ver andamento do pedido.*Entrada/ })).toBeTruthy();
   if (situation === "conference") {
-    const register = within(orderMenu).getByRole("button", { name: "Registrar problema" });
     const otherActions = within(orderMenu).getByRole("button", { name: "Outras ações" });
+    fireEvent.click(otherActions);
+    const register = within(orderMenu).getByRole("button", { name: "Registrar problema" });
     expect(register.querySelector(".lucide-flag")).toBeTruthy();
     expect(document.getElementById(otherActions.getAttribute("aria-controls") ?? "")?.contains(register)).toBe(true);
     snapshot("638-menu-primeiro-problema");
@@ -2005,6 +2002,7 @@ it("DEC640 aplica o padrão às duas fichas e resolve ocorrências antes do acei
   expect(menu.queryByRole("button", { name: /^Checklists da ficha/ })).toBeNull();
   expect(menu.getByText("Origem · Cardápio")).toBeTruthy();
   expect(menu.getByRole("button", { name: /Ver andamento do pedido.*Entrada \d{2}:\d{2} · há/ })).toBeTruthy();
+  fireEvent.click(menu.getByRole("button", { name: "Outras ações" }));
   expect(menu.queryByRole("button", { name: "Retornar etapa" })).toBeNull();
   fireEvent.click(menu.getByRole("button", { name: "Registrar problema" }));
   const report = within(await screen.findByRole("dialog", { name: "Registrar problema" }));

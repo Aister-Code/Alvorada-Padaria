@@ -513,8 +513,10 @@ describe("DEC472 — ficha do Balcão com ações únicas", () => {
       fireEvent.click(
         within(card).getByRole("button", { name: "Ações do pedido" }),
       );
+      const orderActions = within(screen.getByRole("dialog", { name: "Ações do pedido" }));
+      fireEvent.click(orderActions.getByRole("button", { name: "Outras ações" }));
       expect(
-        within(screen.getByRole("dialog", { name: "Ações do pedido" })).queryByRole("button", { name: /Imprimir/ }),
+        orderActions.queryByRole("button", { name: /Imprimir/ }),
       ).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Fechar painel" }));
       expect(

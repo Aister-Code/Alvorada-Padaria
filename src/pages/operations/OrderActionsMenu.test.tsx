@@ -293,6 +293,7 @@ it.each([false, true])(
     );
     expect(delivery).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     fireEvent.click(screen.getByRole("button", { name: /^Entregador$/ }));
     const dialog = screen.getByRole("dialog", { name: "Entregador" });
     expect(within(dialog).getByText("Conferência da entrega")).toBeTruthy();
@@ -406,6 +407,7 @@ it.each(["atendimento", "caixa", "delivery"] as const)(
     } as typeof changes;
     render(<OrderActionsMenu scope={{ ...scope, mode }} order={order} />);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     const edit = screen.getByRole("button", { name: "Editar pedido" });
     const remove = screen.getByRole("button", { name: "Remover item" });
     expect(
@@ -450,6 +452,7 @@ it.each([
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+  expandMenuActionGroups();
   expect(screen.queryByRole("button", { name: "Remover item" })).toBeNull();
   expect(transport.write).not.toHaveBeenCalled();
 });
@@ -550,6 +553,7 @@ it.each([true, false])(
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     const action = screen.queryByRole("button", { name: "Alterar entrega" });
     if (!authorized) {
       expect(action).toBeNull();
@@ -646,7 +650,10 @@ it.each([false, true])(
     transport.mobile = mobile;
     serviceReads526();
     render(<OrderActionsMenu scope={scope} order={order} />);
-    openActions();
+    const initial = openActions(false);
+    expect(within(initial).getByRole("button", { name: "Pedido e atendimento", expanded: false })).toBeTruthy();
+    expect(within(initial).getByRole("button", { name: "Outras ações", expanded: false })).toBeTruthy();
+    expandMenuActionGroups(initial);
     const menu = () => within(screen.getByRole("dialog", { name: "Ações do pedido" }));
     const toggle = () => menu().getByRole("button", { name: "Pedido e atendimento" });
     const entry = () => menu().getByRole("button", { name: /^Ver andamento do pedido.*Entrada \d{2}:\d{2} · há 4 min/ });
@@ -932,6 +939,7 @@ it.each([false, true])(
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(screen.getAllByRole("button", { name: "Pagamento" })).toHaveLength(
       1,
     );
@@ -974,6 +982,7 @@ it("DEC472 usa menu único, inclusão contextual e histórico único no Balcão"
     screen.queryByRole("button", { name: "Correções e trocas" }),
   ).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+  expandMenuActionGroups();
   expect(screen.getByRole("button", { name: "Editar pedido" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Pedir correção" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Ver histórico" })).toBeNull();
@@ -1017,6 +1026,7 @@ it.each(["counter", "table", "reception", "commercial"])(
       screen.getAllByRole("button", { name: "Adicionar itens" }),
     ).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(
       screen.queryByRole("button", { name: "Adicionar produto" }),
     ).toBeNull();
@@ -1075,6 +1085,7 @@ it("DEC475 preserva impressão histórica no menu único sem novas edições", (
     screen.queryByRole("button", { name: "Imprimir pedido histórico" }),
   ).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+  expandMenuActionGroups();
   expect(
     screen.getAllByRole("button", { name: "Imprimir pedido histórico" }),
   ).toHaveLength(1);
@@ -1150,6 +1161,7 @@ it("DEC442 menu vertical de Servidos conserva impressão histórico e solicitaç
   const trigger = screen.getByRole("button", { name: "Ações do pedido" });
   expect(trigger.querySelector(".lucide-ellipsis-vertical")).toBeTruthy();
   fireEvent.click(trigger);
+  expandMenuActionGroups();
   expect(
     screen.getByRole("button", { name: "Imprimir ficha da cozinha" }),
   ).toBeTruthy();
@@ -1651,6 +1663,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       ...new Set(transport.read.mock.calls.map(([name]) => name)),
     ]).toEqual(["operations/dineIn:summary"]);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(screen.queryByRole("button", { name: "Editar pedido" })).toBeNull();
     expect(
       screen.getByRole("button", { name: "Solicitar cancelamento" }),
@@ -1672,6 +1685,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(screen.getByRole("button", { name: "Editar pedido" })).toBeTruthy();
     expect(transport.write).not.toHaveBeenCalled();
   });
@@ -1683,6 +1697,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       ...new Set(transport.read.mock.calls.map(([name]) => name)),
     ]).toEqual(["operations/dineIn:summary"]);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(
       transport.read.mock.calls.some(
         ([name]) => name === "operations/orderPrints:history",
@@ -1792,6 +1807,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
         />,
       );
       fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+      expandMenuActionGroups();
       fireEvent.click(screen.getByRole("button", { name: "Ver histórico" }));
       expect(screen.getByText("Ficha de produção emitida")).toBeTruthy();
       expect(transport.read).toHaveBeenCalledWith(
@@ -1811,6 +1827,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     fireEvent.click(screen.getByRole("button", { name: "Ver histórico" }));
     expect(
       transport.read.mock.calls.some(
@@ -1831,6 +1848,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(screen.queryByRole("button", { name: "Editar pedido" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ver histórico" })).toBeNull();
     expect(
@@ -1871,6 +1889,7 @@ describe("DEC-342 — menu permanente com leituras lazy", () => {
       ...new Set(transport.read.mock.calls.map(([name]) => name)),
     ]).toEqual(["operations/dineIn:summary"]);
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    expandMenuActionGroups();
     expect(transport.read).toHaveBeenCalledWith(
       "operations/returns:availability",
       expect.objectContaining({
@@ -2106,9 +2125,19 @@ it("DEC452 usa o histórico completo da conta sem duplicar consultas e controles
   expect(transport.write).not.toHaveBeenCalled();
 });
 
-function openActions() {
+function expandMenuActionGroups(menu = screen.queryByRole("dialog", { name: "Ações do pedido" })) {
+  if (!menu) return;
+  for (const name of [/^Pedido(?: e atendimento)?$/, "Outras ações"]) {
+    const group = within(menu).queryByRole("button", { name, expanded: false });
+    if (group) fireEvent.click(group);
+  }
+}
+
+function openActions(expandGroups = true) {
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
-  return screen.getByRole("dialog", { name: "Ações do pedido" });
+  const menu = screen.getByRole("dialog", { name: "Ações do pedido" });
+  if (expandGroups) expandMenuActionGroups(menu);
+  return menu;
 }
 describe("DEC-CATALOGO-710 abertura de Prazos e Venda a prazo", () => {
   function renderOrder(role: string) {
@@ -2263,6 +2292,7 @@ describe("DEC-CATALOGO-710 abertura de Prazos e Venda a prazo", () => {
 function openReturn() {
   if (!screen.queryByRole("button", { name: /^Retornar (preparo|para )/ }))
     fireEvent.click(screen.getByRole("button", { name: /^Ações do pedido/ }));
+  expandMenuActionGroups();
   fireEvent.click(
     screen.getByRole("button", { name: /^Retornar (preparo|para )/ }),
   );

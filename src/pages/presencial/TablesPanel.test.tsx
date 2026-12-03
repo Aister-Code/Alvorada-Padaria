@@ -1044,6 +1044,7 @@ describe("DEC-CATALOGO-254 — DNA e operação das mesas", () => {
     expect(screen.queryByText("Evento auditado")).toBeNull();
     expect(screen.queryByRole("list", { name: "Etapas do pedido" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+    fireEvent.click(screen.getByRole("button", { name: "Outras ações" }));
     fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
     expect(screen.getByText("Evento auditado")).toBeTruthy();
     expect(transport.read).toHaveBeenCalledWith(
@@ -1183,6 +1184,7 @@ describe("DEC452 conta direta com ferramentas sob demanda", () => {
       fireEvent.click(
         within(card).getByRole("button", { name: "Ações do pedido" }),
       );
+      fireEvent.click(screen.getByRole("button", { name: "Outras ações" }));
       expect(screen.queryByRole("button", { name: "Imprimir ficha da cozinha" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Acompanhamento" }));
       expect(screen.getByText("69999990000")).toBeTruthy();
@@ -1190,6 +1192,7 @@ describe("DEC452 conta direta com ferramentas sob demanda", () => {
       expect(screen.queryByText("Pago")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Fechar painel" }));
       fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
+      fireEvent.click(screen.getByRole("button", { name: "Outras ações" }));
       fireEvent.click(screen.getByRole("button", { name: "Histórico" }));
       expect(screen.getByText("Evento auditado")).toBeTruthy();
       expect(transport.write).not.toHaveBeenCalled();

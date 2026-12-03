@@ -94,6 +94,7 @@ it("DEC564 oferece Trocar entregador no diálogo antes da liberação", () => {
   fireEvent.click(screen.getByRole("button", { name: "Ações do pedido" }));
   const details = within(screen.getByRole("dialog", { name: "Detalhes do pedido" }));
   fireEvent.click(details.getByRole("button", { name: "Ações do pedido" }));
+  fireEvent.click(details.getByRole("button", { name: "Outras ações" }));
   fireEvent.click(details.getByRole("button", { name: "Entregador" }));
   const courier = within(screen.getByRole("dialog", { name: "Entregador" }));
   fireEvent.click(courier.getByRole("button", { name: "Trocar entregador" }));

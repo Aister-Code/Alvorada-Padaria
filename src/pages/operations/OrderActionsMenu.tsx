@@ -292,7 +292,7 @@ export function OrderActionsMenu({
   const [serviceOrigin, setServiceOrigin] = useState<"card" | "menu" | "checklists" | null>(null);
   const [serviceItemsOpen, setServiceItemsOpen] = useState(false);
   const serviceOpen = serviceOrigin !== null;
-  const [orderActionsExpanded, setOrderActionsExpanded] = useState(true);
+  const [orderActionsExpanded, setOrderActionsExpanded] = useState(false);
   const [estimateOpen, setEstimateOpen] = useState(false);
   const [editor, setEditor] = useState<
     "edit" | "add" | "remove" | "resume" | "cancel" | null
@@ -642,7 +642,7 @@ export function OrderActionsMenu({
         {paymentEntry}
         {requestHistory}
         {customerControl.actions && (
-          <InlineOrderSection title="Cliente">
+          <InlineOrderSection title="Cliente" insideMenu>
             {customerControl.actions}
           </InlineOrderSection>
         )}
@@ -654,6 +654,7 @@ export function OrderActionsMenu({
           titleContent="Pedido"
           headerDetails={serviceEntry}
           chevronOnly={Boolean(serviceEntry)}
+          insideMenu
           open={orderActionsExpanded}
           onOpenChange={setOrderActionsExpanded}
         >
@@ -694,11 +695,11 @@ export function OrderActionsMenu({
             )}
         </InlineOrderSection>
         {customerControl.actions && (
-          <InlineOrderSection title="Cliente">
+          <InlineOrderSection title="Cliente" insideMenu>
             {customerControl.actions}
           </InlineOrderSection>
         )}
-        <InlineOrderSection title="Outras ações" defaultOpen>
+        <InlineOrderSection title="Outras ações" insideMenu>
           {problemEntry}
           {stageReturnEntry}
           {!deliveryDetails && settlementEntries}
@@ -1303,7 +1304,7 @@ export function OrderActionsMenu({
           title={deliveryDetails ? "Detalhes do pedido" : "Ações do pedido"}
           open={open}
           onOpenChange={(next) => {
-            if (next) setOrderActionsExpanded(true);
+            if (next) setOrderActionsExpanded(false);
             setOpen(next);
           }}
           trigger={trigger}
@@ -1338,15 +1339,18 @@ export function OrderActionsMenu({
           )}
           {disabled && requestHistory ? requestHistory : deliveryDetails ? (
             <div className="space-y-1">
-              <InlineOrderSection title="Informações do pedido" defaultOpen>{deliveryDetails.info}</InlineOrderSection>
-              <InlineOrderSection title="Valores e pagamento">
+              <InlineOrderSection title="Informações do pedido" insideMenu>{deliveryDetails.info}</InlineOrderSection>
+              <InlineOrderSection title="Valores e pagamento" insideMenu>
                 {deliveryDetails.payment}
                 {paymentEntry}
               </InlineOrderSection>
-              <InlineOrderSection title="Histórico do pedido">{card?.accountHistory}</InlineOrderSection>
+              <InlineOrderSection title="Histórico do pedido" insideMenu>
+                {card?.accountHistory}
+                {integrated && !cleanCounter && !cleanTable && <ReturnHistory scope={scope} order={order} embedded />}
+              </InlineOrderSection>
               {settlementEntries}
               {requestHistory}
-              <InlineOrderSection title="Ações do pedido">
+              <InlineOrderSection title="Ações do pedido" insideMenu>
                 {deliveryDetails.message}
                 {actions}
               </InlineOrderSection>

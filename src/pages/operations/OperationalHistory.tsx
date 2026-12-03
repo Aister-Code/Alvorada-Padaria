@@ -13,6 +13,8 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { Button } from "@/components/ui/button";
+import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
 export type DatedHistory = { at: number | null; sequence?: number };
 
 /** Recorded times only; undated legacy facts stay last and ties remain stable. */
@@ -76,6 +78,25 @@ const recordedDay = (at: number | null) =>
 export function isOrderHistoryTitle(title: string) {
   return ["Histórico", "Histórico do pedido", "Histórico financeiro"].includes(
     title,
+  );
+}
+
+export function HistoryReadBoundary({ children, message = "Não foi possível carregar o histórico." }: {
+  children: ReactNode;
+  message?: string;
+}) {
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <OperationalActionReadBoundary key={attempt} fallback={
+      <div className="space-y-2">
+        <p role="alert">{message}</p>
+        <Button type="button" variant="contextual" onClick={() => setAttempt(value => value + 1)}>
+          Tentar novamente
+        </Button>
+      </div>
+    }>
+      {children}
+    </OperationalActionReadBoundary>
   );
 }
 

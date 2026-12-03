@@ -65,7 +65,10 @@ export function OperationalOrderWhatsApp({ href }: { href: string }) {
 }
 
 /** A registered phone is an explicit WhatsApp link, without sending any text. */
-export function OperationalOrderPhoneLink({ phone }: { phone: string }) {
+export function OperationalOrderPhoneLink({ phone, displayPhone = phone }: {
+  phone: string;
+  displayPhone?: string;
+}) {
   const href = operationalWhatsAppHref(phone);
   if (!href) return null;
   return (
@@ -73,11 +76,11 @@ export function OperationalOrderPhoneLink({ phone }: { phone: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Abrir WhatsApp do cliente: ${phone}`}
+      aria-label={`Abrir WhatsApp do cliente: ${displayPhone}`}
       className="inline-flex min-h-11 max-w-full items-center gap-2 text-[length:var(--catalog-text-sm,15px)] font-semibold text-[#256a9b] no-underline hover:no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-[#9fd4f3]"
     >
       <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
-      <span className="min-w-0 break-words">{phone}</span>
+      <span className="min-w-0 break-words">{displayPhone}</span>
     </a>
   );
 }

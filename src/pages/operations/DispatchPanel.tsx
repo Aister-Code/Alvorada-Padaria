@@ -12,6 +12,8 @@ import {
 } from "./DeliveryRouteControl";
 import { DeliveryLocationControl } from "./DeliveryLocationControl";
 import { OrderStatusMessage } from "./OrderStatusMessage";
+import { HistoryReadBoundary } from "./OperationalHistory";
+import { formatExistingBrazilianPhone } from "@/lib/brazilianPhone";
 import { ConferenceIdentity } from "./ConferenceIdentity";
 import { OperationalDialog } from "../dashboard/_components/OperationalDialog";
 import { OperationalActionReadBoundary } from "../dashboard/_components/OperationalActionReadBoundary";
@@ -2089,7 +2091,8 @@ export function DispatchRows({
                   info: (
                     <div className="space-y-2 text-sm">
                       <p className="font-semibold">Pedido {row.number}</p>
-                      {facts.phone && <OperationalOrderPhoneLink phone={facts.phone} />}
+                      {facts.phone && <OperationalOrderPhoneLink phone={facts.phone}
+                        displayPhone={formatExistingBrazilianPhone(facts.phone)} />}
                       {facts.submittedAt !== undefined && <p>Registrado em {formatOperationalOrderTime(facts.submittedAt, Date.now())}</p>}
                       {facts.attendant && <p>Atendimento · {facts.attendant.name}</p>}
                       {facts.conference && (
@@ -3272,21 +3275,38 @@ export function DispatchOrderHistory({
   scope: Scope;
   order: BasketOrder;
 }) {
-  const data = useQuery(api.operations.dispatch.detail, { ...scope, order });
+  const { credential, unit, mode } = scope;
+  const historyScope = { credential, unit, mode };
   return (
     <>
-      <OrderHistoryPrelude data={data?.historyPrelude} />
-      {data && <DispatchTimeline data={data} presentation="history" />}
-      <DispatchEvents scope={scope} order={order} />
-      <ProductionPrintHistory
-        credential={scope.credential}
-        unit={scope.unit}
-        order={order}
-      />
-      <PaymentHistory scope={scope} order={order} />
-      {scope.unit === "matriz" && (
-        <OrderChangeHistory scope={scope} order={order} />
+      <HistoryReadBoundary message="Não foi possível carregar as etapas da entrega.">
+        <DispatchHistoryMilestones scope={historyScope} order={order} />
+      </HistoryReadBoundary>
+      <HistoryReadBoundary message="Não foi possível carregar os eventos da entrega.">
+        <DispatchEvents scope={historyScope} order={order} />
+      </HistoryReadBoundary>
+      <HistoryReadBoundary message="Não foi possível carregar as impressões do pedido.">
+        <ProductionPrintHistory credential={credential} unit={unit} order={order} />
+      </HistoryReadBoundary>
+      <HistoryReadBoundary message="Não foi possível carregar o histórico de pagamentos.">
+        <PaymentHistory scope={historyScope} order={order} />
+      </HistoryReadBoundary>
+      {unit === "matriz" && (
+        <HistoryReadBoundary message="Não foi possível carregar as alterações do pedido.">
+          <OrderChangeHistory scope={historyScope} order={order} />
+        </HistoryReadBoundary>
       )}
+    </>
+  );
+}
+
+function DispatchHistoryMilestones({ scope, order }: { scope: Scope; order: BasketOrder }) {
+  const data = useQuery(api.operations.dispatch.detail, { ...scope, order });
+  if (!data) return <p role="status">Carregando etapas da entrega...</p>;
+  return (
+    <>
+      <OrderHistoryPrelude data={data.historyPrelude} />
+      <DispatchTimeline data={data} presentation="history" />
     </>
   );
 }

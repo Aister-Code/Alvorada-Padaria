@@ -103,6 +103,8 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
   { name: "Acerto compacto do Delivery", path: "Delivery › Acerto", terms: "detalhes recolhido endereço conferido atendimento nomes auditoria itens quantidade faixa financeira meio de pagamento pix online maquineta dinheiro devolução recolher pago a receber entregador caixa registrar volta à loja concluir acerto rodapé",
     roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },
+  { name: "Detalhes e histórico do pedido", path: "Delivery › Entrega ou Acerto › Três pontos", terms: "grupo recolhido abrir fechar histórico informações telefone whatsapp máscara valores pagamento ações tentar novamente",
+    roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },
   { name: "Custos fixos, margem mínima e resultados", path: "Gestão › Financeiro & Resultados", terms: "rateio lucro líquido período comparativo custo fixo variável padaria lanchonete pizzaria conveniência consolidado",
     roles: manager, target: { homeManagement: true } },
   { name: "Comissões comerciais", path: "Gestão › Equipe & Operação › Comissionamento", terms: "meta mensal comissão percentual vendedor colaborador setor pagamento devolução",
