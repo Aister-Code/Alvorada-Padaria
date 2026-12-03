@@ -52,6 +52,7 @@ describe("DEC-CATALOGO-190: atendimento do catálogo", () => {
       contacts: [{ name: "Atendimento principal", phone: "5569992720689" }],
       activeIndex: 0,
     });
+    expect(await t.query(api.catalog.attendance.supportPhone, {})).toBeNull();
   });
   it("persiste os contatos e alterna o ativo sem duplicar a configuração", async () => {
     const t = await setup();
@@ -72,6 +73,7 @@ describe("DEC-CATALOGO-190: atendimento do catálogo", () => {
       ],
       activeIndex: 1,
     });
+    expect(await t.query(api.catalog.attendance.supportPhone, {})).toBe("5569999229111");
     expect(
       await t.run((ctx) => ctx.db.query("catalogAttendance").collect()),
     ).toHaveLength(1);

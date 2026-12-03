@@ -43,4 +43,6 @@ Validar cliente/dados de outro cliente, revogação, unidade/posto/courier/permi
 
 ## Conclusão dos acessos nativos aprovados
 
+Na revisão após `305b628`, o atendimento em Meus pedidos abre o WhatsApp ativo salvo em Gestão → Catálogo Online e APIs, com o protocolo do pedido na mensagem. Em uma unidade sem contato ativo salvo no catálogo público, o atalho usa a conversa nativa. Fonte visual: `codex-clipboard-b49a6f75-c738-4d1f-9b0e-32f494a7f2f5.jpg`.
+
 A revisão local verificou WhatsAppAuthorizedAction.tsx:34–82 (exige telefone ativo e abre destino externo) e StaffActions.tsx:119/197 (copy WhatsApp manual). Estes dois componentes e seus testes integram o item 3 aprovado: o mesmo atalho passa a abrir Conversas nativas mediante autorização retornada pelo chat, sem depender de número WhatsApp e sem conceder permissões. Mantêm ícone, dimensão, navegação e canônicos existentes. A baseline anterior permanece intacta; cópias locais dos quatro arquivos foram salvas antes da alteração.

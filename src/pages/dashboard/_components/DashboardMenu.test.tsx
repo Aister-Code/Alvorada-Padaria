@@ -30,6 +30,18 @@ async function openMenu() {
   await userEvent.click(screen.getByRole("button", { name: "Menu" }));
 }
 describe("Menu operacional canônico", () => {
+  it("DEC-ERP-700 deixa Conta e Sair depois de todas as preferências no Início", async () => {
+    const props = callbacks();
+    render(<DashboardMenu {...props} variant="system" menuTitle="Início" preferencesOnly />);
+    await openMenu();
+    const preferences = screen.getByRole("region", { name: "Preferências" });
+    const account = screen.getByRole("region", { name: "Conta" });
+    const logout = screen.getByRole("button", { name: "Sair" });
+    expect(preferences.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(account.contains(logout)).toBe(true);
+    await userEvent.click(logout);
+    expect(props.onLogout).toHaveBeenCalledOnce();
+  });
   it("DEC383: saúde abre recolhida, fica aberta durante a leitura e recolhe ao reabrir o menu", () => {
     vi.useFakeTimers();
     const items = buildOperationalHealthInventory({ role: "gerente" });

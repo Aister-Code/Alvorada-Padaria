@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentProps, ReactNode } from "react";
 import { getFunctionName } from "convex/server";
+import { ConvexError } from "convex/values";
 import { DeliveryFinanceAction } from "./DeliveryFinanceAction";
 import { OrderActionsMenu } from "./OrderActionsMenu";
 import { OrderSummaryCard } from "../catalog/_components/OrderSummaryCard";
@@ -11,9 +12,17 @@ const mock = vi.hoisted(() => ({
   data: {} as Record<string, unknown>,
   role: "delivery",
   forms: vi.fn(),
+  write: vi.fn(),
   renderPayment: false,
   terminals: {} as Record<string, unknown>,
   outing: null as Record<string, unknown> | null,
+}));
+vi.mock("../clientes/clientRequests", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../clientes/clientRequests")>(),
+  useClientRequests: () => ({
+    mutation: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
+      mock.write(getFunctionName(ref), args),
+  }),
 }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
@@ -71,6 +80,7 @@ beforeEach(() => {
   mock.role = "delivery";
   mock.renderPayment = false;
   mock.forms.mockClear();
+  mock.write.mockReset().mockResolvedValue({ version: 2 });
   mock.terminals = { cashier: false, rows: [] };
   mock.outing = null;
   mock.data = {
@@ -342,6 +352,53 @@ describe("DEC381 próxima ação financeira", () => {
     }
     expect(modal.getByRole("button", { name: "Problema no pagamento" }).classList.contains("w-full")).toBe(true);
     expect(modal.getByRole("button", { name: "Conferir acerto da entrega" })).toBeTruthy();
+  });
+
+  it("mantém o acerto aberto, informa o bloqueio físico e conclui após a liberação", async () => {
+    mock.role = "caixa";
+    mock.renderPayment = true;
+    const actor = { operatorId: "courier", name: "Entregador 01", role: "delivery" };
+    mock.data = {
+      ...mock.data,
+      number: "#000001",
+      delivery: true,
+      totalCents: 2700,
+      expectedCashCents: 0,
+      record: { version: 1, receipt: { method: "credit", amountCents: 2700, fact: { at: 1, actor } },
+        presented: { cashCents: 0, fact: { at: 2, actor } } },
+    };
+    const card = () => <OrderSummaryCard title="Pedido #000001" protocol="000001" operational counterSheet deliveryFocus
+      settlement={{ compact: true, footerContent: <DeliveryFinanceAction scope={{ ...scope, mode: "atendimento" }}
+        order={order} settlementEquipment={[]} /> }} />;
+    const { rerender } = render(card());
+    fireEvent.click(screen.getByRole("button", { name: "Concluir acerto" }));
+    const modal = within(screen.getByRole("dialog", { name: "Concluir acerto" }));
+    const check = modal.getByRole<HTMLButtonElement>("button", { name: "Conferir acerto da entrega" });
+
+    mock.write.mockRejectedValueOnce(new ConvexError("finance_settlement_equipment_pending"));
+    await act(async () => fireEvent.click(check));
+    const prompt = "Confirme o recebimento físico da maquineta no Caixa antes de conferir o acerto.";
+    expect(modal.getByText(prompt)).toBeTruthy();
+    expect(modal.queryByText("Não foi possível salvar. Tente novamente.")).toBeNull();
+
+    mock.data = { ...mock.data, settlementBlocker: "finance_settlement_return_pending" };
+    rerender(card());
+    expect(modal.getByText("Registre a volta do entregador à loja antes de conferir o acerto.")).toBeTruthy();
+    expect(check.disabled).toBe(true);
+    fireEvent.click(check);
+    expect(mock.write).toHaveBeenCalledTimes(1);
+
+    mock.data = { ...mock.data, settlementBlocker: null };
+    rerender(card());
+    await act(async () => fireEvent.click(check));
+    expect(mock.write).toHaveBeenLastCalledWith("operations/finance:change", expect.objectContaining({
+      order,
+      mode: "caixa",
+      action: "check",
+      expectedVersion: 1,
+      cashCents: 0,
+    }));
+    expect(modal.queryByText(prompt)).toBeNull();
   });
 
   it.each(["caixa", "delivery"])("DEC601 mostra no menu mobile as correções autorizadas para %s", (role) => {

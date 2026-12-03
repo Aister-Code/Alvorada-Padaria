@@ -1,22 +1,36 @@
 schema_version: 1
-task_id: erp-726-taxa-e-botao-no-modal-de-acerto
-summary: Exibir taxa de entrega registrada e alinhar o botão secundário no modal de acerto do Delivery.
+task_id: erp-726-menu-whatsapp-e-acerto
+summary: Reordenar o menu do Início, usar o WhatsApp ativo em Meus pedidos e alinhar os impedimentos de conferência no Acerto.
 propostas_novas: false
 decision_ids:
+  - DEC-ERP-700
+  - DEC-CATALOGO-190
+  - DEC-CATALOGO-338
   - DEC-ERP-726
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-338-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
+  - convex/catalog/attendance.ts
+  - convex/catalog/attendance.test.ts
+  - convex/operations/finance.ts
+  - convex/operations/finance.test.ts
+  - src/pages/catalog/_components/CustomerOrdersSheet.tsx
+  - src/pages/catalog/_components/CustomerOrdersSheet.test.tsx
+  - src/pages/catalog/_components/OrderTracking.test.tsx
+  - src/pages/dashboard/_components/DashboardMenu.tsx
+  - src/pages/dashboard/_components/DashboardMenu.test.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/catalog/_components/OrderFinancialBreakdown.tsx
   - src/pages/operations/DeliveryFinanceAction.tsx
   - src/pages/operations/DeliveryFinanceAction.test.tsx
   - src/pages/operations/PaymentControl.tsx
+  - src/pages/operations/finance.test.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -33,19 +47,24 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
+  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
+  - docs/arquitetura/decisoes/DEC-CATALOGO-338-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - src/pages/operations/DeliveryFinanceAction.tsx
-  - src/pages/operations/PaymentControl.tsx
-  - src/pages/catalog/_components/OrderFinancialBreakdown.tsx
-  - codex-clipboard-ff22ca88-b63d-43be-953a-ef10c98297a6.jpg
+  - convex/catalog/attendance.ts
+  - convex/operations/finance.ts
+  - src/pages/dashboard/_components/DashboardMenu.tsx
+  - src/pages/catalog/_components/CustomerOrdersSheet.tsx
+  - codex-clipboard-2cc12496-129a-4247-8f17-c3d841a2437d.jpg
+  - codex-clipboard-d70924fb-d00e-40d9-a3e1-a257fb57d698.jpg
+  - codex-clipboard-b49a6f75-c738-4d1f-9b0e-32f494a7f2f5.jpg
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Conferir taxa de entrega entre subtotal e total em pedido quitado e botão secundário em largura total no modal de acerto.
+checklist_review_note: Verificar Sair após Preferências, WhatsApp do pedido e conferência permitida ou impedida com motivo.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Orientar conferência da taxa de entrega e acesso a Problema no pagamento no modal de acerto.
+guide_review_note: Documentar Conta no fim do menu, o atendimento por WhatsApp e os impedimentos da conferência no Guia, Lista Geral e Busca.

@@ -26,7 +26,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Cabeçalho e busca", items: [
         { icon: UserRound, label: "Perfil e turno", text: "Mostra o operador, a unidade e quem está no turno." },
         { icon: Search, label: "Lupa e Busca geral", text: "A Lupa encontra fichas. A Busca geral do guia encontra funções disponíveis para o seu perfil e unidade." },
-        { icon: Menu, label: "Preferências", text: "O menu do Início reúne a aparência, o zoom e a chave Exibir Guia da Página." },
+        { icon: Menu, label: "Preferências e saída", text: "O menu do Início começa com aparência, zoom, Exibir Guia da Página e alertas. Para encerrar a sessão, use Conta → Sair no fim do menu." },
       ] },
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
@@ -61,6 +61,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Package, label: "Sachês e embalagens em Prontos", text: "Abra a ficha do pedido e confira a quantidade de cada sachê ou embalagem antes de fechar a sacola. Confirme a lista para liberar para entrega ou retirada no balcão. A baixa física é registrada na venda confirmada." },
         { icon: Bike, label: "Ficha na etapa Entrega", text: "Abra a ficha para consultar os nomes em Conferido e Atendimento. O título Itens do pedido mostra a quantidade na ficha expandida. Toque nele para ver os itens, observações e retiradas. Confira a situação, o meio de pagamento e o valor na faixa financeira. Quando houver saldo, use Ver recebimento. Antes de sair, marque Recebi e conferi o pedido." },
         { icon: Wallet, label: "Ficha na etapa Acerto", text: "Confira o entregador e a faixa financeira. Abra Detalhes para ver os nomes em Conferido e Atendimento, o endereço e a quantidade junto de Itens do pedido. Use a ação do rodapé para registrar a volta à loja, devolver ou recolher a maquineta ou concluir o acerto, conforme o seu acesso. Em Concluir acerto, confira a taxa de entrega entre Subtotal e Total quando houver cobrança. Use Problema no pagamento para registrar uma ocorrência." },
+        { icon: Wallet, label: "Conferir acerto da entrega", text: "O Caixa confere o acerto depois que a volta à loja, a apresentação do acerto e a maquineta vinculada estiverem resolvidas, quando exigidas. O modal indica qual ação falta. Para uma maquineta indisponível, consulte Caixa → Equipamentos do turno." },
         { icon: Receipt, label: "Detalhes e histórico do pedido", text: "Nos três pontos de Entrega ou Acerto, expanda o grupo que deseja consultar. Informações do pedido mostra o telefone formatado. Abra Histórico do pedido para ver os registros. Se uma consulta falhar, toque em Tentar novamente no próprio histórico." },
         { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte também Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
@@ -213,6 +214,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: ListChecks, label: "Prazos por etapa", text: "Configure aceite, preparo, conferência e deslocamento por turno. Um ajuste de produto prevalece sobre a categoria, e o prazo do turno atende aos demais itens." },
         { icon: Bike, label: "Previsão de entrega no carrinho", text: "Ative a chave após configurar uma faixa. O cliente vê o prazo antes de finalizar. A fila da cozinha pode acrescentar minutos conforme a regra cadastrada." },
         { icon: Info, label: "Homologação e WhatsApp", text: "Confira o status das integrações e faça testes autorizados de cobrança e mensagens da jornada, até a entrega ou retirada." },
+        { icon: Info, label: "WhatsApp em Meus pedidos", text: "Selecione o contato ativo do catálogo. No acompanhamento, Falar com atendente abre esse WhatsApp com o número do pedido na mensagem. Sem contato ativo salvo, a opção abre a conversa interna." },
       ] },
     ],
   },

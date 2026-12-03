@@ -357,15 +357,15 @@ export default function DashboardMenu({
                 </>
               ) : preferencesOnly ? (
                 <>
-                  <OperationalMenuSection title="Conta">
-                    <MenuItem icon={LogOut} label="Sair" onClick={() => runAndClose(onLogout)} />
-                  </OperationalMenuSection>
                   <OperationalMenuSection title="Preferências">
                     <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
                       <AppearanceControls interfaceScale={interfaceScale} onInterfaceScaleChange={onInterfaceScaleChange} />
                     </OperationalMenuGroup>
                     <PageGuidePreference />
                     <AuthorizationAlertSettings guide={false} />
+                  </OperationalMenuSection>
+                  <OperationalMenuSection title="Conta">
+                    <MenuItem icon={LogOut} label="Sair" onClick={() => runAndClose(onLogout)} />
                   </OperationalMenuSection>
                 </>
               ) : contextOnly ? contextualActions : (

@@ -508,6 +508,10 @@ function PaymentForm({
   const [paymentByItems, setPaymentByItems] = useState(fieldsEntry?.paymentByItems ?? false);
   const [pixPath, setPixPath] = useState<"auto" | "pix" | "other">("auto");
   const balance = data.balanceCents ?? data.totalCents - netReceived(record);
+  const settlementBlock = settlementCheckMessage(data.settlementBlocker) ??
+    (settlementReview && data.returnRequired && !data.storeReturn
+      ? settlementCheckMessage("finance_settlement_return_pending")
+      : undefined);
   const pixEligible = scope.unit === "matriz" && data.delivery && data.requiresLinkedTerminal && !clientCollection;
   const pixScope = { ...scope, order };
   const pix = useDeliveryPix(pixEligible ? pixScope : undefined);
@@ -746,6 +750,7 @@ function PaymentForm({
     } catch (reason) {
       if (!mounted.current) return;
       const code = reason instanceof ConvexError ? String(reason.data) : "";
+      const settlementReason = action === "check" && data.delivery ? settlementCheckMessage(code) : undefined;
       if (
         refundAction &&
         !["client_unauthenticated", "client_forbidden"].includes(code)
@@ -756,9 +761,9 @@ function PaymentForm({
             ? "Pagamento atualizado. Revise antes de salvar."
             : ["client_unauthenticated", "client_forbidden"].includes(code)
               ? "Acesso não autorizado. Faça login novamente."
-              : code === "finance_note_required"
+              : settlementReason ?? (code === "finance_note_required"
                 ? "Informe o motivo."
-                : "Não foi possível salvar. Tente novamente.",
+                : "Não foi possível salvar. Tente novamente."),
         );
       if (["finance_conflict", "finance_operation_conflict"].includes(code)) {
         pending.current = null;
@@ -771,7 +776,7 @@ function PaymentForm({
         setDenied(true);
       } else if (!refundAction)
         setError(
-          code === "terminal_payment_required" ||
+          settlementReason ?? (code === "terminal_payment_required" ||
             code === "terminal_payment_unavailable"
             ? "Selecione uma maquineta disponível e revise antes de salvar."
             : code === "finance_invalid_payment"
@@ -780,7 +785,7 @@ function PaymentForm({
                 ? "O Caixa precisa registrar o dinheiro de troco deste pedido."
                 : code === "finance_note_required"
                   ? "Informe o motivo."
-                  : "Não foi possível salvar. Tente novamente.",
+                  : "Não foi possível salvar. Tente novamente."),
         );
     } finally {
       if (feedbackToken !== undefined) onRefundClear(feedbackToken);
@@ -1375,6 +1380,7 @@ function PaymentForm({
             />
           </label>
         )}
+      {cashier && data.delivery && settlementBlock && <p role="status">{settlementBlock}</p>}
       {cashier &&
         !restrictCashTools &&
         record &&
@@ -1387,6 +1393,7 @@ function PaymentForm({
           "check",
           Boolean(
             record.issue ||
+            settlementBlock ||
             balance !== 0 ||
             (data.settlementRequired &&
               (!record.presented ||
@@ -1494,6 +1501,29 @@ function PaymentForm({
       )}
     </section>
   );
+}
+
+function settlementCheckMessage(code?: string | null) {
+  switch (code) {
+    case "finance_settlement_return_pending":
+      return "Registre a volta do entregador à loja antes de conferir o acerto.";
+    case "finance_settlement_equipment_pending":
+      return "Confirme o recebimento físico da maquineta no Caixa antes de conferir o acerto.";
+    case "finance_settlement_equipment_decision":
+      return "O entregador precisa escolher se vai devolver ou manter a maquineta desta saída.";
+    case "finance_settlement_equipment_unavailable":
+      return "A maquineta vinculada está indisponível. Confira a situação em Caixa → Equipamentos do turno.";
+    case "finance_settlement_presentation_pending":
+      return "Aguarde o entregador apresentar o acerto ao Caixa.";
+    case "cash_shift_in_closing":
+      return "O turno do Caixa está em fechamento. Conclua o fechamento do turno antes de conferir o acerto.";
+    case "finance_already_closed":
+      return "Já existe uma venda registrada para este pedido. Confira o histórico do acerto antes de prosseguir.";
+    case "credit_order_changed":
+      return "Revise as condições da venda a prazo antes de conferir o acerto.";
+    default:
+      return undefined;
+  }
 }
 
 /** Same finance gate as the payment control, without exposing operational actions in History. */

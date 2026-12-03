@@ -1,7 +1,10 @@
 import { CatalogPanelHeader } from "./CatalogPanelHeader";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { api } from "@/convex/_generated/api";
+import { useQuery } from "convex/react";
 import { useNativeChat } from "@/pages/chat/NativeChatProvider";
+import { OperationalActionReadBoundary } from "@/pages/dashboard/_components/OperationalActionReadBoundary";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogRequestReceipt } from "@/convex/catalog/requestContracts";
 import { catalogSectionTitleClassName } from "./CatalogChoicePrimitives";
@@ -10,6 +13,38 @@ import {
   OrderHistoryPage,
   TrackingBoundary,
 } from "./OrderTracking";
+
+type RequestId = CatalogRequestReceipt["requestId"];
+
+function CustomerOrderSupport({ credential, selected }: {
+  credential: string;
+  selected: RequestId | null;
+}) {
+  const { openChat } = useNativeChat();
+  const phone = useQuery(api.catalog.attendance.supportPhone, {});
+  const receipt = useQuery(api.catalog.requests.read, phone && selected
+    ? { credential, requestId: selected }
+    : "skip");
+  const protocol = receipt?.protocol.replace(/^#+\s*/, "").trim();
+  const label = selected ? "Conversar sobre este pedido" : "Falar com atendente";
+  const icon = <MessageCircle aria-hidden="true" className="h-5 w-5" />;
+  const button = { variant: "ghost", size: "icon", className: "h-11 w-11 shrink-0", "aria-label": label } as const;
+  if (phone && (!selected || protocol)) {
+    const message = protocol ? `Olá! Preciso de ajuda com o pedido #${protocol}` : "Olá! Preciso de ajuda.";
+    const href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    return (
+      <Button {...button} asChild>
+        <a href={href} target="_blank" rel="noopener noreferrer">{icon}</a>
+      </Button>
+    );
+  }
+  return (
+    <Button {...button} type="button" disabled={phone !== null} onClick={() => openChat(
+      { credential, audience: "customer" },
+      selected ? { kind: "order", order: { kind: "catalog", requestId: selected } } : { kind: "help" },
+    )}>{icon}</Button>
+  );
+}
 
 export function CustomerOrdersSheet({
   credential,
@@ -20,7 +55,6 @@ export function CustomerOrdersSheet({
   onClose: () => void;
   initialRequestId?: CatalogRequestReceipt["requestId"] | null;
 }) {
-  const { openChat } = useNativeChat();
   const [selected, setSelected] = useState<
     CatalogRequestReceipt["requestId"] | null
   >(initialRequestId);
@@ -89,28 +123,9 @@ export function CustomerOrdersSheet({
             selected ? "Voltar para Meus pedidos" : "Voltar ao cardápio"
           }
           actions={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-11 w-11 shrink-0"
-              aria-label={
-                selected ? "Conversar sobre este pedido" : "Falar com atendente"
-              }
-              onClick={() =>
-                openChat(
-                  scope,
-                  selected
-                    ? {
-                        kind: "order",
-                        order: { kind: "catalog", requestId: selected },
-                      }
-                    : { kind: "help" },
-                )
-              }
-            >
-              <MessageCircle aria-hidden="true" className="h-5 w-5" />
-            </Button>
+            <OperationalActionReadBoundary key={`${credential}:${selected ?? "help"}`} fallback={null}>
+              <CustomerOrderSupport credential={credential} selected={selected} />
+            </OperationalActionReadBoundary>
           }
         />
         <div

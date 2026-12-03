@@ -64,3 +64,4 @@ O usuário aprovou o [Visualize da Home e Gestão](../../../dist-ssr/visualize/h
 - O menu do Início concentra Sair e Preferências. A mudança de perfil ou de unidade fica junto ao nome do operador. O rodapé mantém Clientes e centraliza avisos pendentes e informativos em Atenção. Menus de setor mantêm as ações contextuais.
 - A lupa oferece Busca de pedidos e Busca de opções do sistema, conforme o acesso. Ajuda e suporte abre pelo Guia da Página e fica disponível pela lupa quando o guia for ocultado.
 - Exibir Guia da Página permanece em Preferências. A gerência configura o Guia passo a passo de execução em Gestão. Os pulsos e a configuração por unidade usam a mesma regra existente.
+- Conforme a captura `codex-clipboard-d70924fb-d00e-40d9-a3e1-a257fb57d698.jpg`, Preferências abre o Menu · Início com aparência, zoom, guia e alertas. Conta → Sair encerra o menu e mantém a ação de saída da sessão.

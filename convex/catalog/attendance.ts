@@ -108,6 +108,17 @@ export const get = query({
   },
 });
 
+/** Only the saved, active contact of the public catalog is used for order support. */
+export const supportPhone = query({
+  args: {},
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("catalogAttendance")
+      .withIndex("by_key", q => q.eq("key", "catalog")).unique();
+    const phone = settings?.contacts[settings.activeIndex]?.phone;
+    return phone && /^[1-9]\d{7,14}$/.test(phone) ? phone : null;
+  },
+});
+
 export const save = mutation({
   args: {
     credential: v.string(),

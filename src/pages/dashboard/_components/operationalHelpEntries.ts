@@ -12,7 +12,7 @@ type Target =
   | { turnChecklists: true }
   | { productReviews: true }
   | { agenda: true }
-  | { page: "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" | "venda" };
+  | { page: "dashboard" | "entregas" | "producao" | "separacao" | "delivery" | "estoque" | "presencial" | "financeiro" | "encomendas" | "mesas" | "whatsapp" | "clientes" | "caixa" | "venda" };
 export type HelpEntry = {
   name: string;
   path: string;
@@ -24,6 +24,8 @@ export type HelpEntry = {
 const cashRoles = ["caixa", "gerente"];
 const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
+  { name: "Sair da sessão", path: "Início › Menu › fim do menu › Conta › Sair", terms: "sair logout encerrar sessão conta preferências",
+    roles: ["gerente", "atendente", "caixa", "producao", "separacao", "delivery", "estoque", "financeiro"], target: { page: "dashboard" } },
   { name: "Central de Gestão", path: "Início › Rodapé › Gestão", terms: "gerência painel gerencial atalho gestão rodapé início",
     roles: manager, target: { homeManagement: true } },
   { name: "Resumo do Turno", path: "Início › Gestão › Resumo do Turno", terms: "decisões pontas soltas vendas acumuladas cancelamentos devoluções caixa equipamentos tarefa vencida",
@@ -59,7 +61,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: manager, target: { team: "permissions" } },
   { name: "Consultar clientes e pedidos", path: "Caixa › Clientes ou Gestão › Financeiro & Resultados › Clientes", terms: "cadastro telefone endereço contas fiado histórico quitados pdv",
     roles: ["atendente", "caixa", "gerente"], target: { page: "clientes" } },
-  { name: "Catálogo Online e APIs", path: "Gestão › Canais & Estrutura › Catálogo Online e APIs", terms: "checkout catálogo pagar online pix cartão whatsapp taxas horário funcionamento",
+  { name: "Catálogo Online e APIs", path: "Gestão › Canais & Estrutura › Catálogo Online e APIs", terms: "checkout catálogo pagar online pix cartão whatsapp taxas horário funcionamento atendimento falar com atendente contato ativo cardápio público meus pedidos acompanhamento",
     roles: manager, target: { settings: "catalogo" }, matriz: true },
   { name: "Configurar prazos por etapa e previsão no carrinho", path: "Gestão › Catálogo Online e APIs › Prazos por etapa",
     terms: "previsão prazo tempo aceite confirmação preparo categoria produto separação conferência entrega deslocamento demanda fila cozinha",
@@ -101,7 +103,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["producao"], target: { page: "producao" }, matriz: true },
   { name: "Conferir e liberar pedido", path: "Separação › pedidos", terms: "lacre embalagem conferência item faltando pronto retirada",
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
-  { name: "Acerto compacto do Delivery", path: "Delivery › Acerto", terms: "detalhes recolhido endereço conferido atendimento nomes auditoria itens quantidade faixa financeira meio de pagamento pix online maquineta dinheiro devolução recolher pago a receber entregador caixa registrar volta à loja concluir acerto rodapé taxa de entrega subtotal total problema no pagamento",
+  { name: "Acerto compacto do Delivery", path: "Delivery › Acerto", terms: "detalhes recolhido endereço conferido atendimento nomes auditoria itens quantidade faixa financeira meio de pagamento pix online maquineta dinheiro devolução recolher pago a receber entregador caixa registrar volta à loja concluir acerto conferir acerto da entrega recebimento físico apresentar acerto maquineta indisponível rodapé taxa de entrega subtotal total problema no pagamento",
     roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },
   { name: "Detalhes e histórico do pedido", path: "Delivery › Entrega ou Acerto › Três pontos", terms: "grupo recolhido abrir fechar histórico informações telefone whatsapp máscara valores pagamento ações tentar novamente",
     roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },

@@ -204,13 +204,15 @@ export function DeliveryFinanceAction({
   const paymentReview = data.record?.paymentReview;
   const awaitingEquipment = outing?.equipment.filter(terminal =>
     terminal.orders.some(linked => linked.key === dispatchKey(order)) &&
-    (terminal.status === "ready" || terminal.status === "pending"));
-  const awaitingEquipmentLabel = awaitingEquipment?.some(terminal => terminal.status === "ready" && terminal.canChoose)
+    terminal.status !== "kept" && terminal.status !== "returned");
+  const awaitingEquipmentLabel = awaitingEquipment?.some(terminal => terminal.status === "unavailable")
+    ? "A maquineta vinculada está indisponível. Confira a situação em Caixa → Equipamentos do turno."
+    : awaitingEquipment?.some(terminal => terminal.status === "ready" && terminal.canChoose)
     ? "Escolha devolver ou manter a maquineta para seguir com o acerto."
     : awaitingEquipment?.some(terminal => terminal.status === "pending")
       ? "Acerto disponível após a conferência da maquineta pelo Caixa."
       : "Aguardando a decisão do entregador sobre a maquineta.";
-  if (awaitingEquipment?.length || (paymentReview?.kind === "refund" && balance !== 0))
+  if ((!open && awaitingEquipment?.length) || (paymentReview?.kind === "refund" && balance !== 0))
     return (
       <>
         {equipmentSummary}
@@ -226,7 +228,7 @@ export function DeliveryFinanceAction({
   const presenting =
     balance === 0 && data.settlementRequired && !data.record?.presented;
   const waitingReturn = data.returnRequired && !data.storeReturn;
-  if (balance <= 0 && waitingReturn)
+  if (!open && balance <= 0 && waitingReturn)
     return (
       <>
         {equipmentSummary}

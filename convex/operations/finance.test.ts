@@ -639,15 +639,38 @@ describe("DEC-CATALOGO-274: recebimento, Caixa e atendimento independentes", () 
       mode: "caixa",
       payment: { method: "credit", equipmentId: terminal.id, equipmentVersion: terminal.version },
     }, cashier);
-    await dispatchChange(f.t, {
+    const settlementDetail = () =>
+      f.t.query(api.operations.finance.detail, { ...cashScope, order: f.ref });
+    const check = () => finance(f, "check", { mode: "caixa", cashCents: 0 }, cashier);
+    const deliveredSale = await f.t.mutation(api.operations.dispatch.change, {
       ...f.courier.scope, order: f.ref, action: "deliver", expectedVersion: 2,
       operationId: nonce(++operation),
     });
-    const kept = await f.t.mutation(api.operations.terminals.change, {
-      credential: f.courier.scope.credential, unit: "matriz", action: "keep_for_outing",
-      settlementOrder: f.ref, terminalId: terminal.id, expectedVersion: terminal.version,
+    expect((await settlementDetail()).settlementBlocker).toBe("finance_settlement_return_pending");
+    await expect(check()).rejects.toThrow("finance_settlement_return_pending");
+    await f.t.mutation(api.operations.dispatch.change, {
+      ...f.courier.scope, order: f.ref, action: "return_store", expectedVersion: deliveredSale.version,
       operationId: nonce(++operation),
     });
+    expect((await settlementDetail()).settlementBlocker).toBe("finance_settlement_equipment_decision");
+    await expect(check()).rejects.toThrow("finance_settlement_equipment_decision");
+
+    await f.t.run(ctx => ctx.db.patch(terminal.id, { holderId: undefined }));
+    expect((await settlementDetail()).settlementBlocker).toBe("finance_settlement_equipment_unavailable");
+    await expect(check()).rejects.toThrow("finance_settlement_equipment_unavailable");
+    await f.t.run(ctx => ctx.db.patch(terminal.id, { holderId: f.courier.id }));
+
+    const changeEquipment = (action: "request_return" | "undo_return_request" | "keep_for_outing", expectedVersion: number) =>
+      f.t.mutation(api.operations.terminals.change, {
+        credential: f.courier.scope.credential, unit: "matriz", action,
+        settlementOrder: f.ref, terminalId: terminal.id, expectedVersion,
+        operationId: nonce(++operation),
+      });
+    const requested = await changeEquipment("request_return", terminal.version);
+    expect((await settlementDetail()).settlementBlocker).toBe("finance_settlement_equipment_pending");
+    await expect(check()).rejects.toThrow("finance_settlement_equipment_pending");
+    const undone = await changeEquipment("undo_return_request", requested.version);
+    const kept = await changeEquipment("keep_for_outing", undone.version);
     const list = async (view: "settlement" | "finalized") =>
       (await f.t.query(api.operations.finance.queue, {
         ...f.courier.scope, view, paginationOpts: page,
@@ -663,7 +686,8 @@ describe("DEC-CATALOGO-274: recebimento, Caixa e atendimento independentes", () 
       order: f.ref, completed: false, cashToCheck: 0,
     }));
 
-    await finance(f, "check", { mode: "caixa", cashCents: 0 }, cashier);
+    expect((await settlementDetail()).settlementBlocker).toBeNull();
+    await check();
 
     expect(await list("settlement")).not.toContainEqual(f.ref);
     expect(await list("finalized")).toContainEqual(f.ref);
@@ -1074,7 +1098,7 @@ describe("DEC-CATALOGO-274: recebimento, Caixa e atendimento independentes", () 
       });
       await expect(
         finance(f, "check", { mode: "caixa", cashCents: 0 }, f.manager),
-      ).rejects.toThrow("finance_invalid_state");
+      ).rejects.toThrow("finance_settlement_presentation_pending");
       await finance(f, "present", { cashCents: 0 });
       await finance(f, "check", { mode: "caixa", cashCents: 0 }, f.manager);
       const data = await f.t.query(api.operations.finance.detail, {

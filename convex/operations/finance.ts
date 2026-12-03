@@ -126,7 +126,7 @@ function cents(value: number | undefined) {
     throw new ConvexError("finance_invalid");
   return value;
 }
-async function details(ctx: Ctx, args: Scope, order: BasketOrder) {
+async function details(ctx: Ctx, args: Scope, order: BasketOrder, includeSettlementBlocker = false) {
   await authorize(ctx, args, order);
   const source = await financialSource(ctx, args.unit, order);
   const record = await financialRecord(ctx, args.unit, order);
@@ -167,6 +167,9 @@ async function details(ctx: Ctx, args: Scope, order: BasketOrder) {
     refundStatus: refundStage(record, source.totalCents),
     expectedCashCents: record ? expectedCash(record) : 0,
     settlementRequired: record ? settlementRequired(record) : false,
+    ...(includeSettlementBlocker && args.mode === "caixa" && source.delivery && !completed ? {
+      settlementBlocker: await readDeliverySettlementBlocker(ctx, args.unit, order, dispatch, record, source.cancelled),
+    } : {}),
     assignedName: dispatch?.assignedName ?? null,
     physicalConfirmed: source.delivery
       ? dispatch?.state === "delivered"
@@ -204,7 +207,7 @@ async function details(ctx: Ctx, args: Scope, order: BasketOrder) {
 export const detail = query({
   args: { ...scope, order: basketOrder },
   handler: async (ctx, args) => {
-    const detail = await details(ctx, args, args.order);
+    const detail = await details(ctx, args, args.order, true);
     return {
       ...detail,
       historyPrelude: await readOrderHistoryPrelude(ctx, args.unit, args.order),
@@ -741,6 +744,27 @@ const waitingForEquipment = (
   item.orders.length > 0 &&
   item.status !== "kept" &&
   item.status !== "returned";
+
+async function readDeliverySettlementBlocker(
+  ctx: Ctx,
+  unit: string,
+  order: BasketOrder,
+  dispatch: Doc<"orderDispatches"> | null,
+  record: Doc<"orderFinancialRecords"> | null,
+  cancelled: boolean,
+) {
+  if (dispatch?.outingKey && !dispatch.storeReturn && !cancelled)
+    return "finance_settlement_return_pending";
+  if (dispatch?.storeReturn) {
+    const equipment = (await settlementEquipmentStatus(ctx, unit, order)).find(item =>
+      waitingForEquipment(item) && item.orders.some(linked => linked.key === dispatch.orderKey));
+    if (equipment?.status === "pending") return "finance_settlement_equipment_pending";
+    if (equipment?.status === "ready") return "finance_settlement_equipment_decision";
+    if (equipment) return "finance_settlement_equipment_unavailable";
+  }
+  if (record && settlementRequired(record) && !record.presented) return "finance_settlement_presentation_pending";
+  return null;
+}
 
 async function readOutingReview(ctx: Ctx, unit: string, order: BasketOrder) {
   const anchor = await dispatchForOrder(ctx, unit, order);
@@ -1739,29 +1763,20 @@ export async function changeFinancialRecord(
       break;
     }
     case "check": {
+      if (source.delivery) {
+        const blocker = await readDeliverySettlementBlocker(ctx, args.unit, args.order, dispatch, record, source.cancelled);
+        if (blocker) throw new ConvexError(blocker);
+      }
       if (
-        (settlementRequired(record) &&
-          dispatch?.outingKey &&
-          !dispatch.storeReturn &&
-          !source.cancelled) ||
         (!record.receipt &&
           !(record.adjustmentVersion && source.totalCents === 0)) ||
         (record.saleId &&
           ((!record.adjustmentVersion && !record.paymentReview) ||
             record.state !== "pending")) ||
         record.issue ||
-        (settlementRequired(record) && !record.presented)
+        (!source.delivery && settlementRequired(record) && !record.presented)
       )
         throw new ConvexError("finance_invalid_state");
-      if (
-        dispatch?.storeReturn &&
-        (await settlementEquipmentStatus(ctx, args.unit, args.order)).some(
-          (item) =>
-            waitingForEquipment(item) &&
-            item.orders.some((order) => order.key === dispatch.orderKey),
-        )
-      )
-        throw new ConvexError("finance_settlement_equipment_pending");
       if (netReceived(record) !== source.totalCents)
         throw new ConvexError("finance_conflict");
       const cashCents = cents(args.cashCents),
