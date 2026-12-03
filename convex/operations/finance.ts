@@ -40,7 +40,7 @@ import {
 } from "../business/receivingSetup";
 import { postAccounting, postPaymentFee } from "./accountingHelpers";
 import { paymentAccount, pixAccounts, refundAccount } from "./accountingPaymentLinks";
-import { assertDrawerAvailable, isDrawerAction } from "./cashShiftLedger";
+import { assertDrawerAvailable, drawerIsClosing, isDrawerAction } from "./cashShiftLedger";
 import {
   paymentFeeInput,
   originalCardPayments,
@@ -168,7 +168,8 @@ async function details(ctx: Ctx, args: Scope, order: BasketOrder, includeSettlem
     expectedCashCents: record ? expectedCash(record) : 0,
     settlementRequired: record ? settlementRequired(record) : false,
     ...(includeSettlementBlocker && args.mode === "caixa" && source.delivery && !completed ? {
-      settlementBlocker: await readDeliverySettlementBlocker(ctx, args.unit, order, dispatch, record, source.cancelled),
+      settlementBlocker: await drawerIsClosing(ctx, args.unit) ? "cash_shift_in_closing"
+        : await readDeliverySettlementBlocker(ctx, args.unit, order, dispatch, record, source.cancelled),
     } : {}),
     assignedName: dispatch?.assignedName ?? null,
     physicalConfirmed: source.delivery

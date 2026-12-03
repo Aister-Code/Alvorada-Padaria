@@ -9,12 +9,19 @@ import { CashShiftPanel as ShiftPanel, useCashShiftWorkspace } from "./CashShift
 import { AccountsPanel } from "../../operations/AccountsPanel";
 
 const transport = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
+const network = vi.hoisted(() => ({ write: vi.fn() }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) =>
     args === "skip" ? undefined : transport.read(getFunctionName(ref)),
   useMutation: () => transport.write,
   usePaginatedQuery: () => ({ results: [], status: "Exhausted" }),
+}));
+vi.mock("../../clientes/clientRequests", async importOriginal => ({
+  ...await importOriginal<typeof import("../../clientes/clientRequests")>(),
+  useClientRequests: () => ({
+    mutation: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => network.write(getFunctionName(ref), args),
+  }),
 }));
 
 const scope = { credential: "a".repeat(64), unit: "matriz" };
@@ -31,6 +38,46 @@ afterEach(() => {
   cleanup();
   transport.read.mockReset();
   transport.write.mockReset();
+  network.write.mockReset();
+});
+
+it("DEC-ERP-727 registra a volta no próprio checklist e libera o repasse após as pendências", async () => {
+  const order = { kind: "presencial", pedidoId: "order-727" };
+  const row = { key: "route-727", order, version: 3, courier: "Entregador 02", ready: true };
+  const data = { shift: { _id: shiftId, owner: actor, opened: fact, status: "open", transfers: [], openingCents: 10000 },
+    ledger: { ...ledger, closingChecklist: { returns: [row], equipment: [], settlements: [] } }, canClose: true };
+  transport.read.mockImplementation(name => name === "operations/cashShift:workspace" ? data : []);
+  const view = render(<CashShiftPanel scope={scope} period="shift" />);
+  fireEvent.click(screen.getByRole("button", { name: "Fechamento de caixa" }));
+  fireEvent.change(screen.getByLabelText("Dinheiro contado (R$)"), { target: { value: "10000" } });
+  expect(screen.getByRole("button", { name: "Continuar" }).getAttribute("aria-disabled")).toBe("true");
+  const pending = within(screen.getByRole("region", { name: "Pendências para fechar" }));
+  fireEvent.click(pending.getByRole("button", { name: "Registrar volta" }));
+  await waitFor(() => expect(network.write).toHaveBeenCalledWith("operations/dispatch:change", expect.objectContaining({
+    ...scope, cashShiftId: shiftId, mode: "atendimento", order, action: "return_store", expectedVersion: row.version,
+  })));
+  data.ledger.closingChecklist.returns = [];
+  view.rerender(<CashShiftPanel scope={scope} period="shift" />);
+  expect(pending.getByText("Tudo resolvido")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Continuar" }).getAttribute("aria-disabled")).toBeNull();
+});
+
+it("DEC-ERP-727 permite retomar a conferência do turno enquanto o cofre aguarda confirmação", async () => {
+  transport.read.mockImplementation(name => name === "operations/cashShift:workspace" ? {
+    shift: { _id: shiftId, owner: actor, opened: fact, status: "closing", openingCents: 10000,
+      counted: { cents: 10000, fact }, transfers: [{ destination: "safe", amountCents: 10000, reference: "L-727" }] },
+    ledger, canClose: false, viewerId: actor.operatorId,
+  } : []);
+  transport.write.mockResolvedValue(shiftId);
+  render(<CashShiftPanel scope={scope} period="shift" />);
+  fireEvent.click(screen.getByRole("button", { name: /^Fechamento de caixa/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Voltar à conferência" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Voltar à conferência" }));
+  fireEvent.change(dialog.getByLabelText("Motivo"), { target: { value: "Revisar acerto da saída" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Retomar turno" }));
+  await waitFor(() => expect(transport.write).toHaveBeenCalledWith(expect.objectContaining({
+    ...scope, action: "cancel", shiftId, reference: "Revisar acerto da saída",
+  })));
 });
 
 it("DEC674 deixa o aviso de responsável no corpo apenas no Extrato", () => {
@@ -57,7 +104,7 @@ it("DEC674 deixa o aviso de responsável no corpo apenas no Extrato", () => {
 });
 
 it.each([
-  ["open", "Conferir dinheiro"],
+  ["open", "2. Conferência da gaveta"],
   ["closing", "Repasses e confirmações"],
   ["closed", "Comprovante do fechamento"],
 ] as const)("abre a etapa certa do Fechamento com o turno %s", (status, heading) => {
@@ -237,7 +284,7 @@ it("DEC683 registra repasse, pendências e excedente sem sair dos lançamentos",
   fireEvent.click(toolbar.getByRole("button", { name: "Extrato" }));
   expect(onOpenStatement).toHaveBeenCalledOnce();
   fireEvent.click(toolbar.getByRole("button", { name: "Trocar turno" }));
-  expect(screen.getByRole("heading", { name: "Conferir dinheiro" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "2. Conferência da gaveta" })).toBeTruthy();
   expect(transport.write).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText("Dinheiro contado (R$)"), { target: { value: "28500" } });
   fireEvent.click(screen.getByRole("button", { name: "Continuar" }));

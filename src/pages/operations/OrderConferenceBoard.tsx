@@ -867,12 +867,22 @@ export function ConferenceConfirmation({
           <ReadyDeliveryRelease
             blocker={releaseBlocker}
             blocked={!prepared || Boolean(row.courierRequired && !courierReady) || Boolean(cashPending)}
+            blockedReason={!prepared ? "Aguarde o preparo do pedido."
+              : row.courierRequired && !courierReady ? "Escolha o entregador para liberar."
+              : cashPending ? "Confira o troco antes de liberar." : undefined}
             busy={busy || waiting}
             supportHost={card?.readyReleaseSupportHost}
             support={(releaseBlocker && releaseBlocker !== "packaging") || needsCourierSelection ? conferenceAction : undefined}
             onRelease={(event) => void record("release", event.currentTarget)}
           />
-        ) : conferenceAction}
+        ) : <>
+          {conferenceAction && !needsProblemRouting && !canServe &&
+            (!prepared || (confirmed && (pendingPackaging || cashPending))) &&
+            <p className="text-sm text-muted-foreground">{!prepared ? "Aguarde o preparo do pedido."
+              : pendingPackaging ? "Confira os sachês e as embalagens antes de liberar."
+              : "Confira o troco antes de liberar."}</p>}
+          {conferenceAction}
+        </>}
       </div>
       <OperationalDialog
         inline={inline}

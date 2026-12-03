@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { CircleHelp, ImagePlus } from "lucide-react";
 import { OperatorContext, OperatorDelegationContext } from "@/auth/sessionCredential";
 import { OperationalNavigationContext } from "@/auth/operationalNavigation";
-import { hasOperationalRole, isManagerRole } from "@/convex/auth/rolePermissions";
+import { hasOperationalRole, isManagerRole, isOwnerRole } from "@/convex/auth/rolePermissions";
 import { channelPermission } from "@/convex/production/functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   showLabel?: boolean;
   fromMenu?: { open: boolean; onClose: () => void };
   title?: string;
-  onOpenManagement?: () => void;
+  onOpenManagement?: (section?: "first-sale") => void;
 }) {
   const access = useContext(OperatorContext);
   const delegation = useContext(OperatorDelegationContext);
@@ -46,7 +46,8 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
   const canOpenEstimates = canManageDeliveryEstimates(operator, activeUnit, Boolean(delegation?.active));
   const entries = operationalHelpEntries.filter(({ matriz, roles, target }) => {
     if (matriz && activeUnit !== "matriz") return false;
-    if ("homeManagement" in target) return Boolean(onOpenManagement) && !delegation?.active && isManagerRole(operator.role);
+    if ("homeManagement" in target) return Boolean(onOpenManagement) && !delegation?.active &&
+      (target.homeManagement === "first-sale" ? isOwnerRole(operator.role) : isManagerRole(operator.role));
     if ("deliveryEstimates" in target) return canOpenEstimates;
     if ("equipment" in target) return !delegation?.active && hasOperationalRole(operator, roles, activeUnit);
     if ("productReviews" in target) return !delegation?.active && isManagerRole(operator.role);
@@ -82,7 +83,7 @@ export function OperationalHelpSearch({ unit, showLabel = false, fromMenu, title
     close();
     const target = entry.target;
     if ("deliveryEstimates" in target) setEstimateOpen(true);
-    else if ("homeManagement" in target) onOpenManagement?.();
+    else if ("homeManagement" in target) onOpenManagement?.(target.homeManagement === "first-sale" ? "first-sale" : undefined);
     else if ("turnChecklists" in target) setTurnChecklistsOpen(true);
     else if ("equipment" in target) setEquipmentOpen(true);
     else if ("productReviews" in target) setProductReviewsOpen(true);

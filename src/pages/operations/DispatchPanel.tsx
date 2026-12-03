@@ -1039,7 +1039,7 @@ function Control({
           <p id={returnHintId} className={catalogReadingTextClassName}>Toque no botão quando chegar à loja.</p>
           <p className={catalogReadingTextClassName}>A confirmação vale para todos os pedidos desta saída.</p>
         </>}
-        {data.returnBlocked && <p id={compactSettlement ? returnHintId : undefined} role="status" className={catalogReadingTextClassName}>Há pedidos desta saída com entrega ou devolução pendente.</p>}
+        {data.returnBlocked && <p id={compactSettlement ? returnHintId : undefined} role="status" className={catalogReadingTextClassName}>Resolva a entrega ou devolução pendente antes de registrar a volta.</p>}
         <DeliveryActionButton tone="return" icon={<Store aria-hidden="true" />}
           data-operational-guide-unit={scope.unit} data-operational-guide-step={30}
           aria-describedby={!compactSettlement || data.returnBlocked ? returnHintId : undefined}
@@ -1109,7 +1109,7 @@ function Control({
     if (courierHome.stage === "settlement" && dispatch.state === "delivered") return (
       <>
         {data.returnBlocked && <p role="status" className="courier-home-blocker">
-          Há pedidos desta saída com entrega ou devolução pendente.
+          Resolva a entrega ou devolução pendente antes de registrar a volta.
         </p>}
         {!dispatch.storeReturn && !data.completion?.completed && canDeliver && (
           <DeliveryActionButton tone="return" className="courier-home-primary"

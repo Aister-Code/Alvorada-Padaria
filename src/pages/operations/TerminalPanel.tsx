@@ -136,7 +136,6 @@ export function DepartureTerminalControl({
 
 export function ReturnTerminalPanel({ scope }: { scope: Scope }) {
   const data = useQuery(api.operations.terminals.list, scope);
-  const [selection, setSelection] = useState<Row | null>(null);
   const held = data?.cashier ? data.rows.filter((row) => row.custody?.returnRequested && !row.handoff) : [];
   if (!held.length || !data) return null;
   return (
@@ -149,19 +148,9 @@ export function ReturnTerminalPanel({ scope }: { scope: Scope }) {
             <p className="text-muted-foreground">Com {row.holderName}</p>
             {row.holderShift && <CustodyShift shift={row.holderShift} cancelled={row.shiftCancelled} />}
           </div>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setSelection(row)}>
-            Confirmar recebimento
-          </Button>
+          <TerminalChange inline scope={scope} selection={{ action: "return", row }} people={data.people} onClose={() => {}} />
         </div>
       ))}
-      {selection && (
-        <TerminalChange
-          scope={scope}
-          selection={{ action: "return", row: selection }}
-          people={data.people}
-          onClose={() => setSelection(null)}
-        />
-      )}
     </section>
   );
 }
@@ -390,16 +379,10 @@ function TerminalList({ scope, data, registrationInHeader }: { scope: Scope; dat
           )}
           <TerminalOrders row={row} />
           {data.cashier && row.custody?.returnRequested && !row.handoff && (
-            <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
-              onClick={() => setEdit({ action: "return", row })}>
-              <PackageCheck aria-hidden="true" /> Confirmar recebimento da maquineta
-            </Button>
+            <TerminalChange inline scope={scope} selection={{ action: "return", row }} people={data.people} onClose={() => {}} />
           )}
           {data.cashier && row.active && !row.issue && !row.holderId && !row.handoff && data.people.length > 0 && (
-            <Button type="button" variant="contextualSelected" className="h-auto min-h-11 w-full whitespace-normal"
-              onClick={() => setEdit({ action: "issue", row })}>
-              {row.returned ? "Registrar nova retirada" : "Retirar"}
-            </Button>
+            <TerminalChange inline scope={scope} selection={{ action: "issue", row }} people={data.people} onClose={() => {}} />
           )}
           {row.holderId && !row.handoff && (!data.cashier || row.holderId === data.actorId) && (
             <TerminalHolderAction scope={scope} row={row} />
@@ -496,6 +479,7 @@ function TerminalChange({
   recipient,
   available,
   onClose,
+  inline = false,
 }: {
   scope: Scope;
   selection: { action: TerminalAction; row?: Row };
@@ -503,6 +487,7 @@ function TerminalChange({
   recipient?: Data["people"][number];
   available?: Row[];
   onClose: () => void;
+  inline?: boolean;
 }) {
   const [terminal, setTerminal] = useState("");
   const { action } = selection;
@@ -518,12 +503,14 @@ function TerminalChange({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [denied, setDenied] = useState(false);
+  const [savedVersion, setSavedVersion] = useState<number>();
+  const saved = inline && savedVersion !== undefined && row?.version === savedVersion;
   const movesCustody = action === "issue" || action === "transfer";
   const [shiftId, setShiftId] = useState("");
   const refreshMinute = useCourierMinute();
   const shifts = useQuery(
     api.operations.terminals.activeShifts,
-    movesCustody && courier ? { ...scope, courierId: courier as Id<"operators">, refreshMinute } : "skip",
+    movesCustody && courier && !inline ? { ...scope, courierId: courier as Id<"operators">, refreshMinute } : "skip",
   );
   const selectedShift = shifts?.find((shift) => shift.periodId === shiftId);
   const http = useClientRequests(),
@@ -535,7 +522,7 @@ function TerminalChange({
     action === "resolve_issue" ||
     (action === "save" && Boolean(row));
   async function submit() {
-    if (inFlight.current || denied || (available && !row)) return;
+    if (inFlight.current || denied || saved || (available && !row)) return;
     if (shiftId && !selectedShift) {
       setError("O turno selecionado está indisponível. Confira o turno antes de salvar.");
       return;
@@ -582,7 +569,8 @@ function TerminalChange({
         operationId: pending.current.id,
       });
       pending.current = null;
-      toast.success("Salvo.");
+      if (inline) setSavedVersion(row?.version);
+      toast.success(inline ? action === "return" ? "Recebimento confirmado." : "Entrega registrada. Aguarde o aceite do entregador." : "Salvo.");
       onClose();
     } catch (reason) {
       const code = reason instanceof ConvexError ? String(reason.data) : "";
@@ -608,40 +596,13 @@ function TerminalChange({
       setBusy(false);
     }
   }
-  return (
-    <OperationalDialog
-      open
-      title={
-        action === "save"
-          ? row
-            ? "Editar maquineta"
-            : "Nova maquineta"
-          : names[action]
-      }
-      onClose={onClose}
-      busy={busy}
-      footer={
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            form={formId}
-            className="min-h-11 flex-1 whitespace-normal"
-            disabled={busy || denied || Boolean(available && !row)}
-          >
-            {busy ? "Salvando..." : names[action]}
-          </Button>
-        </div>
-      }
-    >
+  const submitLabel = inline ? action === "return" ? "Confirmar recebimento físico" : "Confirmar entrega da maquineta" : names[action];
+  const submitButton = <Button type="submit" form={formId} variant={inline ? "contextualSelected" : "default"}
+    className="min-h-11 flex-1 whitespace-normal" disabled={busy || saved || denied || Boolean(available && !row) || (inline && movesCustody && !courier)}>
+    {inline && action === "return" && <PackageCheck aria-hidden="true" />}
+    {busy ? "Salvando..." : saved ? "Registrado" : submitLabel}
+  </Button>;
+  const form = (
       <form
         id={formId}
         className="space-y-3"
@@ -661,7 +622,7 @@ function TerminalChange({
             </select>
           </label>
         )}
-        {row && !available && (
+        {row && !available && !inline && (
           <p className={catalogReadingTextClassName}>
             {row.name} · {row.brand}
             {row.holderName ? ` · Com ${row.holderName}` : ""}
@@ -750,7 +711,7 @@ function TerminalChange({
             </select>
           </label>
         )}
-        {movesCustody && courier && (
+        {movesCustody && courier && !inline && (
           shifts?.length || shiftId ? (
             <label className={`block ${catalogReadingTextClassName}`}>
               Turno (opcional)
@@ -778,7 +739,7 @@ function TerminalChange({
             Confirme após passar a maquineta para o novo entregador.
           </p>
         )}
-        <label className={`block ${catalogReadingTextClassName}`}>
+        {!inline && <label className={`block ${catalogReadingTextClassName}`}>
           {noteRequired
             ? action === "resolve_issue"
               ? "Solução *"
@@ -794,13 +755,23 @@ function TerminalChange({
             disabled={busy}
             onChange={(e) => setNote(e.target.value)}
           />
-        </label>
+        </label>}
         {error && (
           <p role="alert" className={catalogReadingTextClassName}>
             {error}
           </p>
         )}
+        {inline && <div className="flex">{submitButton}</div>}
       </form>
+  );
+  if (inline) return form;
+  return (
+    <OperationalDialog open title={action === "save" ? row ? "Editar maquineta" : "Nova maquineta" : names[action]}
+      onClose={onClose} busy={busy} footer={<div className="flex gap-2">
+        <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>Cancelar</Button>
+        {submitButton}
+      </div>}>
+      {form}
     </OperationalDialog>
   );
 }

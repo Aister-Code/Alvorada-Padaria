@@ -14,6 +14,7 @@ import { deliveryPeriod, storeDay } from "./deliveryFilterContracts";
 import type { CashShiftRow } from "./cashShiftContracts";
 import { isFinancialAccount, planGroupFor, supportsCashDirection } from "./accountingContracts";
 import { financialRecord } from "./financeHelpers";
+import { readCashClosing } from "./cashShiftClosing";
 
 const scope = { credential: v.string(), unit: v.string() };
 type Scope = { credential: string; unit: string };
@@ -72,14 +73,21 @@ function payoutRow(payout: Payout): CashShiftRow {
   };
 }
 
-async function displayedLedger(ctx: QueryCtx, shift: Shift) {
+async function displayedLedger(ctx: QueryCtx, shift: Shift, includeClosing = false) {
   const ledger = await drawerLedger(ctx, shift);
   const payouts = await ctx.db.query("cashCardPayouts").withIndex("by_shift", q => q.eq("shiftId", shift._id)).take(2001);
   if (payouts.length > 2000) throw new ConvexError("cash_shift_limit");
   const bySource = new Map(payouts.map(payout => [payout.sourceKey, payout]));
   const { rows, visibleCustodyRows, balanceCents, expectedCents, custodyCents, pendingCount, unknownCount } = ledger;
+  const closingChecklist = includeClosing && shift.status !== "closed" ? await readCashClosing(ctx, shift, ledger.pendingOrderKeys) : undefined;
+  const cashReceiptsCents = rows.filter(row => row.method === "cash" &&
+    (row.origin.kind === "order" || row.origin.kind === "legacy")).reduce((sum, row) => sum + row.cents, 0);
+  const withdrawalsCents = rows.filter(row => row.method === "cash" &&
+    row.origin.kind === "manual" && row.origin.operation === "out").reduce((sum, row) => sum - row.cents, 0);
   return {
     balanceCents, expectedCents, custodyCents, pendingCount, unknownCount,
+    ...(closingChecklist ? { closingChecklist } : {}),
+    drawerSummary: { cashReceiptsCents, withdrawalsCents, otherCents: expectedCents - shift.openingCents - cashReceiptsCents + withdrawalsCents },
     rows: [...rows, ...visibleCustodyRows].sort((a, b) => a.at - b.at).map(row => {
       const payout = bySource.get(row.key);
       return payout ? { ...row, payout: payoutRow(payout).payout! } : row;
@@ -195,7 +203,7 @@ export const workspace = query({
         canFinishSafeAlone(current, person._id, hasSoloShiftAuthorization(person, args.unit))),
       activeOwner: current?.owner.name ?? null, otherShiftOwner: otherShiftOwner(current, person._id), incoming,
       ...(received?.tasks?.length && source ? { receivedHandoff: { from: source.owner, tasks: received.tasks } } : {}),
-      ledger: shift ? await displayedLedger(ctx, shift) : null,
+      ledger: shift ? await displayedLedger(ctx, shift, true) : null,
     };
   },
 });
@@ -337,6 +345,9 @@ function reference(value: string | undefined) {
 const closingLedger = async (ctx: MutationCtx, shift: Shift) => {
   const ledger = await drawerLedger(ctx, shift);
   if (ledger.pendingCount || ledger.custodyCents < 0 || ledger.unknownCount) throw new ConvexError("cash_shift_pending");
+  const checklist = await readCashClosing(ctx, shift, ledger.pendingOrderKeys);
+  if (checklist.returns.length || checklist.equipment.length || checklist.settlements.length)
+    throw new ConvexError("cash_shift_pending");
   return ledger;
 };
 

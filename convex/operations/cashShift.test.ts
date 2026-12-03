@@ -23,6 +23,7 @@ const modules = {
   "./_generated/server.js": () => import("../_generated/server.js"),
   "./auth/operators.ts": () => import("../auth/operators"),
   "./operations/cashShift.ts": () => import("./cashShift"),
+  "./operations/terminals.ts": () => import("./terminals"),
   "./operations/accounting.ts": () => import("./accounting"),
 };
 const nonce = (number: number) => number.toString(16).padStart(64, "0");
@@ -47,6 +48,27 @@ async function fixture() {
   const shiftId = await write(cashier, { action: "open", cashCents: 10000 });
   return { t, cashier, next, manager, courier, shiftId, write };
 }
+
+it("DEC-ERP-727 impede enviar ao cofre com maquineta ainda fora e libera após a confirmação física", async () => {
+  const { t, cashier, courier, shiftId, write } = await fixture();
+  const terminalId = await t.run(ctx => {
+    const fact = { at: Date.now(), actor: courier.actor };
+    return ctx.db.insert("paymentTerminals", {
+      unit: "matriz", name: "Sipag", brand: "Sipag", terminalNumber: "727", active: true, version: 1,
+      holderId: courier.id, holderName: courier.actor.name, updated: fact, issued: fact,
+      custody: { accepted: fact, returnRequested: fact },
+    });
+  });
+  const close = { action: "close" as const, destination: "safe" as const, shiftId, cashCents: 10000, reference: "LC-727" };
+  const check = async () => (await t.query(workspace, cashier.scope)).ledger?.closingChecklist;
+  expect((await check())?.equipment).toMatchObject([{ id: terminalId, blocker: null }]);
+  await expect(write(cashier, close)).rejects.toThrow("cash_shift_pending");
+  await t.mutation(api.operations.terminals.change, {
+    ...cashier.scope, action: "return", terminalId, expectedVersion: 1, operationId: nonce(727),
+  });
+  expect((await check())?.equipment).toEqual([]);
+  await expect(write(cashier, close)).resolves.toBe(shiftId);
+});
 
 it("DEC-ERP-701 conserva a aprovação externa no cofre para o titular sem autorização", async () => {
   const { t, cashier, manager, shiftId, write } = await fixture();

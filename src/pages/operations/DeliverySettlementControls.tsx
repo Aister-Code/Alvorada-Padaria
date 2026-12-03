@@ -107,8 +107,6 @@ function TerminalActionRow({
   const client = useClientRequests();
   const { busy, error, save } = useSettlementSave();
   const [reason, setReason] = useState("");
-  const [confirmationVersion, setConfirmationVersion] = useState<number | null>(null);
-  const confirmOpen = terminal.canConfirm && confirmationVersion === terminal.version;
   async function act(action: TerminalAction) {
     const args = {
       credential: scope.credential, unit: scope.unit, settlementOrder: order,
@@ -118,7 +116,6 @@ function TerminalActionRow({
     if (await save(JSON.stringify(args), operationId =>
       client.mutation(api.operations.terminals.change, { ...args, operationId }),
       terminalLabels[action] ?? "Alteração salva.")) {
-      setConfirmationVersion(null);
       if (action === "correct_return") onCorrected?.();
     }
   }
@@ -135,6 +132,7 @@ function TerminalActionRow({
         {compact && terminal.status === "ready" ? <span role="status">Aguardando devolução</span> :
           <span>{terminal.orders.length} {terminal.orders.length === 1 ? "pedido" : "pedidos"}</span>}
       </div>
+      {(terminal.status === "ready" || terminal.status === "pending") && <p className="text-sm text-muted-foreground">Com {courier}</p>}
       {terminal.orders.length > 0 && (
         <ul className="flex flex-wrap items-center gap-2" aria-label={`Pedidos vinculados a ${terminal.name}`}>
           {terminal.orders.map(({ key, number }) => {
@@ -183,25 +181,14 @@ function TerminalActionRow({
             <Button type="button" variant="ghost" className="min-h-11" disabled={busy}
               onClick={() => void act("undo_return_request")}>Desfazer solicitação</Button>
           )}
-          {terminal.canConfirm && (
+          {terminal.canConfirm && <>
+            <p className="text-sm text-muted-foreground">Confirme com a maquineta em mãos.</p>
             <Button type="button" className="min-h-11 w-full" disabled={busy}
-              onClick={() => setConfirmationVersion(terminal.version)}>{compact ? "Recolher maquineta" : "Conferir recebimento"}</Button>
-          )}
+              onClick={() => void act("return")}>Confirmar recebimento físico</Button>
+          </>}
         </>
       )}
-      {confirmOpen && (
-        <OperationalDialog open title="Devolução de maquineta" subtitle={terminal.name} busy={busy}
-          onClose={() => { if (!busy) setConfirmationVersion(null); }}>
-          <div className="space-y-3">
-            <p>{courier}</p>
-            <p>Confirme com a maquineta em mãos.</p>
-            {error && <p role="alert" className="text-destructive">{error}</p>}
-            <Button type="button" className="min-h-11 w-full" disabled={busy}
-              onClick={() => void act("return")}>Confirmar recebimento</Button>
-          </div>
-        </OperationalDialog>
-      )}
-      {error && !confirmOpen && <p role="alert" className="text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-destructive">{error}</p>}
     </section>
   );
 }

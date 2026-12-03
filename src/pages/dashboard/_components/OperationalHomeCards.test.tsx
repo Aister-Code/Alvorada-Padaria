@@ -190,7 +190,7 @@ it("abre outro guia dentro do painel e interrompe a leitura ao trocar de aba", (
 });
 
 it.each([
-  ["atendente", "Início", ["Início", "Centro de Atenção", "Agenda", "Delivery", "Balcão", "Mesas", "PDV", "Estoque", "Clientes", "Separação e conferência"]],
+  ["atendente", "Início", ["Início", "Checklists do turno", "Centro de Atenção", "Agenda", "Delivery", "Balcão", "Mesas", "PDV", "Estoque", "Clientes", "Separação e conferência"]],
   ["delivery", "Minhas entregas", ["Agenda", "Minhas entregas"]],
 ])("filtra a Lista Geral conforme o perfil %s", (role, title, expected) => {
   const operator = { operatorId: "guia-teste", name: "Guia", role, units: ["matriz"] };

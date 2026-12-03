@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { OperatorAppearanceProvider } from "@/components/providers/operatorAppearance";
 import { OperationalPageHeader } from "./OperationalPageHeader";
 import { OperationalAppearanceMenu } from "./OperationalAppearanceMenu";
+import { OperatorContext } from "@/auth/sessionCredential";
 const theme = vi.hoisted(() => ({ resolvedTheme: "light", setTheme: vi.fn() }));
 vi.mock("next-themes", () => ({ useTheme: () => theme }));
 vi.mock("@/auth/sessionCredential", async (importOriginal) => ({
@@ -16,19 +17,27 @@ afterEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
 });
-it("DEC571 coloca as ações do PDV antes das opções gerais e das preferências", () => {
+it("DEC-ERP-727 coloca as ações do PDV entre Preferências e Conta", async () => {
+  const logout = vi.fn().mockResolvedValue(undefined);
   render(
-    <OperationalAppearanceMenu title="Opções do PDV">
-      <button>Novo pedido</button>
-    </OperationalAppearanceMenu>,
+    <OperatorContext.Provider value={{
+      ready: true, credential: "a".repeat(64), login: vi.fn(), logout,
+      operator: { operatorId: "383", role: "caixa", name: "Caixa", units: ["matriz"] },
+    }}>
+      <OperationalAppearanceMenu title="Opções do PDV">
+        <button>Novo pedido</button>
+      </OperationalAppearanceMenu>
+    </OperatorContext.Provider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Opções do PDV" }));
   expect(
     screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-  ).toEqual(["Opções do PDV", "Nesta tela", "Geral", "Preferências"]);
+  ).toEqual(["Opções do PDV", "Preferências", "Nesta tela", "Geral", "Conta"]);
   expect(
     screen.getAllByRole("button", { name: "Alertas de autorização" }),
   ).toHaveLength(1);
+  fireEvent.click(within(screen.getByRole("region", { name: "Conta" })).getByRole("button", { name: "Sair" }));
+  await waitFor(() => expect(logout).toHaveBeenCalledOnce());
 });
 it("keeps PDV options in the canonical menu and closes after choosing an action", () => {
   const choose = vi.fn();
@@ -62,6 +71,7 @@ it.each(["light", "dark"])(
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Aparência e zoom" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Preferências" })).getByRole("button", { name: "Aparência e zoom" }));
     const selected = mode === "dark" ? "Noite" : "Claro";
     expect(
       screen

@@ -4,6 +4,8 @@ import { GuideMenu } from "@/pages/operations/OperationalGuide";
 import { PageGuidePreference } from "./OperationalPageGuide";
 import { AuthorizationAlertSettings } from "./AuthorizationAlertSettings";
 import {
+  OperationalMenuAccount,
+  OperationalMenuPreferences,
   OperationalMenuSection,
   OperationalMenuChevron,
   OperationalMenuGroup,
@@ -21,7 +23,6 @@ import {
   Menu,
   Repeat2,
   Settings,
-  SunMoon,
   User,
   UsersRound,
   Warehouse,
@@ -257,15 +258,15 @@ export default function DashboardMenu({
           )}
         </MenuCard>
       )}
-      {variant !== "system" && (variant !== "profile" || showProfilePreferences) && (
-        <MenuCard plain={variant !== "profile"}>
+      {variant === "profile" && showProfilePreferences && (
+        <MenuCard>
           <AppearanceControls
             interfaceScale={interfaceScale}
             onInterfaceScaleChange={onInterfaceScaleChange}
           />
         </MenuCard>
       )}
-      {variant !== "system" && !hideProfileLogout && (
+      {variant === "profile" && !hideProfileLogout && (
         <div className="border-t border-[#e6e0d5] pt-2 dark:border-white/10">
           <MenuItem
             icon={LogOut}
@@ -347,6 +348,12 @@ export default function DashboardMenu({
               </div>
             )}
             <div className="space-y-2 p-2">
+              {variant !== "profile" && <OperationalMenuPreferences appearance={
+                <AppearanceControls interfaceScale={interfaceScale} onInterfaceScaleChange={onInterfaceScaleChange} />
+              }>
+                <PageGuidePreference />
+                <AuthorizationAlertSettings guide={false} />
+              </OperationalMenuPreferences>}
               {menuPendencies?.content(closeBeforeAction)}
               {variant === "profile" ? (
                 <>
@@ -355,20 +362,7 @@ export default function DashboardMenu({
                   {!hideSwitchUnit && showProfilePreferences && <AuthorizationAlertSettings />}
                   {personalControls}
                 </>
-              ) : preferencesOnly ? (
-                <>
-                  <OperationalMenuSection title="Preferências">
-                    <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
-                      <AppearanceControls interfaceScale={interfaceScale} onInterfaceScaleChange={onInterfaceScaleChange} />
-                    </OperationalMenuGroup>
-                    <PageGuidePreference />
-                    <AuthorizationAlertSettings guide={false} />
-                  </OperationalMenuSection>
-                  <OperationalMenuSection title="Conta">
-                    <MenuItem icon={LogOut} label="Sair" onClick={() => runAndClose(onLogout)} />
-                  </OperationalMenuSection>
-                </>
-              ) : contextOnly ? contextualActions : (
+              ) : preferencesOnly ? null : contextOnly ? contextualActions : (
                 <>
                   {contextualMenu && contextualSection}
                   {contextualMenu && relatedContent && (
@@ -487,27 +481,9 @@ export default function DashboardMenu({
                     }
                   </OperationalMenuSection>
                   {!contextualMenu && contextualSection}
-                  {contextualMenu ? (
-                    <OperationalMenuSection title="Preferências">
-                      <PageGuidePreference />
-                      {interfaceScale && onInterfaceScaleChange && (
-                        <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
-                          <AppearanceControls
-                            interfaceScale={interfaceScale}
-                            onInterfaceScaleChange={onInterfaceScaleChange}
-                          />
-                        </OperationalMenuGroup>
-                      )}
-                      <AuthorizationAlertSettings guide={false} />
-                    </OperationalMenuSection>
-                  ) : (
-                    <>
-                      <OperationalMenuSection title="Preferências"><PageGuidePreference /></OperationalMenuSection>
-                      <AuthorizationAlertSettings />
-                    </>
-                  )}
                 </>
               )}
+              {variant !== "profile" && <OperationalMenuAccount onLogout={() => runAndClose(onLogout)} />}
             </div>
           </OperationalReadingSurface>
   );

@@ -298,7 +298,8 @@ function OutingReview({ scope, order, onClose, onBusyChange }: {
       const code = reason instanceof ConvexError ? reason.data : "";
       setError(code === "finance_conflict" || code === "finance_operation_conflict"
         ? "A saída foi atualizada. Revise os pedidos e confira novamente."
-        : code === "finance_settlement_equipment_pending" ? "Resolva a situação da maquineta antes de conferir o pedido."
+        : code === "cash_shift_in_closing" ? "O turno está em fechamento. Use Voltar à conferência no Caixa se o repasse ainda aguarda confirmação."
+        : code === "finance_settlement_equipment_pending" ? "Confirme o recebimento físico da maquineta antes de conferir o pedido."
         : "Não foi possível confirmar o acerto. Revise as pendências e tente novamente.");
     } finally {
       inFlight.current = false;

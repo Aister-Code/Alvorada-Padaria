@@ -14,9 +14,13 @@ const orderActions = new Set([
 ]);
 const destinations = { handoff: "Repasse de turno", safe: "Envio ao cofre", deposit: "Depósito bancário" };
 
+export async function drawerIsClosing(ctx: Ctx, unit: string) {
+  return Boolean(await ctx.db.query("cashShifts").withIndex("by_status", q =>
+    q.eq("unit", unit).eq("status", "closing")).first());
+}
+
 export async function assertDrawerAvailable(ctx: MutationCtx, unit: string) {
-  if (await ctx.db.query("cashShifts").withIndex("by_status", q =>
-    q.eq("unit", unit).eq("status", "closing")).first())
+  if (await drawerIsClosing(ctx, unit))
     throw new ConvexError("cash_shift_in_closing");
 }
 
@@ -224,7 +228,7 @@ export async function drawerLedger(ctx: Ctx, shift: Doc<"cashShifts">) {
   const visibleCustodyRows = custodyEntries.filter(({ orderKey }) => custodyByOrder.get(orderKey) !== 0 || pending.has(orderKey))
     .map(({ row }) => row);
   return {
-    rows, custodyRows, visibleCustodyRows, custodyCents, pendingCount: pending.size,
+    rows, custodyRows, visibleCustodyRows, custodyCents, pendingCount: pending.size, pendingOrderKeys: [...pending],
     unknownCount: rows.filter(row => row.method === "unknown").length,
     expectedCents: beforeTransferCents,
     balanceCents: beforeTransferCents - confirmed.reduce((sum, transfer) => sum + transfer.amountCents, 0),

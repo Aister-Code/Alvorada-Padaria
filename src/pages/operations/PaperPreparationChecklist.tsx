@@ -287,6 +287,8 @@ export function PaperPreparationChecklist({
   const compactPrepare = preparingDelivery && Boolean(compactReleaseHost);
   const prepareAction = preparingDelivery && (
     <>
+      {prepareBlock && (inJourney || card?.detailsOpen || !compactPrepare) &&
+        <p className="text-sm text-muted-foreground">{prepareBlock}</p>}
       {(inJourney || card?.detailsOpen || !prepareBlock) && <Button
         type="button" variant="orderPrimary" data-ready-delivery-release data-preparing-delivery-send
         data-operational-guide-unit={unit} data-operational-guide-step={20}
@@ -317,6 +319,9 @@ export function PaperPreparationChecklist({
       busy={busy}
       compact={Boolean(compactReleaseHost)}
       supportHost={compactReleaseHost ? undefined : card?.readyReleaseSupportHost}
+      blockedReason={!mine ? "Aguarde quem está conferindo o pedido."
+        : cashBlocked ? "Confira o troco antes de liberar."
+        : !data.courier && !onlyCourier ? "Escolha o entregador para liberar." : undefined}
       onRelease={(event) => void save({ action: "release" }, event.currentTarget)}
     />
   ) : null;

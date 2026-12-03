@@ -28,6 +28,7 @@ import {
   netReceived,
 } from "@/convex/operations/financeContracts";
 import { useOperatorAccess } from "@/auth/sessionCredential";
+import { OperationalNavigationContext } from "@/auth/operationalNavigation";
 import { Button } from "@/components/ui/button";
 import {
   CatalogChoiceMarker,
@@ -498,6 +499,7 @@ function PaymentForm({
 }) {
   const { operator } = useOperatorAccess();
   const inCash = useContext(CashWorkspaceContext);
+  const navigation = useContext(OperationalNavigationContext);
   const restrictCashTools = clientCollection || (collectionOnly && !inCash);
   const fieldRoot = usePaymentFieldReveal<HTMLElement>();
   const record = data.record;
@@ -1380,7 +1382,12 @@ function PaymentForm({
             />
           </label>
         )}
-      {cashier && data.delivery && settlementBlock && <p role="status">{settlementBlock}</p>}
+      {cashier && data.delivery && settlementBlock && <div className="grid gap-1.5">
+        <p role="status">{settlementBlock}</p>
+        {data.settlementBlocker === "cash_shift_in_closing" && !inCash && navigation &&
+          <Button type="button" variant="outline" className="min-h-11"
+            onClick={() => navigation.navigate("caixa")}>Abrir Turno do Caixa</Button>}
+      </div>}
       {cashier &&
         !restrictCashTools &&
         record &&
@@ -1516,7 +1523,7 @@ function settlementCheckMessage(code?: string | null) {
     case "finance_settlement_presentation_pending":
       return "Aguarde o entregador apresentar o acerto ao Caixa.";
     case "cash_shift_in_closing":
-      return "O turno do Caixa está em fechamento. Conclua o fechamento do turno antes de conferir o acerto.";
+      return "O turno está em fechamento. Se o repasse ainda aguarda confirmação, use Voltar à conferência no Turno do Caixa.";
     case "finance_already_closed":
       return "Já existe uma venda registrada para este pedido. Confira o histórico do acerto antes de prosseguir.";
     case "credit_order_changed":

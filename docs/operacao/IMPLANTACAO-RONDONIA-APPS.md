@@ -114,6 +114,13 @@ Na visão **Dia**, abra a Escala durante um turno configurado da unidade e confi
 - Em **Estoque → Cadastro de itens**, teste fabricação própria com ficha técnica, revenda com compra e insumo com venda interna opcional. Confira o insumo habilitado no Balcão, PDV e Lista de Preços e confirme sua ausência no Catálogo Online e em Mesas.
 - Na **Lista de Preços**, troque entre Matriz e Filial. Prepare um preço local e copie preços base e de opções. Confirme que a cópia preserva o preço local e os custos e que editar a Filial não altera a Matriz. Confira os preços no carrinho e o **Consolidado** somente leitura com perfil Dono.
 
+## Fechamento guiado e primeira venda
+
+- Em **Início**, **Delivery**, **Mesas**, **Balcão**, **PDV** e **Caixa**, confira **Preferências** no topo e **Conta → Sair** no final do menu. Confira a próxima ação e a mensagem de bloqueio entrando com cada perfil de teste.
+- Em **Caixa → Turno → Fechamento de caixa**, use **Registrar volta**, **Confirmar recebimento físico** e **Concluir acerto** na lista de pendências. Confira o fundo, o dinheiro recebido, as sangrias, o saldo e a diferença. Registre lacre ou recibo. Com o repasse ainda sem confirmação, volte à conferência informando o motivo.
+- Em **Maquinetas**, selecione o entregador e confirme a entrega. Faça o aceite com o entregador e confirme a devolução física com o Caixa. Confira a atualização dos pedidos vinculados no Acerto.
+- Como **Dono**, abra **Gestão → Configuração Inicial** em cada unidade. Verifique os links dos sete passos e a atualização dos estados pelos cadastros da unidade. Após a contagem inicial aprovada, conclua a simulação e confirme que só o resultado do ensaio foi gravado. Com outro perfil, confira que o atalho fica indisponível.
+
 ## Notebook do Caixa
 
 1. Instale o driver Windows oficial da Elgin i9 e configure bobina de 80 mm. Use USB ou instale a impressora de rede no Windows. Confirme papel, corte e área útil de 72 mm em um cupom de teste.

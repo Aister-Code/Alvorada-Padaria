@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type ElementType } from "react";
 import { Collapsible } from "radix-ui";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown, LogOut, SunMoon, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HeaderSurfaceCloseButton } from "@/pages/catalog/_components/HeaderSurfaceCloseButton";
@@ -78,6 +78,25 @@ export function OperationalMenuSection({
       </div>
     </section>
   );
+}
+
+export function OperationalMenuPreferences({ appearance, children }: {
+  appearance?: ReactNode;
+  children: ReactNode;
+}) {
+  return <OperationalMenuSection title="Preferências">
+    {appearance && <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>{appearance}</OperationalMenuGroup>}
+    {children}
+  </OperationalMenuSection>;
+}
+
+export function OperationalMenuAccount({ onLogout }: { onLogout: () => void }) {
+  return <OperationalMenuSection title="Conta">
+    <Button type="button" variant="ghost" className={operationalMenuRowClassName} onClick={onLogout}>
+      <LogOut aria-hidden="true" className="size-5 shrink-0" />
+      <span>Sair</span>
+    </Button>
+  </OperationalMenuSection>;
 }
 
 export function OperationalMenuGroup({

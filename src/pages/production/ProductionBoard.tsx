@@ -307,7 +307,7 @@ export function Board({
           )
           ? "Item atualizado. Revise antes de continuar."
           : e instanceof ConvexError && e.data === "client_forbidden"
-            ? "Posto não autorizado. Solicite revisão ao gerente."
+            ? "Peça ao gerente para liberar seu acesso a este preparo."
             : "Não foi possível salvar. Tente novamente.",
       );
     } finally {
@@ -483,7 +483,7 @@ export function Board({
             role="status"
             className="flex items-center gap-1 text-xs text-red-700 dark:text-red-300"
           >
-            <WifiOff className="size-4" aria-hidden="true" /> Sem conexão
+            <WifiOff className="size-4" aria-hidden="true" /> Reconecte para salvar o preparo.
           </p>
         )}
       </div>
@@ -497,8 +497,7 @@ export function Board({
       )}
       {data?.unrouted ? (
         <p role="alert" className="shrink-0 px-3 pb-2">
-          {formatItemCount(data.unrouted)} sem posto definido. Revise o cadastro
-          dos produtos.
+          {formatItemCount(data.unrouted)} sem destino de preparo. Peça à gerência para revisar o cadastro.
         </p>
       ) : null}
       {data === undefined ? (

@@ -53,7 +53,8 @@ export function ReceivedPrepareButton({ compact, blocked, busy, failedWithPendin
     const responsible = anchor.closest("[data-operational-order-card]")?.getAttribute("data-pending-responsible") || undefined;
     show("Resolva a pendência para enviar ao preparo.", responsible ? undefined : () => openOrderPendingCorrection(anchor), responsible);
   }, [failedWithPending, show]);
-  const warning = !failedWithPending && errorMessage && <p role="alert">{errorMessage}</p>;
+  const warning = !failedWithPending && errorMessage ? <p role="alert">{errorMessage}</p> :
+    blocked && <p className="text-sm text-muted-foreground">Resolva a pendência do pedido para enviar ao preparo.</p>;
   return (
     <div className="min-w-0" data-received-prepare-wrap>
       <Button ref={button} type="button" variant="orderPrimary" data-received-prepare

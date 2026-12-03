@@ -174,17 +174,13 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     fireEvent.click(screen.getByRole("button", { name: "Trocar responsável" }));
     expect(screen.getByRole("radio", { name: "Recolher para o Caixa" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Solicitar troca" })).toBeTruthy();
-    const receive = screen.getByRole("button", { name: "Confirmar recebimento da maquineta" });
+    const receive = screen.getByRole("button", { name: "Confirmar recebimento físico" });
     expect(receive.className).toContain("min-h-11");
     fireEvent.click(receive);
     expect(
       screen.getByText("Confirme após receber a maquineta no Caixa."),
     ).toBeTruthy();
-    fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", {
-        name: "Confirmar recebimento",
-      }),
-    );
+    expect(screen.queryByRole("dialog")).toBeNull();
     await waitFor(() => expect(transport.write).toHaveBeenCalledTimes(1));
     expect(transport.write.mock.calls[0]).toEqual([
       "operations/terminals:change",
@@ -212,7 +208,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
       "Nova maquineta",
       `Editar maquineta ${device.name}`,
       "Transferir",
-      "Confirmar recebimento da maquineta",
+      "Confirmar recebimento físico",
       "Histórico",
       "Relatório",
     ])
@@ -297,11 +293,11 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
   });
   it("retirada seleciona pessoa identificada; ocorrência não transforma devolução em automática", async () => {
     render(<TerminalPanel scope={scope} />);
-    fireEvent.click(screen.getByRole("button", { name: "Retirar" }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Confirmar entrega da maquineta" }).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Entregador *"), {
       target: { value: "courier" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Registrar retirada" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar entrega da maquineta" }));
     await waitFor(() => expect(transport.write).toHaveBeenCalledTimes(1));
     expect(transport.write.mock.calls[0][1]).toMatchObject({
       action: "issue",
@@ -325,7 +321,7 @@ describe("DEC-276: maquinetas no Caixa e responsabilidade no celular", () => {
     expect(screen.getByRole("alert").textContent).toBe("Sem bateria");
     expect(screen.queryByRole("button", { name: "Transferir" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Confirmar recebimento da maquineta" }),
+      screen.getByRole("button", { name: "Confirmar recebimento físico" }),
     ).toBeTruthy();
   });
   it("histórico exibe colaborador, responsável anterior/atual, motivo e paginação", () => {

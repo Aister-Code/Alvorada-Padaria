@@ -26,7 +26,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Cabeçalho e busca", items: [
         { icon: UserRound, label: "Perfil e turno", text: "Mostra o operador, a unidade e quem está no turno." },
         { icon: Search, label: "Lupa e Busca geral", text: "A Lupa encontra fichas. A Busca geral do guia encontra funções disponíveis para o seu perfil e unidade." },
-        { icon: Menu, label: "Preferências e saída", text: "O menu do Início começa com aparência, zoom, Exibir Guia da Página e alertas. Para encerrar a sessão, use Conta → Sair no fim do menu." },
+        { icon: Menu, label: "Preferências e saída", text: "Os menus do Início e dos setores começam com Preferências. As rotinas da tela ficam no meio. Para encerrar a sessão, use Conta → Sair no final." },
       ] },
       { title: "Setores e atalhos", items: [
         { icon: FolderOpen, label: "Contadores dos cartões", text: "O selo de pasta mostra o total em andamento. Os números abaixo mostram cada etapa." },
@@ -61,7 +61,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Package, label: "Sachês e embalagens em Prontos", text: "Abra a ficha do pedido e confira a quantidade de cada sachê ou embalagem antes de fechar a sacola. Confirme a lista para liberar para entrega ou retirada no balcão. A baixa física é registrada na venda confirmada." },
         { icon: Bike, label: "Ficha na etapa Entrega", text: "Abra a ficha para consultar os nomes em Conferido e Atendimento. O título Itens do pedido mostra a quantidade na ficha expandida. Toque nele para ver os itens, observações e retiradas. Confira a situação, o meio de pagamento e o valor na faixa financeira. Quando houver saldo, use Ver recebimento. Antes de sair, marque Recebi e conferi o pedido." },
         { icon: Wallet, label: "Ficha na etapa Acerto", text: "Confira o entregador e a faixa financeira. Abra Detalhes para ver os nomes em Conferido e Atendimento, o endereço e a quantidade junto de Itens do pedido. Use a ação do rodapé para registrar a volta à loja, devolver ou recolher a maquineta ou concluir o acerto, conforme o seu acesso. Em Concluir acerto, confira a taxa de entrega entre Subtotal e Total quando houver cobrança. Use Problema no pagamento para registrar uma ocorrência." },
-        { icon: Wallet, label: "Conferir acerto da entrega", text: "O Caixa confere o acerto depois que a volta à loja, a apresentação do acerto e a maquineta vinculada estiverem resolvidas, quando exigidas. O modal indica qual ação falta. Para uma maquineta indisponível, consulte Caixa → Equipamentos do turno." },
+        { icon: Wallet, label: "Conferir acerto da entrega", text: "Ao voltar, resolva a maquineta e apresente o acerto ao Caixa, quando exigido. Com o aparelho em mãos, o Caixa toca em Confirmar recebimento físico. Se o turno estiver em fechamento e o repasse aguardar confirmação, abra Turno do Caixa e use Voltar à conferência." },
         { icon: Receipt, label: "Detalhes e histórico do pedido", text: "Nos três pontos de Entrega ou Acerto, expanda o grupo que deseja consultar. Informações do pedido mostra o telefone formatado. Abra Histórico do pedido para ver os registros. Se uma consulta falhar, toque em Tentar novamente no próprio histórico." },
         { icon: Wallet, label: "Maquinetas", text: "Confira o status, o responsável e quem registrou a retirada, com data e hora. Abra Pedidos vinculados para ver os pedidos e valores de cartão registrados. Quando houver devolução pendente, essa lista abre na ficha e o Caixa usa Confirmar recebimento da maquineta. No rodapé Retorno à loja, use Ver saída para abrir o Acerto e registrar a volta da rota. Em Trocar responsável, escolha transferir ou recolher a maquineta. Consulte também Equipamentos do turno no Caixa ou na Gestão." },
         { icon: Bike, label: "Turnos e horas dos entregadores", text: "Em Nova escala, use o Formulário de novo período. Escolha um período para preencher o horário ou informe o início e o fim. Se houver mais de um entregador disponível, faça a escolha na ficha do pedido. Consulte Períodos ativos no cartão abaixo. Use Exceções e acerto para ajustes por data e Horários para configurar o expediente da unidade." },
@@ -104,7 +104,8 @@ const guides: Record<GuideKey, GuideDefinition> = {
         { icon: Wallet, label: "Retomar recebimento", text: "Os valores, as formas e o troco em edição ficam salvos no aparelho. Se a conexão cair durante o envio, toque em Tentar novamente para consultar se a mesma tentativa já foi confirmada. Só cobre um novo valor depois de conferir o saldo." },
       ] },
       { title: "Ações da rotina", items: [
-        { icon: ListChecks, label: "Turno do caixa", text: "Abra os lançamentos, consulte o saldo esperado na gaveta e confira o fundo de troco com cada entregador. As ações de abertura e fechamento seguem disponíveis no Turno." },
+        { icon: ListChecks, label: "Fechamento guiado", text: "Abra Fechamento de caixa no Turno. Resolva as pendências na própria lista, informe o dinheiro contado na Conferência da gaveta e siga para Repasse ao cofre. Se houver diferença, revise a contagem ou peça validação à gerência." },
+        { icon: ListChecks, label: "Voltar à conferência", text: "Se o turno estiver em fechamento e nenhum repasse tiver sido confirmado, informe por que precisa voltar. Depois, resolva o que falta antes de contar e registrar o repasse outra vez." },
         { icon: Receipt, label: "Vendas de hoje", text: "Escolha período, unidade autorizada e setor. O total soma o valor confirmado de cada venda. Um pedido misto pode aparecer em mais de um setor, mas conta apenas uma vez no total geral. Itens sem categoria reconhecida ficam em Sem setor identificado." },
         { icon: Wallet, label: "Envio ao cofre", text: "Com Operação Enxuta autorizada, o titular pode registrar e confirmar o fechamento com envio ao cofre. Repasse exige outro responsável." },
       ] },
@@ -251,6 +252,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
     name: "Gestão", title: "Guia da Gestão", description: "Atalho no rodapé do Início",
     sections: [{ title: "Central de Gestão", items: [
       { icon: House, label: "Abrir Gestão", text: "No Início, toque em Gestão no rodapé após Atenção. O atalho aparece para Dono e Gerente." },
+      { icon: ListChecks, label: "Configuração Inicial", text: "O Dono seleciona a unidade e acompanha os sete passos até a primeira venda. Abra os cadastros pelo próprio roteiro. Depois da aprovação do inventário inicial, percorra a simulação de pedido, preparo, conferência, pagamento e fechamento." },
       { icon: ListChecks, label: "Resumo do Turno", text: "No topo, confira vendas desde a abertura do Caixa, diferenças, cancelamentos, devoluções, equipamentos e tarefas atrasadas da escala. Sem turno aberto, as vendas usam o dia da unidade. Toque na linha para abrir o fluxo correspondente quando disponível." },
       { icon: UserRound, label: "Equipe & Operação", text: "Abra Usuários e Permissões, Escala de Trabalho, Agenda de Tarefas, Comissionamento ou Histórico de representação." },
       { icon: Wallet, label: "Resultados e custos por unidade", text: "Cadastre as despesas em Custos fixos e margem mínima. Em Financeiro e Resultados, abra Lucro líquido por setor e comparativo, escolha a unidade, o setor e os períodos. O Dono pode comparar também o consolidado. Confira as lacunas antes de usar o lucro." },
@@ -268,7 +270,7 @@ const guides: Record<GuideKey, GuideDefinition> = {
       { title: "Maquinetas", items: [
         { icon: Wallet, label: "Custódia e ações da ficha", text: "Confira o setor, o responsável e a retirada. Nova maquineta fica no cabeçalho para a gestão. Relatório abre na maquineta selecionada e Histórico mostra as movimentações." },
         { icon: UserRound, label: "Trocar responsável", text: "Selecione transferir para colaborador ou setor, ou recolher para o Caixa. Dono e Gerente podem efetivar a troca e avisar o portador anterior. O Caixa solicita a troca, que depende do aceite do portador ou de autorização gerencial." },
-        { icon: ListChecks, label: "Recebimento físico", text: "Confirme o recolhimento com a maquineta em mãos no Caixa. O retorno da saída de Delivery é conferido separadamente." },
+        { icon: ListChecks, label: "Entregar e receber a maquineta", text: "Escolha o entregador e confirme a entrega no cartão. O entregador aceita a maquineta. Quando ela voltar e a devolução tiver sido solicitada, o Caixa confirma o recebimento físico com o aparelho em mãos." },
       ] },
       { title: "Conferência do turno", items: [
         { icon: Receipt, label: "Impressoras", text: "Confira a conexão da estação, se a Elgin i9 está pronta e quantos trabalhos aguardam ou estão em impressão. O fundo de troco fica em Caixa, na aba Turno." },

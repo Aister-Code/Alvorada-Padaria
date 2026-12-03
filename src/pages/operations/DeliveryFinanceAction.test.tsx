@@ -236,7 +236,7 @@ describe("DEC381 próxima ação financeira", () => {
     expect(screen.getByRole("button", { name: "Apresentar acerto" })).toBeTruthy();
   });
 
-  it("DEC601 mantém a maquineta na ficha do Caixa nos estados sem botões", () => {
+  it("DEC601 mantém a maquineta na ficha do Caixa nos estados sem botões", async () => {
     mock.role = "caixa";
     const sipag = { id: "sipag" as never, name: "Sipag" };
     const setTerminal = (status: "ready" | "pending" | "returned") => {
@@ -276,9 +276,8 @@ describe("DEC381 próxima ação financeira", () => {
 
     setTerminal("pending");
     rerender(card());
-    fireEvent.click(screen.getByRole("button", { name: "Conferir recebimento" }));
-    expect(within(screen.getByRole("dialog", { name: "Devolução de maquineta" }))
-      .getByRole("button", { name: "Confirmar recebimento" })).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmar recebimento físico" })));
+    expect(mock.write).toHaveBeenCalledWith("operations/terminals:change", expect.objectContaining({ action: "return" }));
 
     setTerminal("returned");
     rerender(card());
@@ -291,7 +290,7 @@ describe("DEC381 próxima ação financeira", () => {
     expect(screen.getByRole("button", { name: "Conferir acerto da entrega" })).toBeTruthy();
   });
 
-  it("DEC-ERP-726 exibe o recolhimento da maquineta e o acerto diretamente na ficha do Caixa", () => {
+  it("DEC-ERP-727 confirma a maquineta em um toque e libera o acerto na ficha do Caixa", async () => {
     mock.role = "caixa";
     mock.data.storeReturn = { at: 2 };
     mock.data.record = { presented: { fact: { at: 2 } } };
@@ -306,11 +305,10 @@ describe("DEC381 próxima ação financeira", () => {
         order={order} settlementEquipment={[terminal]} /> }} />;
     setTerminal("pending");
     const mounted = render(view());
-    const recolher = screen.getByRole("button", { name: "Recolher maquineta" });
+    const recolher = screen.getByRole("button", { name: "Confirmar recebimento físico" });
     expect(recolher.closest("[data-order-card-primary-action]")).toBeTruthy();
-    fireEvent.click(recolher);
-    expect(within(screen.getByRole("dialog", { name: "Devolução de maquineta" }))
-      .getByRole("button", { name: "Confirmar recebimento" })).toBeTruthy();
+    await act(async () => fireEvent.click(recolher));
+    expect(mock.write).toHaveBeenCalledWith("operations/terminals:change", expect.objectContaining({ action: "return" }));
     setTerminal("returned");
     mounted.rerender(view());
     expect(screen.getByRole("button", { name: "Concluir acerto" })).toBeTruthy();
@@ -387,6 +385,11 @@ describe("DEC381 próxima ação financeira", () => {
     expect(check.disabled).toBe(true);
     fireEvent.click(check);
     expect(mock.write).toHaveBeenCalledTimes(1);
+
+    mock.data = { ...mock.data, settlementBlocker: "cash_shift_in_closing" };
+    rerender(card());
+    expect(modal.getByText(/use Voltar à conferência no Turno do Caixa/)).toBeTruthy();
+    expect(check.disabled).toBe(true);
 
     mock.data = { ...mock.data, settlementBlocker: null };
     rerender(card());

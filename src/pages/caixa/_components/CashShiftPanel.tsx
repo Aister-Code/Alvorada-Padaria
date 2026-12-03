@@ -19,6 +19,7 @@ import { OrderFinancialHistory } from "../../operations/OrderFinancialHistory";
 import { PaymentControl } from "../../operations/PaymentControl";
 import { clientRequestId } from "../../clientes/clientRequests";
 import { CashShiftDifference, DifferenceReviewSummary } from "./CashShiftDifference";
+import { CashShiftClosingChecklist } from "./CashShiftClosingChecklist";
 import { CashLedgerActions } from "./CashLedgerActions";
 import { CashManualMovement } from "./CashManualMovement";
 import { cashierName, pendingCashHandoff, type CashShiftWorkspace } from "../_lib/cashierPresentation";
@@ -262,7 +263,11 @@ export function CashShiftPanel({
   const validFund = nextFund !== null && nextFund > 0 && countedCents !== null && nextFund <= countedCents;
   const remaining = validFund ? countedCents - nextFund : 0;
   const countDifference = countedCents === null || !ledger ? null : countedCents - ledger.expectedCents;
-  const pending = Boolean(ledger && (ledger.pendingCount || ledger.custodyCents < 0 || ledger.unknownCount));
+  const checklist = ledger?.closingChecklist;
+  const hasChecklistPending = Boolean(checklist &&
+    (checklist.returns.length || checklist.equipment.length || checklist.settlements.length));
+  const otherPending = Boolean(ledger && (ledger.pendingCount || ledger.custodyCents < 0 || ledger.unknownCount));
+  const pending = hasChecklistPending || otherPending;
   const matchingReview = reviewed && reviewed.countedCents === countedCents && reviewed.expectedCents === ledger?.expectedCents ? reviewed : undefined;
   const canProceed = data.canClose && !pending && (countDifference === 0 || Boolean(matchingReview?.approved && !editDifference));
   const selectedShift = closing && [result, previous].find(shift => shift?._id === closing.shiftId);
@@ -603,6 +608,7 @@ export function CashShiftPanel({
         onClick={() => {
           if (expanded) collapseClosing();
           else if (defaultClosingShift) {
+            if (defaultClosingShift.status === "open" && closing?.shiftId !== defaultClosingShift._id) setDestination("safe");
             openClosing(defaultClosingShift);
             if (compactHandoff && defaultClosingShift._id === incomingShiftId) openTransferConfirmation(defaultClosingShift._id, "handoff");
           }
@@ -620,14 +626,18 @@ export function CashShiftPanel({
         data-operational-guide-active={expanded || undefined} data-operational-guide-unit={scope.unit}
         className={expanded ? "grid min-w-0 gap-2.5 border-t p-2.5 sm:p-3" : undefined}>
         {result && ledger && step === "count" && <>
-          <h3 className={catalogSectionTitleClassName}>Conferir dinheiro</h3>
+          <CashShiftClosingChecklist scope={scope} shiftId={result._id} checklist={checklist} otherPending={otherPending} />
+          <h3 className={catalogSectionTitleClassName}>2. Conferência da gaveta</h3>
           <p className="text-sm text-muted-foreground">{result.owner.name} · {date.format(result.opened.at)}</p>
           <dl className={summary}>
+              {ledger.drawerSummary && <>
+                <Row label="Fundo de troco" value={result.openingCents} />
+                <Row label="Dinheiro recebido líquido" value={ledger.drawerSummary.cashReceiptsCents} />
+                <Row label="Sangrias" value={-ledger.drawerSummary.withdrawalsCents} />
+                {ledger.drawerSummary.otherCents !== 0 && <Row label="Outros movimentos em dinheiro" value={ledger.drawerSummary.otherCents} />}
+              </>}
               <Row label="Saldo esperado" value={ledger.expectedCents} total />
           </dl>
-          {pending && <p role="status" className="rounded-xl bg-amber-100 p-3 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
-            {ledger.pendingCount || ledger.custodyCents < 0 ? "Há prestação de contas de entrega pendente no turno." : "Há lançamento do PDV com meio de pagamento a conferir."}
-          </p>}
           {data.canClose && <label className={field}>Dinheiro contado (R$)
             <CatalogMoneyInput data-pending-shift-count data-operational-guide-step={countDifference === null ? 10 : undefined}
               className={control} value={countInput} onValueChange={value => {
@@ -637,6 +647,9 @@ export function CashShiftPanel({
             }} />
           </label>}
           {data.canClose && countDifference === 0 && <p role="status">Contagem confere.</p>}
+          {data.canClose && countDifference !== null && countDifference !== 0 && <p role="status">
+            {countDifference > 0 ? "Sobra" : "Falta"} de {money(Math.abs(countDifference))}.
+          </p>}
           {matchingReview && !editDifference && (data.canClose || data.canReceiveSafe) && <section className="grid gap-3 rounded-xl border bg-card p-3">
             <DifferenceReviewSummary review={matchingReview} />
             {data.canClose && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => setEditDifference(true)}>Editar rateio</Button>}
@@ -653,6 +666,8 @@ export function CashShiftPanel({
           {!data.canClose && (!reviewed || !matchingReview) && <p role="status" className="text-sm text-muted-foreground">
             {reviewed ? "O saldo esperado mudou. Aguarde uma nova contagem do operador." : "A contagem é informada pelo operador do turno."}
           </p>}
+          <h3 className={catalogSectionTitleClassName}>3. Repasse ao cofre</h3>
+          {pending && <p className="text-sm text-muted-foreground">Resolva as pendências da etapa 1 para liberar o repasse.</p>}
           {data.canClose && (countDifference === null || countDifference === 0 || (matchingReview?.approved && !editDifference)) &&
             <Button type="button" data-operational-guide-step={30} variant="contextualSelected" className="min-h-11" disabled={busy} aria-disabled={!canProceed || undefined}
               onClick={() => {
@@ -666,6 +681,7 @@ export function CashShiftPanel({
               }}>Continuar</Button>}
         </>}
         {result && ledger && step === "destination" && <>
+          <p className="text-sm font-semibold">3. Repasse ao cofre</p>
           <h3 className={catalogSectionTitleClassName}>{destination === "handoff" && countedCents ? "Transferir turno" : "Destinar o dinheiro"}</h3>
           <form className="grid gap-3" onSubmit={close} onInvalidCapture={(event) => {
             if (!(event.target instanceof HTMLElement)) return;
@@ -768,6 +784,10 @@ export function CashShiftPanel({
               </dl>
               {unconfirmed > 0 && <p className="text-xs text-muted-foreground">Responsável · {firstName(shift.owner.name)}</p>}
             </div>
+            {shift.status === "closing" && !shift.transfers.some(item => item.confirmed) &&
+              (shift.owner.operatorId === data.viewerId || data.canReceiveSafe) &&
+              <Button type="button" variant="outline" className="min-h-11"
+                onClick={() => { setError(""); setCancelReason(""); setCancel(true); }}>Voltar à conferência</Button>}
             {shift.differenceReview?.approved && <section className="rounded-xl border bg-card p-3">
               <DifferenceReviewSummary review={shift.differenceReview} />
             </section>}
@@ -813,8 +833,6 @@ export function CashShiftPanel({
                 </div>;
               })}
             </div>}
-            {shift.status === "closing" && confirmed === 0 && (shift.owner.operatorId === data.viewerId || data.canReceiveSafe) &&
-              <Button variant="outline" className="min-h-11" onClick={() => { setError(""); setCancelReason(""); setCancel(true); }}>Voltar à conferência</Button>}
           </section>;
         })()}
         {expanded && error && !transfer && !cancel && <p role="alert" className="text-red-800 dark:text-red-300">{error}</p>}

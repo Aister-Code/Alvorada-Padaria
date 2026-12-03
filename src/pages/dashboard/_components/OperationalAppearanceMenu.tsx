@@ -1,13 +1,14 @@
 import { useContext, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Popover } from "radix-ui";
-import { Menu, SunMoon } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GuideMenu } from "@/pages/operations/OperationalGuide";
 import { useOperatorAppearance } from "@/components/providers/operatorAppearance";
 import { AppearanceControls } from "./AppearanceControls";
 import {
-  OperationalMenuGroup,
+  OperationalMenuAccount,
+  OperationalMenuPreferences,
   OperationalMenuHeader,
   OperationalMenuSection,
   operationalMenuSurfaceClassName,
@@ -22,6 +23,8 @@ import {
   OperationalAttentionSignal,
   useOperationalAttentionLevel,
 } from "./OperationalAttention";
+import { OperatorContext } from "@/auth/sessionCredential";
+import { toast } from "sonner";
 
 export function OperationalAppearanceMenu({
   title = "Aparência e zoom",
@@ -39,6 +42,7 @@ export function OperationalAppearanceMenu({
   contextOnly?: boolean;
 } = {}) {
   const appearance = useOperatorAppearance();
+  const session = useContext(OperatorContext);
   const [open, setOpen] = useState(false);
   const actionSelected = useRef(false);
   const portalContainer = useOperationalPortalContainer();
@@ -59,8 +63,7 @@ export function OperationalAppearanceMenu({
     </div>
   );
   if (embedded) return target && (children || related) ? createPortal(content(target.close, title), target.node) : null;
-  if (contextOnly && !children && !related) return null;
-  if (!appearance && !children && !related && !attention) return null;
+  if (!appearance && !children && !related && !attention && !session?.operator) return null;
   const contextual = Boolean(context || children || related);
   const appearanceControls = appearance && (
     <AppearanceControls
@@ -101,30 +104,20 @@ export function OperationalAppearanceMenu({
           <OperationalReadingSurface>
             <OperationalMenuHeader title={title} context={context} onClose={() => setOpen(false)} />
             <div className="space-y-2 p-2">
+              <OperationalMenuPreferences appearance={appearanceControls}>
+                <PageGuidePreference />
+                <AuthorizationAlertSettings guide={false} />
+              </OperationalMenuPreferences>
               {contextual && content(() => setOpen(false), "Nesta tela")}
-              {!contextOnly && <>
-                <OperationalMenuSection title="Geral">
-                  <GuideMenu unit={unit} />
-                  <OperationalAttentionMenu onSelect={() => setOpen(false)} />
-                  {!contextual && appearanceControls}
-                </OperationalMenuSection>
-                {contextual ? (
-                  <OperationalMenuSection title="Preferências">
-                    {appearanceControls && (
-                      <OperationalMenuGroup title="Aparência e zoom" icon={SunMoon}>
-                        {appearanceControls}
-                      </OperationalMenuGroup>
-                    )}
-                    <AuthorizationAlertSettings guide={false} />
-                    <PageGuidePreference />
-                  </OperationalMenuSection>
-                ) : (
-                  <>
-                    <OperationalMenuSection title="Preferências"><PageGuidePreference /></OperationalMenuSection>
-                    <AuthorizationAlertSettings />
-                  </>
-                )}
-              </>}
+              {!contextOnly && <OperationalMenuSection title="Geral">
+                <GuideMenu unit={unit} />
+                <OperationalAttentionMenu onSelect={() => setOpen(false)} />
+              </OperationalMenuSection>}
+              {session?.operator && <OperationalMenuAccount onLogout={() => {
+                actionSelected.current = true;
+                setOpen(false);
+                void session.logout().catch(() => toast.error("Erro ao conectar. Tente novamente."));
+              }} />}
             </div>
           </OperationalReadingSurface>
         </Popover.Content>

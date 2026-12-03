@@ -1,36 +1,60 @@
 schema_version: 1
-task_id: erp-726-menu-whatsapp-e-acerto
-summary: Reordenar o menu do Início, usar o WhatsApp ativo em Meus pedidos e alinhar os impedimentos de conferência no Acerto.
+task_id: erp-727-fechamento-guiado-e-primeira-venda
+summary: Implementar o fechamento guiado, a custódia de maquinetas, os menus canônicos e a configuração inicial aprovada.
 propostas_novas: false
 decision_ids:
-  - DEC-ERP-700
-  - DEC-CATALOGO-190
-  - DEC-CATALOGO-338
-  - DEC-ERP-726
+  - DEC-ERP-727
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-338-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
+  - docs/arquitetura/decisoes/pizza.yaml
+  - docs/arquitetura/decisoes/DEC-ERP-727-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
-  - convex/catalog/attendance.ts
-  - convex/catalog/attendance.test.ts
+  - convex/management/firstSaleSetup.ts
+  - convex/management/firstSaleSetup.test.ts
+  - convex/operations/cashShift.ts
+  - convex/operations/cashShift.test.ts
+  - convex/operations/cashShiftLedger.ts
+  - convex/operations/cashShiftClosing.ts
+  - convex/operations/dispatch.ts
+  - convex/operations/dispatch.test.ts
   - convex/operations/finance.ts
-  - convex/operations/finance.test.ts
-  - src/pages/catalog/_components/CustomerOrdersSheet.tsx
-  - src/pages/catalog/_components/CustomerOrdersSheet.test.tsx
-  - src/pages/catalog/_components/OrderTracking.test.tsx
+  - convex/operations/terminals.ts
+  - convex/schema.ts
   - src/pages/dashboard/_components/DashboardMenu.tsx
   - src/pages/dashboard/_components/DashboardMenu.test.tsx
+  - src/pages/dashboard/_components/OperationalMenuSection.tsx
+  - src/pages/dashboard/_components/OperationalSectionNavigation.tsx
+  - src/pages/dashboard/_components/OperationalSectionNavigation.test.tsx
+  - src/pages/dashboard/_components/OperationalAppearanceMenu.tsx
+  - src/pages/dashboard/_components/OperationalAppearanceMenu.test.tsx
+  - src/pages/dashboard/_components/OwnerFirstSaleSetup.tsx
+  - src/pages/dashboard/_components/OwnerFirstSaleSetup.test.tsx
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
+  - src/pages/dashboard/_components/OperationalHelpSearch.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
+  - src/pages/dashboard/page.tsx
+  - src/pages/caixa/page.tsx
+  - src/pages/caixa/_components/CashShiftPanel.tsx
+  - src/pages/caixa/_components/CashShiftPanel.test.tsx
+  - src/pages/caixa/_components/CashShiftClosingChecklist.tsx
   - src/pages/operations/DeliveryFinanceAction.tsx
   - src/pages/operations/DeliveryFinanceAction.test.tsx
+  - src/pages/operations/DeliverySettlementControls.tsx
+  - src/pages/operations/TerminalPanel.tsx
+  - src/pages/operations/TerminalPanel.test.tsx
+  - src/pages/operations/SettlementOutings.tsx
   - src/pages/operations/PaymentControl.tsx
-  - src/pages/operations/finance.test.tsx
+  - src/pages/operations/DispatchPanel.tsx
+  - src/pages/operations/PaperPreparationChecklist.tsx
+  - src/pages/operations/OrderConferenceBoard.tsx
+  - src/pages/catalog-reception/ReceivedDelivery.tsx
+  - src/pages/catalog-reception/ReadyDeliveryRelease.tsx
+  - src/pages/production/ProductionBoard.tsx
+  - src/pages/estoque/StockWorkspace.tsx
+  - src/pages/dashboard/_components/OperationalHomeCards.test.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -47,24 +71,20 @@ protected_files:
   - package-lock.json
   - vite.config.ts
 references:
-  - docs/arquitetura/decisoes/DEC-ERP-700-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-338-fonte.md
-  - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
+  - docs/arquitetura/decisoes/DEC-ERP-727-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - convex/catalog/attendance.ts
-  - convex/operations/finance.ts
-  - src/pages/dashboard/_components/DashboardMenu.tsx
-  - src/pages/catalog/_components/CustomerOrdersSheet.tsx
-  - codex-clipboard-2cc12496-129a-4247-8f17-c3d841a2437d.jpg
-  - codex-clipboard-d70924fb-d00e-40d9-a3e1-a257fb57d698.jpg
-  - codex-clipboard-b49a6f75-c738-4d1f-9b0e-32f494a7f2f5.jpg
+  - dist-ssr/visualize/fechamento-guiado-e-maquinetas.html
+  - convex/operations/cashShift.ts
+  - convex/operations/dispatch.ts
+  - convex/operations/terminals.ts
+  - src/pages/dashboard/page.tsx
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Verificar Sair após Preferências, WhatsApp do pedido e conferência permitida ou impedida com motivo.
+checklist_review_note: Homologar menu, fechamento, retorno e custódia, próxima ação por perfil e assistente de primeira venda.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Documentar Conta no fim do menu, o atendimento por WhatsApp e os impedimentos da conferência no Guia, Lista Geral e Busca.
+guide_review_note: Atualizar o Guia, Lista Geral e Busca dos fluxos e do acesso do Dono.

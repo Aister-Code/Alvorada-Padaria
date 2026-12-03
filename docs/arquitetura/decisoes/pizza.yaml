@@ -9735,6 +9735,13 @@ decisions:
       - docs/arquitetura/planos/Plano-Blocos-3-e-4-Estoque-e-Custos.md
     statement: "Apurar custos e resultados por unidade e setor com rateio mensal pela receita líquida, comparar períodos, calcular comissões de venda por colaborador ou setor e compactar a ficha de Acerto do Delivery."
 
+  - id: DEC-ERP-727
+    status: approved_later
+    title: Fechamento guiado, menus operacionais e primeira venda
+    sources:
+      - docs/arquitetura/decisoes/DEC-ERP-727-fonte.md
+    statement: "Ordenar os menus operacionais, resolver pendências antes da conferência e do repasse, simplificar a custódia das maquinetas e orientar cada perfil até a próxima ação."
+
 pending:
   # A reorganização móvel foi aprovada em DEC-CATALOGO-263.
   # DEC-CATALOGO-200 aprovada e registrada na conversa local.

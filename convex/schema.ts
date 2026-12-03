@@ -735,6 +735,9 @@ export default defineSchema({
     unit: v.string(), frequencyDays: v.number(),
     openedAt: v.optional(v.number()), lastApprovedAt: v.optional(v.number()),
   }).index("by_unit", ["unit"]),
+  firstSaleRehearsals: defineTable({
+    unit: v.string(), completed: basketFact,
+  }).index("by_unit", ["unit"]),
   stockBalances: defineTable({
     unit: v.string(), ...stockItem, quantityMilli: v.number(), revision: v.number(),
   }).index("by_item", ["unit", "productId", "measure"]).index("by_unit_balance", ["unit", "quantityMilli"]),
@@ -922,6 +925,7 @@ export default defineSchema({
     .index("by_courier_return", ["unit", "assignedTo", "returnOpen"])
     .index("by_courier_store_return", ["unit", "assignedTo", "storeReturn.at"])
     .index("by_outing", ["unit", "outingKey"])
+    .index("by_unit_state_departed", ["unit", "state", "departed.at"])
     .index("by_unit_state_time", ["unit", "state"])
     .index("by_courier_state_time", ["unit", "assignedTo", "state"]),
   orderDispatchEvents: defineTable(dispatchEvent)

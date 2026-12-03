@@ -12,9 +12,10 @@ const blockerMessage = {
   packaging: "Confira os sachês e as embalagens para liberar.",
 };
 
-export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, supportHost, support, conferenceResponsible, compact = false }: {
+export function ReadyDeliveryRelease({ blocker, blocked, blockedReason, busy, onRelease, supportHost, support, conferenceResponsible, compact = false }: {
   blocker?: DeliveryReleaseBlocker;
   blocked: boolean;
+  blockedReason?: string;
   busy: boolean;
   onRelease: (event: MouseEvent<HTMLButtonElement>) => void;
   supportHost?: HTMLElement | null;
@@ -25,11 +26,13 @@ export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, suppor
   const notice = usePendingActionNotice();
   const label = busy ? "Salvando..." : "Liberar para entrega";
   const lock = blocker && <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0" />;
+  const hint = blocker ? blocker === "conference" && conferenceResponsible
+    ? "Aguarde a conferência do pedido." : blockerMessage[blocker] : blocked ? blockedReason : undefined;
   return (
     <>
       <Button
         type="button"
-        variant="orderPrimary"
+        variant={blocker || blocked ? "outline" : "orderPrimary"}
         className={compact
           ? "h-auto min-h-[34px] min-w-0 bg-clip-content p-0 text-[length:var(--catalog-text-sm,12px)] font-bold whitespace-normal [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:py-[5px]"
           : "h-auto min-h-11 w-full min-w-0 whitespace-normal font-bold"}
@@ -78,7 +81,8 @@ export function ReadyDeliveryRelease({ blocker, blocked, busy, onRelease, suppor
         )}
       </Button>
       {notice.node}
-      {supportHost ? createPortal(support, supportHost) : support}
+      {supportHost ? createPortal(<>{hint && <p className="text-sm text-muted-foreground">{hint}</p>}{support}</>, supportHost)
+        : <>{hint && <p className="text-sm text-muted-foreground">{hint}</p>}{support}</>}
     </>
   );
 }

@@ -96,6 +96,7 @@ describe("Menu operacional canônico", () => {
       render(<DashboardMenu {...callbacks()} />);
       expect(screen.queryByText("Aparência")).toBeNull();
       await openMenu();
+      await userEvent.click(screen.getByRole("button", { name: "Aparência e zoom" }));
       expect(
         screen
           .getByRole("button", { name: selected })
@@ -119,6 +120,7 @@ describe("Menu operacional canônico", () => {
       />,
     );
     await openMenu();
+    await userEvent.click(screen.getByRole("button", { name: "Aparência e zoom" }));
     await userEvent.click(screen.getByRole("button", { name: "Zoom da tela" }));
     await userEvent.click(screen.getByRole("button", { name: label }));
     expect(onInterfaceScaleChange).toHaveBeenCalledWith(value);
@@ -195,7 +197,7 @@ describe("Menu operacional canônico", () => {
     await userEvent.click(screen.getByRole("button", { name: "Fora" }));
     await waitFor(() => expect(screen.queryByText("Aparência")).toBeNull());
   });
-  it("DEC571 prioriza as ações da tela e mostra uma única preferência de autorização", async () => {
+  it("DEC-ERP-727 mantém rotinas entre Preferências e Conta e mostra um único controle de alertas", async () => {
     render(
       <DashboardMenu
         {...callbacks()}
@@ -212,10 +214,11 @@ describe("Menu operacional canônico", () => {
       .map((h) => h.textContent);
     expect(headings).toEqual([
       "Menu · Delivery",
+      "Preferências",
       "Nesta tela",
       "Rotinas relacionadas",
       "Geral",
-      "Preferências",
+      "Conta",
     ]);
     expect(screen.getByText("Entrega")).toBeTruthy();
     expect(

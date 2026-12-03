@@ -1536,12 +1536,23 @@ export const change = mutation({
     contextual: v.optional(v.literal(true)),
     paidConfirmation: v.optional(v.literal(true)),
     paymentFailureNote: v.optional(v.string()),
+    cashShiftId: v.optional(v.id("cashShifts")),
   },
   returns: dispatchResult,
   handler: async (ctx, args) => {
-    const session = args.contextual
+    const session = args.contextual || args.cashShiftId
       ? await resolveOperatorSession(ctx, args.credential)
       : null;
+    if (args.cashShiftId) {
+      const shift = await ctx.db.get(args.cashShiftId);
+      if (!session || session.delegatedBy || args.contextual || args.mode !== "atendimento" ||
+          args.action !== "return_store" || args.unit !== "matriz" ||
+          (!session.units.includes(args.unit) && !session.units.includes("*")) ||
+          !hasOperationalRole(session.operator, ["caixa", "gerente"], args.unit) ||
+          shift?.unit !== args.unit ||
+          (shift.owner.operatorId !== session.operator._id && !isManagerRole(session.operator.role)))
+        throw new ConvexError("client_forbidden");
+    }
     if (
       args.contextual &&
       (!session ||
@@ -1571,7 +1582,7 @@ export const change = mutation({
     if (args.attachmentIds?.length && !issueAction)
       throw new ConvexError("dispatch_invalid");
     if (
-      ((operational || args.action === "return_store") &&
+      ((operational || (args.action === "return_store" && !args.cashShiftId)) &&
         args.mode !== "delivery") ||
       ((args.action === "assign" || args.action === "resolve_issue") &&
         args.mode !== "atendimento")
@@ -1590,6 +1601,7 @@ export const change = mutation({
       courierId: args.courierId ?? null,
       note: args.note ?? null,
       ...(args.contextual ? { contextual: true } : {}),
+      ...(args.cashShiftId ? { cashShiftId: args.cashShiftId } : {}),
       ...(args.paidConfirmation ? { paidConfirmation: true } : {}),
       ...(failureNote ? { paymentFailureNote: failureNote } : {}),
       ...(args.attachmentIds?.length
@@ -1622,6 +1634,8 @@ export const change = mutation({
         throw new ConvexError("dispatch_conflict");
       return prior.result;
     }
+    if (args.cashShiftId && (await ctx.db.get(args.cashShiftId))?.status !== "open")
+      throw new ConvexError("cash_shift_in_closing");
     const original = await source(ctx, args.unit, args.order);
     if (
       ["assign", "depart", "deliver", "return_store"].includes(args.action) &&

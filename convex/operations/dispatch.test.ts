@@ -248,8 +248,7 @@ async function submitCatalogDelivery(f: Awaited<ReturnType<typeof fixture>>, sol
     bagQuoteId: bag.quoteId,
     deliveryQuoteId: delivery.quoteId,
     expectedTotalCents: bag.subtotalCents! + delivery.amountCents,
-    payment: solo ? { method: "cash", cashChange: "exact", cashTenderCents: null } :
-      { method: "pix", cashChange: null, cashTenderCents: null },
+    payment: { method: "cash", cashChange: "exact", cashTenderCents: null },
   });
   const order = { kind: "catalog" as const, requestId: submitted.requestId };
   return { credential, submitted, order };
@@ -1999,6 +1998,38 @@ describe("DEC381 volta da mesma saída e acerto", () => {
       expectedVersion: 1,
       operationId: nonce(381041),
     })).rejects.toThrow("dispatch_settlement_pending");
+  });
+
+  it("DEC-ERP-727 permite ao Caixa do turno registrar a volta e bloqueia o repasse até resolver a saída", async () => {
+    const f = await fixture();
+    const cashier = await f.operator("Caixa 727", "caixa", 727);
+    const { credential, unit } = cashier.scope;
+    const scope = { credential, unit };
+    const shiftId = await f.t.mutation(api.operations.cashShift.change, {
+      ...scope, action: "open", cashCents: 10000, operationId: nonce(72701),
+    });
+    await f.assign(nonce(72702));
+    await dispatchChange(f.t, {
+      ...f.courier.scope, order: f.ref, action: "depart", expectedVersion: 1, operationId: nonce(72703),
+    });
+    const close = { ...scope, shiftId, action: "close" as const, cashCents: 10000, destination: "safe" as const,
+      reference: "Lacre 727", operationId: nonce(72704) };
+    const checklist = async () => (await f.t.query(api.operations.cashShift.workspace, scope)).ledger?.closingChecklist;
+    expect((await checklist())?.returns).toMatchObject([{ ready: false }]);
+    await expect(f.t.mutation(api.operations.cashShift.change, close)).rejects.toThrow("cash_shift_pending");
+    await dispatchChange(f.t, {
+      ...f.courier.scope, order: f.ref, action: "deliver", expectedVersion: 2, operationId: nonce(72705),
+    });
+    expect((await checklist())?.returns).toMatchObject([{ ready: true, order: f.ref }]);
+    const command = { ...cashier.scope, order: f.ref, cashShiftId: shiftId, action: "return_store" as const,
+      expectedVersion: 3, operationId: nonce(72706) };
+    await expect(f.t.mutation(api.operations.dispatch.change, { ...command, ...f.attendant.scope })).rejects.toThrow("client_forbidden");
+    const result = await f.t.mutation(api.operations.dispatch.change, command);
+    expect(result.storeReturn?.actor.operatorId).toBe(cashier.id);
+    expect(await f.t.mutation(api.operations.dispatch.change, command)).toEqual(result);
+    const remaining = await checklist();
+    expect(remaining?.returns).toEqual([]);
+    expect(remaining?.settlements).toMatchObject([{ order: f.ref }]);
   });
 
   it("DEC559 informa a pendência da saída e bloqueia retorno com pedido em rota, ator errado, unidade errada ou versão antiga", async () => {

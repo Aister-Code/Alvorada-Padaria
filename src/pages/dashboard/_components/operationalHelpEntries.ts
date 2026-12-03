@@ -8,7 +8,7 @@ type Target =
   | { equipment: true }
   | { team: "people" | "schedule" | "permissions" }
   | { central: true }
-  | { homeManagement: true }
+  | { homeManagement: true | "first-sale" }
   | { turnChecklists: true }
   | { productReviews: true }
   | { agenda: true }
@@ -24,8 +24,14 @@ export type HelpEntry = {
 const cashRoles = ["caixa", "gerente"];
 const manager = ["gerente"];
 export const operationalHelpEntries: HelpEntry[] = [
-  { name: "Sair da sessão", path: "Início › Menu › fim do menu › Conta › Sair", terms: "sair logout encerrar sessão conta preferências",
+  { name: "Sair da sessão", path: "Menu da tela › fim da lista › Conta › Sair", terms: "sair logout encerrar sessão conta preferências setor",
     roles: ["gerente", "atendente", "caixa", "producao", "separacao", "delivery", "estoque", "financeiro"], target: { page: "dashboard" } },
+  { name: "Configuração Inicial · Primeira Venda", path: "Gestão › Configuração Inicial",
+    terms: "dono primeira venda assistente passos teste simulação implantação inventário estoque inicial cadastros",
+    roles: ["proprietaria", "proprietario"], target: { homeManagement: "first-sale" } },
+  { name: "Fechamento guiado do Caixa", path: "Caixa › Turno › Fechamento de caixa",
+    terms: "pendências para fechar conferir gaveta contar dinheiro saldo sangria cofre repasse voltar à conferência registrar volta maquineta concluir acerto",
+    roles: cashRoles, target: { page: "caixa" }, matriz: true },
   { name: "Central de Gestão", path: "Início › Rodapé › Gestão", terms: "gerência painel gerencial atalho gestão rodapé início",
     roles: manager, target: { homeManagement: true } },
   { name: "Resumo do Turno", path: "Início › Gestão › Resumo do Turno", terms: "decisões pontas soltas vendas acumuladas cancelamentos devoluções caixa equipamentos tarefa vencida",

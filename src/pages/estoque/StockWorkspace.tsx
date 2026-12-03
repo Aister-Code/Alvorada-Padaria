@@ -87,10 +87,11 @@ function ProductSearch({ scope, onSelect }: { scope: Scope; onSelect: (product: 
   </div>;
 }
 
-export function StockWorkspace({ credential, unit, units, onSelectUnit, manager }: {
+export function StockWorkspace({ credential, unit, units, onSelectUnit, manager, initialTab = "balances" }: {
   credential: string; unit: string; units: string[]; onSelectUnit: (unit: string) => void; manager: boolean;
+  initialTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>("balances");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const scope = { credential, unit };
   const data = useQuery(overview, { ...scope, refreshMinute: useCourierMinute() });
   return <section className="space-y-3">

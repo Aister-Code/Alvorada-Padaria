@@ -11,8 +11,8 @@ import {
   isOwnerRole,
   hasOperationalRole,
 } from "@/convex/auth/rolePermissions";
-import { Activity, useLayoutEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
-import { useOperatorAccess } from "@/auth/sessionCredential";
+import { Activity, useContext, useLayoutEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { OperatorDelegationContext, useOperatorAccess } from "@/auth/sessionCredential";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { motion } from "motion/react";
@@ -35,6 +35,9 @@ import {
 import DashboardHeader from "./_components/DashboardHeader.tsx";
 import { TechnicalManagementLink } from "@/pages/admin/page";
 import type { ReceivingSection } from "./_components/ReceivingSettings";
+import { OwnerFirstSaleSetup, type SetupDestination } from "./_components/OwnerFirstSaleSetup";
+import { StockWorkspace } from "../estoque/StockWorkspace";
+import { operationalUnitLabel } from "./_lib/unitLabel";
 import { EquipmentHolderRequests } from "../operations/EquipmentCustodyControl";
 import { CashierHomeModules, CashierHomeShortcut } from "./_components/CashierHomeModules";
 import { cashierName, isMarcosCashier, pendingCashHandoff, useCashShiftWorkspace } from "../caixa/_lib/cashierPresentation";
@@ -306,6 +309,8 @@ export default function DashboardPage({
   );
 
   const isManager = isManagerRole(operator.role);
+  const delegation = useContext(OperatorDelegationContext);
+  const ownerSetup = isOwnerRole((liveOperator ?? operator).role) && !delegation?.active;
   const canOpenHomeManagement = isManager && Boolean(credential);
   const showSales =
     activeWidgetView === "sales" && isManager && Boolean(credential);
@@ -318,7 +323,12 @@ export default function DashboardPage({
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [checklistsOpen, setChecklistsOpen] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
-  const [managementSection, setManagementSection] = useState<"health" | "automations" | "sectors">();
+  const [managementSection, setManagementSection] = useState<"health" | "automations" | "sectors" | "first-sale" | "inventory">();
+  const [setupUnit, setSetupUnit] = useState<string>();
+  const [setupFinanceUnit, setSetupFinanceUnit] = useState<string>();
+  const setupUnits = [...new Set((operator.units ?? [unit]).flatMap(option =>
+    option === "*" ? ["matriz", "filial-1"] : [option]))];
+  const selectedSetupUnit = setupUnit && setupUnits.includes(setupUnit) ? setupUnit : unit;
   const homeCards = Boolean(workspace?.panels);
   const [attentionInitialKey, setAttentionInitialKey] = useState<string>();
   const view = readAgendaView(
@@ -602,9 +612,31 @@ export default function DashboardPage({
   const stockGroup = managerMenuGroups.find(({ label }) => label === "Estoque");
   const salesScope = isManager && credential && hasModule("caixa") ? { credential, unit } : undefined;
   const canManagePeople = isManager && hasModule("usuarios");
-  function openManagement() {
-    setManagementSection(undefined);
+  function openManagement(section?: "first-sale") {
+    setManagementSection(section === "first-sale" && ownerSetup ? section : undefined);
     setManagementOpen(true);
+  }
+  function openSetupDestination(target: SetupDestination) {
+    if (target === "inventory") {
+      setManagementSection("inventory");
+      return;
+    }
+    setManagementOpen(false);
+    switch (target) {
+      case "company": onOpenReceivingSettings?.(selectedSetupUnit, "empresa"); break;
+      case "catalog": onOpenReceivingSettings?.(selectedSetupUnit, "catalogo"); break;
+      case "payments": onOpenReceivingSettings?.(selectedSetupUnit, "formas"); break;
+      case "equipment": onOpenReceivingSettings?.(selectedSetupUnit, "equipamentos"); break;
+      case "people": onNavigate("usuarios"); break;
+      case "schedule":
+        if (onOpenTeamSchedule) onOpenTeamSchedule(selectedSetupUnit);
+        else onNavigate("usuarios");
+        break;
+      case "stock": onNavigate("estoque"); break;
+      case "prices": onNavigate("precos"); break;
+      case "costs": setSetupFinanceUnit(selectedSetupUnit); setResultsMode("fixed"); break;
+      case "commissions": setSetupFinanceUnit(selectedSetupUnit); setCommissionsOpen(true); break;
+    }
   }
   function openHomeSales() {
     setManagementOpen(false);
@@ -1130,11 +1162,29 @@ export default function DashboardPage({
               : <p className="p-3 text-sm text-muted-foreground">Nenhuma fila de pedidos disponível para este perfil.</p>)}
           </OperationalDialog>
         )}
-        {homeCards && canOpenHomeManagement && managementOpen && credential && (
-          <OperationalDialog open title={managementSection ? { health: "Saúde do sistema", automations: "Automações e aprovações", sectors: "Células setoriais" }[managementSection] : "Gestão"} onClose={() => setManagementOpen(false)}
+        {(homeCards || managementSection === "first-sale" || managementSection === "inventory") && canOpenHomeManagement && managementOpen && credential && (
+          <OperationalDialog open title={managementSection ? { health: "Saúde do sistema", automations: "Automações e aprovações", sectors: "Células setoriais",
+            "first-sale": "Configuração Inicial · Passo a Passo até a Primeira Venda", inventory: "Inventário inicial" }[managementSection] : "Gestão"} onClose={() => setManagementOpen(false)}
             headerActions={<OperationalPageGuide title="Gestão" guideId="management" unit={unit} />}
-            footer={managementSection && <Button type="button" variant="outline" onClick={() => setManagementSection(undefined)}>Voltar à Gestão</Button>}>
-            {managementSection === "automations" ? (
+            footer={managementSection && <Button type="button" variant="outline" onClick={() => setManagementSection(managementSection === "inventory" ? "first-sale" : undefined)}>
+              {managementSection === "inventory" ? "Voltar à configuração inicial" : "Voltar à Gestão"}
+            </Button>}>
+            {managementSection === "first-sale" && ownerSetup ? (
+              <div className="grid gap-2">
+                {setupUnits.length > 1 && <label className="grid gap-1 text-sm font-semibold">Unidade
+                  <select className="min-h-11 rounded-lg border bg-background px-3" value={selectedSetupUnit}
+                    onChange={event => setSetupUnit(event.target.value)}>
+                    {setupUnits.map(option => <option key={option} value={option}>{operationalUnitLabel(option)}</option>)}
+                  </select>
+                </label>}
+                <OperationalActionReadBoundary key={selectedSetupUnit} fallback={<p role="alert">Não foi possível consultar a configuração desta unidade.</p>}>
+                  <OwnerFirstSaleSetup scope={{ credential, unit: selectedSetupUnit }} openDestination={openSetupDestination} />
+                </OperationalActionReadBoundary>
+              </div>
+            ) : managementSection === "inventory" && ownerSetup ? (
+              <StockWorkspace key={selectedSetupUnit} credential={credential} unit={selectedSetupUnit}
+                units={setupUnits} onSelectUnit={setSetupUnit} manager initialTab="inventory" />
+            ) : managementSection === "automations" ? (
               <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar as automações.</p>}>
                 <ManagerAutomationSettings scope={{ credential, unit }} onEquipment={unit === "matriz" && onOpenReceivingSettings ? () => {
                   setManagementOpen(false);
@@ -1156,6 +1206,10 @@ export default function DashboardPage({
               </ul>
             ) : (
               <div className="grid gap-2">
+                {ownerSetup && <Button type="button" variant="outline" className={operationalMenuRowClassName}
+                  onClick={() => setManagementSection("first-sale")}>
+                  <ClipboardList aria-hidden="true" />Configuração Inicial · Passo a Passo até a Primeira Venda
+                </Button>}
                 <OperationalActionReadBoundary fallback={<p role="alert">Não foi possível consultar o resumo do turno.</p>}>
                   <ManagerTurnOverview scope={{ credential, unit }} onSales={salesScope ? openHomeSales : undefined}
                     onCash={hasModule("caixa") ? () => { setManagementOpen(false); onNavigate("caixa"); } : undefined}
@@ -1209,8 +1263,12 @@ export default function DashboardPage({
             )}
           </OperationalDialog>
         )}
-        {!homeCards && isManager && managementOpen && (
+        {!homeCards && isManager && managementOpen && managementSection !== "first-sale" && managementSection !== "inventory" && (
           <OperationalDialog open title="Gestão" onClose={() => setManagementOpen(false)}>
+            {ownerSetup && <Button type="button" variant="outline" className={operationalMenuRowClassName}
+              onClick={() => setManagementSection("first-sale")}>
+              <ClipboardList aria-hidden="true" />Configuração Inicial · Passo a Passo até a Primeira Venda
+            </Button>}
             <DashboardModuleMenu
               groups={managerMenuGroups.filter((group) => group.label === "Gestão")}
               initialGroup="Gestão"
@@ -1228,14 +1286,14 @@ export default function DashboardPage({
         )}
         {isManager && credential && commissionsOpen && (
           <CommissionManagement
-            scope={{ credential, unit }}
+            scope={{ credential, unit: setupFinanceUnit ?? unit }}
             units={operator.units ?? [unit]}
-            onClose={() => setCommissionsOpen(false)}
+            onClose={() => { setSetupFinanceUnit(undefined); setCommissionsOpen(false); }}
           />
         )}
         {isManager && credential && resultsMode && (
-          <BusinessResults key={resultsMode} scope={{ credential, unit }} units={operator.units ?? [unit]}
-            owner={isOwnerRole(operator.role)} mode={resultsMode} onClose={() => setResultsMode(undefined)} />
+          <BusinessResults key={resultsMode} scope={{ credential, unit: setupFinanceUnit ?? unit }} units={operator.units ?? [unit]}
+            owner={isOwnerRole(operator.role)} mode={resultsMode} onClose={() => { setSetupFinanceUnit(undefined); setResultsMode(undefined); }} />
         )}
         {isManager && managerPendingOpen && (
           <OperationalDialog
