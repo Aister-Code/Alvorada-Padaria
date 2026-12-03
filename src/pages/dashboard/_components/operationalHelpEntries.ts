@@ -101,7 +101,7 @@ export const operationalHelpEntries: HelpEntry[] = [
     roles: ["producao"], target: { page: "producao" }, matriz: true },
   { name: "Conferir e liberar pedido", path: "Separação › pedidos", terms: "lacre embalagem conferência item faltando pronto retirada",
     roles: ["separacao", "atendente", "caixa", "gerente"], target: { page: "separacao" }, matriz: true },
-  { name: "Acerto compacto do Delivery", path: "Delivery › Acerto", terms: "detalhes recolhido endereço conferido atendimento nomes auditoria itens quantidade faixa financeira meio de pagamento pix online maquineta dinheiro devolução recolher pago a receber entregador caixa registrar volta à loja concluir acerto rodapé",
+  { name: "Acerto compacto do Delivery", path: "Delivery › Acerto", terms: "detalhes recolhido endereço conferido atendimento nomes auditoria itens quantidade faixa financeira meio de pagamento pix online maquineta dinheiro devolução recolher pago a receber entregador caixa registrar volta à loja concluir acerto rodapé taxa de entrega subtotal total problema no pagamento",
     roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },
   { name: "Detalhes e histórico do pedido", path: "Delivery › Entrega ou Acerto › Três pontos", terms: "grupo recolhido abrir fechar histórico informações telefone whatsapp máscara valores pagamento ações tentar novamente",
     roles: ["atendente", "caixa", "gerente", "delivery"], target: { page: "delivery" } },

@@ -104,6 +104,7 @@ type PaymentControlProps = {
   showProgress?: boolean;
   showReceiptMethods?: boolean;
   embedded?: boolean;
+  settlementReview?: boolean;
   collectionOnly?: boolean;
   clientCollection?: boolean;
   serviceOnly?: boolean;
@@ -142,6 +143,7 @@ function ScopedPaymentControl({
   showProgress = true,
   showReceiptMethods = false,
   embedded = false,
+  settlementReview = false,
   collectionOnly = false,
   clientCollection = false,
   serviceOnly = false,
@@ -362,6 +364,7 @@ function ScopedPaymentControl({
         showProgress={showProgress}
         showReceiptMethods={showReceiptMethods}
         embedded={embedded}
+        settlementReview={settlementReview}
         collectionOnly={collectionOnly}
         clientCollection={clientCollection}
         serviceOnly={serviceOnly}
@@ -426,6 +429,7 @@ function PaymentForm({
   showProgress,
   showReceiptMethods,
   embedded,
+  settlementReview,
   collectionOnly,
   clientCollection,
   serviceOnly,
@@ -461,6 +465,7 @@ function PaymentForm({
   showProgress: boolean;
   showReceiptMethods: boolean;
   embedded: boolean;
+  settlementReview: boolean;
   collectionOnly: boolean;
   clientCollection: boolean;
   serviceOnly: boolean;
@@ -884,6 +889,8 @@ function PaymentForm({
       )}
       <OrderFinancialBreakdown
         charges={data.charges}
+        showPaidDeliveryFee={settlementReview && (data.charges?.deliveryCents ?? 0) > 0}
+        deliveryFeeLabel={settlementReview ? "Taxa de entrega" : undefined}
         paymentComplete={Boolean(
           record?.receipt && !record.issue && balance === 0 && !data.cancelled,
         )}
@@ -1445,7 +1452,7 @@ function PaymentForm({
       <Button
         type="button"
         variant="outline"
-        className="min-h-11"
+        className={settlementReview ? "min-h-11 w-full" : "min-h-11"}
         disabled={busy}
         onClick={() => setIssue((v) => !v)}
       >

@@ -1,32 +1,22 @@
 schema_version: 1
-task_id: erp-726-historico-e-detalhes-delivery
-summary: Isolar as consultas do histórico, iniciar os grupos de opções dos menus de pedido recolhidos e formatar o telefone nos detalhes do Delivery.
+task_id: erp-726-taxa-e-botao-no-modal-de-acerto
+summary: Exibir taxa de entrega registrada e alinhar o botão secundário no modal de acerto do Delivery.
 propostas_novas: false
 decision_ids:
   - DEC-ERP-726
-  - DEC-CATALOGO-710
   - DEC-ERP-709
 allowed_files:
   - .codex/current-task.yaml
   - .codex/worktree-baseline.json
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
   - convex/admin/deploymentCatalog.ts
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-  - src/pages/catalog/_components/InlineOrderSection.tsx
-  - src/pages/catalog/_components/OperationalOrderFacts.tsx
-  - src/pages/operations/OperationalHistory.tsx
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/operations/OrderActionsMenu.test.tsx
-  - src/pages/operations/DispatchPanel.tsx
-  - src/pages/operations/dispatch.test.tsx
-  - src/pages/catalog-reception/page.test.tsx
-  - src/pages/operations/finance.test.tsx
-  - src/pages/operations/DispatchCourierBeforeRelease.test.tsx
-  - src/pages/presencial/TablesPanel.test.tsx
-  - src/pages/presencial/page.test.tsx
+  - src/pages/catalog/_components/OrderFinancialBreakdown.tsx
+  - src/pages/operations/DeliveryFinanceAction.tsx
+  - src/pages/operations/DeliveryFinanceAction.test.tsx
+  - src/pages/operations/PaymentControl.tsx
 protected_files:
   - .env*
   - .aws/**
@@ -44,19 +34,18 @@ protected_files:
   - vite.config.ts
 references:
   - docs/arquitetura/decisoes/DEC-ERP-726-fonte.md
-  - docs/arquitetura/decisoes/DEC-CATALOGO-710-fonte.md
   - docs/arquitetura/decisoes/pizza.yaml
-  - src/pages/catalog/_components/InlineOrderSection.tsx
-  - src/pages/operations/OrderActionsMenu.tsx
-  - src/pages/operations/DispatchPanel.tsx
-  - src/lib/brazilianPhone.ts
+  - src/pages/operations/DeliveryFinanceAction.tsx
+  - src/pages/operations/PaymentControl.tsx
+  - src/pages/catalog/_components/OrderFinancialBreakdown.tsx
+  - codex-clipboard-ff22ca88-b63d-43be-953a-ef10c98297a6.jpg
 checklist_review: updated
 checklist_evidence:
   - convex/admin/deploymentCatalog.ts
   - docs/operacao/IMPLANTACAO-RONDONIA-APPS.md
-checklist_review_note: Conferir abertura recolhida do menu, isolamento do histórico, nova tentativa e telefone formatado.
+checklist_review_note: Conferir taxa de entrega entre subtotal e total em pedido quitado e botão secundário em largura total no modal de acerto.
 guide_review: updated
 guide_evidence:
   - src/pages/dashboard/_components/OperationalPageGuide.tsx
   - src/pages/dashboard/_components/operationalHelpEntries.ts
-guide_review_note: Explicar os grupos recolhidos, o acesso ao histórico, a recuperação local e a exibição do telefone.
+guide_review_note: Orientar conferência da taxa de entrega e acesso a Problema no pagamento no modal de acerto.

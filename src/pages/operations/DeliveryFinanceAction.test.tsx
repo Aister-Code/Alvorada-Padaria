@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { getFunctionName } from "convex/server";
 import { DeliveryFinanceAction } from "./DeliveryFinanceAction";
 import { OrderActionsMenu } from "./OrderActionsMenu";
@@ -11,6 +11,7 @@ const mock = vi.hoisted(() => ({
   data: {} as Record<string, unknown>,
   role: "delivery",
   forms: vi.fn(),
+  renderPayment: false,
   terminals: {} as Record<string, unknown>,
   outing: null as Record<string, unknown> | null,
 }));
@@ -30,12 +31,15 @@ vi.mock("@/auth/sessionCredential", async (importOriginal) => ({
   useOperatorAccess: () => ({ operator: { role: mock.role } }),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }));
-vi.mock("./PaymentControl", () => ({
-  PaymentControl: (props: unknown) => {
-    mock.forms(props);
-    return <div>Formulário financeiro canônico</div>;
-  },
-}));
+vi.mock("./PaymentControl", async (importOriginal) => {
+  const { PaymentControl } = await importOriginal<typeof import("./PaymentControl")>();
+  return {
+    PaymentControl: (props: ComponentProps<typeof PaymentControl>) => {
+      mock.forms(props);
+      return mock.renderPayment ? <PaymentControl {...props} /> : <div>Formulário financeiro canônico</div>;
+    },
+  };
+});
 vi.mock("../dashboard/_components/OperationalDialog", () => ({
   OperationalDialog: ({
     children,
@@ -65,6 +69,7 @@ function view() {
 }
 beforeEach(() => {
   mock.role = "delivery";
+  mock.renderPayment = false;
   mock.forms.mockClear();
   mock.terminals = { cashier: false, rows: [] };
   mock.outing = null;
@@ -299,6 +304,44 @@ describe("DEC381 próxima ação financeira", () => {
     setTerminal("returned");
     mounted.rerender(view());
     expect(screen.getByRole("button", { name: "Concluir acerto" })).toBeTruthy();
+  });
+
+  it.each([300, 0])("DEC-ERP-726 apresenta os valores do acerto e alinha a ação secundária, taxa=%s", (deliveryCents) => {
+    mock.role = "caixa";
+    mock.renderPayment = true;
+    const totalCents = 2400 + deliveryCents;
+    const actor = { operatorId: "courier", name: "Entregador 01", role: "delivery" };
+    mock.data = {
+      ...mock.data,
+      number: "#000001",
+      delivery: true,
+      totalCents,
+      expectedCashCents: 0,
+      charges: { delivery: true, deliveryKnown: true, consistent: true,
+        subtotalCents: 2400, discountCents: 0, deliveryCents, totalCents },
+      record: { version: 1, receipt: { method: "credit", amountCents: totalCents, fact: { at: 1, actor } },
+        presented: { cashCents: 0, fact: { at: 2, actor } } },
+    };
+    render(<OrderSummaryCard title="Pedido #000001" protocol="000001" operational counterSheet deliveryFocus
+      settlement={{ compact: true, footerContent: <DeliveryFinanceAction scope={{ ...scope, mode: "atendimento" }}
+        order={order} settlementEquipment={[]} /> }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Concluir acerto" }));
+
+    const modal = within(screen.getByRole("dialog", { name: "Concluir acerto" }));
+    const subtotal = modal.getByText("Subtotal");
+    const total = modal.getByText("Total", { exact: true });
+    expect(subtotal.parentElement?.textContent).toMatch(/R\$\s*24,00/);
+    expect(total.parentElement?.textContent).toMatch(deliveryCents ? /R\$\s*27,00/ : /R\$\s*24,00/);
+    if (deliveryCents) {
+      const fee = modal.getByText("Taxa de entrega", { exact: true });
+      expect(fee.parentElement?.textContent).toMatch(/R\$\s*3,00/);
+      expect(subtotal.compareDocumentPosition(fee) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(fee.compareDocumentPosition(total) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } else {
+      expect(modal.queryByText("Taxa de entrega")).toBeNull();
+    }
+    expect(modal.getByRole("button", { name: "Problema no pagamento" }).classList.contains("w-full")).toBe(true);
+    expect(modal.getByRole("button", { name: "Conferir acerto da entrega" })).toBeTruthy();
   });
 
   it.each(["caixa", "delivery"])("DEC601 mostra no menu mobile as correções autorizadas para %s", (role) => {

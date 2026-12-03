@@ -45,6 +45,7 @@ export function OrderFinancialBreakdown({
   itemLabel,
   paymentComplete = false,
   showPaidDeliveryFee = false,
+  deliveryFeeLabel = "Entrega",
   itemized = false,
 }: {
   charges?: OrderCharges | null;
@@ -52,6 +53,7 @@ export function OrderFinancialBreakdown({
   itemLabel?: string;
   paymentComplete?: boolean;
   showPaidDeliveryFee?: boolean;
+  deliveryFeeLabel?: string;
   itemized?: boolean;
 }) {
   if (!charges || (!itemized && !charges.delivery && !charges.deliveryCents && !charges.interestCents))
@@ -71,8 +73,8 @@ export function OrderFinancialBreakdown({
           : ""}
         {showDelivery &&
           (charges.deliveryKnown
-            ? `Entrega ${money(charges.deliveryCents)}`
-            : "Entrega a confirmar")}
+            ? `${deliveryFeeLabel} ${money(charges.deliveryCents)}`
+            : `${deliveryFeeLabel} a confirmar`)}
       </span>
     );
   const discount = charges.discountCents > 0 && (
@@ -98,7 +100,7 @@ export function OrderFinancialBreakdown({
           data-order-delivery-fee={compact || undefined}
           className="flex min-w-0 items-baseline justify-between gap-3"
         >
-          <span className="inline-flex items-center gap-1">Entrega</span>
+          <span className="inline-flex items-center gap-1">{deliveryFeeLabel}</span>
           <strong className="whitespace-nowrap">
             {charges.deliveryKnown
               ? money(charges.deliveryCents)

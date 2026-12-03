@@ -297,6 +297,7 @@ export function DeliveryFinanceAction({
       showProgress={false}
       showHistory={false}
       embedded={courierHome}
+      settlementReview={!courierHome && deliveryVersion === undefined && balance === 0 && cashier && !presenting}
       deliveryVersion={deliveryVersion}
       onBusyChange={setBusy}
       onPaymentRegistered={({ balanceCents }) => {
