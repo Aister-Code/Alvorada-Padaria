@@ -1,0 +1,223 @@
+{
+  "task_id": "sequencia-visual-metades-496",
+  "decision_ids": [
+    "DEC-CATALOGO-496",
+    "DEC-CATALOGO-492",
+    "DEC-CATALOGO-487",
+    "DEC-CATALOGO-486"
+  ],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/pre-task.json",
+    "snapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/baseline.json",
+    "protectedCount": 2908
+  },
+  "implementation": {
+    "canonical": "src/pages/catalog/_components/OrderItemDetailText.tsx",
+    "order": [
+      "general item details",
+      "1ª metade with its own details",
+      "2ª metade with its own details"
+    ],
+    "halfContext": "Derived only from verified structured context, kept once per block; no inference from free-form text",
+    "numericLabels": "Preserved numerals and whitespace-nowrap only for short half labels",
+    "presentation": "display:block spans and newline separators; existing font, label accent and controls unchanged",
+    "unchanged": [
+      "editable note string",
+      "noteParts data",
+      "free-form/legacy fallback",
+      "stale metadata fallback",
+      "personalizations per half",
+      "quantities and monetary values",
+      "item order",
+      "editor callback identity",
+      "historical versions",
+      "status/payment/counts",
+      "backend/schema/permissions"
+    ],
+    "consumers": [
+      "OperationalSaleReceipt",
+      "PDV/Carrinho",
+      "OrderChanges edit review",
+      "TablesPanel receipt",
+      "OrderItemsPreview compact operational cards",
+      "NativeCancelledOrderItems historical versions"
+    ],
+    "detailedCards": "OrderItemCard already has separate sections and remains unchanged"
+  },
+  "validation": {
+    "tests": {
+      "passed": 37,
+      "failed": 0,
+      "files": [
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/NativeCancelledOrderItems.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalSaleReceipt.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderItemDetailText.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/orderItemSectionPresentation.test.ts",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/presencialSaleLine.test.ts",
+          "status": "passed"
+        }
+      ],
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/focused-tests.json"
+    },
+    "typescript": "passed: tsc -p tsconfig.app.json --noEmit",
+    "eslint": "passed: three changed TSX files",
+    "visual": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/mobile-dia.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/mobile-noite.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/desktop-dia.jpg"
+    ],
+    "desktop": {
+      "blocks": [
+        {
+          "bottom": 312,
+          "display": "block",
+          "kind": "general",
+          "left": 364.421875,
+          "text": "Teste de sistema",
+          "top": 292
+        },
+        {
+          "bottom": 332,
+          "display": "block",
+          "kind": "half",
+          "left": 364.421875,
+          "text": "1ª metade · Tradicional · Retiradas: Sem cebola, Sem orégano",
+          "top": 312
+        },
+        {
+          "bottom": 352,
+          "display": "block",
+          "kind": "half",
+          "left": 364.421875,
+          "text": "2ª metade · Moda Alvorada · Retiradas: Sem cebola, Sem orégano",
+          "top": 332
+        }
+      ],
+      "labels": [
+        {
+          "text": "1ª metade",
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "2ª metade",
+          "whiteSpace": "nowrap"
+        }
+      ],
+      "overflow": false,
+      "viewport": [1280, 720]
+    },
+    "lan": {
+      "at": "2026-10-29T21:36:19.800Z",
+      "url": "https://padaria.local:5173/?v=496",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "backend": {
+        "target": "http://127.0.0.1:3210",
+        "newOtherArgumentAccepted": true,
+        "invalidSessionRejected": true,
+        "businessMutations": 0
+      },
+      "checks": [
+        {
+          "path": "/?v=496",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "7ab737925b5f34eca0ff4e8eb2918ecae618359e189436e48a5e85dc49b87c35"
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "bytes": 35710,
+          "sha256": "0276dc5811b311cd23b03564af8f5c995faec1972897a0054038e0b666b79abb"
+        },
+        {
+          "path": "/src/pages/catalog/_components/NameSearchResults.tsx",
+          "status": 200,
+          "bytes": 6981,
+          "sha256": "105d9bee4c19c0308204b3ca536f665f3ba92062cd5ce281386b2dd7e093e30f"
+        },
+        {
+          "path": "/src/pages/catalog/_components/useOrderSearchArrival.ts",
+          "status": 200,
+          "bytes": 5226,
+          "sha256": "dabe4bb79a87e92aa4db5c8f5f338675f91a7de8d6fa7dc624d4f871f7378282"
+        },
+        {
+          "path": "/src/pages/catalog/_components/halfGuidance.ts",
+          "status": 200,
+          "bytes": 6730,
+          "sha256": "a0b311bd80b92b0154e745b8c2a6417cff2073c745833bbb92830879a03c0305"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalOrderContact.tsx",
+          "status": 200,
+          "bytes": 18866,
+          "sha256": "9d4ed566ad95e79305c978bf305ba30121fac23732d989b488c7badfc4462545"
+        },
+        {
+          "path": "/src/pages/operations/OrderPreparationControl.tsx",
+          "status": 200,
+          "bytes": 13503,
+          "sha256": "c6d657d7e5b88e92716e3cd3543f70a48309d8899f937a146542b17132ce468d"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "bytes": 231438,
+          "sha256": "256d8f6f1668abf895444b44eb45e0962de902c492ce3f781d81f7eea5f1d564"
+        },
+        {
+          "path": "/src/pages/clientes/useClientNameSearch.ts",
+          "status": 200,
+          "bytes": 7272,
+          "sha256": "2bf6e6e6f37a2c650245addb1680034d6ed5f37b542c71a1cd201569ba2befd4"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1035147,
+          "sha256": "674cbb448fa5267f0766193fa1c72f886028d02d6d3037a5907c6f3ab2d5a35a"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1024005,
+          "sha256": "da93a2227663db03c6bdd1ea5eb27c4735be6d011ea53af1d81329d589aa6a68"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284307,
+          "sha256": "07a9a418bc68f1bf43e064cd105a4488bf1b9194345dc33f971b90b790862a45"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderItemDetailText.tsx",
+          "status": 200,
+          "bytes": 19998,
+          "sha256": "2ad5c646ed5e36a8db6d61deea8863c537ec20afc940e54bb78cb69d90ad55f6"
+        }
+      ]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-sequencia-metades-496/guard-all.log",
+    "realBusinessMutations": 0
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

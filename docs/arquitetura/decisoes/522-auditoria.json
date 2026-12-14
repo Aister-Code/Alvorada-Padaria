@@ -1,0 +1,923 @@
+{
+  "at": "2026-10-31T23:51:55.685Z",
+  "task": "catalogo-rolagem-horizontal-522",
+  "decision_ids": [
+    "DEC-CATALOGO-522",
+    "DEC-CATALOGO-521",
+    "DEC-CATALOGO-211",
+    "DEC-CATALOGO-210",
+    "DEC-CATALOGO-488"
+  ],
+  "baseline": "f0f32698a41c0d74a749316a455c5f4042322151ab2ff69cfb914ffc1d1d0f7c",
+  "controlsUnchanged": true,
+  "previousControlsPreserved": true,
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "977f18def8f726f1d2cb62c499f6d7819c1b4edf21b7e63cc24411251c65cf04",
+      "after": "b046cd30565ce9535d0487234205e59d6339c39cfa87226f81064d16fe4ec00f"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "a52b547525d9b94c11c691757319b33fee908be7dbcef80dd7dbab5bffbc6fea",
+      "after": "3f4e849a35a7ba8114e4cfc6d9e30500fb05000665e52bafabc560eddb43ff4c"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-522-fonte.md",
+      "before": null,
+      "after": "d4b7fd36c548e0df814a9533ff55f235a1dde8501d70ac1eed880f106a455ef2"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/522-elegiveis.md",
+      "before": null,
+      "after": "cbfd4e576fd35a9dc8123a19f4762f810a185964dc6fff494c7c4d591291107b"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/522-validacao.md",
+      "before": null,
+      "after": "ee9e98d0fffee3596d7fac994b68bf32c13cb6a02da6666187915b037e36afa5"
+    },
+    {
+      "file": "src/pages/catalog/page.tsx",
+      "before": "df587f02465e746ce76fd77fb38d0a899ca9b0d41ffd7b846f078f61c45c9e74",
+      "after": "4bbcf5c3babf8b54f78511f9a8d2ef20ade040063c4b28c150933bd96ad9dd25"
+    },
+    {
+      "file": "src/pages/catalog/page.contract.test.tsx",
+      "before": "f98c35bc804698024cd1f208f1882867496f05d1053bf24b18244df301c8d4c5",
+      "after": "d37ed9d68c238fe7b9c342e2a9fef4c69759c693d6fa11dd08a9c5f0950a96bc"
+    },
+    {
+      "file": "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+      "before": null,
+      "after": "6156328694bfeb1e6dc5c2f7f0cdda1ab65752036fa0924aca570ed040ff008f"
+    },
+    {
+      "file": "src/pages/catalog/_components/useCatalogCategoryRail.test.tsx",
+      "before": null,
+      "after": "dd3fcca21828725164b52c8babe885da0d0069af3c710d93b54be2e71416f0fb"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalProductPicker.tsx",
+      "before": "8506bffe49d4d16cf32fb3c7f860dd89a685474809702d3cb9b89a207e27f614",
+      "after": "0517668ac4f476e6cc21b1c62b47b3addb4f19950abbce6d17f162cf315a9a53"
+    }
+  ],
+  "validation": {
+    "tests": 151,
+    "passed": 146,
+    "preexistingFailures": 5,
+    "suites": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/useCatalogCategoryRail.test.tsx",
+        "tests": 6,
+        "passed": 6,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/page.contract.test.tsx",
+        "tests": 69,
+        "passed": 64,
+        "failed": [
+          "standardizes explicit close buttons across header contextual surfaces",
+          "keeps promotions as a nested surface with back and close actions",
+          "uses contextual back and safe replacement while editing eligible products",
+          "keeps the canonical contextual back aligned with a softened olive identity",
+          "extends the public price grammar to the product sheet"
+        ]
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalProductPicker.test.tsx",
+        "tests": 30,
+        "passed": 30,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/CatalogSearchField.test.tsx",
+        "tests": 5,
+        "passed": 5,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/App.catalogNavigation.test.tsx",
+        "tests": 29,
+        "passed": 29,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/useCatalogOpeningScroll.test.tsx",
+        "tests": 8,
+        "passed": 8,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/ProductCardOptions.test.tsx",
+        "tests": 4,
+        "passed": 4,
+        "failed": []
+      }
+    ],
+    "checks": {
+      "files": [
+        "src/pages/catalog/page.tsx",
+        "src/pages/catalog/page.contract.test.tsx",
+        "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+        "src/pages/catalog/_components/useCatalogCategoryRail.test.tsx",
+        "src/pages/catalog/_components/OperationalProductPicker.tsx"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "src/pages/catalog/page.tsx",
+        "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+        "src/pages/catalog/_components/OperationalProductPicker.tsx"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "lan": {
+      "at": "2026-10-31T23:49:46.497Z",
+      "url": "https://padaria.local:5173/cardapio?v=522-catalogo-horizontal",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/cardapio?v=522-catalogo-horizontal",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/catalogo?v=522-catalogo-horizontal",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/useCatalogCategoryRail.ts",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalProductPicker.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "preservation": {
+      "at": "2026-10-31T23:46:39.787Z",
+      "named": [
+        {
+          "name": "CatalogHighlightsContext",
+          "unchanged": true
+        },
+        {
+          "name": "CategoryDoc",
+          "unchanged": true
+        },
+        {
+          "name": "ProductDoc",
+          "unchanged": true
+        },
+        {
+          "name": "VisualCartItem",
+          "unchanged": true
+        },
+        {
+          "name": "CartAddFeedback",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_CART_FIRST_FEEDBACK_MS",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_CART_UPDATE_FEEDBACK_MS",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaBuilderState",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaKind",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaFlavorWithKind",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogSpotlightTagId",
+          "unchanged": true
+        },
+        {
+          "name": "catalogSpotlightTags",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogCategoryKey",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogCategorySlot",
+          "unchanged": true
+        },
+        {
+          "name": "SearchScopeKey",
+          "unchanged": true
+        },
+        {
+          "name": "HeaderSurface",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogTextScale",
+          "unchanged": true
+        },
+        {
+          "name": "BeforeInstallPromptEvent",
+          "unchanged": true
+        },
+        {
+          "name": "VisitorContact",
+          "unchanged": true
+        },
+        {
+          "name": "CustomerMemberFeatureKey",
+          "unchanged": true
+        },
+        {
+          "name": "CustomerMemberFeature",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogAnnouncementDismissPolicy",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogAnnouncementConfig",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogPromotionState",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogPromotion",
+          "unchanged": true
+        },
+        {
+          "name": "headerJourneyItems",
+          "unchanged": true
+        },
+        {
+          "name": "catalogPromotionExperience",
+          "unchanged": true
+        },
+        {
+          "name": "publishedCatalogPromotions",
+          "unchanged": true
+        },
+        {
+          "name": "hasPublishedCatalogPromotions",
+          "unchanged": true
+        },
+        {
+          "name": "customerMemberFeatures",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_TEXT_SCALE_STORAGE_KEY",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_VISITOR_CONTACT_STORAGE_KEY",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_ANNOUNCEMENT_DISMISSED_PREFIX",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_ANNOUNCEMENT_ATTENTION_DELAYS_MS",
+          "unchanged": true
+        },
+        {
+          "name": "catalogTopAnnouncement",
+          "unchanged": true
+        },
+        {
+          "name": "catalogTextScaleOptions",
+          "unchanged": true
+        },
+        {
+          "name": "isHeaderSurface",
+          "unchanged": true
+        },
+        {
+          "name": "initialCustomerNameFromUrl",
+          "unchanged": true
+        },
+        {
+          "name": "getCatalogAnnouncementDismissKey",
+          "unchanged": true
+        },
+        {
+          "name": "shouldShowCatalogAnnouncement",
+          "unchanged": true
+        },
+        {
+          "name": "persistCatalogAnnouncementDismissal",
+          "unchanged": true
+        },
+        {
+          "name": "useCatalogVisualViewportMetrics",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHelpDockSurface",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogContextualHelpState",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogContextualHelpContext",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHelpScope",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogContextualHelp",
+          "unchanged": true
+        },
+        {
+          "name": "useCatalogHelpDockLayout",
+          "unchanged": true
+        },
+        {
+          "name": "initialVisitorContact",
+          "unchanged": true
+        },
+        {
+          "name": "isCatalogTextScale",
+          "unchanged": true
+        },
+        {
+          "name": "initialCatalogTextScale",
+          "unchanged": true
+        },
+        {
+          "name": "catalogTextScaleStyle",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogReadingSurface",
+          "unchanged": true
+        },
+        {
+          "name": "formatCatalogPrice",
+          "unchanged": true
+        },
+        {
+          "name": "formatCatalogPublicPrice",
+          "unchanged": true
+        },
+        {
+          "name": "formatCatalogItemCount",
+          "unchanged": true
+        },
+        {
+          "name": "getProductDisplayPrice",
+          "unchanged": true
+        },
+        {
+          "name": "getProductPublicPriceUnit",
+          "unchanged": true
+        },
+        {
+          "name": "normalizeText",
+          "unchanged": true
+        },
+        {
+          "name": "getCatalogCardName",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogSingleLineProductName",
+          "unchanged": true
+        },
+        {
+          "name": "normalizeKey",
+          "unchanged": true
+        },
+        {
+          "name": "getTwoFlavorStartPrice",
+          "unchanged": true
+        },
+        {
+          "name": "catalogCategorySlots",
+          "unchanged": true
+        },
+        {
+          "name": "catalogPrimaryCategoryKeys",
+          "unchanged": true
+        },
+        {
+          "name": "orderCatalogCategories",
+          "unchanged": true
+        },
+        {
+          "name": "getCatalogDaypartPreview",
+          "unchanged": true
+        },
+        {
+          "name": "getSecondaryCategorySlotsForPrimary",
+          "unchanged": true
+        },
+        {
+          "name": "findCategoryIdForSlot",
+          "unchanged": true
+        },
+        {
+          "name": "getProductCategoryLabel",
+          "unchanged": true
+        },
+        {
+          "name": "getCatalogSpotlightTagId",
+          "unchanged": true
+        },
+        {
+          "name": "getProductSearchText",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_CATEGORY_SECONDARY_ID",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_SEARCH_AUTO_COLLAPSE_AFTER",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_SEARCH_SURFACE_DELTA",
+          "unchanged": true
+        },
+        {
+          "name": "CATALOG_SEARCH_PRESS_HIGHLIGHT_MS",
+          "unchanged": true
+        },
+        {
+          "name": "useCatalogSuccessFeedback",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHelpTrigger",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHelpSheet",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogInstallSheet",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogOpeningVisual",
+          "unchanged": true
+        },
+        {
+          "name": "VisualBagSheet",
+          "unchanged": true
+        },
+        {
+          "name": "CategoryTab",
+          "unchanged": true
+        },
+        {
+          "name": "CategoryExpander",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHeaderRail",
+          "unchanged": true
+        },
+        {
+          "name": "getHeaderSurfaceLayout",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHeaderSurface",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogHeaderFunctioningPanel",
+          "unchanged": true
+        },
+        {
+          "name": "ThemeModeSelector",
+          "unchanged": true
+        },
+        {
+          "name": "TextScaleSelector",
+          "unchanged": true
+        },
+        {
+          "name": "CustomerPanel",
+          "unchanged": true
+        },
+        {
+          "name": "PopoverTitle",
+          "unchanged": true
+        },
+        {
+          "name": "SectionLabel",
+          "unchanged": true
+        },
+        {
+          "name": "PrimaryInfo",
+          "unchanged": true
+        },
+        {
+          "name": "SecondaryInfo",
+          "unchanged": true
+        },
+        {
+          "name": "OptionPill",
+          "unchanged": true
+        },
+        {
+          "name": "CanonicalChevron",
+          "unchanged": true
+        },
+        {
+          "name": "CustomerParticipationArea",
+          "unchanged": true
+        },
+        {
+          "name": "CustomerPromotionsPanel",
+          "unchanged": true
+        },
+        {
+          "name": "PromotionRewardRow",
+          "unchanged": true
+        },
+        {
+          "name": "ActionRow",
+          "unchanged": true
+        },
+        {
+          "name": "FeaturedProducts",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaCatalogSection",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaTwoFlavorsEntryCard",
+          "unchanged": true
+        },
+        {
+          "name": "HalfPizzaVisual",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaFlavorSection",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaSectionHeading",
+          "unchanged": true
+        },
+        {
+          "name": "PizzaFlavorCatalogCard",
+          "unchanged": true
+        },
+        {
+          "name": "SearchResults",
+          "unchanged": true
+        },
+        {
+          "name": "CategoryProducts",
+          "unchanged": true
+        },
+        {
+          "name": "CatalogSpotlightTag",
+          "unchanged": true
+        },
+        {
+          "name": "ProductCard",
+          "unchanged": true
+        },
+        {
+          "name": "ProductVisualImage",
+          "unchanged": true
+        },
+        {
+          "name": "ProductCardSkeleton",
+          "unchanged": true
+        }
+      ],
+      "outsideNavUnchanged": true,
+      "changedBody": {
+        "removed": [
+          {
+            "kind": "ExpressionStatement",
+            "name": null,
+            "start": "useEffect(() => {\n    const activeButton =\n      categoryRailRef.current?.querySelector(\n        `[data-category-touch-key=\"${activeCatalogKey}\"]`,\n  "
+          },
+          {
+            "kind": "ReturnStatement",
+            "name": null,
+            "start": "return (\n    <CatalogHelpScope\n      highlights={highlightsSession?.[catalogDaypart] ?? null}\n      state={{\n        surface: activeHelpDockSurface,\n "
+          }
+        ],
+        "added": [
+          {
+            "kind": "FirstStatement",
+            "name": "primaryCategoryRail",
+            "start": "const primaryCategoryRail = useCatalogCategoryRail({\n    railRef: categoryRailRef,\n    activeKey: activeCatalogKey,\n    expanded: categoriesExpanded,\n"
+          },
+          {
+            "kind": "FirstStatement",
+            "name": "secondaryCategoryRail",
+            "start": "const secondaryCategoryRail = useCatalogCategoryRail({\n    railRef: secondaryCategoryRailRef,\n    activeKey: activeCatalogKey,\n    expanded: categorie"
+          },
+          {
+            "kind": "ReturnStatement",
+            "name": null,
+            "start": "return (\n    <CatalogHelpScope\n      highlights={highlightsSession?.[catalogDaypart] ?? null}\n      state={{\n        surface: activeHelpDockSurface,\n "
+          }
+        ],
+        "unchanged": 152
+      },
+      "legacyTests": [
+        {
+          "name": "standardizes explicit close buttons across header contextual surfaces",
+          "unchanged": true,
+          "before": "35a3524578dd0b553f6c84853986b1f6d223636aa6179d4d0fc6a02c7f57d722"
+        },
+        {
+          "name": "keeps promotions as a nested surface with back and close actions",
+          "unchanged": true,
+          "before": "c8d697c0f230a40cfc2886fa63727ba557ac503e263feeded4f4f7af4fd23310"
+        },
+        {
+          "name": "uses contextual back and safe replacement while editing eligible products",
+          "unchanged": true,
+          "before": "da514be11819d724e6136cb65d62a642507e7d9c52d31fe517113cc104f7f3cb"
+        },
+        {
+          "name": "keeps the canonical contextual back aligned with a softened olive identity",
+          "unchanged": true,
+          "before": "b05b88307c8d2ebf0c5e7f7aa1dffec69621d0060adeda0141ed11d391235701"
+        },
+        {
+          "name": "extends the public price grammar to the product sheet",
+          "unchanged": true,
+          "before": "9230e26b628f9ba7f62e6cd1ade6f149bccc9a7bf11c42997c8021f9f010bd08"
+        }
+      ],
+      "operationalFunctions": [
+        {
+          "name": "categoryRailMask",
+          "unchanged": false,
+          "removed": true
+        },
+        {
+          "name": "revealCategoryButton",
+          "unchanged": false,
+          "removed": true
+        },
+        {
+          "name": "navigateCategoryRail",
+          "unchanged": false,
+          "removed": true
+        },
+        {
+          "name": "OperationalProductPicker",
+          "unchanged": false,
+          "removed": false
+        },
+        {
+          "name": "open",
+          "unchanged": true,
+          "removed": false
+        },
+        {
+          "name": "collect",
+          "unchanged": true,
+          "removed": false
+        },
+        {
+          "name": "close",
+          "unchanged": true,
+          "removed": false
+        },
+        {
+          "name": "renderProduct",
+          "unchanged": true,
+          "removed": false
+        }
+      ]
+    },
+    "ui": {
+      "responsive": {
+        "night": [
+          {
+            "bodyTop": 0,
+            "box": {
+              "bottom": 229,
+              "height": 48,
+              "left": 4,
+              "right": 274,
+              "top": 181,
+              "width": 270,
+              "x": 4,
+              "y": 181
+            },
+            "labels": [
+              "Destaques",
+              "Lanches",
+              "Pizzas",
+              "Bebidas"
+            ],
+            "left": 0,
+            "mask": "none",
+            "rail": "primary",
+            "scrollWidth": 270,
+            "width": 270
+          },
+          {
+            "bodyTop": 0,
+            "box": {
+              "bottom": 273,
+              "height": 48,
+              "left": 4,
+              "right": 274,
+              "top": 225,
+              "width": 270,
+              "x": 4,
+              "y": 225
+            },
+            "labels": [
+              "Padaria",
+              "Porções",
+              "Caldos",
+              "Conveniência"
+            ],
+            "left": 32,
+            "mask": "linear-gradient(to right, rgba(0, 0, 0, 0) 0px, rgb(0, 0, 0) 12px, rgb(0, 0, 0) 100%)",
+            "rail": "secondary",
+            "scrollWidth": 302,
+            "selected": "Conveniência",
+            "width": 270
+          }
+        ],
+        "desktop": [
+          {
+            "bodyTop": 0,
+            "box": {
+              "bottom": 229,
+              "height": 48,
+              "left": 423.796875,
+              "right": 814.203125,
+              "top": 181,
+              "width": 390.40625,
+              "x": 423.796875,
+              "y": 181
+            },
+            "labels": [
+              "Destaques",
+              "Padaria",
+              "Lanches",
+              "Bebidas"
+            ],
+            "left": 0,
+            "mask": "none",
+            "rail": "primary",
+            "scrollWidth": 390,
+            "width": 390
+          },
+          {
+            "bodyTop": 0,
+            "box": {
+              "bottom": 273,
+              "height": 48,
+              "left": 423.796875,
+              "right": 814.203125,
+              "top": 225,
+              "width": 390.40625,
+              "x": 423.796875,
+              "y": 225
+            },
+            "labels": [
+              "Pizzas",
+              "Porções",
+              "Caldos",
+              "Conveniência"
+            ],
+            "left": 0,
+            "mask": "none",
+            "rail": "secondary",
+            "scrollWidth": 390,
+            "width": 390
+          }
+        ]
+      },
+      "collapsed": [
+        {
+          "activeBox": {
+            "bottom": 227,
+            "height": 44,
+            "left": 201.265625,
+            "right": 309.421875,
+            "top": 183,
+            "width": 108.15625,
+            "x": 201.265625,
+            "y": 183
+          },
+          "box": {
+            "bottom": 229,
+            "height": 48,
+            "left": 7.796875,
+            "right": 310.203125,
+            "top": 181,
+            "width": 302.40625,
+            "x": 7.796875,
+            "y": 181
+          },
+          "labels": [
+            "Destaques",
+            "Padaria",
+            "Lanches",
+            "Bebidas",
+            "Pizzas",
+            "Porções",
+            "Caldos",
+            "Conveniência"
+          ],
+          "left": 295,
+          "pageTop": 0,
+          "rail": "primary",
+          "scrollWidth": 597,
+          "selected": "Conveniência",
+          "width": 302
+        }
+      ],
+      "returned": [
+        {
+          "left": 0,
+          "rail": null,
+          "selected": "Conveniência",
+          "top": 764
+        },
+        {
+          "left": 0,
+          "rail": "primary",
+          "top": 0
+        },
+        {
+          "left": 6,
+          "rail": "secondary",
+          "selected": "Conveniência",
+          "top": 0
+        }
+      ],
+      "screenshots": [
+        "desktop-day-expanded.png",
+        "desktop-night-expanded.png",
+        "mobile-day-expanded.png",
+        "mobile-day-final-collapsed.png",
+        "mobile-day-final-expanded.png",
+        "mobile-day-selected.png",
+        "mobile-night-expanded.png"
+      ]
+    },
+    "commercialMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-catalogo-horizontal-522/guard-all.log",
+    "exitCode": 0
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

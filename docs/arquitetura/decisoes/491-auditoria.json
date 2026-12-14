@@ -1,0 +1,123 @@
+{
+  "task_id": "cores-tags-etapas-491",
+  "decision_ids": ["DEC-CATALOGO-491", "DEC-CATALOGO-490"],
+  "baseline": {
+    "original": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/pre-task.json",
+    "originalSnapshot": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/baseline.json",
+    "protectedCount": 2873
+  },
+  "implementation": {
+    "sharedComponent": "OperationalQueueBadge",
+    "optInStage": true,
+    "onlySearchResultsOptIn": true,
+    "coverage": [
+      "Balcão",
+      "Mesas",
+      "Encomendas",
+      "Atendimento/Delivery",
+      "Entregas"
+    ],
+    "sourceStage": "row.target.stage; explicit Cancelado/Rascunho overrides history destination",
+    "preserved": [
+      "geometry",
+      "typography",
+      "headers without stage",
+      "Pago",
+      "saldo pendente",
+      "Rascunho",
+      "navigation",
+      "permissions",
+      "backend data"
+    ]
+  },
+  "validation": {
+    "tests": {
+      "passed": 64,
+      "failed": 0,
+      "reports": [
+        "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/tests.json",
+        "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/payment-tests.json"
+      ]
+    },
+    "baselineTests": {
+      "failed": 6,
+      "reason": "Existing DEC349 expectations still required font-bold and the previous CSS variable, superseded visually by DEC481; expectations aligned with the unchanged 15px/600 canonical font.",
+      "proof": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/before/src/pages/dashboard/_components/OperationalQueueBadge.test.tsx"
+    },
+    "typescript": "passed; tsc -p tsconfig.app.json --noEmit --incremental false",
+    "eslint": "passed; five changed TS/TSX files",
+    "prettier": "passed; five changed TS/TSX files plus two isolated preview wrappers",
+    "minimumContrast": 5.763044281039713,
+    "contrastReport": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/contrast.json",
+    "screenshots": [
+      "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/mobile-day.jpg",
+      "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/mobile-night-large.jpg",
+      "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/desktop-day.jpg",
+      "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/desktop-night-large.jpg"
+    ],
+    "domMetrics": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/desktop-metrics.json",
+    "lan": {
+      "at": "2026-10-29T18:03:09.742Z",
+      "url": "https://padaria.local:5173/?v=491",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "checks": [
+        {
+          "path": "/?v=491",
+          "status": 200,
+          "sha256": "ca1234f30b3f6b96a786291c57f7538f46ad72949aaa9450d7844e2fec969b3c",
+          "bytes": 3551
+        },
+        {
+          "path": "/src/pages/dashboard/_components/OperationalQueueBadge.tsx",
+          "status": 200,
+          "sha256": "d9b0759abc6ccdc4652a17b76ade9a694bffbed42a4afbeb7b782a3ff3cd2a6e",
+          "bytes": 7138
+        },
+        {
+          "path": "/src/pages/dashboard/_components/operationalStageTone.ts",
+          "status": 200,
+          "sha256": "485bcbec3f0fa99d2c8288ae1346e27fd6b727da762a0ed1a4709f906fdc21a0",
+          "bytes": 4503
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "sha256": "7f302bba1b241f54898f8b650b4cca618683d8b1885dda61162c9e652b1d81e7",
+          "bytes": 31073
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "sha256": "3113abd4d548387020e5f2240238cbc1e1cde274876f2d610b59199cf3c0be71",
+          "bytes": 284106
+        }
+      ]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-tags-etapas-491/guard-all.log"
+  },
+  "allowedFiles": [
+    ".codex/current-task.yaml",
+    ".codex/worktree-baseline.json",
+    "docs/arquitetura/decisoes/pizza.yaml",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-491-fonte.md",
+    "docs/arquitetura/decisoes/491-validacao.md",
+    "docs/arquitetura/decisoes/491-auditoria.json",
+    "src/pages/dashboard/_components/OperationalQueueBadge.tsx",
+    "src/pages/dashboard/_components/OperationalQueueBadge.test.tsx",
+    "src/pages/dashboard/_components/operationalStageTone.ts",
+    "src/pages/operations/OrderSearchResults.tsx",
+    "src/pages/operations/OrderSearchResults.test.tsx",
+    ".codex/qa/491-preview.html",
+    ".codex/qa/491-preview.tsx"
+  ],
+  "sourceHashes": {
+    "src/pages/dashboard/_components/OperationalQueueBadge.tsx": "4eb1cfa101dc9b65656f75425dc4204b481fd7f812fadbb97cfbe284d9b6fbb7",
+    "src/pages/dashboard/_components/OperationalQueueBadge.test.tsx": "e8055014c2eb85838419af0ffbd5beed56f858e341f94394efedec5b3932f155",
+    "src/pages/dashboard/_components/operationalStageTone.ts": "67c86efda43ba2d130eb80f8f8c762f4d51bd93c98d6922b94ae845b6aa61bd5",
+    "src/pages/operations/OrderSearchResults.tsx": "c61f9815eeaabcfdd81054c1e2ae1703de876304cb3bcc5da5593bd804bcab91",
+    "src/pages/operations/OrderSearchResults.test.tsx": "41bcee05187378411a51f20aeaefac950338242df941bc03724de7bc001bae58"
+  },
+  "noStagingCommitPush": true
+}

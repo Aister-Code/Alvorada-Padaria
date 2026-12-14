@@ -1,0 +1,11 @@
+{
+  "task_id": "retomar-origem-471",
+  "decision_ids": ["DEC-CATALOGO-471", "DEC-CATALOGO-470", "DEC-CATALOGO-469", "DEC-CATALOGO-468"],
+  "baseline": {"entries": 2115, "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4", "history_source_hash_verified_before_scope_extension": true, "original_entries_preserved": true},
+  "implementation": {"draft_card_single_action": true, "native_pdv": true, "native_comanda": true, "routing_read_only": true, "confirmation_only_on_close": true, "canonical_transactions": ["venda/cart:cancel", "venda/mesas:changeState"], "concurrent_snapshot_and_version_checks": true, "financial_history_factual_availability": true, "real_order_writes": false},
+  "validation": {"initial_passed": 139, "directed_mesas_passed": 3, "final_passed": 175, "final_failed": 0, "typescript": "passed", "eslint": "passed", "guard_all": "passed"},
+  "mobile": {"url": "https://padaria.local:5198/.codex/qa/471-mobile.html", "table_url": "https://padaria.local:5198/.codex/qa/471-mobile.html?origin=table", "data": "convex-test isolated per-session memory", "viewports": [360], "pdv_origin_verified": true, "confirmation_verified": true, "back_preserves_draft": true, "table_origin_verified": true, "ended_history_verified": true, "original_event_and_empty_close_event_verified": true, "history_console_errors": 0},
+  "local_activation": {"url": "http://127.0.0.1:3210", "status": "passed", "schema_validated": true, "indexes_preserved": true, "codegen": "disabled"},
+  "evidence_directory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-retomar-471",
+  "git_mutations": false
+}

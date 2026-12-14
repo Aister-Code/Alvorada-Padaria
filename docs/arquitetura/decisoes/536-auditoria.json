@@ -1,0 +1,180 @@
+{
+  "decision_id": "DEC-CATALOGO-536",
+  "created_at": "2026-11-02T17:40:34.167Z",
+  "approval": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-navegacao-536/aprovacao.md",
+  "baseline_task": "home-menus-operacionais-536",
+  "checks": {
+    "tests": {
+      "total": 102,
+      "passed": 102,
+      "files": 9,
+      "firstReportPassed": 49,
+      "reports": [
+        "tests.json",
+        "tests-menu.log",
+        "tests-cancellation-final.log"
+      ]
+    },
+    "lint": {
+      "report": "lint.log",
+      "files": 35,
+      "errors": 0
+    },
+    "typescript": {
+      "preexisting": 17,
+      "identicalToPrevious": true,
+      "report": "types-final.log"
+    },
+    "guard": {
+      "command": "npm run guard:all",
+      "report": "guard.log"
+    }
+  },
+  "homeHeaders": [
+    {
+      "file": "src/pages/dashboard/page.tsx",
+      "line": 445,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/dashboard/page.tsx",
+      "line": 590,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/catalog-reception/page.tsx",
+      "line": 266,
+      "home": "{!visit}"
+    },
+    {
+      "file": "src/pages/encomendas/page.tsx",
+      "line": 86,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/encomendas/page.tsx",
+      "line": 143,
+      "home": "{!visit}"
+    },
+    {
+      "file": "src/pages/presencial/page.tsx",
+      "line": 383,
+      "home": "{\n              !visit &&\n              !(view === \"served\" && selected) &&\n              !(view === \"mesa\" && tableScreen.kind !== \"home\")\n            }"
+    },
+    {
+      "file": "src/pages/venda/page.tsx",
+      "line": 743,
+      "home": "{!initialOrder}"
+    },
+    {
+      "file": "src/pages/caixa/page.tsx",
+      "line": 145,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/caixa/page.tsx",
+      "line": 381,
+      "home": "{!initialPaymentVisit}"
+    },
+    {
+      "file": "src/pages/dashboard/usuarios/page.tsx",
+      "line": 26,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/clientes/page.tsx",
+      "line": 53,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/estoque/page.tsx",
+      "line": 35,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/price-list/page.tsx",
+      "line": 117,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/production/ProductionBoard.tsx",
+      "line": 107,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/whatsapp/page.tsx",
+      "line": 4526,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/whatsapp/page.tsx",
+      "line": 4885,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/whatsapp/ManualWhatsAppPanel.tsx",
+      "line": 48,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/acompanhamento/page.tsx",
+      "line": 132,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+      "line": 385,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/operations/DispatchPage.tsx",
+      "line": 173,
+      "home": "{!visit}"
+    },
+    {
+      "file": "src/pages/operations/DeliveryPushLanding.tsx",
+      "line": 84,
+      "home": "true"
+    },
+    {
+      "file": "src/pages/operations/BasketReceivingPage.tsx",
+      "line": 34,
+      "home": "true"
+    }
+  ],
+  "protectedSamples": [
+    {
+      "path": "src/App.tsx",
+      "unchanged": true
+    },
+    {
+      "path": "src/auth/operationalNavigation.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/catalog/page.tsx",
+      "unchanged": true
+    },
+    {
+      "path": "convex/schema.ts",
+      "unchanged": true
+    }
+  ],
+  "menuScopes": [
+    "DashboardMenu: full/system",
+    "OperationalSectionNavigation: setores",
+    "OperationalAppearanceMenu: modulos",
+    "OperationalAttentionMenu: filas autorizadas",
+    "DashboardModuleMenu: Gestao/Clientes/Estoque",
+    "AppearanceControls: Zoom",
+    "AuthorizationAlertSettings",
+    "DeliveryPushSettings",
+    "Entregadores por periodo: chevron harmonizado no escopo do menu"
+  ],
+  "evidence": [
+    "mobile-menu-dia.png",
+    "mobile-home-delivery.png"
+  ],
+  "gitMutations": false,
+  "storeDataWrites": false
+}

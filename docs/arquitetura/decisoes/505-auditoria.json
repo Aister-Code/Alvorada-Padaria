@@ -1,0 +1,313 @@
+{
+  "decision_ids": ["DEC-CATALOGO-505", "DEC-CATALOGO-457", "DEC-CATALOGO-478"],
+  "captured_at": "2026-10-30T16:34:58.641Z",
+  "baseline": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-revisao-clara-505\\baseline.json",
+  "changed_files": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "5c10f8da611093303d7015f3323922c2de7bafa0a2664ac539d2d53e1d24baf6",
+      "after": "6cf235b5df8a52cdd7cfc7121f79270a059e728e3e0148598df71ed645b75611"
+    },
+    {
+      "file": ".codex/worktree-baseline.json",
+      "before": "5753b672b38689115dcc83aff284afca3d88e4bd323e0df8d8c302fcb7b22441",
+      "after": "9c4e0b35a2e5389b5c293c3998f6aeaacfe5ec14ba14e990e6fb63679ba41179"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "044ee8ada90bed93c3cc2d65e0909012bea7dcb3880ab0a4de6066a1f52d3dd0",
+      "after": "87d395064776c175c4e13bd3e05e954bc02f7f4c5a94f4edadbbe417669f9442"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-505-fonte.md",
+      "before": null,
+      "after": "a49f9d1fbad5068482709444f571cc78029b66560ecb2ad476a35ed2a4960b72"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.tsx",
+      "before": "683bf202a0011ad4da9c59638992bb9fc5353a83d91283b4d21280ba79b36f4f",
+      "after": "12f449526dc5dccc51435e329563d6afedf50830b73e893e4668052f8b1f69c2"
+    },
+    {
+      "file": "src/pages/venda/_components/OrderReview.tsx",
+      "before": "287f30a260a4c9d9237d7921777df0f0d9785eedcfe44d17dbd950e8c2ef233b",
+      "after": "99113dac5800053676aa810a99bf05843f58fea8f2ed3fb3bba171a21fa840eb"
+    },
+    {
+      "file": "src/pages/venda/_components/Carrinho.tsx",
+      "before": "89a4c44ac31a70ddfb8d1d5be6a7fd70eab968be878fc828d366082ecf92ce48",
+      "after": "b1a468a8aad675f806205f2458b9d91e3103da4f78dd8280634cf9ab846efe78"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalItemCard.tsx",
+      "before": "5f51a0840002a9252c19f13b2ca30998cf5fe745422cc9173d5dc184856dc011",
+      "after": "64a8913e2c83405a651d3f24d15e357747789cde9756ab0a0ffe011cdb3834a8"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderItemCard.tsx",
+      "before": "2ea988301758128cd638efa34542b07f7f1110e0e527a38662ddb5ff0de046eb",
+      "after": "0f184f23f2a9c4ab7a306da82459f9bfde4353436b2eb47b8dccd0b47ee29d0f"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderReviewQuantity.test.tsx",
+      "before": "0e1b7e9cb85a24112b753d7621e4e8b93ab40f40ff90b28267bc6422e19a1c94",
+      "after": "00c75ba3891907ff47b721521a4e0c69aa4f88e1c8873dd4774e5b2514624170"
+    },
+    {
+      "file": "src/pages/venda/cart.test.tsx",
+      "before": "e98593639cfe03799ce60227bc63bc56295b0a144fed186ed8b8736d358990b1",
+      "after": "573cf7c708ee894812d35d4d7619fc1db21816ff01e6f18435db757a079f4acd"
+    }
+  ],
+  "tests": [
+    {
+      "name": "review",
+      "passed": 14,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderReviewQuantity.test.tsx"
+      ]
+    },
+    {
+      "name": "cart.test",
+      "passed": 12,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/venda/cart.test.tsx"
+      ]
+    },
+    {
+      "name": "draftResume.test",
+      "passed": 5,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/venda/draftResume.test.tsx"
+      ]
+    },
+    {
+      "name": "OperationalDialog.test",
+      "passed": 14,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/dashboard/_components/OperationalDialog.test.tsx"
+      ]
+    },
+    {
+      "name": "OrderItemCard.test",
+      "passed": 13,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderItemCard.test.tsx"
+      ]
+    },
+    {
+      "name": "OperationalItemCard.test",
+      "passed": 2,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalItemCard.test.tsx"
+      ]
+    }
+  ],
+  "total_tests": 60,
+  "visual_mobile": {
+    "day": {
+      "consumptionLabel": false,
+      "dialogOverflow": false,
+      "dividerColor": "rgb(185, 182, 167)",
+      "dividerWidth": 1,
+      "heading": "Revisar pedido",
+      "identity": "BalcãoConsumidor final",
+      "items": [
+        {
+          "beforeName": true,
+          "beforePrice": true,
+          "name": "Pizza G - Tradicional / Moda Alvorada",
+          "quantity": "02 un.",
+          "quantityColor": "rgb(39, 37, 31)",
+          "quantityFont": "14px",
+          "quantityWeight": "700",
+          "rowOverflow": false,
+          "subtotalFont": "14px",
+          "subtotalWeight": "700"
+        },
+        {
+          "beforeName": true,
+          "beforePrice": true,
+          "name": "Misto Quente",
+          "quantity": "01 un.",
+          "quantityColor": "rgb(39, 37, 31)",
+          "quantityFont": "14px",
+          "quantityWeight": "700",
+          "rowOverflow": false,
+          "subtotalFont": "14px",
+          "subtotalWeight": "700"
+        }
+      ],
+      "number": "#000024",
+      "numberBelow": true,
+      "theme": "day",
+      "width": 319
+    },
+    "night320": {
+      "consumptionLabel": false,
+      "dialogOverflow": false,
+      "dividerColor": "rgb(57, 68, 61)",
+      "dividerWidth": 1,
+      "heading": "Revisar pedido",
+      "identity": "BalcãoConsumidor final",
+      "items": [
+        {
+          "beforeName": true,
+          "beforePrice": true,
+          "name": "Pizza G - Tradicional / Moda Alvorada",
+          "quantity": "02 un.",
+          "quantityColor": "rgb(238, 242, 237)",
+          "quantityFont": "15.12px",
+          "quantityWeight": "700",
+          "rowOverflow": false,
+          "subtotalFont": "15.12px",
+          "subtotalWeight": "700"
+        },
+        {
+          "beforeName": true,
+          "beforePrice": true,
+          "name": "Misto Quente",
+          "quantity": "01 un.",
+          "quantityColor": "rgb(238, 242, 237)",
+          "quantityFont": "15.12px",
+          "quantityWeight": "700",
+          "rowOverflow": false,
+          "subtotalFont": "15.12px",
+          "subtotalWeight": "700"
+        }
+      ],
+      "number": "#000024",
+      "numberBelow": true,
+      "theme": "night",
+      "width": 320
+    }
+  },
+  "visual_360": {
+    "consumptionLabel": false,
+    "dialogOverflow": false,
+    "dividerColor": "rgb(185, 182, 167)",
+    "dividerWidth": 1,
+    "heading": "Revisar pedido",
+    "identity": "BalcãoConsumidor final",
+    "items": [
+      {
+        "beforeName": true,
+        "beforePrice": true,
+        "name": "Pizza G - Tradicional / Moda Alvorada",
+        "quantity": "02 un.",
+        "quantityColor": "rgb(39, 37, 31)",
+        "quantityFont": "15.12px",
+        "quantityWeight": "700",
+        "rowOverflow": false,
+        "subtotalFont": "15.12px",
+        "subtotalWeight": "700"
+      },
+      {
+        "beforeName": true,
+        "beforePrice": true,
+        "name": "Misto Quente",
+        "quantity": "01 un.",
+        "quantityColor": "rgb(39, 37, 31)",
+        "quantityFont": "15.12px",
+        "quantityWeight": "700",
+        "rowOverflow": false,
+        "subtotalFont": "15.12px",
+        "subtotalWeight": "700"
+      }
+    ],
+    "number": "#000024",
+    "numberBelow": true,
+    "theme": "day",
+    "width": 360
+  },
+  "visual_desktop": {
+    "consumptionLabel": false,
+    "dialogOverflow": false,
+    "dividerColor": "rgb(185, 182, 167)",
+    "dividerWidth": 1,
+    "heading": "Revisar pedido",
+    "identity": "BalcãoConsumidor final",
+    "items": [
+      {
+        "beforeName": true,
+        "beforePrice": true,
+        "name": "Pizza G - Tradicional / Moda Alvorada",
+        "quantity": "02 un.",
+        "quantityColor": "rgb(39, 37, 31)",
+        "quantityFont": "14px",
+        "quantityWeight": "700",
+        "rowOverflow": false,
+        "subtotalFont": "14px",
+        "subtotalWeight": "700"
+      },
+      {
+        "beforeName": true,
+        "beforePrice": true,
+        "name": "Misto Quente",
+        "quantity": "01 un.",
+        "quantityColor": "rgb(39, 37, 31)",
+        "quantityFont": "14px",
+        "quantityWeight": "700",
+        "rowOverflow": false,
+        "subtotalFont": "14px",
+        "subtotalWeight": "700"
+      }
+    ],
+    "number": "#000024",
+    "numberBelow": true,
+    "theme": "day",
+    "width": 1280
+  },
+  "lan": {
+    "at": "2026-10-30T16:29:49.664Z",
+    "url": "https://padaria.local:5173/?v=505",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=505",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "c418af4f704872c7aecc4cb6890048673f8913ec90f386273ddb8984590b2356"
+      },
+      {
+        "path": "/src/pages/venda/_components/OrderReview.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "fab278bc0ae5c7ce93863ae337d5f2103420710d29b5e8f0a7a4f3be4381a39d"
+      },
+      {
+        "path": "/src/pages/dashboard/_components/OperationalDialog.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "9f4a2c04240f1b9068a84ab0818c1962524b22f9245b219034282e88140cc347"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderItemCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "b540eb3f98ec383caa048235c654779c5dbc6716ee03f804e19fb7c88f922ba7"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OperationalItemCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "94f72ecac162296cd7884926acca664adc6c26d419b6552049915f9eb60360bb"
+      },
+      {
+        "path": "/src/pages/venda/_components/Carrinho.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "c22c7c6ad82c9a532c1f1892a52a5b8c435a4a9d51d9ab3212e76b0a241e96c1"
+      }
+    ]
+  },
+  "evidence_directory": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-revisao-clara-505",
+  "scope_guard_log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-revisao-clara-505\\guard-all.log",
+  "no_commit_or_staging": true
+}

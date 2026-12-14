@@ -1,0 +1,79 @@
+{
+  "task": "retirada-principal-474",
+  "decisions": [
+    "DEC-CATALOGO-474",
+    "DEC-CATALOGO-473",
+    "DEC-CATALOGO-472",
+    "DEC-CATALOGO-412",
+    "DEC-CATALOGO-340"
+  ],
+  "tests": 171,
+  "suites": [
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "tests": 42,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "tests": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderReadyAction.test.tsx",
+      "tests": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/OrderConferenceActions.test.tsx",
+      "tests": 25,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+      "tests": 23,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "tests": 55,
+      "status": "passed"
+    }
+  ],
+  "typeScript": "passed",
+  "eslint": "passed",
+  "ui": {
+    "decision": "DEC-CATALOGO-474",
+    "testDataOnly": true,
+    "day": {
+      "cardInert": false,
+      "documentWidth": 319,
+      "text": "Balcão\nUnidade: Matriz\nEntregues · 1\nEntregues, 1 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n27/10 · 10:50\nConsumo no local · Entregue\n\nPago\n\n01 un.\nPizza G\nTradicional / Moda Alvorada\nAssada ao ponto\nR$ 60,00\nAdicionar itens\nTotal\nR$ 60,00\nHistórico\nAnterior\nProntos · 0\nPróxima\nConcluídos",
+      "width": 319
+    },
+    "night": {
+      "cardInert": false,
+      "documentWidth": 319,
+      "text": "Balcão\nUnidade: Matriz\nEntregues · 1\nEntregues, 1 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n27/10 · 10:50\nConsumo no local · Entregue\n\nPago\n\n01 un.\nPizza G\nTradicional / Moda Alvorada\nAssada ao ponto\nR$ 60,00\nAdicionar itens\nTotal\nR$ 60,00\nHistórico\nAnterior\nProntos · 0\nPróxima\nConcluídos",
+      "width": 319
+    },
+    "readyCountBefore": 1,
+    "readyCountAfter": 0,
+    "deliveredCountBefore": 0,
+    "deliveredCountAfter": 1,
+    "paidPreserved": true,
+    "conferencePendingBlockedPickup": true,
+    "conferenceReviewAndReleaseCompleted": true,
+    "legacyPhysicalAction": "operations/finance:change/serve",
+    "conferencePhysicalAction": "operations/fulfillment:change/service",
+    "realOrderMutations": false
+  },
+  "mainModuleHttpStatus": 200,
+  "backendChanges": false,
+  "realOrderMutations": false,
+  "guardCommand": "npm run guard:all",
+  "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-retirada-474/guard-all.log",
+  "staging": false,
+  "commit": false,
+  "push": false
+}

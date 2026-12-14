@@ -1,0 +1,819 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-467",
+    "DEC-CATALOGO-466",
+    "DEC-CATALOGO-454",
+    "DEC-CATALOGO-341",
+    "DEC-CATALOGO-463",
+    "DEC-CATALOGO-261",
+    "DEC-CATALOGO-464"
+  ],
+  "task_id": "divisoria-ajuda-467",
+  "baseline": {
+    "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+    "entries": 2087,
+    "captured_at": "2026-10-27T14:36:43.460Z"
+  },
+  "runtime_change": "Somente a largura compacta de CatalogFooterHelp; 66 -> 78px incluindo divisor; limite de 78px ate 340px. Nenhuma outra alteracao no componente.",
+  "mobile": {
+    "cases": 22,
+    "all_passed": true,
+    "matrix": [
+      {
+        "config": {
+          "demo": "double",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Incluir ·",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "single",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "14px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Incluir ·",
+            "price": "Incluir ·R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "product",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Incluir ·",
+            "price": "R$ 18,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "drink",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Incluir ·",
+            "price": "R$ 12,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "weight",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Incluir ·",
+            "price": "R$ 0,25",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-double",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-single",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "14px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "Salvar alteraçõesR$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-product",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 18,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-drink",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 12,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-weight",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 0,25",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "request-double",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Solicitar alteração",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "request-product",
+          "width": 320,
+          "scale": "normal",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Solicitar alteração",
+            "price": "R$ 18,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-double",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-single",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "15.12px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "Salvar alteraçõesR$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-product",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 18,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-drink",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 12,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-weight",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 0,25",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "request-double",
+          "width": 320,
+          "scale": "large",
+          "theme": "day"
+        },
+        "data": [
+          {
+            "actionWidth": 105,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              4.546875,
+              4.546875
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Solicitar alteração",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-double",
+          "width": 360,
+          "scale": "normal",
+          "theme": "night"
+        },
+        "data": [
+          {
+            "actionWidth": 124,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-product",
+          "width": 360,
+          "scale": "normal",
+          "theme": "night"
+        },
+        "data": [
+          {
+            "actionWidth": 124,
+            "equalHeight": true,
+            "fonts": {
+              "help": "14px",
+              "price": "20px"
+            },
+            "heights": [
+              84,
+              84,
+              84
+            ],
+            "helpMargins": [
+              7.046875,
+              7.0625
+            ],
+            "helpWidth": 78,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 18,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-double",
+          "width": 360,
+          "scale": "large",
+          "theme": "night"
+        },
+        "data": [
+          {
+            "actionWidth": 117.765625,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              7.65625,
+              7.671875
+            ],
+            "helpWidth": 84.234375,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 100,00",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      },
+      {
+        "config": {
+          "demo": "edit-weight",
+          "width": 360,
+          "scale": "large",
+          "theme": "night"
+        },
+        "data": [
+          {
+            "actionWidth": 117.765625,
+            "equalHeight": true,
+            "fonts": {
+              "help": "15.12px",
+              "price": "21.6px"
+            },
+            "heights": [
+              90.71875,
+              90.71875,
+              90.71875
+            ],
+            "helpMargins": [
+              7.65625,
+              7.671875
+            ],
+            "helpWidth": 84.234375,
+            "horizontalOverflow": false,
+            "label": "Salvar alterações",
+            "price": "R$ 0,25",
+            "priceFits": true,
+            "quantityWidth": 121,
+            "row": true
+          }
+        ]
+      }
+    ],
+    "evidence_directory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ajuda-divisoria-467"
+  },
+  "tests": {
+    "targeted": {
+      "passed": 21,
+      "failed": 0,
+      "success": true
+    },
+    "eslint": "passed",
+    "guard_all": "passed",
+    "broader_suite": {
+      "initial": {
+        "passed": 84,
+        "failed": 6
+      },
+      "pre_existing_static_failures": 5,
+      "description": "Assertions de cabecalhos e markup antigo da ficha em page.contract.test.tsx; arquivos consultados identicos a linha de base. Timeout operacional de 5s resolvido ao repetir os 21 testes pertinentes com testTimeout de 20s.",
+      "unchanged_sources": [
+        {
+          "path": "src/pages/catalog/page.contract.test.tsx",
+          "baseline": "966093f5317decfc8b303f7b705bc3b202de8d7033571b5692e101c3cb9e4376",
+          "current": "966093f5317decfc8b303f7b705bc3b202de8d7033571b5692e101c3cb9e4376",
+          "unchanged": true
+        },
+        {
+          "path": "src/pages/catalog/_components/HeaderSurfaceBackButton.tsx",
+          "baseline": "03c480d94a9a8bd34edd7ae471d1eea11f91ad44a20faa36247c007cdb8ab103",
+          "current": "03c480d94a9a8bd34edd7ae471d1eea11f91ad44a20faa36247c007cdb8ab103",
+          "unchanged": true
+        },
+        {
+          "path": "src/pages/catalog/_components/HeaderSurfaceCloseButton.tsx",
+          "baseline": "5c845aefb60d47b8b070e3d992a945466fd5ec14e2472c4bf1e3d299125dd26a",
+          "current": "5c845aefb60d47b8b070e3d992a945466fd5ec14e2472c4bf1e3d299125dd26a",
+          "unchanged": true
+        },
+        {
+          "path": "src/pages/catalog/_components/ProductSheet.tsx",
+          "baseline": "3b7c3bfa81155908d3ca107de095eadb2b203da507146d158d7a5bdccb52626f",
+          "current": "3b7c3bfa81155908d3ca107de095eadb2b203da507146d158d7a5bdccb52626f",
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  "staging": "empty",
+  "commit": false,
+  "push": false
+}

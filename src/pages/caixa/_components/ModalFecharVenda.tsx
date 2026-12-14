@@ -1,10 +1,22 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, DollarSign, CreditCard, Smartphone, CheckCircle } from "lucide-react";
+import {
+  X,
+  DollarSign,
+  CreditCard,
+  Smartphone,
+  CheckCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 
+import type { Id } from "@/convex/_generated/dataModel";
+import type { FinanceScope } from "../../operations/PaymentControl";
+import { LegacyCashPayment } from "./LegacyCashPayment";
 type Props = {
+  scope?: FinanceScope;
+  pedidoId?: Id<"pedidos">;
+  onRegistered?: () => void;
   numero: string;
   totalBruto: number;
   onConfirm: (args: {
@@ -17,17 +29,23 @@ type Props = {
 };
 
 const FORMAS: { id: string; label: string; icon: React.ReactNode }[] = [
-  { id: "dinheiro",       label: "Dinheiro",  icon: <DollarSign size={16} /> },
-  { id: "pix",            label: "PIX",       icon: <Smartphone size={16} /> },
-  { id: "cartao_debito",  label: "Débito",    icon: <CreditCard size={16} /> },
-  { id: "cartao_credito", label: "Crédito",   icon: <CreditCard size={16} /> },
+  { id: "dinheiro", label: "Dinheiro", icon: <DollarSign size={16} /> },
+  { id: "pix", label: "PIX", icon: <Smartphone size={16} /> },
+  { id: "cartao_debito", label: "Débito", icon: <CreditCard size={16} /> },
+  { id: "cartao_credito", label: "Crédito", icon: <CreditCard size={16} /> },
 ];
 
 function formatBRL(val: number) {
   return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-export default function ModalFecharVenda({ numero, totalBruto, onConfirm, onClose, loading }: Props) {
+function LegacyFecharVenda({
+  numero,
+  totalBruto,
+  onConfirm,
+  onClose,
+  loading,
+}: Props) {
   const [forma, setForma] = useState<string | null>(null);
   const [desconto, setDesconto] = useState("");
   const [valorRecebido, setValorRecebido] = useState("");
@@ -35,12 +53,18 @@ export default function ModalFecharVenda({ numero, totalBruto, onConfirm, onClos
   const descontoNum = Math.max(0, parseFloat(desconto.replace(",", ".")) || 0);
   const totalFinal = Math.max(0, totalBruto - descontoNum);
   const valorRecebidoNum = parseFloat(valorRecebido.replace(",", ".")) || 0;
-  const troco = forma === "dinheiro" && valorRecebidoNum > totalFinal
-    ? valorRecebidoNum - totalFinal
-    : undefined;
+  const troco =
+    forma === "dinheiro" && valorRecebidoNum > totalFinal
+      ? valorRecebidoNum - totalFinal
+      : undefined;
 
-  const valorInsuficiente = forma === "dinheiro" && valorRecebidoNum > 0 && valorRecebidoNum < totalFinal;
-  const canConfirm = forma !== null && !loading &&
+  const valorInsuficiente =
+    forma === "dinheiro" &&
+    valorRecebidoNum > 0 &&
+    valorRecebidoNum < totalFinal;
+  const canConfirm =
+    forma !== null &&
+    !loading &&
     (forma !== "dinheiro" || valorRecebidoNum >= totalFinal);
 
   const handleConfirm = () => {
@@ -68,18 +92,27 @@ export default function ModalFecharVenda({ numero, totalBruto, onConfirm, onClos
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-foreground">Fechar Venda</h2>
+              <h2 className="text-base font-bold text-foreground">
+                Fechar Venda
+              </h2>
               <p className="text-xs text-muted-foreground">Pedido #{numero}</p>
             </div>
-            <button onClick={onClose} className="cursor-pointer text-muted-foreground hover:text-foreground">
+            <button
+              onClick={onClose}
+              className="cursor-pointer text-muted-foreground hover:text-foreground"
+            >
               <X size={18} />
             </button>
           </div>
 
           {/* Total */}
           <div className="bg-muted/40 rounded-xl px-4 py-3 text-center">
-            <p className="text-xs text-muted-foreground mb-0.5">Total a cobrar</p>
-            <p className="text-2xl font-bold text-foreground">{formatBRL(totalFinal)}</p>
+            <p className="text-xs text-muted-foreground mb-0.5">
+              Total a cobrar
+            </p>
+            <p className="text-2xl font-bold text-foreground">
+              {formatBRL(totalFinal)}
+            </p>
             {descontoNum > 0 && (
               <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
                 Desconto: − {formatBRL(descontoNum)}
@@ -150,7 +183,8 @@ export default function ModalFecharVenda({ numero, totalBruto, onConfirm, onClos
               )}
               {valorInsuficiente && (
                 <p className="text-xs text-destructive mt-1">
-                  Insuficiente. Faltam {formatBRL(totalFinal - valorRecebidoNum)}.
+                  Insuficiente. Faltam{" "}
+                  {formatBRL(totalFinal - valorRecebidoNum)}.
                 </p>
               )}
             </div>
@@ -169,4 +203,18 @@ export default function ModalFecharVenda({ numero, totalBruto, onConfirm, onClos
       </motion.div>
     </AnimatePresence>
   );
+}
+
+export default function ModalFecharVenda(props: Props) {
+  if (props.scope && props.pedidoId && props.onRegistered)
+    return (
+      <LegacyCashPayment
+        key={`${props.scope.credential}:${props.scope.unit}:${props.pedidoId}`}
+        scope={props.scope}
+        pedidoId={props.pedidoId}
+        onClose={props.onClose}
+        onRegistered={props.onRegistered}
+      />
+    );
+  return <LegacyFecharVenda {...props} />;
 }

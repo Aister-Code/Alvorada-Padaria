@@ -1,0 +1,14 @@
+# DEC-CATALOGO-368 — Avisos por atividade e cancelamento
+
+Status: approved_later. Fonte: usuário nesta conversa em 15/10/2026: “aprovado, implemente os cinco pontos em todos os elegíveis, no modo dia e noite, mantendo as autorizações que já temos e comunicando cada etapa concluída.” Aprova a proposta imediatamente anterior, motivada pelo screenshot C:/Users/aiste/AppData/Local/Temp/codex-clipboard-d08ff7db-4fce-437a-af0b-b120d30f2930.jpg.
+
+Cinco pontos aprovados:
+1. Título diretamente ligado à atividade: Definir conferente quando a conferência aguarda designação.
+2. Conteúdo: Pedido #000004 · Entrega; Escolha quem fará a conferência.; Encaminhado por Ruth. Preservar número, modalidade, remetente e informações de outros estados.
+3. Ver conferência como ação principal e Ciente secundária. Ciência continua sem resolver a pendência, assumir, designar ou aprovar.
+4. Demais avisos com títulos conforme atividade: Conferência atribuída, Impedimento na conferência, Aprovação pendente, Resposta recebida. Vários: Pendências para sua atenção, conservando contagem e opções individuais. Rótulos de abertura descrevem o conteúdo existente: Ver comunicado, Ver solicitação, Ver tarefa, Ver resposta e Ver pendência.
+5. Cancelamento com CircleX da biblioteca local, vermelho discreto, preservando Cancelar pedido/Solicitar cancelamento conforme autorização. Substitui apenas a forma do ícone de cancelamento aprovada em DEC-CATALOGO-367, mantendo os demais pontos daquela decisão e as decisões anteriores.
+
+Escopo técnico: AdministrativeArrivalNotice é o componente compartilhado montado no ERP; determina apresentação pelo tipo autorizado e pelas mensagens factuais existentes. A fonte convex/administration/central.ts linhas 441–496 envia note e conferenceLabel: aguardando designação, conferência designada, responsável definido ou impedimento. O componente poderá mapear esses textos conhecidos para os títulos aprovados; campos desconhecidos preservam conteúdo original. Sem inferir responsável, alterar fingerprint ou escrever estado de negócio. Contratos e backend permanecem protegidos. OrderActionsMenu integra o ícone aos cards e menu de ações; OrderCancellationNotice é o aviso permanente elegível. Ban usado para bloqueio em WhatsApp e lixeira de item não são cancelamento de pedido e ficam preservados.
+
+Reutilizar Button, cores, superfícies e contexto de leitura canônicos. Manter posição, área de toque, rotas, parâmetros, papéis, sessões, unidades, ciência e persistência dos alertas. Testes fictícios e QA visual isolada com transporte simulado, sem navegação no ERP anteriormente negada nem mensagens/pedidos reais. Mudança apenas de frontend, sem deploy do backend, alterações de usuários, PINs, permissões, dados, schema, índices ou ambiente. A aprovação inclui contrato, registro e linha de base. Sem staging, commit, push ou HTTPS.

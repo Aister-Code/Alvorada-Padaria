@@ -1,0 +1,145 @@
+{
+  "decision": "DEC-CATALOGO-534",
+  "baselineOperationalEntriesPreserved": true,
+  "entries": 2609,
+  "originalEntriesSha256": "2001be43a1c38522933c3fa4d18c1e9e9912583696cc33c940575f831291dd8a",
+  "archives": [
+    "DEC533-current-task.yaml",
+    "DEC533-worktree-baseline.json",
+    "contract-before-header.yaml",
+    "baseline-before-header.json"
+  ],
+  "passed": 85,
+  "failed": 0,
+  "testFiles": 9,
+  "changed": [
+    {
+      "path": ".codex/current-task.yaml",
+      "before": "f959b152bf408f6a545d8f7553128f11578ca16556e2016eec1272f73d636e41",
+      "after": "7e6c6cde3ac9d5fb2ec5f61e14dc658782b91cbd559f51edc84fc5502e2310c8"
+    },
+    {
+      "path": ".codex/qa/534-preview.html",
+      "before": null,
+      "after": "d9a3ec96c843900b86a976480203aa27f378bc0ac7ca25c382d6b6b2602e19e6"
+    },
+    {
+      "path": ".codex/qa/534-preview.tsx",
+      "before": null,
+      "after": "d48d74286c93f87a1a7b5e90ead5f31ad01d473cb17f7c61d9be54747c8a554a"
+    },
+    {
+      "path": ".codex/qa/534-session.ts",
+      "before": null,
+      "after": "3385b7ae5d046137476e8ddc79d62d53b19a0c576ea0194af858526a6edc5559"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "94a7c477930ddf0dbc3ea12a354a7bec9c5d0ae976525023a58684a3f5e8b1a7",
+      "after": "937c8c2205f7edcf7d87824d14f6dc8254ab9050751e2f35db764d32d2140b96"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-534-fonte.md",
+      "before": null,
+      "after": "2294c2f79903a1d6035aab232d5703f94a9f5ff8825d07c103045828a10774ed"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/534-elegiveis.md",
+      "before": null,
+      "after": "54c23eb8a5141be730dae05d02960dfcfd560d261ad818ef8c64c27e2018d30b"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/534-validacao.md",
+      "before": null,
+      "after": "427bd73a7929b1d9ef72cfe9f222589782b04947f1dd67cd07456ace7165d4f5"
+    },
+    {
+      "path": "src/pages/catalog-reception/page.tsx",
+      "before": "6a2b8a5a6a135b7b819916bf9efd032341121279c23199548baebdcccb737aec",
+      "after": "cd3c8ffd3767824b982ccec2fbcc9ccb3e4b744192efc46c2eaf1b928aa5a563"
+    },
+    {
+      "path": "src/pages/catalog-reception/page.test.tsx",
+      "before": "92396c39d056a3da9aa3b924548e2fa25f7ede8d0c3bf99b81980cb20902c00e",
+      "after": "ad529cf34b09c47916f6f199f59dad5b92e38813a7f7abd70f16af2e80a6d838"
+    },
+    {
+      "path": "src/pages/operations/DispatchPage.tsx",
+      "before": "0aaa6f6ab5c99c843ee9c3f92bac126ba04348d263b4a47d15feb32e1813cdd2",
+      "after": "4aaaafa0df5313a7582c8a7fbb7eee54ef93fb5de86829e9e29fb415bfe71a87"
+    },
+    {
+      "path": "src/pages/operations/DispatchPage.test.tsx",
+      "before": "40c0fa195306ece3c72d2b3599ed363a30f74a13ef9a15adeec1a95f6c472567",
+      "after": "86a4cb7d871f5c595d846bc2a61a6c6c3d83c1fb04dd244efe68b4dc282a4669"
+    },
+    {
+      "path": "src/pages/encomendas/page.tsx",
+      "before": "045bc4ef0983d2eac2a1f3a381df841517403a3588518d97b5d9829afd28e3f2",
+      "after": "b2987d8576b040fff5e68a898fc55f914be67a8d69c2dc9ec021c4ee66e4b89d"
+    },
+    {
+      "path": "src/pages/encomendas/page.test.tsx",
+      "before": "e7b62da759c251d320137711011d4b24a51ba1ba561b31bac6f65f5876d419af",
+      "after": "3db75ece12c294fd1911f1110da3ca8d6adadd29079dd3c73709e79eb25cc343"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalOrderSearch.tsx",
+      "before": "8a973062779258536a347de981f41188b125ee18a12c84a1765bcda4903d480e",
+      "after": "927ad5a554ca5b1feb83b87c96bcb4d4abd53e6a87f0cfd5dc290da9a9bff3ee"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalOrderSearch.test.tsx",
+      "before": "fc000b51f4a0f23347f1ce13cf608df2a81d81cd6eaec9d164dfc5e838b081f6",
+      "after": "5d36041cdd3c06cf5af93f081afa939e823ce741849962d56965a2478bbc3dd5"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceBoard.tsx",
+      "before": "005f35ea618adf7295ddf64c6fb5e3b0274aeb7265f1a1e17c9f7fa09887f8cc",
+      "after": "594dfb6998220ff2629937ab95f4bb1303607dba653d2fb61a138c6242d717bb"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.tsx",
+      "before": "0b471d814da5b360e13c446bada2ffb8c5e140232ac7869967182cd74c782a92",
+      "after": "dd1ebfd003efef29cb9e6ff1055db07ee7a7bbea60e335c4cd2341f418d4421c"
+    },
+    {
+      "path": "src/pages/operations/DispatchPanel.tsx",
+      "before": "56c9de4f9c954017463bc62a5809afb1c928152acb3724827e3ff11560e0c9bc",
+      "after": "4d456131cad4adb74544d0335e0fcb89ceef021a1ebc879319d9d0ac557f9855"
+    },
+    {
+      "path": "src/pages/operations/dispatch.test.tsx",
+      "before": "a7a92352b4de46482f725e58274198960dfa26c0ef1968716393fd56c18ded97",
+      "after": "3ad7339f11d369ae95fc2bd5a12b954e762a5e2b9617a3b4c27c1f4bc9d853cd"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.tsx",
+      "before": "fe12185443ee111a70ccc5bc8fa7d10048c61f2b2e8a47514d49322fa7feaf53",
+      "after": "c0021431a79f9c996230ce3d5deaa527f1b7171134e1987399112d81ed9c93ef"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "before": "79c9d0a14c8cf1974a245822107c04b54169d81df646a9e34414f18b7dc4f4cd",
+      "after": "5fd6a46c39e077ed417652edfabccbec1119431248da1066ac0b3914acd7c862"
+    },
+    {
+      "path": "src/pages/operations/ServiceJourneyQueue.tsx",
+      "before": "d90eb28b9f2e02a3f853b28d1e4630c70f55c85bbe70b4fdef88646f82b32156",
+      "after": "107b0300c56589074522405b224985f539a53ebad1a7074d8cd22be5cd40b6cf"
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalPageHeader.tsx",
+      "before": "a565e5fcc9ba3717509b7784ca443b66f3fbdd35ada57b105a003826c7dd4a02",
+      "after": "b53069705acb819553e44e8dedd8b6b670eca11e735d0e90454ae0202f85852c"
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalPageHeader.test.tsx",
+      "before": "0a5ed67860c25690d99ec0b6463465c60befb8ef831e331be530213ff5fcc601",
+      "after": "47b20916e7815be51fce70a09067f067210997ec576b0a98f8c516f6f80a549d"
+    }
+  ],
+  "stagingEmpty": true,
+  "commit": false,
+  "push": false
+}

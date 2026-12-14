@@ -1,0 +1,149 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#alvorada-pendencias-proposta { color-scheme:inherit; }
+#alvorada-pendencias-proposta .manager-stage { min-height:980px; padding:12px 0 24px; }
+#alvorada-pendencias-proposta .manager {
+  --mgr-bg:light-dark(#f7f7f4,#0d0d0b); --mgr-panel:light-dark(#ffffff,#151513);
+  --mgr-text:light-dark(#1f1f1a,#f7f2ec); --mgr-muted:light-dark(#64645b,#c9c1b4);
+  --mgr-border:light-dark(#e6dfd5,#34342e); --mgr-brand:light-dark(#685c20,#f3c4a2);
+  --mgr-soft:light-dark(#f2efdf,#29251c); --mgr-action:#f04a2a; --mgr-on-action:#fff;
+  --mgr-danger:light-dark(#ad2925,#ff9992); --mgr-row-gap:12px;
+  width:100%; max-width:360px; margin:0 auto; color:var(--mgr-text); background:var(--mgr-bg);
+  border:1px solid var(--mgr-border); border-radius:18px; font:14px/1.5 'Poppins',sans-serif;
+  overflow-wrap:anywhere;
+}
+#alvorada-pendencias-proposta .manager * { box-sizing:border-box; }
+#alvorada-pendencias-proposta .manager [hidden] { display:none!important; }
+#alvorada-pendencias-proposta .manager button { font:inherit; color:inherit; cursor:inherit; }
+#alvorada-pendencias-proposta .mgr-head { padding:18px 16px 14px; border-bottom:1px solid var(--mgr-border); }
+#alvorada-pendencias-proposta .mgr-top { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+#alvorada-pendencias-proposta .mgr-title { font-size:18px; font-weight:700; margin:0; }
+#alvorada-pendencias-proposta .mgr-unit { color:var(--mgr-brand); font-size:12px; }
+#alvorada-pendencias-proposta .mgr-example { margin-top:4px; color:var(--mgr-muted); font-size:12px; }
+#alvorada-pendencias-proposta .mgr-content { padding:16px; }
+#alvorada-pendencias-proposta .mgr-tabs { display:flex; gap:4px; background:var(--mgr-panel); border-radius:12px; padding:4px; margin-bottom:14px; }
+#alvorada-pendencias-proposta .mgr-tab { flex:1; min-width:0; min-height:44px; padding:8px 4px; border:0; border-radius:8px; background:transparent; font-size:12px!important; }
+#alvorada-pendencias-proposta .mgr-tab[aria-pressed=true] { background:var(--mgr-soft); color:var(--mgr-brand); font-weight:600; }
+#alvorada-pendencias-proposta .mgr-search { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+#alvorada-pendencias-proposta .mgr-label { display:grid; gap:6px; margin:0 0 12px; font-weight:500; }
+#alvorada-pendencias-proposta .mgr-field { width:100%; min-height:44px; min-width:0; padding:10px 12px; border:1px solid var(--mgr-border); border-radius:12px; background:var(--mgr-panel); color:var(--mgr-text); font:16px/1.4 'Poppins',sans-serif; }
+#alvorada-pendencias-proposta .mgr-field::placeholder { color:var(--mgr-muted); }
+#alvorada-pendencias-proposta .mgr-summary { display:flex; justify-content:space-between; gap:12px; color:var(--mgr-muted); font-size:12px; margin:16px 0 8px; }
+#alvorada-pendencias-proposta .mgr-group { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:18px 0 8px; font-weight:600; }
+#alvorada-pendencias-proposta .mgr-count { font-weight:400; color:var(--mgr-muted); font-variant-numeric:tabular-nums; }
+#alvorada-pendencias-proposta .mgr-list { display:grid; gap:var(--mgr-row-gap); }
+#alvorada-pendencias-proposta .mgr-item { width:100%; display:grid; grid-template-columns:1fr auto; align-items:center; text-align:left; gap:12px; padding:14px; border-radius:14px; border:1px solid var(--mgr-border); background:var(--mgr-panel); }
+#alvorada-pendencias-proposta .mgr-item-name { display:block; font-size:15px; font-weight:600; }
+#alvorada-pendencias-proposta .mgr-item-note { display:block; margin-top:4px; }
+#alvorada-pendencias-proposta .mgr-meta { display:block; margin-top:8px; font-size:12px; color:var(--mgr-muted); }
+#alvorada-pendencias-proposta .mgr-priority { color:var(--mgr-brand); font-weight:500; }
+#alvorada-pendencias-proposta .mgr-empty { padding:28px 0; color:var(--mgr-muted); }
+#alvorada-pendencias-proposta .mgr-button { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:44px; padding:10px 14px; border:1px solid var(--mgr-border); border-radius:12px; background:var(--mgr-panel); font-weight:500; }
+#alvorada-pendencias-proposta .mgr-button.primary { background:var(--mgr-action); color:var(--mgr-on-action); border-color:var(--mgr-action); }
+#alvorada-pendencias-proposta .mgr-button.danger { color:var(--mgr-danger); }
+#alvorada-pendencias-proposta .mgr-button:disabled { opacity:.5; }
+#alvorada-pendencias-proposta .mgr-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+#alvorada-pendencias-proposta .mgr-actions > .primary { flex:1 1 100%; }
+#alvorada-pendencias-proposta .mgr-detail-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+#alvorada-pendencias-proposta .mgr-subtitle { margin:0 0 4px; font-size:18px; font-weight:600; }
+#alvorada-pendencias-proposta .mgr-detail-note { margin:0 0 18px; }
+#alvorada-pendencias-proposta .mgr-detail-meta { padding:12px 0; margin-bottom:18px; border-top:1px solid var(--mgr-border); border-bottom:1px solid var(--mgr-border); font-size:12px; color:var(--mgr-muted); }
+#alvorada-pendencias-proposta .mgr-more { display:grid; gap:8px; margin:12px 0; }
+#alvorada-pendencias-proposta .mgr-status { font-size:12px; color:var(--mgr-brand); }
+#alvorada-pendencias-proposta .mgr-footer { padding:12px 16px; border-top:1px solid var(--mgr-border); color:var(--mgr-muted); font-size:12px; }
+#alvorada-pendencias-proposta .mgr-alert { margin-top:12px; color:var(--mgr-danger); }
+@media(max-width:360px) { #alvorada-pendencias-proposta .manager-stage { min-height:1080px; } #alvorada-pendencias-proposta .mgr-content { padding:12px; } #alvorada-pendencias-proposta .mgr-title { font-size:17px; } }
+</style>
+<div id="alvorada-pendencias-proposta" class="viz-carousel viz-dotted-background" aria-label="Organização das pendências do gerente" data-previous-label="Anterior" data-next-label="Próxima">
+  <section class="manager-stage" data-variant="Por área" aria-label="Pendências agrupadas por área">
+    <div class="manager" id="mgr-areas" aria-label="Pendências por área"></div>
+  </section>
+  <section class="manager-stage" data-variant="Fila de prioridade" aria-label="Pendências ordenadas por prioridade" hidden>
+    <div class="manager" id="mgr-priority" aria-label="Fila de prioridade"></div>
+  </section>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('alvorada-pendencias-proposta');
+  const areas=['Todas as áreas','Catálogo','Pedidos e atendimento','Produção e estoque','Financeiro e caixa','Acessos e sistema'];
+  const sample=[
+    {id:'maria',name:'Maria mole',area:'Catálogo',type:'Forma de venda',note:'Definir como será vendida.',priority:1,priorityLabel:'Decisão do gerente',manual:true,status:'open',value:'',updated:'Cadastro · exemplo',by:'Gerência',history:[]},
+    {id:'leite',name:'Leite in natura',area:'Catálogo',type:'Volume',note:'Confirmar o volume de cada saco.',priority:2,priorityLabel:'Conferência',manual:false,status:'open',value:'',updated:'Conferência do cadastro · exemplo',by:'Gerência',history:[]},
+    {id:'rosca',name:'Rosca torrada',area:'Catálogo',type:'Nome',note:'Verificar o nome comercial.',priority:2,priorityLabel:'Conferência',manual:true,status:'open',value:'Rosca torrada',updated:'Cadastro · exemplo',by:'Gerência',history:[]},
+    {id:'pin',name:'Solicitação de PIN',area:'Acessos e sistema',type:'Aprovação',note:'Analisar a solicitação de um colaborador.',priority:1,priorityLabel:'Decisão do gerente',manual:false,status:'open',value:'',updated:'Solicitação de acesso · exemplo',by:'Colaborador de exemplo',history:[]}
+  ];
+  const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const statusLabels={open:'Aberta',working:'Em tratamento',resolved:'Resolvida',cancelled:'Cancelada',archived:'Apagada da lista'};
+  function setup(id,grouped){
+    const app=root.querySelector('#'+id),rows=structuredClone(sample);
+    const state={area:areas[0],status:'open',query:'',selected:null,menu:false,confirm:null,notice:'',error:'',spacing:12};
+    const persisted=window.openai?.widgetState?.privateContent?.[id];
+    if(persisted&&areas.includes(persisted.area))state.area=persisted.area;
+    const save=()=>window.openai?.setWidgetState?.({modelContent:{proposta:'Pendências do gerente',area:state.area,estado:state.status},privateContent:{[id]:{area:state.area}}})?.catch(()=>{});
+    const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+    const button=(label,action,extra='')=>`<button type="button" class="mgr-button cursor-interaction ${extra}" data-action="${action}">${label}</button>`;
+    const head=`<header class="mgr-head"><div class="mgr-top"><h2 class="mgr-title">Centro de Atenção</h2><span class="mgr-unit">Matriz</span></div><div class="mgr-example">Proposta · dados de exemplo</div></header>`;
+    function render(){
+      app.style.setProperty('--mgr-row-gap',state.spacing+'px');
+      const row=rows.find(r=>r.id===state.selected);
+      if(row){
+        let field='';
+        if(row.id==='maria')field=`<label class="mgr-label">Forma de venda<select class="mgr-field" data-field><option value="">Escolher</option>${['Unidade','Pacote','Quilograma'].map(v=>`<option${row.value===v?' selected':''}>${v}</option>`).join('')}</select></label>`;
+        if(row.id==='leite')field=`<label class="mgr-label">Volume do saco, em litros<input class="mgr-field" data-field inputmode="decimal" placeholder="Volume confirmado" value="${esc(row.value)}"></label>`;
+        if(row.id==='rosca')field=`<label class="mgr-label">Nome comercial<input class="mgr-field" data-field value="${esc(row.value)}"></label>`;
+        const done=['resolved','cancelled','archived'].includes(row.status);
+        let actions=done?button('Reabrir pendência','reopen'):row.id==='pin'?button('Aprovar solicitação','resolve','primary')+button('Recusar solicitação','cancel'):button('Salvar e resolver','resolve','primary')+button('Salvar em tratamento','work');
+        const confirmation=state.confirm?`<section aria-label="Confirmar ação"><h3 class="mgr-subtitle">${state.confirm==='archive'?'Apagar este registro da lista?':'Cancelar esta pendência?'}</h3><p>O produto e o histórico serão preservados.</p><label class="mgr-label">Motivo<textarea class="mgr-field" data-reason rows="2" placeholder="Informar o motivo"></textarea></label><div class="mgr-actions">${button('Confirmar','confirm','primary')}${button('Voltar à edição','undo')}</div></section>`:'';
+        app.innerHTML=head+`<main class="mgr-content"><div class="mgr-detail-top">${button(icon('arrow-left')+'Voltar','back')}<span class="mgr-status">${statusLabels[row.status]}</span></div><h3 class="mgr-subtitle">${esc(row.name)}</h3><p class="mgr-detail-note">${esc(row.note)}</p><div class="mgr-detail-meta">${esc(row.area)} · ${esc(row.type)}<br>${esc(row.updated)}<br>Responsável: ${esc(row.by)}</div>${confirmation||`${!done?field:''}${row.id==='pin'?'<p>Aprovação de acesso</p>':''}${done?`<p>${row.value?'Informação registrada: '+esc(row.value):esc(statusLabels[row.status])}</p>`:''}<div class="mgr-actions">${actions}${button(icon('ellipsis')+'Mais ações','more')}</div><div class="mgr-more" ${state.menu?'':'hidden'}>${!done?button('Editar descrição da pendência','edit-note'):''}${!done&&row.manual?button('Cancelar pendência','cancel'):''}${row.manual?button('Apagar da lista','archive','danger'):''}${button('Ver histórico','history')}</div>`}<div class="mgr-alert" role="alert">${esc(state.error)}</div><div class="mgr-status" role="status">${esc(state.notice)}</div><div data-history hidden>${row.history.map(t=>`<p>${esc(t)}</p>`).join('')||'<p>Sem alterações registradas neste exemplo.</p>'}</div></main><footer class="mgr-footer">${row.manual?'Registro manual':'Origem automática · tratar na origem'}</footer>`;
+      }else{
+        const visible=rows.filter(r=>(state.area===areas[0]||r.area===state.area)&&(state.status==='history'?['resolved','cancelled','archived'].includes(r.status):r.status===state.status)&&(r.name+' '+r.note+' '+r.type).toLocaleLowerCase('pt-BR').includes(state.query.toLocaleLowerCase('pt-BR'))).sort((a,b)=>a.priority-b.priority);
+        const renderRow=r=>`<button type="button" class="mgr-item cursor-interaction" data-id="${r.id}"><span><span class="mgr-item-name">${esc(r.name)}</span><span class="mgr-item-note">${esc(r.note)}</span><span class="mgr-meta"><span class="mgr-priority">${state.status==='history'?statusLabels[r.status]:r.priorityLabel}</span> · ${esc(grouped?r.type:r.area+' · '+r.type)}</span></span>${icon('chevron-right')}</button>`;
+        let list='';
+        if(grouped)for(const area of areas.slice(1)){const entries=visible.filter(r=>r.area===area);if(entries.length)list+=`<div class="mgr-group">${esc(area)}<span class="mgr-count">${entries.length}</span></div><div class="mgr-list">${entries.map(renderRow).join('')}</div>`;}
+        else list=`<div class="mgr-list">${visible.map(renderRow).join('')}</div>`;
+        app.innerHTML=head+`<main class="mgr-content"><div class="mgr-tabs" aria-label="Estado da pendência">${[['open','Abertas'],['working','Em tratamento'],['history','Histórico']].map(([key,label])=>`<button type="button" class="mgr-tab cursor-interaction" aria-pressed="${state.status===key}" data-status="${key}">${label}</button>`).join('')}</div><label class="mgr-label"><input class="mgr-field" aria-label="Buscar pendência" data-search placeholder="Buscar pendência" value="${esc(state.query)}"></label><label class="mgr-label">Área de origem<select class="mgr-field" data-area>${areas.map(a=>`<option${a===state.area?' selected':''}>${a}</option>`).join('')}</select></label><div class="mgr-summary"><span>${visible.length} ${visible.length===1?'pendência':'pendências'} de exemplo</span><span>Prioridade primeiro</span></div>${visible.length?list:'<p class="mgr-empty">Nenhuma pendência nesta seleção.</p>'}<div class="mgr-status" role="status">${esc(state.notice)}</div></main><footer class="mgr-footer">${grouped?'Origem → problema → tratamento':'Prioridade → problema → tratamento'}</footer>`;
+      }
+      if(globalThis.lucide)lucide.createIcons({attrs:{width:16,height:16}});
+    }
+    app.addEventListener('change',e=>{
+      if(e.target.matches('[data-area]')){state.area=e.target.value;render();save();}
+      if(e.target.matches('[data-field]')){const row=rows.find(r=>r.id===state.selected);if(row)row.value=e.target.value;}
+    });
+    app.addEventListener('input',e=>{
+      if(e.target.matches('[data-field]')){const row=rows.find(r=>r.id===state.selected);if(row)row.value=e.target.value;}
+      if(e.target.matches('[data-search]')){const start=e.target.selectionStart;state.query=e.target.value;render();const field=app.querySelector('[data-search]');field.focus();field.setSelectionRange(start,start);}
+    });
+    app.addEventListener('click',e=>{
+      const btn=e.target.closest('button');if(!btn)return;
+      if(btn.dataset.id){state.selected=btn.dataset.id;state.menu=false;state.notice='';state.error='';render();save();return;}
+      if(btn.dataset.status){state.status=btn.dataset.status;state.notice='';render();save();return;}
+      const action=btn.dataset.action,row=rows.find(r=>r.id===state.selected);if(!row)return;
+      state.error='';state.notice='';
+      if(action==='back'){state.selected=null;state.confirm=null;}
+      if(action==='more')state.menu=!state.menu;
+      if(action==='undo')state.confirm=null;
+      if(action==='cancel'||action==='archive')state.confirm=action;
+      if(action==='history'){app.querySelector('[data-history]').hidden=!app.querySelector('[data-history]').hidden;return;}
+      if(action==='edit-note'){
+        const note=app.querySelector('.mgr-detail-note');note.innerHTML=`<label class="mgr-label">Descrição<textarea class="mgr-field" data-note>${esc(row.note)}</textarea></label>${button('Salvar descrição','save-note')}`;app.querySelector('[data-note]').focus();return;
+      }
+      if(action==='save-note'){const text=app.querySelector('[data-note]')?.value.trim();if(text){row.note=text;row.history.push('Descrição editada pela gerência · exemplo');}else state.error='Informe a descrição.';}
+      if(action==='confirm'){
+        const reason=app.querySelector('[data-reason]')?.value.trim();if(!reason){state.error='Informe o motivo.';app.querySelector('[role=alert]').textContent=state.error;return;}
+        row.status=state.confirm==='archive'?'archived':'cancelled';row.history.push(statusLabels[row.status]+' · '+reason);state.confirm=null;state.selected=null;state.notice='Ação registrada neste exemplo.';
+      }
+      if(action==='work'){row.status='working';row.history.push('Tratamento iniciado · exemplo');state.selected=null;state.notice='Pendência movida para Em tratamento.';}
+      if(action==='reopen'){row.status='open';row.history.push('Reaberta · exemplo');state.selected=null;state.status='open';state.notice='Pendência reaberta neste exemplo.';}
+      if(action==='resolve'){
+        if(row.id!=='pin'&&!row.value.trim())state.error='Preencha a informação para resolver.';
+        else if(row.id==='leite'&&(!Number.isFinite(Number(row.value.replace(',','.')))||Number(row.value.replace(',','.'))<=0))state.error='Informe um volume maior que zero.';
+        else{row.status='resolved';row.history.push('Informação corrigida e pendência resolvida · exemplo');state.selected=null;state.notice='Resolvida neste exemplo. Registro disponível no Histórico.';}
+      }
+      render();save();
+    });
+    render();
+    if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:render});tweak.addSlider(state,'spacing',{label:'Respiro entre pendências',min:8,max:20,step:2,unit:'px'});}
+  }
+  setup('mgr-areas',true);setup('mgr-priority',false);
+})();
+</script>

@@ -1,0 +1,143 @@
+{
+  "task": "cabecalho-compacto-475",
+  "decisions": [
+    "DEC-CATALOGO-475",
+    "DEC-CATALOGO-474",
+    "DEC-CATALOGO-473",
+    "DEC-CATALOGO-472",
+    "DEC-CATALOGO-470"
+  ],
+  "tests": 214,
+  "suites": [
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "tests": 42,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "tests": 19,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderReadyAction.test.tsx",
+      "tests": 7,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "tests": 86,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalSingleLineName.test.tsx",
+      "tests": 4,
+      "status": "passed"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "tests": 56,
+      "status": "passed"
+    }
+  ],
+  "typeScript": "passed",
+  "eslint": "passed",
+  "ui": {
+    "testDataOnly": true,
+    "day": {
+      "badge": [
+        {
+          "background": "oklch(0.979 0.021 166.113)",
+          "color": "oklch(0.432 0.095 166.913)",
+          "tone": "paid"
+        }
+      ],
+      "documentWidth": 319,
+      "headers": [
+        {
+          "customerFont": "20px",
+          "meta": 16.25,
+          "width": 261
+        }
+      ],
+      "text": "Balcão\nUnidade: Matriz\nEntregues · 1\nEntregues, 1 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n27/10 · 10:50\nEntregue\nPago\n01 un.\nPizza G\nTradicional / Moda Alvorada\nAssada ao ponto\nR$ 60,00\nAdicionar itens\nTotal\nR$ 60,00\nHistórico\nAnterior\nProntos · 0\nPróxima\nConcluídos",
+      "width": 319
+    },
+    "night": {
+      "badge": [
+        {
+          "background": "oklch(0.262 0.051 172.552)",
+          "color": "oklch(0.905 0.093 164.15)",
+          "tone": "paid"
+        }
+      ],
+      "documentWidth": 319,
+      "metaHeight": 16.25,
+      "nameLines": 25,
+      "text": "Balcão\nUnidade: Matriz\nEntregues · 1\nEntregues, 1 pedidos. Há atualizações não consultadas\nConsumidor final\n#000024\n27/10 · 10:50\nEntregue\nPago\n01 un.\nPizza G\nTradicional / Moda Alvorada\nAssada ao ponto\nR$ 60,00\nAdicionar itens\nTotal\nR$ 60,00\nHistórico\nAnterior\nProntos · 0\nPróxima\nConcluídos",
+      "width": 319
+    },
+    "longName": {
+      "boxHeight": 44,
+      "documentWidth": 319,
+      "floor": "15.12px",
+      "font": "15.12px",
+      "height": 21.59375,
+      "text": "Maria Aparecida de Oliveira e Silva",
+      "width": 319
+    },
+    "partial": {
+      "documentWidth": 319,
+      "text": "Pronto\nSaldo pendente · R$ 40,00",
+      "tone": "warning",
+      "width": 319
+    },
+    "printerOnlyInOrderMenu": true,
+    "fullNameTouchDialogVerified": true,
+    "readyBefore": 1,
+    "readyAfter": 0,
+    "deliveredBefore": 0,
+    "deliveredAfter": 1,
+    "paidPreserved": true
+  },
+  "shortcut": {
+    "url": "https://padaria.local:5173/",
+    "manifestStartUrl": "/",
+    "existingTargetPreserved": true,
+    "ipv4": "10.1.1.241",
+    "http": [
+      {
+        "url": "https://padaria.local:5173/",
+        "status": 200,
+        "length": 3551
+      },
+      {
+        "url": "https://padaria.local:5173/operational.webmanifest",
+        "status": 200,
+        "length": 532
+      },
+      {
+        "url": "https://padaria.local:5173/src/pages/catalog/_components/OperationalSingleLineName.tsx",
+        "status": 200,
+        "length": 20072
+      },
+      {
+        "url": "https://padaria.local:5173/src/pages/operations/OperationalFinancialBadge.tsx",
+        "status": 200,
+        "length": 6775
+      },
+      {
+        "url": "https://padaria.local:5173/src/pages/presencial/page.tsx",
+        "status": 200,
+        "length": 196737
+      }
+    ],
+    "remotePhoneNotControlled": true
+  },
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-475",
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

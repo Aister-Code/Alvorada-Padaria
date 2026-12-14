@@ -1,0 +1,226 @@
+{
+  "decision": "DEC-CATALOGO-526",
+  "task": "menu-status-andamento-526",
+  "at": "2026-11-01T15:21:19.633Z",
+  "allowedFiles": 29,
+  "protectedFiles": 3123,
+  "tests": {
+    "passed": 359,
+    "failed": 0,
+    "files": 11,
+    "report": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-menu-status-526/tests-verified.json",
+    "transportAdapter": "/C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-menu-status-526/transport-adapter.json"
+  },
+  "types": {
+    "scopedFiles": 13,
+    "scopedErrors": 0,
+    "unrelatedExistingDiagnostics": 23,
+    "globalBuildClaimed": false
+  },
+  "lint": "approved",
+  "guards": "guard:all preflight approved; final full run saved as guard-final.log after these documents",
+  "layout": {
+    "controlPixels": [
+      44,
+      44
+    ],
+    "borderBox": true,
+    "overflowHidden": true,
+    "pulsePixels": [
+      38,
+      38
+    ],
+    "pulseContained": true,
+    "views": [
+      "Balcão/PDV recolhido e expandido",
+      "Mesas/comandas",
+      "Delivery",
+      "Encomendas",
+      "Recepção",
+      "QR próprio"
+    ],
+    "themes": [
+      "dia",
+      "noite"
+    ],
+    "widths": [
+      320,
+      360,
+      "desktop"
+    ],
+    "reading": [
+      "normal",
+      "ampliada"
+    ]
+  },
+  "lan": {
+    "at": "2026-11-01T15:12:10.737Z",
+    "url": "https://padaria.local:5173/?v=526-andamento",
+    "address": "192.168.1.176",
+    "checks": [
+      {
+        "path": "/?v=526-andamento",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/ServiceCommunication.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/operations/OrderActionsMenu.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderServiceIndicator.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/operations/dineInPresentation.ts",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/DineInGuest.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      }
+    ],
+    "backend": {
+      "status": 200,
+      "available": true,
+      "denied": true
+    }
+  },
+  "backend": "Only local http://127.0.0.1:3210 functions; codegen disabled; no store data writes",
+  "git": "No staging, commit, push, reset, stash, pull or rebase",
+  "manifest": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "682818b987e86263acbc8dfced5db7e3c6c8942f85ed38867f7301bf0d2a9d96"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "sha256": "96402619a8ab35e6b6c29d4cac922f46f08da49728dc911edba5c10c1d9fc98f"
+    },
+    {
+      "path": ".codex/qa/526-preview.html",
+      "sha256": "1839036519110cf16972a79a74d8cba1f35f4a74370459ffa3effcad0978cf78"
+    },
+    {
+      "path": ".codex/qa/526-preview.tsx",
+      "sha256": "abb6ffae66637a82327d82bd39a8dc9100110a7dae713e98317428da88b98e10"
+    },
+    {
+      "path": ".codex/qa/526-session.ts",
+      "sha256": "8c7548148b423f5c7885d85ef52116c5d97bd2af249e46c8a0485c29f175f834"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "sha256": "77f54f992cbfcb3d90023b9f89fa1f121392cba16146fb1e2d65f6b8b05797d9"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-526-fonte.md",
+      "sha256": "2e7fa1c52f9d7b8a4147502dd5d3cd04a3d9c8c4166e0de8c9075b19ac9ebb5e"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/526-elegiveis.md",
+      "sha256": "087c1ad8868e7a00386dd254e023046068eaa0d37b0c1fe6e406f28b07a9659f"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/526-validacao.md",
+      "sha256": "d99b89b8d8b7e9ef8e7b69d0df2705cd3eae274e2c4bb5152d767719a9e24963"
+    },
+    {
+      "path": "convex/operations/dineInTiming.ts",
+      "sha256": "7ddb927abbdabe4c35a43749853cfd869ae09c1f054ee310cae92d4be22d5a30"
+    },
+    {
+      "path": "convex/operations/dineInTiming.test.ts",
+      "sha256": "73ee2723177f6dbe86584044231945da0915de855f85206023f0582ab5918eb7"
+    },
+    {
+      "path": "convex/operations/dineIn.ts",
+      "sha256": "9bed4319bbfff74242ad3b2db2663a3606792f69f1d6be9f4b49d04ce81018e0"
+    },
+    {
+      "path": "convex/operations/dineIn.test.ts",
+      "sha256": "48e8718e4d7b0e4a6f2ad20bc7655300dba6793d079bff5ac75f44c00743bf3a"
+    },
+    {
+      "path": "src/pages/operations/dineInReferences.ts",
+      "sha256": "0982a55f785fc498e693a3951260709a7c857f91891cfec59ab4664d3ba1d5a6"
+    },
+    {
+      "path": "src/pages/operations/dineInPresentation.ts",
+      "sha256": "80ad243f07ed9db2e97b498a79251ae0022b26fde70b29f83182a589afb77b32"
+    },
+    {
+      "path": "src/pages/operations/dineInPresentation.test.ts",
+      "sha256": "94cf1502145c8d09f2201e1924e60a66e892b4c03dec6c30b969917ad0a7770d"
+    },
+    {
+      "path": "src/pages/catalog/_components/ServiceCommunication.tsx",
+      "sha256": "38e86d6bcbeb37424416d8c538a232866648551ba0ddb768682aecd4b37a1cc3"
+    },
+    {
+      "path": "src/pages/catalog/_components/ServiceCommunication.test.tsx",
+      "sha256": "da846ce5ee0e499ec8041673ff53b64b17777ef0377ec19378279d3037afc618"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderServiceIndicator.tsx",
+      "sha256": "d46e6294e727b245c7adff4194a75795d7aa4d5cb82c73c26e34bf615beaefe0"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderServiceIndicator.test.tsx",
+      "sha256": "1dfe26e91bc7ce5df3c7c24a146b0a3c34314734ff563bec057b032a51ade135"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "sha256": "054abfad4683a79cad5f4c06b8980eabb10a056ef2fcf102ff7df399f63998f0"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "sha256": "303458952e0d668bd856431b95052bd81264fb53f41d56cdb47eade3912994f6"
+    },
+    {
+      "path": "src/pages/catalog/_components/DineInGuest.tsx",
+      "sha256": "f0eae796f96c0fe6d1e2827382abb40afb30d1259d3916a04f70817b8391f428"
+    },
+    {
+      "path": "src/pages/catalog/_components/DineInGuest.test.tsx",
+      "sha256": "fcb12f251d16d9d8ea5d5997a042a7cce7a080f9d7e9e130d00342a0e2e2d288"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.tsx",
+      "sha256": "679bb3637b1b15d5962801cbebb1c0cc7cacebe615354882dc11d78b63319c12"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "sha256": "a6137b985e66c64a6e91453c282a6dcff8140456743f2f1b69b3d2dec48942d5"
+    },
+    {
+      "path": "src/pages/operations/DineInInbox.tsx",
+      "sha256": "92d73413915e5c2a650a4b5fa088b2b2e5bc68ad0e558325a7ed3541db0f76df"
+    },
+    {
+      "path": "src/pages/presencial/OrderActivityTimeline.tsx",
+      "sha256": "fd7712022afeeb2b737870774e1eb7f4921f8878767a5cab0973369f7744169d"
+    }
+  ]
+}

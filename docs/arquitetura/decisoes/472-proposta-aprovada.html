@@ -1,0 +1,176 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<div id="balcao-clean-preview" class="viz-dotted-background">
+  <div class="erp-app" aria-label="Proposta da ficha de Balcão no mobile">
+    <div class="erp-notice"><strong>Urgente · 1</strong><i data-lucide="chevron-right" aria-hidden="true"></i><button type="button" class="erp-round cursor-interaction" aria-label="Recolher aviso urgente" data-action="notice"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <header class="erp-header">
+      <div class="erp-nav"><span class="erp-back" aria-hidden="true"><i data-lucide="chevron-left"></i></span><h1>Balcão</h1><span class="erp-nav-tools" aria-hidden="true"><i data-lucide="book-open"></i><i data-lucide="message-circle"></i><i data-lucide="search"></i><i data-lucide="menu"></i></span></div>
+      <div class="erp-queues"><span class="erp-queue"><span>Abertos · 11</span><i data-lucide="chevron-down" aria-hidden="true"></i><span class="erp-dot" aria-hidden="true"></span></span><span class="erp-corrections">A corrigir · 0<i data-lucide="chevron-down" aria-hidden="true"></i></span></div>
+    </header>
+    <main>
+      <article class="erp-sheet" aria-label="Pedido 000024 aberto">
+        <div class="erp-identity">
+          <div class="erp-customer"><h2>Consumidor final</h2><div class="erp-meta"><span>#000024</span><span class="erp-v-divider" aria-hidden="true"></span><time>10:50</time></div></div>
+          <div class="erp-tools"><button type="button" class="erp-icon cursor-interaction" aria-label="Prévia de impressão" data-action="print"><i data-lucide="printer" aria-hidden="true"></i></button><button type="button" class="erp-icon erp-context cursor-interaction" aria-label="Ações do pedido" aria-expanded="false" aria-controls="balcao-clean-menu" data-action="menu"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button></div>
+          <div class="erp-menu" id="balcao-clean-menu" role="menu" aria-label="Ações do pedido" hidden>
+            <button type="button" role="menuitem" class="cursor-interaction" data-action="edit-order"><i data-lucide="square-pen" aria-hidden="true"></i>Editar pedido</button>
+            <button type="button" role="menuitem" class="cursor-interaction" data-action="correction"><i data-lucide="message-square-warning" aria-hidden="true"></i>Pedir correção</button>
+            <button type="button" role="menuitem" class="cursor-interaction" data-action="exchange"><i data-lucide="repeat-2" aria-hidden="true"></i>Trocar item</button>
+            <button type="button" role="menuitem" class="erp-danger cursor-interaction" data-action="cancel"><i data-lucide="circle-x" aria-hidden="true"></i>Cancelar pedido</button>
+          </div>
+        </div>
+        <p class="erp-status">Consumo no local <span aria-hidden="true">·</span> Aberto</p>
+        <section class="erp-items" aria-label="Itens do pedido">
+          <button type="button" class="erp-line cursor-interaction" aria-label="Editar Pizza G, Tradicional e Moda Alvorada" data-action="edit-item" data-tooltip="Editar quantidade e configuração na ficha do produto">
+            <span class="erp-quantity">01 un.</span><span class="erp-product"><strong>Pizza G</strong><span>Tradicional / Moda Alvorada</span><small>Sem cebola · Sem orégano</small></span><span class="erp-line-money">R$ 60,00</span><i data-lucide="chevron-right" aria-hidden="true"></i>
+          </button>
+        </section>
+        <button type="button" class="erp-add erp-context cursor-interaction" data-action="add" data-tooltip="Abrir a busca de produtos"><i data-lucide="plus" aria-hidden="true"></i>Adicionar itens</button>
+        <div class="erp-total"><span>Total</span><strong>R$ 60,00</strong></div>
+        <button type="button" class="erp-primary cursor-interaction" data-action="review">Confirmar pedido</button>
+        <div class="erp-support">
+          <button type="button" class="erp-support-row cursor-interaction" data-action="payment"><i data-lucide="wallet" aria-hidden="true"></i><span>Pagamento</span><span class="erp-support-value" data-payment-label>A definir</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          <button type="button" class="erp-support-row cursor-interaction" data-action="history"><i data-lucide="history" aria-hidden="true"></i><span>Histórico</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </article>
+    </main>
+    <footer class="erp-stage-footer"><span>Próxima<strong>Em preparo · 4</strong></span><i data-lucide="chevron-right" aria-hidden="true"></i></footer>
+    <dialog class="erp-dialog" aria-labelledby="balcao-clean-dialog-title"><div class="erp-dialog-heading"><h2 id="balcao-clean-dialog-title"></h2><button type="button" class="erp-round cursor-interaction" aria-label="Fechar painel" data-action="close"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="erp-dialog-body"></div><div class="erp-dialog-footer"></div></dialog>
+  </div>
+</div>
+<style>
+#balcao-clean-preview{padding:56px 0 20px;display:flex;justify-content:center;color-scheme:light dark}
+#balcao-clean-preview .erp-app{--erp-scale:1;--erp-bg:light-dark(#f6f7ef,#171b18);--erp-surface:light-dark(#fffdfa,#222925);--erp-text:light-dark(#171b12,#f7eadf);--erp-secondary:light-dark(#62675d,#c5cabe);--erp-border:light-dark(#d9ddcf,#48534b);--erp-context:light-dark(#e9eddb,#394334);--erp-context-text:light-dark(#515735,#f2ead6);--erp-orange:#fb4b24;box-sizing:border-box;width:360px;max-width:100%;background:var(--erp-bg);color:var(--erp-text);font:400 calc(14px * var(--erp-scale))/1.5 Poppins,sans-serif}
+#balcao-clean-preview .erp-app *{box-sizing:border-box}
+#balcao-clean-preview .erp-app button,#balcao-clean-preview .erp-app input,#balcao-clean-preview .erp-app select,#balcao-clean-preview .erp-app textarea{font-family:inherit;font-size:inherit;line-height:inherit}
+#balcao-clean-preview button{border:0}
+#balcao-clean-preview .erp-notice{display:flex;align-items:center;gap:14px;min-height:52px;padding:4px 10px 4px 16px;background:light-dark(#fbe9e4,#3d2926);color:light-dark(#94362e,#f5b9ae)}
+#balcao-clean-preview .erp-notice strong{font-weight:700;flex:1}
+#balcao-clean-preview .erp-notice>svg{width:18px;height:18px}
+#balcao-clean-preview .erp-round{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;background:var(--erp-context);color:var(--erp-context-text)}
+#balcao-clean-preview .erp-round svg{width:19px;height:19px}
+#balcao-clean-preview .erp-header{background:light-dark(#515735,#3b4635);color:#f8c6a0;padding:8px 8px 12px}
+#balcao-clean-preview .erp-nav{display:flex;align-items:center;min-height:48px}
+#balcao-clean-preview .erp-back{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--erp-context);color:var(--erp-context-text);margin-right:8px;flex:none}
+#balcao-clean-preview .erp-back svg{width:21px;height:21px}
+#balcao-clean-preview h1{margin:0;min-width:0;flex:1;font-size:calc(21px * var(--erp-scale));line-height:1.25;font-weight:700}
+#balcao-clean-preview .erp-nav-tools{display:flex;align-items:center;gap:16px;padding:0 5px 0 12px}
+#balcao-clean-preview .erp-nav-tools svg{width:21px;height:21px;flex:none}
+#balcao-clean-preview .erp-queues{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding:0 4px;font-size:calc(13px * var(--erp-scale));font-weight:500}
+#balcao-clean-preview .erp-queue{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#balcao-clean-preview .erp-queues svg{width:13px;height:13px;flex:none}
+#balcao-clean-preview .erp-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--erp-orange);margin-left:2px}
+#balcao-clean-preview .erp-corrections{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:10px;background:#c0ad8f;color:#665740;white-space:nowrap;font-weight:600}
+#balcao-clean-preview .erp-sheet{position:relative;margin:12px;padding:16px;background:var(--erp-surface);border:1.5px solid light-dark(#c8d0c1,#48534b);border-radius:17px}
+#balcao-clean-preview .erp-identity{position:relative;display:flex;align-items:flex-start;gap:7px}
+#balcao-clean-preview .erp-customer{flex:1;min-width:0}
+#balcao-clean-preview .erp-customer h2{margin:0;font-size:calc(20px * var(--erp-scale));font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#balcao-clean-preview .erp-meta{display:flex;align-items:center;margin-top:5px;font-size:calc(13px * var(--erp-scale));font-weight:600;white-space:nowrap}
+#balcao-clean-preview .erp-v-divider{width:1px;height:13px;background:var(--erp-border);margin:0 7px}
+#balcao-clean-preview .erp-meta time{font-weight:500}
+#balcao-clean-preview .erp-tools{display:flex;gap:1px;flex:none}
+#balcao-clean-preview .erp-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--erp-context-text);border-radius:10px}
+#balcao-clean-preview .erp-icon svg{width:19px;height:19px}
+#balcao-clean-preview .erp-context{background:var(--erp-context);color:var(--erp-context-text)}
+#balcao-clean-preview .erp-status{color:var(--erp-secondary);font-size:calc(13px * var(--erp-scale));margin:12px 0 16px}
+#balcao-clean-preview .erp-status span{margin:0 4px}
+#balcao-clean-preview .erp-items{border-top:1px solid var(--erp-border);border-bottom:1px solid var(--erp-border)}
+#balcao-clean-preview .erp-line{display:grid;grid-template-columns:40px minmax(0,1fr) auto 12px;gap:7px;width:100%;min-height:103px;align-items:center;text-align:left;padding:14px 0;background:transparent}
+#balcao-clean-preview .erp-quantity{font-size:calc(13px * var(--erp-scale));font-weight:700;white-space:nowrap}
+#balcao-clean-preview .erp-product{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+#balcao-clean-preview .erp-product strong{font-size:calc(16px * var(--erp-scale));line-height:1.35;font-weight:700}
+#balcao-clean-preview .erp-product>span{font-size:calc(13px * var(--erp-scale));line-height:1.5}
+#balcao-clean-preview .erp-product small{font-size:calc(12px * var(--erp-scale));line-height:1.5;color:var(--erp-secondary)}
+#balcao-clean-preview .erp-line-money{font-size:calc(15px * var(--erp-scale));font-weight:700;white-space:nowrap}
+#balcao-clean-preview .erp-line>svg{width:13px;height:16px}
+#balcao-clean-preview .erp-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:9px 12px;border-radius:9px;margin-top:12px;font-weight:600}
+#balcao-clean-preview .erp-add svg{width:18px;height:18px}
+#balcao-clean-preview .erp-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 16px;font-size:calc(19px * var(--erp-scale));font-weight:600}
+#balcao-clean-preview .erp-total strong{font-size:calc(24px * var(--erp-scale));line-height:1.4;font-weight:700;white-space:nowrap}
+#balcao-clean-preview .erp-primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:11px 12px;background:var(--erp-orange);color:#fff;border-radius:9px;font-weight:700}
+#balcao-clean-preview .erp-support{margin-top:20px;border-top:1px solid var(--erp-border)}
+#balcao-clean-preview .erp-support-row{display:flex;align-items:center;gap:9px;min-height:48px;width:100%;padding:12px 0;background:transparent;text-align:left;border-bottom:1px solid var(--erp-border);font-size:calc(13px * var(--erp-scale));font-weight:500}
+#balcao-clean-preview .erp-support-row:last-child{border-bottom:0;padding-bottom:3px}
+#balcao-clean-preview .erp-support-row>svg{width:17px;height:17px;flex:none;color:var(--erp-context-text)}
+#balcao-clean-preview .erp-support-row>svg:last-child{width:15px;height:15px;margin-left:auto}
+#balcao-clean-preview .erp-support-value{margin-left:auto;color:var(--erp-secondary)}
+#balcao-clean-preview .erp-support-value+svg{margin-left:0!important}
+#balcao-clean-preview .erp-stage-footer{display:flex;align-items:center;justify-content:flex-end;gap:16px;background:var(--erp-surface);padding:13px 20px;font-size:calc(12px * var(--erp-scale));color:var(--erp-secondary)}
+#balcao-clean-preview .erp-stage-footer span{text-align:right}
+#balcao-clean-preview .erp-stage-footer strong{display:block;color:var(--erp-text);font-weight:600;font-size:calc(13px * var(--erp-scale))}
+#balcao-clean-preview .erp-stage-footer>svg{width:18px;height:18px}
+#balcao-clean-preview .erp-menu{position:absolute;right:0;top:48px;width:222px;max-width:100%;padding:5px;background:var(--erp-surface);border:1px solid var(--erp-border);border-radius:12px;box-shadow:0 7px 22px light-dark(#18220b1c,#0005);z-index:5}
+#balcao-clean-preview .erp-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 11px;background:transparent;text-align:left;font-size:calc(13px * var(--erp-scale));font-weight:500;border-radius:7px}
+#balcao-clean-preview .erp-menu button:hover{background:var(--erp-context)}
+#balcao-clean-preview .erp-menu svg{width:17px;height:17px;flex:none}
+#balcao-clean-preview .erp-danger{color:light-dark(#ae2335,#f5a2ac)!important}
+#balcao-clean-preview .erp-dialog{box-sizing:border-box;width:340px;max-width:calc(100% - 20px);padding:0;border:1px solid var(--erp-border);border-radius:15px;background:var(--erp-surface);color:var(--erp-text);font:400 calc(14px * var(--erp-scale))/1.5 Poppins,sans-serif}
+#balcao-clean-preview .erp-dialog::backdrop{background:#10170966}
+#balcao-clean-preview .erp-dialog-heading{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--erp-border)}
+#balcao-clean-preview .erp-dialog-heading h2{flex:1;margin:0;font-size:calc(18px * var(--erp-scale));line-height:1.4;font-weight:700}
+#balcao-clean-preview .erp-dialog-body{padding:16px}
+#balcao-clean-preview .erp-dialog-body p{margin:0 0 12px}
+#balcao-clean-preview .erp-dialog-footer{display:flex;gap:10px;padding:12px;border-top:1px solid var(--erp-border)}
+#balcao-clean-preview .erp-dialog-footer button{min-height:44px;flex:1;padding:9px 11px;background:var(--erp-context);color:var(--erp-context-text);border-radius:8px;font-weight:600}
+#balcao-clean-preview .erp-dialog-footer .erp-submit{background:var(--erp-orange);color:#fff}
+#balcao-clean-preview .erp-dialog label{display:block;margin-bottom:12px;font-weight:500}
+#balcao-clean-preview .erp-dialog input,#balcao-clean-preview .erp-dialog select,#balcao-clean-preview .erp-dialog textarea{display:block;width:100%;margin-top:6px;padding:10px 11px;min-height:44px;border:1px solid var(--erp-border);border-radius:9px;background:var(--erp-bg);color:var(--erp-text);font-size:16px}
+#balcao-clean-preview .erp-review-line{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--erp-border);border-bottom:1px solid var(--erp-border)}
+#balcao-clean-preview .erp-review-line strong:last-child{margin-left:auto;white-space:nowrap}
+#balcao-clean-preview .erp-detail{display:block;color:var(--erp-secondary);font-size:calc(12px * var(--erp-scale));margin-top:4px}
+#balcao-clean-preview .erp-timeline{list-style:none;margin:0;padding:0}
+#balcao-clean-preview .erp-timeline li{display:flex;align-items:flex-start;gap:11px;padding:10px 0}
+#balcao-clean-preview .erp-timeline svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--erp-context-text)}
+#balcao-clean-preview .erp-timeline small{display:block;color:var(--erp-secondary);font-size:calc(12px * var(--erp-scale))}
+#balcao-clean-preview [hidden]{display:none!important}
+</style>
+<script>
+(() => {
+  const root=document.getElementById('balcao-clean-preview');
+  const app=root.querySelector('.erp-app');
+  const menu=root.querySelector('.erp-menu');
+  const menuButton=root.querySelector('[data-action="menu"]');
+  const dialog=root.querySelector('dialog');
+  const heading=root.querySelector('#balcao-clean-dialog-title');
+  const body=root.querySelector('.erp-dialog-body');
+  const footer=root.querySelector('.erp-dialog-footer');
+  const state={menu:false,panel:null,theme:'auto',scale:'normal',payment:'A definir',notice:true};
+  const saved=window.openai?.widgetState?.privateContent;
+  function restore(value){if(!value)return;for(const key of ['theme','scale','payment'])if(typeof value[key]==='string')state[key]=value[key];if(typeof value.notice==='boolean')state.notice=value.notice;}
+  function render(){menu.hidden=!state.menu;menuButton.setAttribute('aria-expanded',String(state.menu));app.style.colorScheme=state.theme==='auto'?'light dark':state.theme;app.style.setProperty('--erp-scale',state.scale==='large'?'1.08':'1');root.querySelector('[data-payment-label]').textContent=state.payment;root.querySelector('.erp-notice').hidden=!state.notice;}
+  function save(){window.openai?.setWidgetState({modelContent:{proposta:'balcao-ficha-unica',painel:state.panel,escala:state.scale},privateContent:{theme:state.theme,scale:state.scale,payment:state.payment,notice:state.notice}})?.catch(()=>{});}
+  function close(){dialog.close();state.panel=null;render();save();}
+  const btn=(label,action,primary=false)=>`<button type="button" class="cursor-interaction ${primary?'erp-submit':''}" data-action="${action}">${label}</button>`;
+  function openPanel(panel){
+    state.menu=false;state.panel=panel;render();
+    let title='',content='',actions=btn('Voltar','close');
+    if(panel==='history'){title='Histórico do pedido';content='<ol class="erp-timeline"><li><i data-lucide="circle-check" aria-hidden="true"></i><span><strong>Pedido aberto</strong><small>10:50</small></span></li><li><i data-lucide="circle-dot" aria-hidden="true"></i><span><strong>Aberto</strong><small>Etapa atual</small></span></li><li><i data-lucide="circle" aria-hidden="true"></i><span><strong>Em preparo</strong><small>Próxima etapa</small></span></li></ol>';}
+    else if(panel==='review'){title='Revisar pedido';content='<p><strong>Pedido #000024</strong><br>Consumidor final<span class="erp-detail">Balcão · Consumo no local</span></p><div class="erp-review-line"><span>01 un.</span><span><strong>Pizza G</strong><span class="erp-detail">Tradicional / Moda Alvorada<br>Sem cebola · Sem orégano</span></span><strong>R$ 60,00</strong></div><div class="erp-total"><span>Total</span><strong>R$ 60,00</strong></div>';actions=btn('Voltar','close')+btn('Confirmar pedido','confirmed',true);}
+    else if(panel==='payment'){title='Pagamento';content='<label>Forma de pagamento<select aria-label="Forma de pagamento"><option>A definir</option><option>Dinheiro</option><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option></select></label>';actions+=btn('Salvar','save-payment',true);}
+    else if(panel==='print'){title='Prévia de impressão';content='<p><strong>Pedido #000024</strong><br>Consumidor final<span class="erp-detail">10:50 · Consumo no local</span></p><div class="erp-review-line"><span>01 un.</span><span>Pizza G<br><span class="erp-detail">Tradicional / Moda Alvorada</span></span><strong>R$ 60,00</strong></div><div class="erp-total"><span>Total</span><strong>R$ 60,00</strong></div>';}
+    else if(panel==='cancel'){title='Cancelar pedido';content='<label>Motivo do cancelamento<textarea aria-label="Motivo do cancelamento" rows="3"></textarea></label>';}
+    else if(panel==='correction'){title='Pedir correção';content='<p><strong>Pedido #000024</strong></p><label>O que precisa ser corrigido?<textarea rows="3" aria-label="O que precisa ser corrigido?"></textarea></label>';}
+    else if(panel==='exchange'){title='Trocar item';content='<div class="erp-review-line"><span>01 un.</span><strong>Pizza G</strong><span>R$ 60,00</span></div>';}
+    else if(panel==='add'){title='Adicionar itens';content='<label>Produto ou código<input type="search" aria-label="Buscar produto" placeholder="Produto ou código"></label>';}
+    else {title=panel==='edit-order'?'Editar pedido':'Pizza G';content='<p><strong>Pizza G</strong><span class="erp-detail">Grande · Tradicional / Moda Alvorada<br>Retiradas: Sem cebola · Sem orégano</span></p><label>Quantidade<input type="number" min="1" value="1" aria-label="Quantidade"></label><label>Observação<textarea rows="2" aria-label="Observação"></textarea></label>';}
+    heading.textContent=title;body.innerHTML=content;footer.innerHTML=actions;
+    if(panel==='payment')body.querySelector('select').value=state.payment;
+    if(globalThis.lucide)lucide.createIcons({attrs:{width:18,height:18}});
+    if(!dialog.open)dialog.showModal();save();
+  }
+  restore(saved);render();
+  root.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-action]');if(!trigger)return;const action=trigger.dataset.action;
+    if(action==='menu'){state.menu=!state.menu;render();save();return;}
+    if(action==='notice'){state.notice=false;render();save();return;}
+    if(action==='close'){close();return;}
+    if(action==='save-payment'){state.payment=body.querySelector('select').value;close();return;}
+    if(action==='confirmed'){close();return;}
+    if(['history','review','payment','print'].includes(action))openPanel(action);
+    else {state.menu=false;render();save();}
+  });
+  dialog.addEventListener('cancel',()=>{state.panel=null;save();});
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.menu){state.menu=false;render();save();}});
+  window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState?.privateContent);render();});
+  if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:()=>{render();save();}});tweak.addSelect(state,'theme',{label:'Aparência',options:[{label:'Aparência atual',value:'auto'},{label:'Dia',value:'light'},{label:'Noite',value:'dark'}]});tweak.addSelect(state,'scale',{label:'Leitura',options:[{label:'Normal',value:'normal'},{label:'G',value:'large'}]});}
+})();
+</script>

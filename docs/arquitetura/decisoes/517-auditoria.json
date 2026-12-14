@@ -1,0 +1,281 @@
+{
+  "task": "teclado-maquineta-urgente-517",
+  "at": "2026-10-31T19:57:10.377Z",
+  "decision_ids": [
+    "DEC-CATALOGO-517",
+    "DEC-CATALOGO-516",
+    "DEC-CATALOGO-508"
+  ],
+  "baseline": "e646754e6f9f765bf6426644244fed570010101aab8109624adb825c9f78d3c5",
+  "contractSha": "6ff3298ae30fdac299cbfa400e3f6ce100ecd0191f1f99b60d227a7f0dae41b8",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "00ab1c25c9e85fdfd9950bf8034e163324b13f716392404b6f48c37879b3a521",
+      "after": "6ff3298ae30fdac299cbfa400e3f6ce100ecd0191f1f99b60d227a7f0dae41b8"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "1469c2b56362b1e779ab9d55fa93cd0eafae98f2d12089706ec6489adfba6e96",
+      "after": "e23e0341974e6e02ca95e346ba3b77a393b66d0fe38a86070822902b7d056cd1"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-517-fonte.md",
+      "before": null,
+      "after": "3053717a5edfd7fec0f42810b8214b52ddefc49d8748dd8347f6017d30088f7f"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/517-elegiveis.md",
+      "before": null,
+      "after": "b250bf8d4aab399ff194c9a3e40938d354f53dd5d41da2fd452885c7d899914d"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/517-validacao.md",
+      "before": null,
+      "after": "40a0be7a9744e05c0127343d557d7a5c8dc731c94fb1aedd1fd53035810bde38"
+    },
+    {
+      "file": "src/App.tsx",
+      "before": "ae6f6875e88117f2b8de335b0a024aea9201f9aa25975a4c9ec444acf774119b",
+      "after": "f5b9af84f931235dad2d9919c557abc003ec1d80492ea3cc6d65d45aec871421"
+    },
+    {
+      "file": "src/App.catalogNavigation.test.tsx",
+      "before": "fb86b9a54d6394ca86cb65c2b5f78c275a131595d1fac1c6b9fb67f056880aac",
+      "after": "9c54a0cc6e2a02f56f65a551650e60cb1240d3418662a88fb9ba52f214f22d0f"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+      "before": "c32937733636b9e645ade0bdf3c3a6bb82dccd417dd6c1aaae6d6fd2e3d4bf9a",
+      "after": "dc2cf99bcd6975714af121b864643df1ede966792af7eaabd56dcc4fc68b90c8"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+      "before": "0b36e0e6d7f2d0c4cf46e5207956c1532ff85f0e8db0b815c149df982f6fd01c",
+      "after": "900810d40db44b64a59ab6ffd915e38c56bde06fd3ca91b4cde687a8d3f1fc20"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+      "before": "f3966d0a1da6f708b0d7c3717a0084382c950cb11809ee2f700c098f59a3c1a4",
+      "after": "e4efe14a6597588edf39f72c8469bfd1398bdb8fcf02442e4e9f4f58204d6317"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+      "before": "699e8fc11bbf3641d387b1e9faeb41624f338f818b74d13ec50cb2b939f909cf",
+      "after": "bc513113e11e6f5b5bb379a3fce0d3f67972e56a8835031e67a0adc15c1bb3bb"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.tsx",
+      "before": "93f9f35be2d9782a3b4bb377015a04109a0b5af76a037374a14aa3d1a5cfded8",
+      "after": "4396460085cf6bf90ecd845ee7407c0fb50e8c50e2a14fbf172d0dd7b218efbb"
+    },
+    {
+      "file": "src/pages/operations/PaymentControl.tsx",
+      "before": "de3776bbfccbbcdc0f2d12258563f4fdc0dece7f8fe7bdd96ac789f24a5f8514",
+      "after": "cf0a7404f98bb1484e2af08e45ceef2ebbb5bfa6d181d767367fbdcb7428015e"
+    },
+    {
+      "file": "src/pages/operations/ReceiptPaymentFields.tsx",
+      "before": "1ee45de11f3a757c7281b708854ccd64ff6cb1049b39dabce349d198e9927898",
+      "after": "cf5fefff056d1b7d8292fa7e7bd48b4266e9bc54884c7588312aa3c6f028c2c2"
+    },
+    {
+      "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+      "before": "433cb61412dd7b015e442d68aea77cfaf7df8e21a0888fcaa0ca68d8b6004795",
+      "after": "d0b17867ff89c840d92849728a538ecb7cf2f7f2126354875c36b94fdcbba401"
+    },
+    {
+      "file": "src/pages/catalog/_components/PaymentAllocationEditor.tsx",
+      "before": "cf8c1228163fc9a8d73729630c620599bba4bbd01af9a83bc9d95c920648fe69",
+      "after": "51df7dea5b2b5f19030388cb023984aa33081d8d3b6041ba310192cec3cd8875"
+    },
+    {
+      "file": "src/pages/catalog/_components/useOrderActionReveal.ts",
+      "before": "1bb1b3bef6415d5c66f08c2ef6cf50a42ada24fc3dd463e5c823565ff38a4ab5",
+      "after": "f4fe6fa0493b195f7cf2fd1f836f59689311cb37c20b4e8cb34a93ee63d95271"
+    },
+    {
+      "file": "src/pages/catalog/_components/usePaymentFieldReveal.ts",
+      "before": null,
+      "after": "885939a92ed6827b309e1fb52dc61a70c76765aaa0b0415237f3f385e0bc74d0"
+    },
+    {
+      "file": "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx",
+      "before": null,
+      "after": "69599f4ed53bde641e5d088fa5d97e56199db9ee9132ba3540f154df73109289"
+    }
+  ],
+  "validation": {
+    "total": 219,
+    "passed": 219,
+    "suites": [
+      {
+        "file": "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx",
+        "pass": true,
+        "tests": 8,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "pass": true,
+        "tests": 9,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+        "pass": true,
+        "tests": 33,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+        "pass": true,
+        "tests": 24,
+        "failures": []
+      },
+      {
+        "file": "src/App.catalogNavigation.test.tsx",
+        "pass": true,
+        "tests": 28,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/useOrderActionReveal.test.tsx",
+        "pass": true,
+        "tests": 27,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/finance.test.tsx",
+        "pass": true,
+        "tests": 56,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/CheckoutPaymentStep.test.tsx",
+        "pass": true,
+        "tests": 8,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/OperationalDialog.test.tsx",
+        "pass": true,
+        "tests": 16,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/OperationalCatalogLayer.test.tsx",
+        "pass": true,
+        "tests": 10,
+        "failures": []
+      }
+    ],
+    "checks": {
+      "files": [
+        "src/App.tsx",
+        "src/App.catalogNavigation.test.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+        "src/pages/dashboard/_components/OperationalDialog.tsx",
+        "src/pages/operations/PaymentControl.tsx",
+        "src/pages/operations/ReceiptPaymentFields.tsx",
+        "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "src/pages/catalog/_components/PaymentAllocationEditor.tsx",
+        "src/pages/catalog/_components/useOrderActionReveal.ts",
+        "src/pages/catalog/_components/usePaymentFieldReveal.ts",
+        "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "src/App.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+        "src/pages/dashboard/_components/OperationalDialog.tsx",
+        "src/pages/operations/PaymentControl.tsx",
+        "src/pages/operations/ReceiptPaymentFields.tsx",
+        "src/pages/catalog/_components/PaymentAllocationEditor.tsx",
+        "src/pages/catalog/_components/useOrderActionReveal.ts",
+        "src/pages/catalog/_components/usePaymentFieldReveal.ts"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "ui": {
+      "dayReduced": {
+        "kind": "field517",
+        "height": 420,
+        "top": 364.171875,
+        "bottom": 408.171875,
+        "labelTop": 336.171875,
+        "value": "20,00",
+        "focused": true
+      },
+      "urgentReturn": {
+        "returnedToPayment": true,
+        "retainedValue": "20,00",
+        "sameFieldTop": 364.171875
+      },
+      "nightReduced": {
+        "kind": "field517",
+        "height": 420,
+        "top": 364.03125,
+        "bottom": 408.03125,
+        "labelTop": 334.4375,
+        "value": "30,00",
+        "focused": true
+      }
+    },
+    "lan": {
+      "at": "2026-10-31T19:55:18.710Z",
+      "url": "https://padaria.local:5173/?v=517",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=517",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/usePaymentFieldReveal.ts",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "screenshots": [
+      "mobile-day-reduced.png",
+      "mobile-night-reduced.png",
+      "mobile-urgent-open.png",
+      "mobile-urgent-return.png",
+      "mobile-final-selects.png"
+    ],
+    "backendChanges": 0,
+    "realCommercialMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-teclado-urgente-517/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

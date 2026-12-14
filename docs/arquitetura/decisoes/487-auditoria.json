@@ -1,0 +1,14 @@
+{
+  "decision_ids": ["DEC-CATALOGO-487", "DEC-CATALOGO-486", "DEC-CATALOGO-348"],
+  "status": "validated_with_preexisting_contract_failures",
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-487",
+  "tests": {"affectedPassed": 175, "affectedFailed": 0, "affectedSuites": 11, "publicContractPassed": 64, "preexistingContractFailures": 5, "totalPassed": 239, "totalCases": 244, "report": "tests.json", "preexistingProof": "preexisting-contract-failures.json", "timeoutsIncreased": false},
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "guard": 0},
+  "visual": {"dayViewport": [360, 760], "nightViewport": [1280, 720], "dayLabel": "#685c20", "nightLabel": "#b8c9a4", "weight": 600, "fontSizeInherited": true, "freeTextPreserved": true, "halfHierarchyPreserved": true, "totalCents": 12900, "openCount": 4, "preparationCount": 0},
+  "mobileShortcut": {"url": "https://padaria.local:5173/?v=487", "lanAddress": "192.168.1.165", "httpsValidated": true, "latestSourceServed": true, "physicalPhoneTested": false},
+  "backendChanged": false,
+  "realOrderWrites": false,
+  "environmentChanged": false,
+  "newColorsOrFontSizes": false,
+  "stagingCommitPush": false
+}

@@ -1,0 +1,110 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-543"
+  ],
+  "baseline_capture": "2026-11-03T17:55:12.993Z",
+  "original_capture_preserved": true,
+  "baseline_sha256": "8bd404d988ac3f560fb5ff0fd5b2be228aec522a5058f5465df7a4315343db28",
+  "previous_controls_archived": [
+    "DEC542-current-task.yaml",
+    "DEC542-worktree-baseline.json"
+  ],
+  "allowed_files": 23,
+  "protected_files": 3295,
+  "pre_task_run": {
+    "files": 5,
+    "passed": 249,
+    "failed": 0,
+    "log": "testes-anteriores.log"
+  },
+  "component_regression": {
+    "files": 5,
+    "passed": 266,
+    "failed": 0,
+    "log": "regressao-final.log",
+    "note": "Antes do ultimo fallback factual de horario na comanda; arquivo afetado integralmente revalidado abaixo."
+  },
+  "final_summary_regression": {
+    "files": 1,
+    "passed": 125,
+    "failed": 0,
+    "log": "summary-final.log"
+  },
+  "final_targeted_integration": {
+    "files": 3,
+    "passed": 27,
+    "failed": 0,
+    "skipped_outside_filter": 242,
+    "log": "cenarios-finais.log",
+    "filter": "DEC543|DEC542|DEC525"
+  },
+  "runtime_typecheck": {
+    "files": 7,
+    "diagnostics": 0
+  },
+  "prettier": "passed",
+  "eslint": "passed",
+  "guard_log": "guard.log",
+  "guard_exit_code": 0,
+  "visual_evidence": [
+    "mobile-dia-recolhida.png",
+    "mobile-dia-expandida-itens.png",
+    "mobile-itens-marcador-unico.png",
+    "mobile-dia-financeiro-entregador.png",
+    "mobile-opcoes-impressao.png",
+    "mobile-temporizador-canonico.png",
+    "mobile-noite-320-recolhida.png",
+    "mobile-noite-320-expandida.png",
+    "mobile-noite-320-itens.png",
+    "desktop-dia-recolhida.png",
+    "desktop-dia-expandida.png"
+  ],
+  "geometry": [
+    "mobile-geometria.json",
+    "mobile-noite-geometria.json",
+    "eixos-controles.json"
+  ],
+  "observed_day": {
+    "list_markers": 1,
+    "active_item_rows": 4,
+    "delivery_fee_icons": 0,
+    "courier_identity_and_icon": 1,
+    "print_touch_height": 44,
+    "timer_touch_area": "44x44",
+    "menu_and_timer_same_axis": true,
+    "cta_heights_equal": true
+  },
+  "observed_night": {
+    "list_markers": 1,
+    "delivery_fee_icons": 0,
+    "courier_identity": 1,
+    "header_width": 246,
+    "header_scroll_width": 246
+  },
+  "local_shortcut_evidence": "local-shortcut-source.json",
+  "physical_mobile_verified": false,
+  "financial_qa": "isolated_in_memory_only",
+  "backend_changes": false,
+  "business_data_mutations": false,
+  "physical_prints_emitted": false,
+  "public_catalog_unchanged": true,
+  "git_commit": false,
+  "git_push": false,
+  "staging": false,
+  "changed_source_hashes": {
+    ".codex/qa/543-preview.tsx": "dcd394e99c45d72dd10b98eb84ef49e5134696b324ca8cfb8d8027eb6df497d3",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "f3c92520946fb35807135ef8f6f3d2bef96893618f3107330e3446feb8a1300c",
+    "src/pages/catalog/_components/OrderSummaryCard.test.tsx": "f0d63db345f6cc1e244f7152ae1076df84d1655927e73ae4eda321a5f3fa4b96",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.tsx": "119b826e7165041f642d3848025d58a8c4323eca1bbcf534110c71e75d682ff4",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.test.tsx": "0fea812fc9b542ae29e655baa31e925f89146a988e41ed66028f031361f18664",
+    "src/pages/catalog/_components/orderCardSurfaces.css": "87cf85ae3d29485ebf416db3ffc0f7601e937ecbf9f03e7e4b6413b22861824d",
+    "src/pages/operations/AttendancePrintControl.tsx": "d7137d1cc97fd9c2f5928b86576b04943b15b6197c5879916e91bc8cd7f75988",
+    "src/pages/operations/AttendancePrintControl.test.tsx": "1b0c1c3a920a58a7d42f535b2b00f183428ffb935b2c884d52fd9402f78e0b90",
+    "src/pages/operations/OrderActionsMenu.tsx": "69eb47b6cb00552e09f506e00c8cac9d34e5cf456af3baea085878dbb1290e60",
+    "src/pages/operations/OrderActionsMenu.test.tsx": "dd339c6b04c9378a7d08135b9464aaba8c78c27bcde3eb7aa266837349f107c1",
+    "src/pages/operations/CourierAssignment.tsx": "c78de4dca95e5d01bf4cdc56303fdde4ecf3125d3634efe7883e365352ad9772",
+    "src/pages/operations/CourierAssignment.test.tsx": "4be10f0f2b1f55b1a11c9079727d743041a5fe3cc912dd197ec077104a0fd05c",
+    "src/pages/operations/DispatchPanel.tsx": "89c20d24464c95580881c62cbcc99c44044302516bfc4fe102bddbc25395739c",
+    "src/pages/operations/dispatch.test.tsx": "6087173a7edc1dd411b744b48fc719ce33442f107ae7174204c6269535710190"
+  }
+}

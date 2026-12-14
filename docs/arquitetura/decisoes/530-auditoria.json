@@ -1,0 +1,138 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-530"
+  ],
+  "task": "cabecalho-correcao-530",
+  "at": "2026-11-01T22:10:34.945Z",
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "headUnchanged": true,
+  "stagingEmpty": true,
+  "protectedFilesPreserved": true,
+  "previousControls": {
+    "contract": "702ef71c11bce4906267cd9914eafdf94d9ccabd4552f9ca28ad45021d967960",
+    "baseline": "a1f5395dd25a23e3f798eeca2c7380d7d089cc49832f7b14c218afdd207cc08b"
+  },
+  "validation": {
+    "passed": 185,
+    "failed": 0,
+    "guardChecks": [
+      "GUARD OK: worktree changes match the captured baseline and task scope",
+      "GUARD OK: task contract is present and references active decisions",
+      "GUARD OK: all task decision ids are registered, sourced and active",
+      "GUARD OK: forbidden copy is absent from runtime UI files",
+      "GUARD OK: files outside allowed_files match the captured baseline",
+      "GUARD OK: protected files match the captured baseline and are not staged",
+      "GUARD OK: staging is empty",
+      "GUARD OK: catalog runtime uses only the approved physical source",
+      "GUARD OK: Catalog choices use the canonical marker primitive"
+    ],
+    "lintFiles": 12,
+    "preexistingTypeErrors": 17,
+    "functionalTypeErrors": 0
+  },
+  "visualVerification": {
+    "mobileDay": true,
+    "mobileNightLarge320": true,
+    "cardHorizontalOverflow": false,
+    "phoneTargetHeight": 44,
+    "operator": "001 | Ruth",
+    "correctionOnlyTitleAndOpen": true,
+    "paymentMethodsAfterAddress": true,
+    "amountsInFinancialSummary": true
+  },
+  "https": {
+    "at": "2026-11-01T22:06:49.916Z",
+    "url": "https://padaria.local:5173/?v=530-cabecalho-correcao",
+    "address": "192.168.1.176",
+    "checks": [
+      {
+        "path": "/?v=530-cabecalho-correcao",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OperationalOrderFacts.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderDeliveryPayment.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      },
+      {
+        "path": "/src/pages/dashboard/_components/AdministrativeArrivalPlacement.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true
+      }
+    ]
+  },
+  "backendChanged": false,
+  "realOrdersChangedByDemo": false,
+  "physicalPrintingTriggered": false,
+  "gitCommitOrPush": false,
+  "evidenceDirectory": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-cabecalho-correcao-530",
+  "visualEvidence": [
+    "mobile-dia.png"
+  ],
+  "sourceHashes": [
+    {
+      "file": ".codex/qa/530-preview.tsx",
+      "sha256": "27aa7334ff78410b00b5f4005c92892c7c7a17eef10ac50c1e97732c28acdad2"
+    },
+    {
+      "file": ".codex/qa/530-session.ts",
+      "sha256": "07d971394672b371b43ce122874bac3f1935dda66217dc169af73bca5b4ffaa1"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "sha256": "38eec90eb420b8ba5fe46c8715dd52beb1fc49fda511769f77e31a77901be042"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "sha256": "4b38c6ead7b0afa851c993f41837cc58a53160d8e8293584f51ef4f812409ac7"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderAttendant.tsx",
+      "sha256": "6159dda41c73fbd2c30724b29b8d1f29f659e96e8bc6b7958e3f950aeff11467"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderAttendant.test.tsx",
+      "sha256": "cc151a8b224fe904641892d5f66c87084ed011061f7f66fb66e3598eaf5908d1"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalOrderContact.tsx",
+      "sha256": "2eca1b12fee75d32d819406ab75f5e8dbe158ce322eb079d4f4efa7dc9dd71ee"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderDeliveryPayment.tsx",
+      "sha256": "d5a535041eda818ed74f9e0a637940fcb824b14987bed1e663b6acd4bebca410"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderDeliveryPayment.test.tsx",
+      "sha256": "434ed7a4d8b1455cc9979e8a15c9c312225d666822974d712b74a018db4cae44"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeArrivalPlacement.tsx",
+      "sha256": "381176607698f9000d0f59c9331ead7b26a534cede141bfacd15f4c65dce5ef0"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeArrivalPlacement.test.tsx",
+      "sha256": "08971b7fd949e067990c1fec603765178bb2adaac8c243d51274b0885089cdf9"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeArrivalNotice.test.tsx",
+      "sha256": "c22c283f7a3e637c3a9885f6b8399a0ae80d0260e3925a53666d0cbb6f444c30"
+    }
+  ]
+}

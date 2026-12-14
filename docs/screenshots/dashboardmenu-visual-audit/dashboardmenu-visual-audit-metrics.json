@@ -1,0 +1,1578 @@
+[
+  {
+    "target": "HEAD-MENU",
+    "viewport": "1440",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1440-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1440-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1440-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1440-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1245.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1276,
+          "bottom": 50.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 1251.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1270,
+          "bottom": 44.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1209.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1241.61,
+          "bottom": 51.5,
+          "cx": 1225.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1245.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1276,
+          "bottom": 50.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 1251.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1270,
+          "bottom": 44.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1209.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1241.61,
+          "bottom": 51.5,
+          "cx": 1225.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1245.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1276,
+          "bottom": 50.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 1251.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1270,
+          "bottom": 44.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1209.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1241.61,
+          "bottom": 51.5,
+          "cx": 1225.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1245.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1276,
+          "bottom": 50.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 1251.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1270,
+          "bottom": 44.69,
+          "cx": 1260.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1209.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1241.61,
+          "bottom": 51.5,
+          "cx": 1225.61,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 1044,
+          "y": 68.3,
+          "width": 224,
+          "height": 32,
+          "right": 1268,
+          "bottom": 100.3,
+          "cx": 1156,
+          "cy": 84.3
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "LOCAL-ELLIPSIS",
+    "viewport": "1440",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1440-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1440-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1440-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1440-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1244,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1276,
+          "bottom": 51.5,
+          "cx": 1260,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 1250.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1269.19,
+          "bottom": 44.69,
+          "cx": 1259.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1208,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1240,
+          "bottom": 51.5,
+          "cx": 1224,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1244,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1276,
+          "bottom": 51.5,
+          "cx": 1260,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 1250.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1269.19,
+          "bottom": 44.69,
+          "cx": 1259.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1208,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1240,
+          "bottom": 51.5,
+          "cx": 1224,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1244,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1276,
+          "bottom": 51.5,
+          "cx": 1260,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 1250.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1269.19,
+          "bottom": 44.69,
+          "cx": 1259.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1208,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1240,
+          "bottom": 51.5,
+          "cx": 1224,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 1244,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1276,
+          "bottom": 51.5,
+          "cx": 1260,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 1250.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 1269.19,
+          "bottom": 44.69,
+          "cx": 1259.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 1208,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1240,
+          "bottom": 51.5,
+          "cx": 1224,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 1044,
+          "y": 67.5,
+          "width": 224,
+          "height": 32,
+          "right": 1268,
+          "bottom": 99.5,
+          "cx": 1156,
+          "cy": 83.5
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "HEAD-MENU",
+    "viewport": "1024",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1024-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1024-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1024-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-1024-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 973.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1004,
+          "bottom": 50.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 979.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 998,
+          "bottom": 44.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 937.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 969.61,
+          "bottom": 51.5,
+          "cx": 953.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 973.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1004,
+          "bottom": 50.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 979.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 998,
+          "bottom": 44.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 937.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 969.61,
+          "bottom": 51.5,
+          "cx": 953.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 973.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1004,
+          "bottom": 50.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 979.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 998,
+          "bottom": 44.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 937.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 969.61,
+          "bottom": 51.5,
+          "cx": 953.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 973.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 1004,
+          "bottom": 50.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 979.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 998,
+          "bottom": 44.69,
+          "cx": 988.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 937.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 969.61,
+          "bottom": 51.5,
+          "cx": 953.61,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 772,
+          "y": 68.3,
+          "width": 224,
+          "height": 32,
+          "right": 996,
+          "bottom": 100.3,
+          "cx": 884,
+          "cy": 84.3
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "LOCAL-ELLIPSIS",
+    "viewport": "1024",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1024-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1024-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1024-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-1024-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 972,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1004,
+          "bottom": 51.5,
+          "cx": 988,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 978.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 997.19,
+          "bottom": 44.69,
+          "cx": 987.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 936,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 968,
+          "bottom": 51.5,
+          "cx": 952,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 972,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1004,
+          "bottom": 51.5,
+          "cx": 988,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 978.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 997.19,
+          "bottom": 44.69,
+          "cx": 987.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 936,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 968,
+          "bottom": 51.5,
+          "cx": 952,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 972,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1004,
+          "bottom": 51.5,
+          "cx": 988,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 978.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 997.19,
+          "bottom": 44.69,
+          "cx": 987.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 936,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 968,
+          "bottom": 51.5,
+          "cx": 952,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 972,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 1004,
+          "bottom": 51.5,
+          "cx": 988,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 978.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 997.19,
+          "bottom": 44.69,
+          "cx": 987.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 936,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 968,
+          "bottom": 51.5,
+          "cx": 952,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 772,
+          "y": 67.5,
+          "width": 224,
+          "height": 32,
+          "right": 996,
+          "bottom": 99.5,
+          "cx": 884,
+          "cy": 83.5
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "HEAD-MENU",
+    "viewport": "408",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-408-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-408-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-408-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-408-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 357.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 388,
+          "bottom": 50.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 363.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 382,
+          "bottom": 44.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 321.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 353.61,
+          "bottom": 51.5,
+          "cx": 337.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 357.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 388,
+          "bottom": 50.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 363.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 382,
+          "bottom": 44.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 321.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 353.61,
+          "bottom": 51.5,
+          "cx": 337.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 357.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 388,
+          "bottom": 50.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 363.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 382,
+          "bottom": 44.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 321.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 353.61,
+          "bottom": 51.5,
+          "cx": 337.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 357.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 388,
+          "bottom": 50.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 363.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 382,
+          "bottom": 44.69,
+          "cx": 372.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 321.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 353.61,
+          "bottom": 51.5,
+          "cx": 337.61,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 156,
+          "y": 68.3,
+          "width": 224,
+          "height": 32,
+          "right": 380,
+          "bottom": 100.3,
+          "cx": 268,
+          "cy": 84.3
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "LOCAL-ELLIPSIS",
+    "viewport": "408",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-408-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-408-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-408-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-408-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 356,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 388,
+          "bottom": 51.5,
+          "cx": 372,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 362.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 381.19,
+          "bottom": 44.69,
+          "cx": 371.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 320,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 352,
+          "bottom": 51.5,
+          "cx": 336,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 356,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 388,
+          "bottom": 51.5,
+          "cx": 372,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 362.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 381.19,
+          "bottom": 44.69,
+          "cx": 371.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 320,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 352,
+          "bottom": 51.5,
+          "cx": 336,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 356,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 388,
+          "bottom": 51.5,
+          "cx": 372,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 362.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 381.19,
+          "bottom": 44.69,
+          "cx": 371.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 320,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 352,
+          "bottom": 51.5,
+          "cx": 336,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 408,
+          "innerHeight": 760,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 356,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 388,
+          "bottom": 51.5,
+          "cx": 372,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 362.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 381.19,
+          "bottom": 44.69,
+          "cx": 371.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 320,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 352,
+          "bottom": 51.5,
+          "cx": 336,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 156,
+          "y": 67.5,
+          "width": 224,
+          "height": 32,
+          "right": 380,
+          "bottom": 99.5,
+          "cx": 268,
+          "cy": 83.5
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "HEAD-MENU",
+    "viewport": "320",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-320-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-320-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-320-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\HEAD-MENU-320-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 269.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 300,
+          "bottom": 50.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 275.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 294,
+          "bottom": 44.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 233.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 265.61,
+          "bottom": 51.5,
+          "cx": 249.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 269.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 300,
+          "bottom": 50.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 275.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 294,
+          "bottom": 44.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 233.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 265.61,
+          "bottom": 51.5,
+          "cx": 249.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 269.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 300,
+          "bottom": 50.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 275.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 294,
+          "bottom": 44.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 233.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 265.61,
+          "bottom": 51.5,
+          "cx": 249.61,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 269.61,
+          "y": 20.3,
+          "width": 30.39,
+          "height": 30.39,
+          "right": 300,
+          "bottom": 50.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "icon": {
+          "x": 275.61,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 294,
+          "bottom": 44.69,
+          "cx": 284.8,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 233.61,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 265.61,
+          "bottom": 51.5,
+          "cx": 249.61,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 68,
+          "y": 68.3,
+          "width": 224,
+          "height": 32,
+          "right": 292,
+          "bottom": 100.3,
+          "cx": 180,
+          "cy": 84.3
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  },
+  {
+    "target": "LOCAL-ELLIPSIS",
+    "viewport": "320",
+    "paths": {
+      "closed": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-320-closed.png",
+      "hover": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-320-hover.png",
+      "focus": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-320-focus.png",
+      "open": "C:\\Users\\aiste\\OneDrive\\Documents\\Projetos\\Alvorada Padaria - ERP\\docs\\screenshots\\dashboardmenu-visual-audit\\LOCAL-ELLIPSIS-320-open.png"
+    },
+    "metrics": {
+      "closed": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 268,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 300,
+          "bottom": 51.5,
+          "cx": 284,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 274.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 293.19,
+          "bottom": 44.69,
+          "cx": 283.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 232,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 264,
+          "bottom": 51.5,
+          "cx": 248,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "hover": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 268,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 300,
+          "bottom": 51.5,
+          "cx": 284,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 274.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 293.19,
+          "bottom": 44.69,
+          "cx": 283.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 232,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 264,
+          "bottom": 51.5,
+          "cx": 248,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": null,
+        "activeTag": "BODY",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "focus": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 268,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 300,
+          "bottom": 51.5,
+          "cx": 284,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 274.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 293.19,
+          "bottom": 44.69,
+          "cx": 283.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 232,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 264,
+          "bottom": 51.5,
+          "cx": 248,
+          "cy": 35.5
+        },
+        "nextButton": null,
+        "distancePrev": 4,
+        "distanceNext": null,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": false,
+        "text": "ALVORADA\n\nCentro de Operações\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      },
+      "open": {
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 700,
+          "dpr": 1
+        },
+        "menuButton": {
+          "x": 268,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 300,
+          "bottom": 51.5,
+          "cx": 284,
+          "cy": 35.5
+        },
+        "icon": {
+          "x": 274.8,
+          "y": 26.3,
+          "width": 18.39,
+          "height": 18.39,
+          "right": 293.19,
+          "bottom": 44.69,
+          "cx": 283.99,
+          "cy": 35.49
+        },
+        "prevButton": {
+          "x": 232,
+          "y": 19.5,
+          "width": 32,
+          "height": 32,
+          "right": 264,
+          "bottom": 51.5,
+          "cx": 248,
+          "cy": 35.5
+        },
+        "nextButton": {
+          "x": 68,
+          "y": 67.5,
+          "width": 224,
+          "height": 32,
+          "right": 292,
+          "bottom": 99.5,
+          "cx": 180,
+          "cy": 83.5
+        },
+        "distancePrev": 4,
+        "distanceNext": -232,
+        "activeAria": "Menu",
+        "activeTag": "BUTTON",
+        "menuOpen": true,
+        "text": "ALVORADA\n\nCentro de Operações\nMeu perfil\nAgenda\nRelatórios\nConfigurações\nTrocar unidade\nTrocar modo operacional\nZoom da tela\nAa\nAjuda\nConfigurações\nSair\n\nPainel operacional\n\nHarness temporário para validação visual isolada do DashboardMenu."
+      }
+    }
+  }
+]

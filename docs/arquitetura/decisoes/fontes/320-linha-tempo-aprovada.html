@@ -1,0 +1,263 @@
+<div id="alvorada-acompanhamento-laranja">
+  <div class="viz-controls">
+    <label class="form-label" for="alv-simular-etapa">Simular andamento
+      <select id="alv-simular-etapa" class="form-select">
+        <option value="submitted">Pedido enviado</option>
+        <option value="accepted">Pedido aceito</option>
+        <option value="preparing">Em preparo</option>
+        <option value="separating" selected>Separação e conferência</option>
+        <option value="ready">Pronto</option>
+        <option value="en_route">A caminho</option>
+        <option value="delivered">Entregue</option>
+      </select>
+    </label>
+  </div>
+  <div class="viz-carousel viz-dotted-background" aria-label="Acompanhamento do pedido" data-previous-label="Proposta anterior" data-next-label="Próxima proposta">
+    <section data-variant="Linha vertical" aria-label="Acompanhamento em linha vertical">
+      <div class="alv-stage">
+        <article class="alv-phone" aria-label="Proposta mobile com linha vertical">
+          <header class="alv-header">
+            <button class="alv-back cursor-interaction" type="button" data-back aria-label="Voltar para Meus pedidos"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <h2 data-heading>Seu pedido</h2>
+            <button class="alv-help cursor-interaction" type="button" data-help aria-label="Ajuda"><i data-lucide="circle-help" aria-hidden="true"></i></button>
+          </header>
+          <div class="alv-help-note" hidden>Atendimento da Alvorada<button type="button" class="alv-text-button cursor-interaction" data-help-close>Fechar</button></div>
+          <div class="alv-order-list" hidden>
+            <button class="alv-order-card cursor-interaction" type="button" data-open><span>Pedido #000101</span><strong data-list-status>Separação e conferência</strong><span>1 pizza · Entrega · R$ 53,00</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          </div>
+          <main class="alv-main" data-order-view>
+            <div class="alv-order-meta"><strong>Pedido #000101</strong><span><i data-lucide="bike" aria-hidden="true"></i> Entrega</span></div>
+            <section class="alv-now" aria-label="Etapa atual">
+              <span class="alv-eyebrow" data-eyebrow>AGORA</span>
+              <h3 data-current-title>Separação e conferência</h3>
+              <p data-current-caption>Estamos conferindo seu pedido para a entrega.</p>
+            </section>
+            <div class="alv-section-heading"><h3>Acompanhamento</h3><span data-updated>19:24</span></div>
+            <ol class="alv-timeline" aria-label="Etapas do pedido">
+              <li data-step="0" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pedido enviado</strong><span class="alv-step-meta" data-step-meta>19:05</span></div></li>
+              <li data-step="1" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pedido aceito</strong><span class="alv-step-meta" data-step-meta>19:07</span></div></li>
+              <li data-step="2" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Em preparo</strong><span class="alv-step-meta" data-step-meta>19:10 → 19:24</span></div></li>
+              <li data-step="3" class="is-current" aria-current="step"><span class="alv-marker" data-marker><i data-lucide="clock-3" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Separação e conferência</strong><span class="alv-step-meta" data-step-meta>19:24 · Agora</span></div></li>
+              <li data-step="4"><span class="alv-marker" data-marker><i data-lucide="package-check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pronto</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+              <li data-step="5"><span class="alv-marker" data-marker><i data-lucide="bike" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>A caminho</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+              <li data-step="6"><span class="alv-marker" data-marker><i data-lucide="house" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Entregue</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+            </ol>
+            <details class="alv-details">
+              <summary class="cursor-interaction">Detalhes do pedido<i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+              <div class="alv-detail-body"><p><strong>1 pizza média · 2 sabores</strong><br>Calabresa e frango</p><p>Crédito na entrega</p><div><span>Produtos</span><span>R$ 50,00</span></div><div><span>Entrega</span><span>R$ 3,00</span></div></div>
+            </details>
+            <div class="alv-total"><span>Total do pedido</span><strong>R$ 53,00</strong></div>
+          </main>
+        </article>
+      </div>
+    </section>
+    <section data-variant="Etapas em grade" aria-label="Acompanhamento em grade" hidden>
+      <div class="alv-stage">
+        <article class="alv-phone alv-grid-phone" aria-label="Proposta mobile com etapas em grade">
+          <header class="alv-header">
+            <button class="alv-back cursor-interaction" type="button" data-back aria-label="Voltar para Meus pedidos"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+            <h2 data-heading>Seu pedido</h2>
+            <button class="alv-help cursor-interaction" type="button" data-help aria-label="Ajuda"><i data-lucide="circle-help" aria-hidden="true"></i></button>
+          </header>
+          <div class="alv-help-note" hidden>Atendimento da Alvorada<button type="button" class="alv-text-button cursor-interaction" data-help-close>Fechar</button></div>
+          <div class="alv-order-list" hidden>
+            <button class="alv-order-card cursor-interaction" type="button" data-open><span>Pedido #000101</span><strong data-list-status>Separação e conferência</strong><span>1 pizza · Entrega · R$ 53,00</span><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          </div>
+          <main class="alv-main" data-order-view>
+            <div class="alv-order-meta"><strong>Pedido #000101</strong><span><i data-lucide="bike" aria-hidden="true"></i> Entrega</span></div>
+            <section class="alv-now" aria-label="Etapa atual">
+              <span class="alv-eyebrow" data-eyebrow>AGORA</span>
+              <h3 data-current-title>Separação e conferência</h3>
+              <p data-current-caption>Estamos conferindo seu pedido para a entrega.</p>
+            </section>
+            <div class="alv-section-heading"><h3>Acompanhamento</h3><span data-updated>19:24</span></div>
+            <ol class="alv-timeline alv-grid" aria-label="Etapas do pedido">
+              <li data-step="0" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pedido enviado</strong><span class="alv-step-meta" data-step-meta>19:05</span></div></li>
+              <li data-step="1" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pedido aceito</strong><span class="alv-step-meta" data-step-meta>19:07</span></div></li>
+              <li data-step="2" class="is-done"><span class="alv-marker" data-marker><i data-lucide="check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Em preparo</strong><span class="alv-step-meta" data-step-meta>19:10 → 19:24</span></div></li>
+              <li data-step="3" class="is-current" aria-current="step"><span class="alv-marker" data-marker><i data-lucide="clock-3" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Separação e conferência</strong><span class="alv-step-meta" data-step-meta>19:24 · Agora</span></div></li>
+              <li data-step="4"><span class="alv-marker" data-marker><i data-lucide="package-check" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Pronto</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+              <li data-step="5"><span class="alv-marker" data-marker><i data-lucide="bike" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>A caminho</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+              <li data-step="6"><span class="alv-marker" data-marker><i data-lucide="house" aria-hidden="true"></i></span><div class="alv-step-copy"><strong>Entregue</strong><span class="alv-step-meta" data-step-meta>A seguir</span></div></li>
+            </ol>
+            <details class="alv-details">
+              <summary class="cursor-interaction">Detalhes do pedido<i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+              <div class="alv-detail-body"><p><strong>1 pizza média · 2 sabores</strong><br>Calabresa e frango</p><p>Crédito na entrega</p><div><span>Produtos</span><span>R$ 50,00</span></div><div><span>Entrega</span><span>R$ 3,00</span></div></div>
+            </details>
+            <div class="alv-total"><span>Total do pedido</span><strong>R$ 53,00</strong></div>
+          </main>
+        </article>
+      </div>
+    </section>
+  </div>
+  <span class="sr-only" id="alv-announcement" aria-live="polite">Etapa atual: Separação e conferência.</span>
+</div>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+  #alvorada-acompanhamento-laranja .alv-stage { min-height: 800px; padding: 20px 12px; }
+  #alvorada-acompanhamento-laranja .alv-phone {
+    --alv-bg: light-dark(#fbfaf7,#171712);
+    --alv-ink: light-dark(#27251f,#f4eee4);
+    --alv-muted: light-dark(#656257,#c3bdaf);
+    --alv-line: light-dark(#e6dfd5,#403e34);
+    --alv-card: light-dark(#ffffff,#20201a);
+    --alv-active: light-dark(#fff0e7,#35251e);
+    --alv-orange: #f45124;
+    --alv-done: light-dark(#b43b17,#ff9f77);
+    --alv-header: light-dark(#515735,#343925);
+    --alv-peach: #fbceb0;
+    width: 100%; max-width: 390px; min-height: 750px; margin: 0 auto;
+    background: var(--alv-bg); color: var(--alv-ink); overflow: hidden;
+    border-radius: 18px; border: 1px solid var(--alv-line);
+    font-family: Poppins, sans-serif; font-size: 14px; line-height: 1.45;
+  }
+  #alvorada-acompanhamento-laranja .alv-phone * { box-sizing: border-box; }
+  #alvorada-acompanhamento-laranja .alv-phone [hidden] { display: none !important; }
+  #alvorada-acompanhamento-laranja .alv-phone h2,
+  #alvorada-acompanhamento-laranja .alv-phone h3,
+  #alvorada-acompanhamento-laranja .alv-phone p { margin: 0; }
+  #alvorada-acompanhamento-laranja .alv-phone strong { font-weight: 600; }
+  #alvorada-acompanhamento-laranja .alv-header { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; background: var(--alv-header); color: var(--alv-peach); }
+  #alvorada-acompanhamento-laranja .alv-header h2 { flex: 1; min-width: 0; font-size: 19px; font-weight: 800; line-height: 1.25; }
+  #alvorada-acompanhamento-laranja .alv-header button { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; color: inherit; background: transparent; }
+  #alvorada-acompanhamento-laranja .alv-header .alv-back { background: #f0f1e6; color: #515735; border-radius: 50%; width: 32px; height: 32px; flex-basis: 32px; position: relative; margin: 6px; }
+  #alvorada-acompanhamento-laranja .alv-header .alv-back::before { content: ''; position: absolute; inset: -6px; }
+  #alvorada-acompanhamento-laranja .alv-header svg { width: 20px; height: 20px; }
+  #alvorada-acompanhamento-laranja .alv-main { padding: 16px; }
+  #alvorada-acompanhamento-laranja .alv-order-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  #alvorada-acompanhamento-laranja .alv-order-meta strong { font-size: 15px; font-weight: 700; }
+  #alvorada-acompanhamento-laranja .alv-order-meta span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--alv-muted); }
+  #alvorada-acompanhamento-laranja .alv-order-meta svg { width: 16px; height: 16px; }
+  #alvorada-acompanhamento-laranja .alv-now { padding: 14px; margin-bottom: 18px; border-radius: 12px; background: var(--alv-active); }
+  #alvorada-acompanhamento-laranja .alv-eyebrow { color: var(--alv-done); font-size: 11px; font-weight: 700; letter-spacing: .09em; }
+  #alvorada-acompanhamento-laranja .alv-now h3 { margin: 4px 0 5px; font-size: 18px; font-weight: 800; line-height: 1.25; }
+  #alvorada-acompanhamento-laranja .alv-now p { font-size: 13px; line-height: 1.5; }
+  #alvorada-acompanhamento-laranja .alv-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  #alvorada-acompanhamento-laranja .alv-section-heading h3 { font-size: 15px; font-weight: 700; }
+  #alvorada-acompanhamento-laranja .alv-section-heading span { color: var(--alv-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #alvorada-acompanhamento-laranja .alv-timeline { list-style: none; padding: 0; margin: 0 0 14px; }
+  #alvorada-acompanhamento-laranja .alv-timeline li { display: flex; align-items: center; position: relative; min-height: 51px; gap: 12px; padding: 8px; border-radius: 10px; color: var(--alv-muted); }
+  #alvorada-acompanhamento-laranja .alv-timeline li:not(:last-child)::after { content: ''; position: absolute; width: 1px; left: 22px; top: 38px; bottom: -13px; background: var(--alv-line); }
+  #alvorada-acompanhamento-laranja .alv-timeline li.is-done:not(:last-child)::after { background: var(--alv-orange); }
+  #alvorada-acompanhamento-laranja .alv-marker { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; background: var(--alv-bg); border: 1px solid var(--alv-line); border-radius: 8px; z-index: 1; color: var(--alv-muted); }
+  #alvorada-acompanhamento-laranja .alv-marker svg { width: 16px; height: 16px; }
+  #alvorada-acompanhamento-laranja .alv-step-copy { flex: 1; min-width: 0; }
+  #alvorada-acompanhamento-laranja .alv-step-copy strong { display: block; font-size: 14px; line-height: 1.4; }
+  #alvorada-acompanhamento-laranja .alv-step-meta { display: block; font-size: 11px; line-height: 1.5; color: var(--alv-muted); font-variant-numeric: tabular-nums; }
+  #alvorada-acompanhamento-laranja .alv-timeline li.is-done { color: var(--alv-done); }
+  #alvorada-acompanhamento-laranja .is-done .alv-marker { color: #ffffff; background: var(--alv-orange); border-color: transparent; }
+  #alvorada-acompanhamento-laranja .alv-timeline li.is-current { background: var(--alv-active); color: var(--alv-ink); }
+  #alvorada-acompanhamento-laranja .is-current .alv-step-copy strong { font-weight: 700; }
+  #alvorada-acompanhamento-laranja .is-current:not(.is-done) .alv-marker { color: var(--alv-done); border-color: var(--alv-orange); background: var(--alv-active); }
+  #alvorada-acompanhamento-laranja .alv-timeline li.is-current.is-done { color: var(--alv-done); }
+  #alvorada-acompanhamento-laranja .alv-details { border-top: 1px solid var(--alv-line); border-bottom: 1px solid var(--alv-line); }
+  #alvorada-acompanhamento-laranja .alv-details summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 8px; font-weight: 600; list-style: none; }
+  #alvorada-acompanhamento-laranja .alv-details summary::-webkit-details-marker { display: none; }
+  #alvorada-acompanhamento-laranja .alv-details summary svg { width: 18px; height: 18px; }
+  #alvorada-acompanhamento-laranja .alv-details[open] summary svg { transform: rotate(180deg); }
+  #alvorada-acompanhamento-laranja .alv-detail-body { padding: 0 0 12px; font-size: 13px; }
+  #alvorada-acompanhamento-laranja .alv-detail-body p { margin-bottom: 12px; }
+  #alvorada-acompanhamento-laranja .alv-detail-body div { display: flex; justify-content: space-between; padding: 3px 0; }
+  #alvorada-acompanhamento-laranja .alv-total { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 15px; }
+  #alvorada-acompanhamento-laranja .alv-total span { font-size: 13px; }
+  #alvorada-acompanhamento-laranja .alv-total strong { font-size: 23px; font-weight: 800; white-space: nowrap; }
+  #alvorada-acompanhamento-laranja .alv-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #alvorada-acompanhamento-laranja .alv-grid li { min-height: 94px; flex-direction: column; align-items: flex-start; gap: 7px; padding: 12px; border: 1px solid var(--alv-line); background: var(--alv-card); }
+  #alvorada-acompanhamento-laranja .alv-grid li::after { display: none; }
+  #alvorada-acompanhamento-laranja .alv-grid li:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 60px; }
+  #alvorada-acompanhamento-laranja .alv-grid .alv-step-copy strong { font-size: 13px; }
+  #alvorada-acompanhamento-laranja .alv-grid li.is-current { border-color: var(--alv-orange); }
+  #alvorada-acompanhamento-laranja .alv-order-list { padding: 16px; }
+  #alvorada-acompanhamento-laranja .alv-order-card { position: relative; width: 100%; padding: 16px 35px 16px 16px; border: 1px solid var(--alv-line); border-radius: 12px; background: var(--alv-card); color: var(--alv-ink); font: inherit; text-align: left; }
+  #alvorada-acompanhamento-laranja .alv-order-card span, #alvorada-acompanhamento-laranja .alv-order-card strong { display: block; margin-bottom: 6px; }
+  #alvorada-acompanhamento-laranja .alv-order-card svg { position: absolute; right: 10px; top: 45%; width: 18px; height: 18px; }
+  #alvorada-acompanhamento-laranja .alv-help-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: var(--alv-active); }
+  #alvorada-acompanhamento-laranja .alv-text-button { background: transparent; color: var(--alv-done); border: 0; font: inherit; font-weight: 600; min-height: 44px; padding: 0 8px; }
+  @media(max-width: 380px) {
+    #alvorada-acompanhamento-laranja .alv-stage { min-height: 890px; padding: 16px 0; }
+    #alvorada-acompanhamento-laranja .alv-main { padding: 14px; }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('alvorada-acompanhamento-laranja');
+  const input = root.querySelector('#alv-simular-etapa');
+  const keys = ['submitted','accepted','preparing','separating','ready','en_route','delivered'];
+  const labels = ['Pedido enviado','Pedido aceito','Em preparo','Separação e conferência','Pronto','A caminho','Entregue'];
+  const captions = [
+    'Seu pedido foi enviado e aguarda o aceite da equipe.',
+    'A equipe aceitou seu pedido. O preparo começa em seguida.',
+    'Estamos preparando seu pedido.',
+    'Estamos conferindo seu pedido para a entrega.',
+    'Seu pedido está pronto e aguarda a saída para entrega.',
+    'Seu pedido saiu para entrega.',
+    'A entrega do seu pedido foi confirmada.'
+  ];
+  const times = ['19:05','19:07','19:10','19:24','19:28','19:31','19:45'];
+  const icons = ['send','check','chef-hat','package-search','package-check','bike','house'];
+  const state = { stage:'separating', showTimes:true };
+  const screens = [...root.querySelectorAll('.alv-phone')];
+  function readState(saved) {
+    const candidate = saved?.modelContent?.stage;
+    if (keys.includes(candidate)) state.stage = candidate;
+    if (typeof saved?.privateContent?.showTimes === 'boolean') state.showTimes = saved.privateContent.showTimes;
+  }
+  function remember() {
+    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{stage:state.stage,etapa:labels[keys.indexOf(state.stage)],cenario:'Pedido fictício de entrega; proposta de acompanhamento com etapas visíveis'},privateContent:{showTimes:state.showTimes}}).catch(()=>{});
+  }
+  function render() {
+    const current = keys.indexOf(state.stage);
+    input.value = state.stage;
+    for (const screen of screens) {
+      screen.querySelector('[data-eyebrow]').textContent = state.stage === 'delivered' ? 'CONCLUÍDO' : 'AGORA';
+      screen.querySelector('[data-current-title]').textContent = labels[current];
+      screen.querySelector('[data-current-caption]').textContent = captions[current];
+      screen.querySelector('[data-list-status]').textContent = labels[current];
+      screen.querySelector('[data-updated]').textContent = times[current];
+      screen.querySelector('[data-updated]').hidden = !state.showTimes;
+      for (const row of screen.querySelectorAll('[data-step]')) {
+        const index = Number(row.dataset.step);
+        const milestone = ['submitted','accepted','ready','delivered'].includes(keys[index]);
+        const done = index < current || (index === current && milestone);
+        const active = index === current;
+        row.classList.toggle('is-done',done);
+        row.classList.toggle('is-current',active);
+        if (active) row.setAttribute('aria-current','step'); else row.removeAttribute('aria-current');
+        const marker = row.querySelector('[data-marker]');
+        marker.replaceChildren();
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide',done ? 'check' : active ? 'clock-3' : icons[index]);
+        icon.setAttribute('aria-hidden','true');
+        marker.appendChild(icon);
+        const meta = row.querySelector('[data-step-meta]');
+        const status = active ? (done ? 'Confirmado' : 'Agora') : done ? 'Concluído' : 'A seguir';
+        let timing = times[index];
+        if (done && !milestone && index < 6) timing += ' → ' + times[index+1];
+        meta.textContent = index <= current && state.showTimes ? timing + (active ? ' · ' + status : '') : status;
+        row.setAttribute('aria-label',labels[index] + ': ' + status);
+      }
+    }
+    if (globalThis.lucide) lucide.createIcons({attrs:{width:16,height:16}});
+    root.querySelector('#alv-announcement').textContent = 'Etapa atual: ' + labels[current] + '.';
+  }
+  readState(window.openai?.widgetState);
+  render();
+  input.addEventListener('change',()=>{state.stage=input.value;render();remember();});
+  for (const screen of screens) {
+    function showDetail(show) {
+      screen.querySelector('[data-order-view]').hidden = !show;
+      screen.querySelector('.alv-order-list').hidden = show;
+      screen.querySelector('[data-heading]').textContent = show ? 'Seu pedido' : 'Meus pedidos';
+    }
+    screen.querySelector('[data-back]').addEventListener('click',()=>showDetail(false));
+    screen.querySelector('[data-open]').addEventListener('click',()=>showDetail(true));
+    screen.querySelector('[data-help]').addEventListener('click',()=>{const note=screen.querySelector('.alv-help-note');note.hidden=!note.hidden;});
+    screen.querySelector('[data-help-close]').addEventListener('click',()=>{screen.querySelector('.alv-help-note').hidden=true;});
+  }
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){readState(event.detail.globals.widgetState);render();}});
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({container:root,onChange:()=>{render();remember();}});
+    tweak.addToggle(state,'showTimes',{label:'Mostrar horários',reference:'alv.showTimes'});
+  }
+})();
+</script>

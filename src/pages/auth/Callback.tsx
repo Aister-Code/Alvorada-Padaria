@@ -5,6 +5,7 @@ import { useConvexAuth, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { finishTechnicalSignIn, pendingTechnicalSignIn } from "@/pages/admin/_components/technicalSignIn";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -12,18 +13,23 @@ export default function AuthCallback() {
   const updateCurrentUser = useMutation(api.users.updateCurrentUser);
 
   const onSync = useCallback(async () => {
-    await updateCurrentUser();
+    if (!pendingTechnicalSignIn()) await updateCurrentUser();
   }, [updateCurrentUser]);
 
   const navigateHome = useCallback(
     () => navigate("/", { replace: true }),
     [navigate],
   );
+  const afterSignIn = useCallback(() => {
+    const target = pendingTechnicalSignIn() ? "/admin" : "/";
+    finishTechnicalSignIn();
+    navigate(target, { replace: true });
+  }, [navigate]);
 
   const { status, error, retry } = useAuthCallback({
     isBackendAuthenticated: isConvexAuthenticated,
     onSync,
-    onSuccess: navigateHome,
+    onSuccess: afterSignIn,
     onNoAuthParams: navigateHome,
   });
 

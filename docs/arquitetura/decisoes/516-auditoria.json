@@ -1,0 +1,314 @@
+{
+  "task": "pagamento-historico-caixa-516",
+  "at": "2026-10-31T18:09:29.981Z",
+  "decision_ids": [
+    "DEC-CATALOGO-516",
+    "DEC-CATALOGO-506",
+    "DEC-CATALOGO-507",
+    "DEC-CATALOGO-510",
+    "DEC-CATALOGO-511"
+  ],
+  "baseline": "fe28e7c0aa3d3942b8c779aef5562bf54beed22f5aedf55b04457eed9d25c02c",
+  "contractSha": "00ab1c25c9e85fdfd9950bf8034e163324b13f716392404b6f48c37879b3a521",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "c5f99e6accf087caf614923a0d2f26da5f564b4ce6dff2a9d287cb796e9b0b9f",
+      "after": "00ab1c25c9e85fdfd9950bf8034e163324b13f716392404b6f48c37879b3a521"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "70f5aaa93afa6d463c2745c78b8e697e16512ea9ad8e6761aac7ae8e4292123f",
+      "after": "1469c2b56362b1e779ab9d55fa93cd0eafae98f2d12089706ec6489adfba6e96"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-516-fonte.md",
+      "before": null,
+      "after": "6812186549b7611c8469afc3df9fb8aa03b1c6f33f1304248aefa122db0af3a9"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/516-elegiveis.md",
+      "before": null,
+      "after": "434cb3e73b2aa012ffea973e56f027bfee5b56516f0ede925ced8650031de742"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/516-validacao.md",
+      "before": null,
+      "after": "f743f3660b254ad1b617047d60628bfa281ed5be7a7862cab5281064aeec7af5"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.tsx",
+      "before": "6feb239d56cf2616673310eda2bb2b485c2fcb664885c03fddce1a2abfaaa9de",
+      "after": "95133c7939a99efcbeae906ec9a9cfdf495e4be24315c878052daf8ae046c9ee"
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "before": "596c3040bb2fc90f483b1f229316f45efdd94c49ef2fc28a247d7b6e1d98bdcd",
+      "after": "23186e864bf9847ca8e7d0932da66c3ee074c783d542ccefb1cfcb90326d4dbe"
+    },
+    {
+      "file": "src/pages/operations/OrderPaymentDetails.tsx",
+      "before": "4367cf1ba97a17247dfcf97fe957db7b227af357763aceb419dd2fb497c643e0",
+      "after": "ccc240fa5933253b3034b8ad659ee62f74d74ae064c718afc3bdbb0b21b81899"
+    },
+    {
+      "file": "src/pages/operations/OperationalAccountPayment.tsx",
+      "before": "e153effd95aff2b9db4580f1760ded9b83cb471086a90988d44030fe189546df",
+      "after": "ddcab5a4846d815125318ce1eaf7fe823b34f30732f794bdf3559660df335e73"
+    },
+    {
+      "file": "src/pages/operations/PaymentControl.tsx",
+      "before": "e889f81e2fa9def1f1b6487c2fac7506eb261bf64ac68d8db36a7f874fd56cff",
+      "after": "de3776bbfccbbcdc0f2d12258563f4fdc0dece7f8fe7bdd96ac789f24a5f8514"
+    },
+    {
+      "file": "src/pages/operations/finance.test.tsx",
+      "before": "580297e8dbfe5f74d8d8b46845af3dedd200b8a6e8de9c76f80a0092717d6b42",
+      "after": "6a16c6701d1792c4e650ab4615afa444730ea89c0b6d831aec1c6eeb56fb59e1"
+    },
+    {
+      "file": "src/pages/operations/ReceiptPaymentFields.tsx",
+      "before": "d9c86cf65fc93cc8891a7c4d0c7df85bcd0a6d8a2799acfce469401f46893c6a",
+      "after": "1ee45de11f3a757c7281b708854ccd64ff6cb1049b39dabce349d198e9927898"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.tsx",
+      "before": "754dd948946a0fa48e987111252ba7651de437208ba12119aa8a1a931b843ae3",
+      "after": "24c65bf7115633c32b34fbc73d5fa6d528e85f8d7e3bb7fe9ac1e80b9e86e41e"
+    },
+    {
+      "file": "src/pages/operations/OrderFinancialHistory.test.tsx",
+      "before": "c1a5dc0a53be7641034d14b029c758e7b844faf0a6d394bb15644009b07947cc",
+      "after": "0ece5d35e23fb476e2ad45ab94439e812988c7c52f73e0fe3ef26f95342694c5"
+    },
+    {
+      "file": "src/pages/operations/FinanceQueue.tsx",
+      "before": "17cf2e83f04d59bc44904bcf596932683f555d8cbedd2de774302ea42550d5ca",
+      "after": "aa9bd1bd8c115f2527ed08e4250473f6d9d4f62878894f5983618105082c56f5"
+    },
+    {
+      "file": "src/pages/caixa/page.tsx",
+      "before": "53ff2899d9df98981812139a701a878ba700ee2884afdc26b04a245e2e81bae5",
+      "after": "b2bd232a86edc7f43339659007dd36b98b8cddbe8e2b98f8902b6f96312f1a51"
+    },
+    {
+      "file": "src/pages/caixa/page.test.tsx",
+      "before": "49350fe0082321b89291cdd0ca37bfa5c345e15e37755f1e7ee25e4e19387c00",
+      "after": "d5fa49d24dadc71d5b9c4cc877b0f55bd14868b53e8533c8ec9e1c16b62cdc62"
+    },
+    {
+      "file": "src/pages/catalog/_components/PaymentAllocationEditor.tsx",
+      "before": "3a3bca9fd244af4d33347332be88615c5acd6f63732ae2abe9a2e49969125ef4",
+      "after": "cf8c1228163fc9a8d73729630c620599bba4bbd01af9a83bc9d95c920648fe69"
+    },
+    {
+      "file": "src/pages/catalog/_components/PaymentMethodSelect.tsx",
+      "before": null,
+      "after": "0961456736c160468b39735041a174bfff990ff02c2753f1cb8b8ec9a415ef03"
+    },
+    {
+      "file": "src/pages/catalog/_components/PaymentMethodSelect.test.tsx",
+      "before": null,
+      "after": "de088f07f73aadbb0f337447c4f6057c7f3782c80efbfbacd0a59fd7a6039123"
+    },
+    {
+      "file": "src/pages/operations/PaymentPageTools.tsx",
+      "before": null,
+      "after": "86129d07f8aeda328d6365365853b1ad6cf6a860a44548a1d4aad7e7831060df"
+    },
+    {
+      "file": "src/pages/operations/PaymentPageTools.test.tsx",
+      "before": null,
+      "after": "c8fc4a1244a4d1c3b80a243ed3d117eb6baaed10844cacf998135a40f2a062ca"
+    },
+    {
+      "file": "src/pages/operations/paymentCashVisit.ts",
+      "before": null,
+      "after": "5cbe7f4461b7cca09a6c97272a10da7e364d5237170dc0b296469ac741ee06e2"
+    },
+    {
+      "file": "src/pages/operations/paymentCashVisit.test.ts",
+      "before": null,
+      "after": "a800a870673a1c141670d91e6e829b6bfef2e3a820a1e5adcc580b59078a6b2e"
+    }
+  ],
+  "validation": {
+    "totalTests": 169,
+    "passed": 169,
+    "suites": [
+      {
+        "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+        "pass": true,
+        "tests": 24,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/finance.test.tsx",
+        "pass": true,
+        "tests": 56,
+        "failures": []
+      },
+      {
+        "file": "src/pages/caixa/page.test.tsx",
+        "pass": true,
+        "tests": 12,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OrderFinancialHistory.test.tsx",
+        "pass": true,
+        "tests": 13,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/PaymentPageTools.test.tsx",
+        "pass": true,
+        "tests": 8,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+        "pass": true,
+        "tests": 6,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+        "pass": true,
+        "tests": 23,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "pass": true,
+        "tests": 6,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/paymentCashVisit.test.ts",
+        "pass": true,
+        "tests": 11,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/PaymentMethodSelect.test.tsx",
+        "pass": true,
+        "tests": 2,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/CheckoutPaymentStep.test.tsx",
+        "pass": true,
+        "tests": 8,
+        "failures": []
+      }
+    ],
+    "lint": 0,
+    "format": 0,
+    "semantic": {
+      "files": [
+        "src/pages/operations/CounterOrderPayment.tsx",
+        "src/pages/operations/OrderPaymentDetails.tsx",
+        "src/pages/operations/OperationalAccountPayment.tsx",
+        "src/pages/operations/PaymentControl.tsx",
+        "src/pages/operations/ReceiptPaymentFields.tsx",
+        "src/pages/operations/OrderFinancialHistory.tsx",
+        "src/pages/operations/FinanceQueue.tsx",
+        "src/pages/caixa/page.tsx",
+        "src/pages/catalog/_components/PaymentAllocationEditor.tsx",
+        "src/pages/catalog/_components/PaymentMethodSelect.tsx",
+        "src/pages/operations/PaymentPageTools.tsx",
+        "src/pages/operations/paymentCashVisit.ts"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "ui": {
+      "banknote": true,
+      "nameSize": "15.96px",
+      "nameWeight": "600",
+      "scroll": 42,
+      "selectHeight": 44,
+      "selectStroke": "2.5",
+      "titleSize": "18px",
+      "cash": {
+        "bottom": 618.625,
+        "details": true,
+        "focused": true,
+        "top": 411.625
+      },
+      "returnPreserved": true,
+      "historyNewestFirst": true,
+      "desktop": {
+        "banknote": true,
+        "buttonHeight": 44,
+        "horizontalOverflow": false,
+        "nameFont": "15.96px",
+        "nameWeight": "600",
+        "selectHeight": 44,
+        "titleFont": "18px"
+      },
+      "desktopCash": {
+        "animationName": "none",
+        "bottom": 602.625,
+        "detailsOpen": true,
+        "focused": true,
+        "pulseStyle": false,
+        "top": 395.625,
+        "viewport": 704
+      },
+      "desktopNight": true,
+      "mobileNight320": true,
+      "canonicalOrangePulseStyle": true
+    },
+    "screenshots": [
+      "mobile-day-payment-blank.png",
+      "mobile-night-320.png",
+      "mobile-day-history.png",
+      "mobile-day-cash-arrival.png",
+      "desktop-day.png",
+      "desktop-night.png",
+      "desktop-cash-arrival.png"
+    ],
+    "lan": {
+      "at": "2026-10-31T18:05:46.767Z",
+      "url": "https://padaria.local:5173/?v=516",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=516",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PaymentPageTools.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/PaymentMethodSelect.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PaymentControl.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "backendChanges": 0,
+    "realCommercialTestMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-pagamento-caixa-516/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

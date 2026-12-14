@@ -1,0 +1,317 @@
+{
+  "task": "saldo-total-cta-origem-518",
+  "at": "2026-10-31T20:41:36.519Z",
+  "decision_ids": [
+    "DEC-CATALOGO-518",
+    "DEC-CATALOGO-517",
+    "DEC-CATALOGO-516",
+    "DEC-CATALOGO-508"
+  ],
+  "baseline": "783244f4f8bc9599b277c0dfe2b1616124a4c19033dbf7deb23067b97684b91d",
+  "contractSha": "d2d54baf2e95d1c6ffd406e535052182a632c2f6e7355f959cb895942aac9140",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "6ff3298ae30fdac299cbfa400e3f6ce100ecd0191f1f99b60d227a7f0dae41b8",
+      "after": "d2d54baf2e95d1c6ffd406e535052182a632c2f6e7355f959cb895942aac9140"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "e23e0341974e6e02ca95e346ba3b77a393b66d0fe38a86070822902b7d056cd1",
+      "after": "04f8e50738d1d9c2202ad16937c8dec30cfabd75b1b2eb6696593005f34de46e"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-518-fonte.md",
+      "before": null,
+      "after": "97e31161c41b9399dddedf991f3f06fc826e759ae922789aba62f77c9e69e610"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/518-elegiveis.md",
+      "before": null,
+      "after": "302126aa329568012ce91ba2bcff463771503d0427cac6583324f59a2a06bb34"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/518-validacao.md",
+      "before": null,
+      "after": "6b10c7845071771cbd1c8858323eb422ab57f3d21d9482b16cbf86c48d604a65"
+    },
+    {
+      "file": "src/App.tsx",
+      "before": "f5b9af84f931235dad2d9919c557abc003ec1d80492ea3cc6d65d45aec871421",
+      "after": "16f3ef1858df4cffde805334ff2ed3a7ef46ad896fba7e035765fe21fe3c47a2"
+    },
+    {
+      "file": "src/App.catalogNavigation.test.tsx",
+      "before": "9c54a0cc6e2a02f56f65a551650e60cb1240d3418662a88fb9ba52f214f22d0f",
+      "after": "99f396387b1050a46a1c4f7efd47dfac01b3008cd2733441ae293c02527c4e19"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+      "before": "dc2cf99bcd6975714af121b864643df1ede966792af7eaabd56dcc4fc68b90c8",
+      "after": "240430340395516513016622de4db8fc95887a82702df7501f6f0423aae73a2a"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+      "before": "900810d40db44b64a59ab6ffd915e38c56bde06fd3ca91b4cde687a8d3f1fc20",
+      "after": "5c47539dee6876c985390d196f5be7d35da1f45382ca7c39485de90314575199"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+      "before": "e4efe14a6597588edf39f72c8469bfd1398bdb8fcf02442e4e9f4f58204d6317",
+      "after": "38e08926b0766b1357b5b0a726afabf1246af64ed17963dffe923b30d761babb"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+      "before": "bc513113e11e6f5b5bb379a3fce0d3f67972e56a8835031e67a0adc15c1bb3bb",
+      "after": "10f65183f8e994f978bb84720b8c8f15101111fd98738867b748face1fcc6730"
+    },
+    {
+      "file": "src/pages/operations/ReceiptPaymentFields.tsx",
+      "before": "cf5fefff056d1b7d8292fa7e7bd48b4266e9bc54884c7588312aa3c6f028c2c2",
+      "after": "7f049088054b24a6f99ef721c45898f022489fa1e002887bf16638eba4ecd16a"
+    },
+    {
+      "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+      "before": "d0b17867ff89c840d92849728a538ecb7cf2f7f2126354875c36b94fdcbba401",
+      "after": "099f1068b943b31fa89d1b5855ab39ea996e0a7b4cf348b40fb7f1d3a2a70898"
+    },
+    {
+      "file": "src/pages/operations/PaymentSubmitDock.tsx",
+      "before": null,
+      "after": "799efd99e85ba21d96a6bf91fdf7aff9ebbdcb27779e704498a595276ca9f9f0"
+    },
+    {
+      "file": "src/pages/operations/PaymentSubmitDock.test.tsx",
+      "before": null,
+      "after": "d37c18225b7bad41e2d522c85b5e9cadd0a4d8ba10878a04f90a35470a8217ac"
+    },
+    {
+      "file": "src/pages/catalog/_components/useOrderActionReveal.ts",
+      "before": "f4fe6fa0493b195f7cf2fd1f836f59689311cb37c20b4e8cb34a93ee63d95271",
+      "after": "87f883cf514b039cfa3ccb4556d2559a835acfaf2658183d2fd7ced277e740e0"
+    },
+    {
+      "file": "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx",
+      "before": "69599f4ed53bde641e5d088fa5d97e56199db9ee9132ba3540f154df73109289",
+      "after": "b9fb748cdf8a7f2e7f8a054b92fda389c886a48db9f8bd46e88ff6049267b0bc"
+    }
+  ],
+  "validation": {
+    "total": 253,
+    "passed": 253,
+    "suites": [
+      {
+        "file": "src/App.catalogNavigation.test.tsx",
+        "pass": true,
+        "tests": 29,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/useOrderActionReveal.test.tsx",
+        "pass": true,
+        "tests": 27,
+        "failures": []
+      },
+      {
+        "file": "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx",
+        "pass": true,
+        "tests": 9,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+        "pass": true,
+        "tests": 27,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+        "pass": true,
+        "tests": 34,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+        "pass": true,
+        "tests": 24,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/finance.test.tsx",
+        "pass": true,
+        "tests": 56,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+        "pass": true,
+        "tests": 6,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OrderAuthorizationReview.test.tsx",
+        "pass": true,
+        "tests": 2,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+        "pass": true,
+        "tests": 23,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/PaymentSubmitDock.test.tsx",
+        "pass": true,
+        "tests": 3,
+        "failures": []
+      },
+      {
+        "file": "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "pass": true,
+        "tests": 13,
+        "failures": []
+      }
+    ],
+    "checks": {
+      "files": [
+        "src/App.tsx",
+        "src/App.catalogNavigation.test.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.test.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.test.tsx",
+        "src/pages/operations/ReceiptPaymentFields.tsx",
+        "src/pages/operations/ReceiptPaymentFields.test.tsx",
+        "src/pages/operations/PaymentSubmitDock.tsx",
+        "src/pages/operations/PaymentSubmitDock.test.tsx",
+        "src/pages/catalog/_components/useOrderActionReveal.ts",
+        "src/pages/catalog/_components/usePaymentFieldReveal.test.tsx"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "src/App.tsx",
+        "src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+        "src/pages/dashboard/_components/AdministrativeInbox.tsx",
+        "src/pages/operations/ReceiptPaymentFields.tsx",
+        "src/pages/operations/PaymentSubmitDock.tsx",
+        "src/pages/catalog/_components/useOrderActionReveal.ts"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "ui": {
+      "day": {
+        "kind": "field518",
+        "height": 420,
+        "top": 162.171875,
+        "bottom": 206.171875,
+        "labelTop": 122.171875,
+        "value": "50,00",
+        "focused": true,
+        "ctaCount": 1,
+        "ctaTop": 368,
+        "ctaBottom": 412,
+        "dock": true,
+        "centralLists": 0,
+        "contextual": 0
+      },
+      "urgentOpen": {
+        "kind": "field518",
+        "height": 678,
+        "top": 330.171875,
+        "bottom": 374.171875,
+        "labelTop": 290.171875,
+        "value": "50,00",
+        "focused": false,
+        "ctaCount": 1,
+        "ctaTop": 618.171875,
+        "ctaBottom": 662.171875,
+        "dock": false,
+        "centralLists": 0,
+        "contextual": 2
+      },
+      "urgentClosed": {
+        "kind": "field518",
+        "height": 678,
+        "top": 330.171875,
+        "bottom": 374.171875,
+        "labelTop": 290.171875,
+        "value": "50,00",
+        "focused": false,
+        "ctaCount": 1,
+        "ctaTop": 618.171875,
+        "ctaBottom": 662.171875,
+        "dock": false,
+        "centralLists": 0,
+        "contextual": 0
+      },
+      "night": {
+        "kind": "field518",
+        "height": 420,
+        "top": 164.4375,
+        "bottom": 208.4375,
+        "labelTop": 123.640625,
+        "value": "50,00",
+        "focused": true,
+        "ctaCount": 1,
+        "ctaTop": 368,
+        "ctaBottom": 412,
+        "dock": true,
+        "centralLists": 0,
+        "contextual": 0
+      },
+      "scope": "Componentes reais em fixture isolada, viewport 360 dia e 320 noite ampliada; área útil de 420 px simulada por controle visível; sem teclado físico e sem gravações comerciais."
+    },
+    "lan": {
+      "at": "2026-10-31T20:39:48.302Z",
+      "url": "https://padaria.local:5173/?v=518",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=518",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/PaymentSubmitDock.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/ReceiptPaymentFields.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/dashboard/_components/AttentionCenterPanel.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "screenshots": [
+      "mobile-day-cta.png",
+      "mobile-night-large-cta.png",
+      "mobile-urgent-origin.png",
+      "mobile-final-blank.png",
+      "mobile-final-saldo.png"
+    ],
+    "backendChanges": 0,
+    "realCommercialMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-saldo-total-origem-518/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

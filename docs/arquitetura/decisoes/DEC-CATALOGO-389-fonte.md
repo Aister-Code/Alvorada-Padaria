@@ -1,0 +1,16 @@
+# DEC-CATALOGO-389 — Suítes corrigidas e entregador em Prontos
+
+Status: approved_later. Data: 19/10/2026.
+
+## Fonte humana verificável
+
+Mensagem explícita nesta conversa: “Aprovado, corrija as duas suítes de testes e coloque a escolha do entregador em Prontos, após Pedido conferido e antes de Encaminhar à entrega, em todos os elegíveis, dia e noite, mantendo as permissões e confirmações atuais.”
+
+## Fontes locais e alcance
+
+1. Diagnóstico registrado em 388-validacao.md: 12 falhas em src/pages/catalog-reception/page.test.tsx por módulos/leituras reais ausentes no mock; 7 em src/pages/whatsapp/GroupedOperationalOrders.test.tsx por sessão ausente e contrato de consultas desatualizado. Aplicar somente as correções de infraestrutura já comprovadas externamente em qa388, preservando asserções e a ausência de leituras privadas dos cartões retraídos. Sem debug temporário no produto.
+2. convex/operations/fulfillment.ts:conferenceSource distingue delivery, pickup e table e atende catálogo/presencial, incluindo encomendas. OrderConferenceBoard.tsx:ConferenceConfirmation é o controle comum em Prontos e Separação. Reutilizar CourierAssignment.tsx e suas escolhas canônicas nos modos dia/noite; sem novo padrão visual local. Sequência: Pedido conferido, confirmação Sim/Não existente, Designar entregador, Encaminhar à entrega. Exibir nome e edição existentes após seleção. Retirada/mesa mantêm suas ações sem entregador.
+3. dispatch.ts:authorize preserva gerente/atendente para designar, delivery para recebimento/saída, unidade/sessão e funções atuais. canSeparate/isConferenceRecipient preservam quem confere/encaminha. Quem pode conferir, mas não designar, vê “Aguardando entregador” até a seleção autorizada. Não conceder permissão de designação a Separação nem de conferência a Atendente.
+4. Permitir a designação em Prontos somente com confirmação atual, itens preparados e sem cancelamento/correção pendente. Reutilizar orderDispatches e o fato auditado/versionado de designação; não modificar schema. A seleção não muda o estágio, não libera recebimento/saída nem fundo financeiro. Filas e contadores de Entrega só incluem a designação após a liberação; manter o pedido em Prontos. As condições de recebimento, saída, correções e retorno gerencial permanecem.
+5. A interface elegível envia expectedCourierVersion ao encaminhar. Validar no servidor entregador ativo e autorizado na unidade e versão da seleção, vinculando-a à idempotência. Contratos internos anteriores sem esse campo conservam compatibilidade e a escala automática existente; a interface atual exige escolha antes do encaminhamento. Alteração concorrente exige revisão. Escolha antecipada já persistida é preservada pela escala ao liberar. Problema/correção invalida a conferência antes de nova liberação.
+6. Validar as duas suítes originais, sequência comum dia/noite, permissões, ausência de liberação financeira/saída antecipada, correção/reconferência e regressões operacionais; build, lint dos arquivos e guard:all. Ativar somente no backend local existente após backup SQLite e dry run. Não modificar pedidos reais para QA, usuários, senhas, índices, permissões, codegen ou arquivos protegidos. Sem staging, commit ou push.

@@ -1,0 +1,107 @@
+{
+  "decision": "DEC-CATALOGO-538",
+  "at": "2026-11-02T23:17:12.537Z",
+  "baselineHash": "8d65129e3fc6153187f8bcebb4eedd9bfaa2bf03c7f47920dddd154e00866d30",
+  "baselinePreserved": true,
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "headUnchanged": true,
+  "directedTestsPassed": 126,
+  "directedFailures": 0,
+  "catalogContractPassed": 48,
+  "preexistingCatalogFailures": [
+    "PizzaBuilder decision contract shows each confirmed half personalized price and its own paid additions",
+    "PizzaBuilder decision contract keeps one-flavor pizza organized as a premium sheet with neutral visible size prices",
+    "PizzaBuilder decision contract keeps the second-half CTA clear of the compact assembly-price dock",
+    "PizzaBuilder decision contract shows the single-pizza addon delta beside the updated total",
+    "PizzaBuilder decision contract guides the optional observation after the second half without forcing input",
+    "PizzaBuilder decision contract aligns the single-pizza observation with the cart footer boundary"
+  ],
+  "protectedCatalogHashesUnchanged": true,
+  "screenshots": [
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/mobile-pendente-dia.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/mobile-conferido-dia.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/mobile-pendente-noite-320.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/mobile-conferido-noite-320.png",
+    "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/mobile-recolhido-noite-320.png"
+  ],
+  "guardEvidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/guard-all.log",
+  "lintEvidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-ficha-538/lint.log",
+  "stagingCommitOrPushPerformed": false,
+  "changes": [
+    {
+      "path": ".codex/worktree-baseline.json",
+      "before": null,
+      "after": "8d65129e3fc6153187f8bcebb4eedd9bfaa2bf03c7f47920dddd154e00866d30"
+    },
+    {
+      "path": ".codex/qa/538-preview.html",
+      "before": null,
+      "after": "8e5c71b931da0e4c1f336916bf9efc66c9a1f768942882dd1c7bb7888c1ad835"
+    },
+    {
+      "path": ".codex/qa/538-preview.tsx",
+      "before": null,
+      "after": "c0aae13e07ceb2fa214b06101d25db39349b2a5f8059956104cf331b2217a6cf"
+    },
+    {
+      "path": ".codex/qa/538-session.ts",
+      "before": null,
+      "after": "203df30180457388758f3c1c74d524f8f6e67a0010ceb90ef87f1e56ea1104e3"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "5d3d4dbb176187ab5b2859efd985c96d0af5812794cee8c77123140cf4d17495",
+      "after": "d22cbe35c498700c96a638ada903bcaa5b9103c5ef596602298eabe06199ae6c"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-538-fonte.md",
+      "before": null,
+      "after": "2e7c602ea773325ea4132f31f8e433ab54ec7273b4ed1ec82e6041137f480210"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/538-elegiveis.md",
+      "before": null,
+      "after": "8b59dc2302fd6df4dd69d631bb6c474b370de11dd60600c2b86b0170896a301d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/538-validacao.md",
+      "before": null,
+      "after": "66ece2b1aff524e566332795b16f1eb5bcaba6b8b427aa85ff7460eea65bf21d"
+    },
+    {
+      "path": "src/pages/catalog/_components/CatalogChoicePrimitives.tsx",
+      "before": "f6374a8f3c461d7eab601786eaaf8cf4eb469fbbd4b21082f082089ca06385e5",
+      "after": "daa583e4b6fb8b0a85f038d47007a0db7a4303aef4565ef96a8b820405d591fd"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "398d213ede933716d473b2614b5c2b59a85640f69cd33c4ae9198d9bed2e8a75",
+      "after": "01de553ceaaf71a997bbd209a718f6c01117854e549fcf293d12d27ac674b0a4"
+    },
+    {
+      "path": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "c930a786c01b88ab4ad60bc60e059de225e68d0fc7fc5889071b3982c08d75a5",
+      "after": "816a88ffe86abce06c8c13135c4ca5534da8988e32a7e8fbd748950305a3b093"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.tsx",
+      "before": "dd1ebfd003efef29cb9e6ff1055db07ee7a7bbea60e335c4cd2341f418d4421c",
+      "after": "915ccab96518b3161b196fb8ffa6aaaef0dbaf78b4d9f7308c469432749353d8"
+    },
+    {
+      "path": "src/pages/operations/PaperPreparationChecklist.test.tsx",
+      "before": "935d993945eb6cafafa1cdabc84f7483832825bbc52d06bbede7356b2f227fd1",
+      "after": "381aa3a5cb8d0b0e7a8e0c7ba197acf30b0bfd013cd22540e46d793a57a64f16"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceChecklist.tsx",
+      "before": "61399635d2904a16f132cb13c515430e8032eaba37f2333a00e54d4e78edf320",
+      "after": "5410b2c3c480435609162ada29bbf4098439dcad92c6d70bb4f82cf52d91bd21"
+    },
+    {
+      "path": "src/pages/operations/OrderConferenceChecklist.test.tsx",
+      "before": "c3461e9d5d208a29fd3ad61c7fa55ea3892cd14873b62373dffbde2bc77e6171",
+      "after": "e0138c4644c2c4342f5dc18d00c956338e915fe28a835ccb85e58aa463c36e05"
+    }
+  ]
+}

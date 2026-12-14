@@ -1,0 +1,92 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-542"
+  ],
+  "baseline_capture": "2026-11-03T16:12:02.367Z",
+  "original_capture_preserved": true,
+  "previous_controls_archived": [
+    "DEC541-current-task.yaml",
+    "DEC541-worktree-baseline.json"
+  ],
+  "allowed_files": 21,
+  "protected_files": 3290,
+  "runtime_typecheck": {
+    "files": 6,
+    "diagnostics": 0
+  },
+  "new_tests": {
+    "files": 3,
+    "passed": 22,
+    "skipped_outside_filter": 244,
+    "log": "cenarios-finais.log"
+  },
+  "component_regression": {
+    "files": 4,
+    "passed": 132,
+    "failed": 0,
+    "log": "regressao-componentes.log"
+  },
+  "pre_task_run": {
+    "passed": 203,
+    "failed": 50,
+    "total": 253,
+    "preexisting_failure_file": "src/pages/operations/dispatch.test.tsx",
+    "log": "testes-anteriores.log"
+  },
+  "prettier": "passed",
+  "eslint": "passed",
+  "guard_log": "guard.log",
+  "guard_exit_code": 0,
+  "visual_evidence": [
+    "mobile-dia-cta.png",
+    "mobile-noite-parcial-320.png",
+    "desktop-dia-parcial.png",
+    "desktop-geometria.json"
+  ],
+  "local_shortcut_evidence": "local-shortcut-source.json",
+  "financial_qa": "isolated_in_memory_only",
+  "backend_changes": false,
+  "business_data_mutations": false,
+  "git_commit": false,
+  "git_push": false,
+  "staging": false,
+  "changed_source_hashes": {
+    ".codex/qa/542-preview.tsx": "3953e619f8a6a9a3844fdf9e57b73353de2825be8141da2e6ebc465507d41e0f",
+    "src/components/ui/EditIconButton.tsx": "701dcb3c131e2387a2a55a42e64fbe8e4e71b6a3b364ca3cc7ea30f1a24b099f",
+    "src/components/ui/EditIconButton.test.tsx": "a0165cbcc8d0dc9f6dd588a4a987ac75981e7651af708daaddc7cd2232026b4a",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "22dcde5edae665138ccd2cbc75ea7ae2951275ebae317133cf10ed7633801684",
+    "src/pages/catalog/_components/OrderSummaryCard.test.tsx": "e8b90abb3a2c89ae2ef9503236c54b7eb7f5b5733d7a9840ad337275dd4c48c0",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.tsx": "01b5ce7d1470c87d97e5ae7a5915cf376efb3098d51d79043f32f602a5a0e2de",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.test.tsx": "45961e59714683661675bc9d3fa8e6f880da2e5d3e755565004453affb504f2e",
+    "src/pages/catalog/_components/orderCardSurfaces.css": "c55ea825c1c6ec72d2b7a7566e1f91ee915d459302ac7d3914f6d29f5ee143eb",
+    "src/pages/operations/DispatchPanel.tsx": "6c4b5dd285c6e902d6d5f45130560eae37265fcfaffa79268552f1202ca4a1bd",
+    "src/pages/operations/dispatch.test.tsx": "6087173a7edc1dd411b744b48fc719ce33442f107ae7174204c6269535710190",
+    "src/pages/operations/CourierAssignment.tsx": "e1037304e538cd819682fe8f0767d614664383408b0559d69d639eaf517e4020",
+    "src/pages/operations/CourierAssignment.test.tsx": "4be10f0f2b1f55b1a11c9079727d743041a5fe3cc912dd197ec077104a0fd05c"
+  },
+  "contorno_reforco": {
+    "approved_source": "DEC-CATALOGO-542-fonte.md, complemento direto do usuario",
+    "contract_unchanged": true,
+    "original_baseline_preserved": true,
+    "pre_change_snapshot": "contorno-reforco/baseline-antes-reforco.json",
+    "width_px": 3,
+    "states": [
+      "collapsed",
+      "expanded"
+    ],
+    "day_color": "#d47a42",
+    "night_color": "#efa063",
+    "geometry_preserved": true,
+    "component_tests": {
+      "passed": 119,
+      "failed": 0,
+      "log": "contorno-reforco/testes.log"
+    },
+    "prettier": "passed",
+    "eslint": "passed",
+    "guard_exit_code": 0,
+    "evidence_folder": "contorno-reforco/",
+    "backend_changes": false,
+    "business_data_mutations": false
+  }
+}

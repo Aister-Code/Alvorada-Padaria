@@ -1,0 +1,207 @@
+{
+  "task_id": "rotulos-inicio-linha-497",
+  "decision_ids": [
+    "DEC-CATALOGO-497",
+    "DEC-CATALOGO-496",
+    "DEC-CATALOGO-492",
+    "DEC-CATALOGO-487"
+  ],
+  "baseline": {
+    "original": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/pre-task.json",
+    "snapshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/baseline.json",
+    "protectedCount": 2914
+  },
+  "implementation": {
+    "canonical": "src/pages/catalog/_components/OrderItemDetailText.tsx",
+    "structuredRows": "Each existing structured label starts a block line; half/context heading precedes the labeled rows",
+    "labels": [
+      "Retiradas:",
+      "Adicionais:",
+      "Observação:",
+      "Borda:",
+      "Tamanho:"
+    ],
+    "contextOwnershipPreserved": true,
+    "unchanged": [
+      "editable note and noteParts",
+      "free-form/stale-metadata fallback",
+      "numeric half labels",
+      "fonts/colors/margins/controls",
+      "quantities and monetary values",
+      "editing callback and historical versions",
+      "backend/schema/authorization"
+    ]
+  },
+  "validation": {
+    "tests": {
+      "passed": 37,
+      "failed": 0,
+      "files": [
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/NativeCancelledOrderItems.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalSaleReceipt.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderItemDetailText.test.tsx",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/orderItemSectionPresentation.test.ts",
+          "status": "passed"
+        },
+        {
+          "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/presencialSaleLine.test.ts",
+          "status": "passed"
+        }
+      ],
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/focused-tests.json"
+    },
+    "typescript": "passed: tsc -p tsconfig.app.json --noEmit",
+    "eslint": "passed: three changed TSX files",
+    "visual": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/mobile-dia.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/mobile-noite.jpg",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/desktop-dia.jpg"
+    ],
+    "metrics": {
+      "halves": [
+        {
+          "heading": "1ª metade · Tradicional",
+          "headingRect": {
+            "bottom": 332,
+            "top": 312
+          },
+          "rows": [
+            {
+              "display": "block",
+              "left": 364.421875,
+              "text": "Retiradas: Sem cebola, Sem orégano",
+              "top": 332
+            }
+          ]
+        },
+        {
+          "heading": "2ª metade · Moda Alvorada",
+          "headingRect": {
+            "bottom": 372,
+            "top": 352
+          },
+          "rows": [
+            {
+              "display": "block",
+              "left": 364.421875,
+              "text": "Retiradas: Sem cebola, Sem orégano",
+              "top": 372
+            }
+          ]
+        }
+      ],
+      "overflow": false,
+      "viewport": [1280, 720]
+    },
+    "lan": {
+      "at": "2026-10-29T21:51:23.344Z",
+      "url": "https://padaria.local:5173/?v=497",
+      "address": "192.168.1.165",
+      "certificateValidated": true,
+      "backend": {
+        "target": "http://127.0.0.1:3210",
+        "newOtherArgumentAccepted": true,
+        "invalidSessionRejected": true,
+        "businessMutations": 0
+      },
+      "checks": [
+        {
+          "path": "/?v=497",
+          "status": 200,
+          "bytes": 3551,
+          "sha256": "e7ee45ad2cabb91579136dbeef044929818e84d89854b8bb295ff687cc9d8ae8"
+        },
+        {
+          "path": "/src/pages/operations/OrderSearchResults.tsx",
+          "status": 200,
+          "bytes": 35710,
+          "sha256": "847ef702498dc6f1dd2d12965dc0a14897794dce4fdf8969c06542d19efe9de2"
+        },
+        {
+          "path": "/src/pages/catalog/_components/NameSearchResults.tsx",
+          "status": 200,
+          "bytes": 6981,
+          "sha256": "105d9bee4c19c0308204b3ca536f665f3ba92062cd5ce281386b2dd7e093e30f"
+        },
+        {
+          "path": "/src/pages/catalog/_components/useOrderSearchArrival.ts",
+          "status": 200,
+          "bytes": 5226,
+          "sha256": "dabe4bb79a87e92aa4db5c8f5f338675f91a7de8d6fa7dc624d4f871f7378282"
+        },
+        {
+          "path": "/src/pages/catalog/_components/halfGuidance.ts",
+          "status": 200,
+          "bytes": 6730,
+          "sha256": "a0b311bd80b92b0154e745b8c2a6417cff2073c745833bbb92830879a03c0305"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalOrderContact.tsx",
+          "status": 200,
+          "bytes": 18866,
+          "sha256": "0fa443897a8a166042a9b92f0954062a6614dbd6c130553abbd292511000f970"
+        },
+        {
+          "path": "/src/pages/operations/OrderPreparationControl.tsx",
+          "status": 200,
+          "bytes": 13503,
+          "sha256": "c6d657d7e5b88e92716e3cd3543f70a48309d8899f937a146542b17132ce468d"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "bytes": 231438,
+          "sha256": "da7b0731719154e3e37874ddeb4de83622663c8cb0e88e15454cddcafbf775b6"
+        },
+        {
+          "path": "/src/pages/clientes/useClientNameSearch.ts",
+          "status": 200,
+          "bytes": 7272,
+          "sha256": "2bf6e6e6f37a2c650245addb1680034d6ed5f37b542c71a1cd201569ba2befd4"
+        },
+        {
+          "path": "/src/pages/catalog/page.tsx",
+          "status": 200,
+          "bytes": 1035147,
+          "sha256": "1dc2770cd451b900d184300dc05dedfbc3c7c8097a5b7565630c35682d74b8ee"
+        },
+        {
+          "path": "/src/pages/catalog/_components/PizzaBuilder.tsx",
+          "status": 200,
+          "bytes": 1024005,
+          "sha256": "817b92bf46948186856516fdbfc047d02da9deeedc97d18e2a5a1f8802a6b9a6"
+        },
+        {
+          "path": "/src/index.css",
+          "status": 200,
+          "bytes": 284307,
+          "sha256": "07a9a418bc68f1bf43e064cd105a4488bf1b9194345dc33f971b90b790862a45"
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderItemDetailText.tsx",
+          "status": 200,
+          "bytes": 22979,
+          "sha256": "cf29993a9c12d397381fc3a417eca9c230481a861eec64cb80d770bc623404c8"
+        }
+      ]
+    },
+    "guardCommand": "npm run guard:all",
+    "guardLog": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rotulos-linha-497/guard-all.log",
+    "realBusinessMutations": 0
+  },
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

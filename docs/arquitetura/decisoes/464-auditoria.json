@@ -1,0 +1,1014 @@
+{
+  "decision": "DEC-CATALOGO-464",
+  "referenceDecisions": [
+    "DEC-CATALOGO-463",
+    "DEC-CATALOGO-341",
+    "DEC-CATALOGO-319",
+    "DEC-CATALOGO-261"
+  ],
+  "tests": [
+    {
+      "file": "src/pages/catalog/_components/CatalogActionBar.test.tsx",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/CatalogFooterHelp.test.tsx",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/CatalogItemActions.test.tsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalItemEditor.test.tsx",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalSaleEntry.test.tsx",
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderConfiguredItemEditor.test.tsx",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/PizzaBuilder.test.tsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/ProductSheet.test.tsx",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "src/pages/catalog/_components/ProductSheet.weight.test.tsx",
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "passed": 81,
+  "failed": 0,
+  "browserMatrix": [
+    {
+      "name": "01-double-320-large-night",
+      "amount": {
+        "bottom": 711.5130004882812,
+        "height": 29.6875,
+        "left": 75.390625,
+        "right": 171.59375,
+        "top": 681.8255004882812,
+        "width": 96.203125,
+        "x": 75.390625,
+        "y": 681.8255004882812
+      },
+      "button": {
+        "bottom": 723.5130004882812,
+        "height": 76.484375,
+        "left": 12,
+        "right": 235,
+        "top": 647.0286254882812,
+        "width": 223,
+        "x": 12,
+        "y": 647.0286254882812
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 732.3098754882812,
+        "height": 146.28125,
+        "left": 0,
+        "right": 320,
+        "top": 586.0286254882812,
+        "width": 320,
+        "x": 0,
+        "y": 586.0286254882812
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=double&notice=1&scale=large&qty=1",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Incluir · R$ 50,00",
+          "width": 223
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 50,00",
+      "width": 320
+    },
+    {
+      "name": "02-single-320-large-night",
+      "amount": {
+        "bottom": 716.3508911132812,
+        "height": 33.6875,
+        "left": 75.390625,
+        "right": 171.59375,
+        "top": 682.6633911132812,
+        "width": 96.203125,
+        "x": 75.390625,
+        "y": 682.6633911132812
+      },
+      "button": {
+        "bottom": 728.3508911132812,
+        "height": 74.8125,
+        "left": 12,
+        "right": 235,
+        "top": 653.5383911132812,
+        "width": 223,
+        "x": 12,
+        "y": 653.5383911132812
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 737.1477661132812,
+        "height": 144.609375,
+        "left": 0,
+        "right": 320,
+        "top": 592.5383911132812,
+        "width": 320,
+        "x": 0,
+        "y": 592.5383911132812
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=single&notice=1&scale=large&qty=1",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 74.8125,
+          "label": "Incluir · R$ 50,00",
+          "width": 223
+        },
+        {
+          "height": 74.8125,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 50,00",
+      "width": 320
+    },
+    {
+      "name": "03-product-320-large-day",
+      "amount": {
+        "bottom": 708.62890625,
+        "height": 29.6875,
+        "left": 141.828125,
+        "right": 232.140625,
+        "top": 678.94140625,
+        "width": 90.3125,
+        "x": 141.828125,
+        "y": 678.94140625
+      },
+      "button": {
+        "bottom": 720.62890625,
+        "height": 76.484375,
+        "left": 140.96875,
+        "right": 233,
+        "top": 644.14453125,
+        "width": 92.03125,
+        "x": 140.96875,
+        "y": 644.14453125
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 731.01953125,
+        "height": 97.875,
+        "left": 0,
+        "right": 320,
+        "top": 633.14453125,
+        "width": 320,
+        "x": 0,
+        "y": 633.14453125
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=product&notice=1&scale=large&qty=2",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Incluir · R$ 18,00",
+          "width": 92.03125
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 18,00",
+      "width": 320
+    },
+    {
+      "name": "04-drink-320-normal-day",
+      "amount": {
+        "bottom": 709.5498657226562,
+        "height": 27.5,
+        "left": 144.859375,
+        "right": 226.8125,
+        "top": 682.0498657226562,
+        "width": 81.953125,
+        "x": 144.859375,
+        "y": 682.0498657226562
+      },
+      "button": {
+        "bottom": 721.5498657226562,
+        "height": 72.75,
+        "left": 138.6875,
+        "right": 233,
+        "top": 648.7998657226562,
+        "width": 94.3125,
+        "x": 138.6875,
+        "y": 648.7998657226562
+      },
+      "fits": true,
+      "fontSize": "20px",
+      "footer": {
+        "bottom": 731.9404907226562,
+        "height": 94.140625,
+        "left": 0,
+        "right": 320,
+        "top": 637.7998657226562,
+        "width": 320,
+        "x": 0,
+        "y": 637.7998657226562
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=drink&notice=1&scale=normal&qty=2",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de Coca-Cola",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de Coca-Cola",
+          "width": 44
+        },
+        {
+          "height": 72.75,
+          "label": "Incluir · R$ 12,00",
+          "width": 94.3125
+        },
+        {
+          "height": 72.75,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 12,00",
+      "width": 320
+    },
+    {
+      "name": "05-weight-320-large-night",
+      "amount": {
+        "bottom": 709.0733642578125,
+        "height": 29.6875,
+        "left": 146.53125,
+        "right": 226.625,
+        "top": 679.3858642578125,
+        "width": 80.09375,
+        "x": 146.53125,
+        "y": 679.3858642578125
+      },
+      "button": {
+        "bottom": 721.0733642578125,
+        "height": 76.484375,
+        "left": 140.171875,
+        "right": 233,
+        "top": 644.5889892578125,
+        "width": 92.828125,
+        "x": 140.171875,
+        "y": 644.5889892578125
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 731.4639892578125,
+        "height": 97.875,
+        "left": 0,
+        "right": 320,
+        "top": 633.5889892578125,
+        "width": 320,
+        "x": 0,
+        "y": 633.5889892578125
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=weight&notice=1&scale=large&qty=1",
+      "touchTargets": [
+        {
+          "height": 76.484375,
+          "label": "Incluir · R$ 0,25",
+          "width": 92.828125
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 0,25",
+      "width": 320
+    },
+    {
+      "name": "06-edit-double-320-large-night",
+      "amount": {
+        "bottom": 711.1436157226562,
+        "height": 29.6875,
+        "left": 71.1875,
+        "right": 175.796875,
+        "top": 681.4561157226562,
+        "width": 104.609375,
+        "x": 71.1875,
+        "y": 681.4561157226562
+      },
+      "button": {
+        "bottom": 723.1436157226562,
+        "height": 76.484375,
+        "left": 12,
+        "right": 235,
+        "top": 646.6592407226562,
+        "width": 223,
+        "x": 12,
+        "y": 646.6592407226562
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 731.9404907226562,
+        "height": 146.28125,
+        "left": 0,
+        "right": 320,
+        "top": 585.6592407226562,
+        "width": 320,
+        "x": 0,
+        "y": 585.6592407226562
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=edit-double&notice=1&scale=large&qty=2",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Salvar alterações · R$ 100,00",
+          "width": 223
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 100,00",
+      "width": 320
+    },
+    {
+      "name": "07-edit-single-360-normal-day",
+      "amount": {
+        "bottom": 713.806640625,
+        "height": 31.5,
+        "left": 91.0625,
+        "right": 195.921875,
+        "top": 682.306640625,
+        "width": 104.859375,
+        "x": 91.0625,
+        "y": 682.306640625
+      },
+      "button": {
+        "bottom": 725.806640625,
+        "height": 71.5,
+        "left": 12,
+        "right": 275,
+        "top": 654.306640625,
+        "width": 263,
+        "x": 12,
+        "y": 654.306640625
+      },
+      "fits": true,
+      "fontSize": "20px",
+      "footer": {
+        "bottom": 734.603515625,
+        "height": 145.296875,
+        "left": 0,
+        "right": 360,
+        "top": 589.306640625,
+        "width": 360,
+        "x": 0,
+        "y": 589.306640625
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=edit-single&notice=1&scale=normal&qty=2",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 71.5,
+          "label": "Salvar alterações · R$ 100,00",
+          "width": 263
+        },
+        {
+          "height": 71.5,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 100,00",
+      "width": 360
+    },
+    {
+      "name": "08-edit-product-390-large-night",
+      "amount": {
+        "bottom": 709.3822021484375,
+        "height": 29.6875,
+        "left": 186.828125,
+        "right": 277.140625,
+        "top": 679.6947021484375,
+        "width": 90.3125,
+        "x": 186.828125,
+        "y": 679.6947021484375
+      },
+      "button": {
+        "bottom": 721.3822021484375,
+        "height": 97.28125,
+        "left": 160.96875,
+        "right": 303,
+        "top": 624.1009521484375,
+        "width": 142.03125,
+        "x": 160.96875,
+        "y": 624.1009521484375
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 731.7728271484375,
+        "height": 118.671875,
+        "left": 0,
+        "right": 390,
+        "top": 613.1009521484375,
+        "width": 390,
+        "x": 0,
+        "y": 613.1009521484375
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=edit-product&notice=1&scale=large&qty=2",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 97.28125,
+          "label": "SalvarSalvar alteraçõesR$ 18,00",
+          "width": 142.03125
+        },
+        {
+          "height": 97.28125,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 18,00",
+      "width": 390
+    },
+    {
+      "name": "09-request-double-320-large-night",
+      "amount": {
+        "bottom": 712.6554565429688,
+        "height": 29.6875,
+        "left": 65.078125,
+        "right": 181.921875,
+        "top": 682.9679565429688,
+        "width": 116.84375,
+        "x": 65.078125,
+        "y": 682.9679565429688
+      },
+      "button": {
+        "bottom": 724.6554565429688,
+        "height": 76.484375,
+        "left": 12,
+        "right": 235,
+        "top": 648.1710815429688,
+        "width": 223,
+        "x": 12,
+        "y": 648.1710815429688
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 733.4523315429688,
+        "height": 146.28125,
+        "left": 0,
+        "right": 320,
+        "top": 587.1710815429688,
+        "width": 320,
+        "x": 0,
+        "y": 587.1710815429688
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=request-double&notice=1&scale=large&qty=25",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Solicitar alteração · R$ 1250,00",
+          "width": 223
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 1250,00",
+      "width": 320
+    },
+    {
+      "name": "10-request-product-320-large-day",
+      "amount": {
+        "bottom": 709.84521484375,
+        "height": 29.6875,
+        "left": 61.734375,
+        "right": 185.25,
+        "top": 680.15771484375,
+        "width": 123.515625,
+        "x": 61.734375,
+        "y": 680.15771484375
+      },
+      "button": {
+        "bottom": 721.84521484375,
+        "height": 76.484375,
+        "left": 14,
+        "right": 233,
+        "top": 645.36083984375,
+        "width": 219,
+        "x": 14,
+        "y": 645.36083984375
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 732.23583984375,
+        "height": 149.875,
+        "left": 0,
+        "right": 320,
+        "top": 582.36083984375,
+        "width": 320,
+        "x": 0,
+        "y": 582.36083984375
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=request-product&notice=1&scale=large&qty=1000",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de Misto Quente",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Solicitar alteraçãoSolicitar alteraçãoR$ 9000,00",
+          "width": 219
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 9000,00",
+      "width": 320
+    },
+    {
+      "name": "11-double-360-normal-day",
+      "amount": {
+        "bottom": 710.400634765625,
+        "height": 27.5,
+        "left": 171.296875,
+        "right": 260.375,
+        "top": 682.900634765625,
+        "width": 89.078125,
+        "x": 171.296875,
+        "y": 682.900634765625
+      },
+      "button": {
+        "bottom": 722.400634765625,
+        "height": 72.75,
+        "left": 156.6875,
+        "right": 275,
+        "top": 649.650634765625,
+        "width": 118.3125,
+        "x": 156.6875,
+        "y": 649.650634765625
+      },
+      "fits": true,
+      "fontSize": "20px",
+      "footer": {
+        "bottom": 731.197509765625,
+        "height": 90.546875,
+        "left": 0,
+        "right": 360,
+        "top": 640.650634765625,
+        "width": 360,
+        "x": 0,
+        "y": 640.650634765625
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=double&notice=1&scale=normal&qty=1",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 72.75,
+          "label": "Incluir · R$ 50,00",
+          "width": 118.3125
+        },
+        {
+          "height": 72.75,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 50,00",
+      "width": 360
+    },
+    {
+      "name": "12-double-390-large-night",
+      "amount": {
+        "bottom": 711.5000610351562,
+        "height": 29.6875,
+        "left": 183.875,
+        "right": 280.078125,
+        "top": 681.8125610351562,
+        "width": 96.203125,
+        "x": 183.875,
+        "y": 681.8125610351562
+      },
+      "button": {
+        "bottom": 723.5000610351562,
+        "height": 76.484375,
+        "left": 158.96875,
+        "right": 305,
+        "top": 647.0156860351562,
+        "width": 146.03125,
+        "x": 158.96875,
+        "y": 647.0156860351562
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 732.2969360351562,
+        "height": 94.28125,
+        "left": 0,
+        "right": 390,
+        "top": 638.0156860351562,
+        "width": 390,
+        "x": 0,
+        "y": 638.0156860351562
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=double&notice=1&scale=large&qty=1",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 76.484375,
+          "label": "Incluir · R$ 50,00",
+          "width": 146.03125
+        },
+        {
+          "height": 76.484375,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 50,00",
+      "width": 390
+    },
+    {
+      "name": "13-checkout-320-large-night",
+      "button": {
+        "bottom": 728,
+        "height": 52,
+        "left": 12,
+        "right": 235,
+        "top": 676,
+        "width": 223,
+        "x": 12,
+        "y": 676
+      },
+      "fits": true,
+      "fontSize": null,
+      "footer": {
+        "bottom": 728,
+        "height": 52,
+        "left": 12,
+        "right": 308,
+        "top": 676,
+        "width": 296,
+        "x": 12,
+        "y": 676
+      },
+      "helpIndependent": true,
+      "lines": 0,
+      "scenario": "?frame=night&demo=checkout&notice=1&scale=large&qty=1",
+      "touchTargets": [
+        {
+          "height": 52,
+          "label": "Fechar pedido",
+          "width": 223
+        },
+        {
+          "height": 52,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "width": 320
+    },
+    {
+      "name": "14-double-desktop",
+      "amount": {
+        "bottom": 711.3187255859375,
+        "height": 27.5,
+        "left": 631.296875,
+        "right": 720.375,
+        "top": 683.8187255859375,
+        "width": 89.078125,
+        "x": 631.296875,
+        "y": 683.8187255859375
+      },
+      "button": {
+        "bottom": 723.3187255859375,
+        "height": 72.75,
+        "left": 572.6875,
+        "right": 779,
+        "top": 650.5687255859375,
+        "width": 206.3125,
+        "x": 572.6875,
+        "y": 650.5687255859375
+      },
+      "fits": true,
+      "fontSize": "20px",
+      "footer": {
+        "bottom": 732.1156005859375,
+        "height": 90.546875,
+        "left": 416,
+        "right": 864,
+        "top": 641.5687255859375,
+        "width": 448,
+        "x": 416,
+        "y": 641.5687255859375
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=day&demo=double&notice=1&scale=normal&qty=1",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 72.75,
+          "label": "Incluir · R$ 50,00",
+          "width": 206.3125
+        },
+        {
+          "height": 72.75,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 50,00",
+      "width": 1280
+    },
+    {
+      "name": "15-request-single-320-large-night",
+      "amount": {
+        "bottom": 712.33642578125,
+        "height": 33.6875,
+        "left": 65.078125,
+        "right": 181.921875,
+        "top": 678.64892578125,
+        "width": 116.84375,
+        "x": 65.078125,
+        "y": 678.64892578125
+      },
+      "button": {
+        "bottom": 724.33642578125,
+        "height": 74.8125,
+        "left": 12,
+        "right": 235,
+        "top": 649.52392578125,
+        "width": 223,
+        "x": 12,
+        "y": 649.52392578125
+      },
+      "fits": true,
+      "fontSize": "21.6px",
+      "footer": {
+        "bottom": 733.13330078125,
+        "height": 144.609375,
+        "left": 0,
+        "right": 320,
+        "top": 588.52392578125,
+        "width": 320,
+        "x": 0,
+        "y": 588.52392578125
+      },
+      "helpIndependent": true,
+      "lines": 1,
+      "scenario": "?frame=night&demo=request-single&notice=1&scale=large&qty=25",
+      "touchTargets": [
+        {
+          "height": 44,
+          "label": "Diminuir quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "label": "Aumentar quantidade de pizza",
+          "width": 44
+        },
+        {
+          "height": 74.8125,
+          "label": "Solicitar alteração · R$ 1250,00",
+          "width": 223
+        },
+        {
+          "height": 74.8125,
+          "label": "Abrir ajuda",
+          "width": 72
+        }
+      ],
+      "value": "R$ 1250,00",
+      "width": 320
+    }
+  ],
+  "minimumTouchSize": 44,
+  "changedFiles": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "b50f4a22dc3615f3bdf361dd3f786cc3a4daf594eceb673aa18e53b927eed68f"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "sha256": "7bfdde64ed9585640c7bf5f5e6960eddd00c2ccbe37a4412569b943c22930d89"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "sha256": "21ce0b6aea2c68837b6228744e6571963dbec9adf57e08fcc5a6e6defb31b0e0"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-464-fonte.md",
+      "sha256": "6b4754b17ae2b4d51f7b8547b198b582b132d3139acb6a01be8b2aed20ff428d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/464-antes.png",
+      "sha256": "b58dc625c96fcea813851b0c7d6a6507bf1f66ff11b8f20c5fbf50a345298d6f"
+    },
+    {
+      "path": ".codex/qa/464-mobile.html",
+      "sha256": "3c00b7ecbd354480bef626622785e1fb4688a1e464ffde215bb6c3ec8e7173e5"
+    },
+    {
+      "path": ".codex/qa/464-mobile.tsx",
+      "sha256": "3cb42bbbc067985a3cad15fb9e0c441e17eac56babe5f8c1add0061c2244dd26"
+    },
+    {
+      "path": "src/pages/catalog/_components/CatalogActionBar.tsx",
+      "sha256": "8178036e89999e0b11b2b2ad9a9db92bba79b86b4af5122f178626761a6e3dee"
+    },
+    {
+      "path": "src/pages/catalog/_components/CatalogChoicePrimitives.tsx",
+      "sha256": "f6374a8f3c461d7eab601786eaaf8cf4eb469fbbd4b21082f082089ca06385e5"
+    },
+    {
+      "path": "src/pages/catalog/_components/PizzaBuilder.tsx",
+      "sha256": "55df75295a7a81099f8419e06f41212f9926add83371d7d22c8562cbfe2f8803"
+    },
+    {
+      "path": "src/pages/catalog/_components/ProductSheet.tsx",
+      "sha256": "9d812d4fbec69de53509da71152abbbdd13fa61e7b4080cddcd556fe83492fa9"
+    }
+  ],
+  "evidenceDirectory": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa464",
+  "preview": "http://127.0.0.1:5196/.codex/qa/464-mobile.html?demo=double&width=320&theme=night&scale=large",
+  "notes": [
+    "Valor de ação atômico, mantendo fonte e formatação monetária existentes.",
+    "Barra compartilha quebra de linha entre grupos quando não cabe quantidade mais ação e Ajuda.",
+    "Nenhum dado cadastrado, preço, cálculo, regra, tamanho dos controles ou geometria da Ajuda alterado.",
+    "Preview independente em modo test, bind 127.0.0.1, cache próprio; padaria.local não resolveu nesta sessão; nenhum ajuste de DNS ou certificado executado."
+  ]
+}

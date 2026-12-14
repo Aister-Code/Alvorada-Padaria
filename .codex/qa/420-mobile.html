@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DEC420 — QA isolada de componentes</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React, { useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import { createPortal } from "react-dom";
+      import { MessageCircle } from "lucide-react";
+      import "/src/index.css";
+      import { CatalogReadingSurface } from "/src/pages/catalog/page.tsx";
+      import { Button } from "/src/components/ui/button.tsx";
+      import {
+        ReceptionQueuePresentation,
+        OrderQueueViewControl,
+        OrderQueueGrid,
+      } from "/src/pages/catalog/_components/OrderQueueLayout.tsx";
+      import {
+        OrderSummaryCard,
+        OperationalOrderHeading,
+      } from "/src/pages/catalog/_components/OrderSummaryCard.tsx";
+      import { OrderItemCard } from "/src/pages/catalog/_components/OrderItemCard.tsx";
+      import { InlineOrderSection } from "/src/pages/catalog/_components/InlineOrderSection.tsx";
+      import { OperationalOrderSearch } from "/src/pages/catalog/_components/OperationalOrderSearch.tsx";
+      import { OperationalPageHeader } from "/src/pages/dashboard/_components/OperationalPageHeader.tsx";
+      import { OperationalQueuePicker } from "/src/pages/dashboard/_components/OperationalQueuePicker.tsx";
+      import { OperationalActionsMenu } from "/src/pages/dashboard/_components/OperationalActionsMenu.tsx";
+      import { AdministrativeArrivalsPanel } from "/src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx";
+      import {
+        AdministrativeArrivalProvider,
+        useAdministrativeArrivalHost,
+      } from "/src/pages/dashboard/_components/AdministrativeArrivalPlacement.tsx";
+
+      // Isolated visual fixture: no credentials, Convex client, RPC, order writes or transport mocks.
+      // Business behavior is covered separately with convex-test in the authorized suites.
+      const h = React.createElement;
+      document.documentElement.classList.toggle(
+        "dark",
+        new URLSearchParams(location.search).get("night") === "1",
+      );
+      document.body.style.margin = "0";
+      const fixtureOrder = {
+        kind: "catalog",
+        requestId: "qa-only-other-order",
+      };
+      const entries = [
+        {
+          key: "qa-correction",
+          fingerprint: "1",
+          source: "correction",
+          order: fixtureOrder,
+          orderNumber: "#000021",
+          title: "Correção · #000021 · Pizza",
+          note: "Separação · Revisar embalagem",
+          area: "pedidos",
+          sender: "QA",
+          kind: "task",
+          date: "2026-10-21T16:00:00Z",
+          acknowledged: false,
+          canAcknowledge: false,
+        },
+        {
+          key: "qa-result",
+          fingerprint: "1",
+          source: "result",
+          order: fixtureOrder,
+          orderNumber: "#000021",
+          title: "Impedimento na conferência #000021",
+          area: "pedidos",
+          sender: "Separação e conferência",
+          kind: "result",
+          date: "2026-10-21T16:00:00Z",
+          acknowledged: false,
+          canAcknowledge: true,
+        },
+      ];
+      function FixtureNotices() {
+        const host = useAdministrativeArrivalHost();
+        return host
+          ? createPortal(
+              h(AdministrativeArrivalsPanel, {
+                entries,
+                onAcknowledge: () => {},
+                onOpen: () => {},
+              }),
+              host,
+            )
+          : null;
+      }
+      function Fixture() {
+        const [query, setQuery] = useState("");
+        const [queue, setQueue] = useState("received");
+        const [message, setMessage] = useState("");
+        const fixtureAction = () =>
+          setMessage("Ação de teste visual; nenhum pedido foi operado.");
+        const tools = h(
+          OperationalActionsMenu,
+          { title: "Ações do pedido" },
+          h(
+            Button,
+            {
+              variant: "ghost",
+              className: "min-h-11 w-full justify-start",
+              onClick: fixtureAction,
+            },
+            "Imprimir pedido",
+          ),
+          h(
+            Button,
+            {
+              variant: "ghost",
+              className: "min-h-11 w-full justify-start",
+              onClick: fixtureAction,
+            },
+            "Adicionar produto",
+          ),
+          h(
+            Button,
+            {
+              variant: "ghost",
+              className: "min-h-11 w-full justify-start",
+              onClick: fixtureAction,
+            },
+            "Editar pedido",
+          ),
+          h(
+            Button,
+            {
+              variant: "ghost",
+              className:
+                "min-h-11 w-full justify-start text-red-700 dark:text-red-300",
+              onClick: fixtureAction,
+            },
+            "Solicitar cancelamento",
+          ),
+        );
+        const itemActions = h(
+          Button,
+          {
+            variant: "ghost",
+            className:
+              "min-h-11 w-full justify-start text-red-700 dark:text-red-300",
+            onClick: fixtureAction,
+          },
+          "Excluir item",
+        );
+        return h(
+          AdministrativeArrivalProvider,
+          null,
+          h(
+            ReceptionQueuePresentation,
+            { enabled: true },
+            h(
+              CatalogReadingSurface,
+              null,
+              h(
+                "main",
+                {
+                  className:
+                    "min-h-screen bg-[#fbfaf7] text-[#26281f] dark:bg-background dark:text-foreground",
+                },
+                h(
+                  "p",
+                  { className: "px-3 py-1 text-xs text-muted-foreground" },
+                  "QA isolada · dados ilustrativos",
+                ),
+                h(OperationalPageHeader, {
+                  title: "Atendimento",
+                  queueView: true,
+                  onBack: fixtureAction,
+                  titleControl: h(OperationalQueuePicker, {
+                    title: "Atendimento",
+                    emphasizeSelection: true,
+                    value: queue,
+                    onChange: setQueue,
+                    groups: [
+                      {
+                        label: "Etapas",
+                        options: [
+                          { value: "received", label: "Recebidos", count: 1 },
+                          { value: "preparing", label: "Em preparo", count: 0 },
+                          { value: "ready", label: "Prontos", count: 0 },
+                        ],
+                      },
+                    ],
+                    viewControl: h(OrderQueueViewControl),
+                    selectedAction: h(
+                      Button,
+                      {
+                        variant: "ghost",
+                        size: "icon",
+                        "aria-label": "Conversas de Recebidos",
+                        onClick: fixtureAction,
+                      },
+                      h(MessageCircle),
+                    ),
+                  }),
+                }),
+                h(
+                  "div",
+                  { className: "space-y-3 p-3" },
+                  h(OperationalOrderSearch, {
+                    value: query,
+                    onChange: setQuery,
+                  }),
+                  h(
+                    OrderQueueGrid,
+                    null,
+                    h(OrderSummaryCard, {
+                      compact: true,
+                      operational: true,
+                      title: "Pedido #000020",
+                      protocol: "000020",
+                      orderIdentity: "catalog:qa-only-order",
+                      itemCount: 3,
+                      totalCents: 5700,
+                      heading: h(OperationalOrderHeading, {
+                        name: "Cliente de exemplo com nome completo",
+                        timestamp: "2026-10-21T16:00:00Z",
+                      }),
+                      actions: tools,
+                      tools: h(
+                        Button,
+                        {
+                          variant: "contextual",
+                          size: "icon",
+                          "aria-label": "Conversa do pedido",
+                          className: "size-11 shrink-0 rounded-xl",
+                          onClick: fixtureAction,
+                        },
+                        h(MessageCircle, { className: "size-5" }),
+                      ),
+                      footerAction: h(
+                        Button,
+                        {
+                          className:
+                            "h-auto min-h-11 w-full whitespace-normal font-bold",
+                          onClick: fixtureAction,
+                        },
+                        "Aceitar",
+                      ),
+                      orderItems: h(
+                        InlineOrderSection,
+                        { title: "Pedido", open: false },
+                        h(OrderItemCard, {
+                          name: "Pizza M - Calabresa",
+                          quantity: 1,
+                          unitCents: 5000,
+                          note: "Bem assada.",
+                          size: "Média",
+                          composition: [
+                            {
+                              description:
+                                "Presunto, muçarela, calabresa, cebola e orégano.",
+                            },
+                          ],
+                          sections: [
+                            {
+                              label: "",
+                              removals: ["Sem orégano"],
+                              additions: [],
+                            },
+                          ],
+                          actions: itemActions,
+                        }),
+                        h(OrderItemCard, {
+                          name: "Pão de queijo",
+                          quantity: 2,
+                          unitCents: 350,
+                          note: "",
+                          composition: [
+                            { description: "Polvilho, queijo, leite e ovos." },
+                          ],
+                          sections: [],
+                          actions: itemActions,
+                        }),
+                      ),
+                      sections: h(
+                        React.Fragment,
+                        null,
+                        h(
+                          InlineOrderSection,
+                          { title: "Entrega", summary: "Retirada" },
+                          h("p", null, "Balcão"),
+                        ),
+                        h(
+                          InlineOrderSection,
+                          { title: "Histórico do pedido" },
+                          h("p", null, "Evento de teste visual."),
+                        ),
+                      ),
+                    }),
+                  ),
+                  message &&
+                    h("p", { role: "status", className: "text-sm" }, message),
+                ),
+                h(FixtureNotices),
+              ),
+            ),
+          ),
+        );
+      }
+      createRoot(document.getElementById("root")).render(h(Fixture));
+    </script>
+  </body>
+</html>

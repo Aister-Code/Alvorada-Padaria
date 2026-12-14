@@ -1,0 +1,168 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<div id="balcao-payment-flow" class="viz-dotted-background">
+  <div class="flow-viewer">
+    <label class="form-label">Etapa da proposta
+      <select class="form-select" aria-label="Etapa da proposta">
+        <option value="1">1 · Montar o pedido</option>
+        <option value="2">2 · Revisar e confirmar</option>
+        <option value="3">3 · Acompanhar o preparo</option>
+        <option value="4">4 · Receber o pagamento</option>
+        <option value="5">5 · Voltar ao atendimento</option>
+      </select>
+    </label>
+  </div>
+  <div class="flow-app" aria-label="Balcão com pagamento em tela própria">
+    <header class="flow-header">
+      <div class="flow-navigation"><button type="button" class="flow-round cursor-interaction" data-action="back" aria-label="Voltar"><i data-lucide="chevron-left" aria-hidden="true"></i></button><h1>Balcão</h1><span class="flow-header-tools" aria-hidden="true"><i data-lucide="book-open"></i><i data-lucide="message-circle"></i><i data-lucide="menu"></i></span></div>
+      <div class="flow-queue"><span data-queue-label>Abertos</span><i data-lucide="chevron-down" aria-hidden="true"></i></div>
+    </header>
+    <main aria-live="polite"></main>
+    <dialog class="flow-dialog" aria-labelledby="flow-dialog-heading"><div class="flow-dialog-head"><h2 id="flow-dialog-heading"></h2><button class="flow-round cursor-interaction" type="button" data-action="close" aria-label="Fechar painel"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="flow-dialog-body"></div><div class="flow-dialog-actions"></div></dialog>
+  </div>
+</div>
+<style>
+#balcao-payment-flow{padding:56px 0 20px;display:flex;flex-direction:column;align-items:center;gap:16px;color-scheme:light dark}
+#balcao-payment-flow .flow-viewer{width:360px;max-width:100%}
+#balcao-payment-flow .flow-app{--f-scale:1;--f-bg:light-dark(#f6f7ef,#171b18);--f-surface:light-dark(#fffdfa,#222925);--f-text:light-dark(#171b12,#f7eadf);--f-secondary:light-dark(#62675d,#c5cabe);--f-border:light-dark(#d9ddcf,#48534b);--f-context:light-dark(#e9eddb,#394334);--f-context-text:light-dark(#515735,#f2ead6);--f-action:light-dark(#fa4924,#fa4924);--f-on-action:light-dark(#ffffff,#ffffff);--f-danger:light-dark(#b22232,#ffb4b9);--f-success:light-dark(#365d3e,#b9d5bc);width:360px;max-width:100%;background:var(--f-bg);color:var(--f-text);font:400 calc(14px * var(--f-scale))/1.5 Poppins,sans-serif}
+#balcao-payment-flow .flow-app *{box-sizing:border-box}
+#balcao-payment-flow .flow-app [hidden]{display:none!important}
+#balcao-payment-flow .flow-app button,#balcao-payment-flow .flow-app input,#balcao-payment-flow .flow-app textarea,#balcao-payment-flow .flow-app select{font-family:inherit;font-size:inherit;line-height:inherit}
+#balcao-payment-flow .flow-app button{border:0;color:inherit}
+#balcao-payment-flow .flow-app svg{width:20px;height:20px;flex:none}
+#balcao-payment-flow .flow-header{padding:8px 12px 13px;background:light-dark(#515735,#3b4635);color:light-dark(#f8c6a0,#f8c6a0)}
+#balcao-payment-flow .flow-navigation{display:flex;align-items:center;gap:9px;min-height:44px}
+#balcao-payment-flow .flow-navigation h1{margin:0;font-size:calc(22px * var(--f-scale));font-weight:700;line-height:1.25;flex:1;min-width:0}
+#balcao-payment-flow .flow-header-tools{display:flex;gap:16px;align-items:center}
+#balcao-payment-flow .flow-queue{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:calc(13px * var(--f-scale))}
+#balcao-payment-flow .flow-queue svg{width:14px;height:14px}
+#balcao-payment-flow .flow-round,#balcao-payment-flow .flow-icon{width:44px;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--f-context);color:var(--f-context-text);padding:0}
+#balcao-payment-flow .flow-round{border-radius:50%}
+#balcao-payment-flow .flow-round svg,#balcao-payment-flow .flow-icon svg{width:19px;height:19px}
+#balcao-payment-flow .flow-icon.flow-print{background:transparent}
+#balcao-payment-flow .flow-sheet{margin:12px;padding:16px;background:var(--f-surface);border:1.5px solid var(--f-border);border-radius:17px;position:relative}
+#balcao-payment-flow .flow-identity{display:flex;gap:8px;align-items:flex-start}
+#balcao-payment-flow .flow-identity>div:first-child{min-width:0;flex:1}
+#balcao-payment-flow .flow-identity h2{margin:0;font-size:calc(20px * var(--f-scale));line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+#balcao-payment-flow .flow-meta{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:calc(13px * var(--f-scale));font-weight:600;flex-wrap:wrap}
+#balcao-payment-flow .flow-divider{width:1px;height:13px;background:var(--f-border)}
+#balcao-payment-flow .flow-tools{display:flex;gap:1px;flex:none}
+#balcao-payment-flow .flow-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+#balcao-payment-flow .flow-status-row p{margin:0;font-size:calc(13px * var(--f-scale));color:var(--f-secondary)}
+#balcao-payment-flow .flow-paid{display:inline-flex;align-items:center;gap:5px;font-size:calc(13px * var(--f-scale));font-weight:600;color:var(--f-success);margin:0 0 14px}
+#balcao-payment-flow .flow-paid svg{width:16px;height:16px}
+#balcao-payment-flow .flow-line{display:grid;grid-template-columns:39px minmax(0,1fr) auto 11px;align-items:center;gap:7px;padding:17px 0;border-top:1px solid var(--f-border);border-bottom:1px solid var(--f-border);min-height:106px;background:transparent;width:100%;text-align:left}
+#balcao-payment-flow .flow-line>strong{font-size:calc(13px * var(--f-scale));white-space:nowrap;font-weight:700}
+#balcao-payment-flow .flow-line>strong.flow-line-money{font-size:calc(14px * var(--f-scale))}
+#balcao-payment-flow .flow-line>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+#balcao-payment-flow .flow-line>span>strong{font-weight:700;font-size:calc(15px * var(--f-scale))}
+#balcao-payment-flow .flow-line>span>span{font-size:calc(13px * var(--f-scale));overflow-wrap:break-word}
+#balcao-payment-flow .flow-line small{font-size:calc(12px * var(--f-scale));color:var(--f-secondary)}
+#balcao-payment-flow .flow-line>svg{width:12px;height:16px}
+#balcao-payment-flow .flow-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:9px;margin-top:12px;padding:9px 12px;background:var(--f-context);color:var(--f-context-text);font-weight:600}
+#balcao-payment-flow .flow-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:23px 0 16px;font-size:calc(16px * var(--f-scale));font-weight:600}
+#balcao-payment-flow .flow-total strong{font-size:calc(24px * var(--f-scale));font-weight:700;white-space:nowrap}
+#balcao-payment-flow .flow-primary{width:100%;min-height:44px;padding:11px 12px;background:var(--f-action);color:var(--f-on-action)!important;border-radius:9px;font-weight:700}
+#balcao-payment-flow .flow-secondary{min-height:44px;padding:10px 12px;background:var(--f-context);color:var(--f-context-text);border-radius:9px;font-weight:600}
+#balcao-payment-flow .flow-history{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;margin-top:20px;padding:12px 0 0;border-top:1px solid var(--f-border)!important;background:transparent;text-align:left}
+#balcao-payment-flow .flow-history svg{width:18px;height:18px;color:var(--f-context-text)}
+#balcao-payment-flow .flow-history span{flex:1}
+#balcao-payment-flow .flow-collapsed{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0 0}
+#balcao-payment-flow .flow-collapsed strong{font-size:calc(24px * var(--f-scale));white-space:nowrap}
+#balcao-payment-flow .flow-menu{position:absolute;right:12px;top:64px;z-index:4;width:min(268px,calc(100% - 24px));padding:7px;background:var(--f-surface);border:1px solid var(--f-border);border-radius:14px;box-shadow:0 10px 28px light-dark(#1a20172b,#00000066)}
+#balcao-payment-flow .flow-menu button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;text-align:left;padding:10px;background:transparent;border-radius:8px}
+#balcao-payment-flow .flow-menu .flow-payment-entry{border-top:1px solid var(--f-border);border-bottom:1px solid var(--f-border);border-radius:0;margin:3px 0}
+#balcao-payment-flow .flow-menu .flow-danger{color:var(--f-danger)}
+#balcao-payment-flow .flow-content-title{margin:0 0 16px;font-size:calc(20px * var(--f-scale));font-weight:700}
+#balcao-payment-flow .flow-detail{font-size:calc(13px * var(--f-scale));color:var(--f-secondary);margin:7px 0}
+#balcao-payment-flow .flow-review{padding:14px 0;border-bottom:1px solid var(--f-border)}
+#balcao-payment-flow .flow-review strong{font-weight:700;display:block}
+#balcao-payment-flow .flow-review p{margin:5px 0;font-size:calc(13px * var(--f-scale))}
+#balcao-payment-flow .flow-review .flow-review-total{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+#balcao-payment-flow .flow-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#balcao-payment-flow .flow-field{display:block;margin:16px 0;font-weight:600}
+#balcao-payment-flow .flow-field select,#balcao-payment-flow .flow-field input,#balcao-payment-flow .flow-field textarea{display:block;width:100%;margin-top:7px;padding:10px 12px;min-height:46px;border:1px solid var(--f-border);border-radius:10px;background:var(--f-surface);color:var(--f-text);font-size:16px;font-weight:400}
+#balcao-payment-flow .flow-finance-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--f-border)}
+#balcao-payment-flow .flow-finance-line strong{white-space:nowrap;font-weight:700}
+#balcao-payment-flow .flow-receive{margin-top:24px}
+#balcao-payment-flow .flow-dialog{width:min(340px,calc(100% - 24px));max-height:90%;padding:0;border:1px solid var(--f-border);border-radius:17px;background:var(--f-surface);color:var(--f-text);font:inherit}
+#balcao-payment-flow .flow-dialog::backdrop{background:light-dark(#171b1266,#00000099)}
+#balcao-payment-flow .flow-dialog-head{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--f-border)}
+#balcao-payment-flow .flow-dialog-head h2{flex:1;min-width:0;margin:0;font-size:calc(18px * var(--f-scale));font-weight:700}
+#balcao-payment-flow .flow-dialog-body{padding:16px}
+#balcao-payment-flow .flow-dialog-body p{margin:0 0 12px}
+#balcao-payment-flow .flow-dialog-actions{display:flex;gap:10px;padding:0 16px 16px}
+#balcao-payment-flow .flow-dialog-actions button{flex:1}
+#balcao-payment-flow .flow-timeline{list-style:none;padding:0;margin:0}
+#balcao-payment-flow .flow-timeline li{display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid var(--f-border)}
+#balcao-payment-flow .flow-timeline li:last-child{border:0}
+#balcao-payment-flow .flow-timeline strong{font-weight:600;display:block}
+#balcao-payment-flow .flow-timeline small{color:var(--f-secondary);font-size:12px}
+#balcao-payment-flow .flow-issue{margin-top:14px;color:var(--f-danger);font-weight:600;font-size:13px}
+@media(max-width:359px){#balcao-payment-flow .flow-sheet{margin:8px;padding:13px}#balcao-payment-flow .flow-identity{flex-wrap:wrap}#balcao-payment-flow .flow-tools{margin-left:auto}#balcao-payment-flow .flow-header-tools{gap:10px}}
+</style>
+<script>
+(() => {
+  const root=document.getElementById('balcao-payment-flow');
+  const app=root.querySelector('.flow-app'), main=app.querySelector('main'), viewer=root.querySelector('.flow-viewer select');
+  const dialog=app.querySelector('dialog'), dialogTitle=app.querySelector('#flow-dialog-heading'), dialogBody=app.querySelector('.flow-dialog-body'), dialogActions=app.querySelector('.flow-dialog-actions');
+  const state={step:1,returnStep:1,menu:false,expanded:true,paid:false,confirmed:false,prepared:false,method:'pix',theme:'auto',scale:'normal',panel:null};
+  const money=()=> 'R$ 60,00';
+  const button=(label,action,primary=false)=>`<button type="button" class="cursor-interaction ${primary?'flow-primary':'flow-secondary'}" data-action="${action}">${label}</button>`;
+  function icons(){if(globalThis.lucide)lucide.createIcons({attrs:{width:18,height:18}});}
+  function restore(saved){const value=saved?.privateContent;if(!value)return;for(const key of ['step','returnStep'])if(Number.isInteger(value[key])&&value[key]>=1&&value[key]<=5)state[key]=value[key];for(const key of ['paid','confirmed','prepared','expanded'])if(typeof value[key]==='boolean')state[key]=value[key];if(['pix','cash','credit','debit'].includes(value.method))state.method=value.method;if(['auto','light','dark'].includes(value.theme))state.theme=value.theme;if(['normal','large'].includes(value.scale))state.scale=value.scale;}
+  function save(){window.openai?.setWidgetState({modelContent:{proposta:'balcao-pagamento-contextual',etapa:state.step,pagamento:state.paid?'recebido':'pendente',painel:state.panel},privateContent:{step:state.step,returnStep:state.returnStep,paid:state.paid,confirmed:state.confirmed,prepared:state.prepared,expanded:state.expanded,method:state.method,theme:state.theme,scale:state.scale}})?.catch(()=>{});}
+  const product=()=>`<div class="flow-line"><strong>01 un.</strong><span><strong>Pizza G</strong><span>Tradicional / Moda Alvorada</span><small>Assada ao ponto</small></span><strong class="flow-line-money">${money()}</strong><i data-lucide="chevron-right" aria-hidden="true"></i></div>`;
+  function orderScreen(){
+    const preparing=state.confirmed;
+    const stage=preparing?(state.prepared?'Pronto':'Em produção'):'Aberto';
+    const action=preparing?(state.prepared?'Conferir pedido':'Preparo concluído'):'Confirmar pedido';
+    return `<article class="flow-sheet" aria-label="Pedido 000024"><div class="flow-identity"><div><h2>Consumidor final</h2><div class="flow-meta"><span>#000024</span><span class="flow-divider" aria-hidden="true"></span><time>10:50</time></div></div><div class="flow-tools"><button type="button" class="flow-icon flow-print cursor-interaction" data-action="print" aria-label="Imprimir pedido"><i data-lucide="printer" aria-hidden="true"></i></button><button type="button" class="flow-icon cursor-interaction" data-action="menu" aria-label="Ações do pedido" aria-expanded="${state.menu}" aria-controls="flow-menu"><i data-lucide="ellipsis-vertical" aria-hidden="true"></i></button></div></div>
+      <div class="flow-status-row"><p>Consumo no local · ${stage}</p><button type="button" class="flow-icon cursor-interaction" data-action="collapse" aria-expanded="${state.expanded}" aria-label="${state.expanded?'Recolher':'Expandir'} pedido"><i data-lucide="${state.expanded?'chevron-up':'chevron-down'}" aria-hidden="true"></i></button></div>
+      ${state.paid?`<p class="flow-paid"><i data-lucide="circle-check" aria-hidden="true"></i>Pago · ${{pix:'Pix',cash:'Dinheiro',credit:'Crédito',debit:'Débito'}[state.method]}</p>`:''}
+      <div ${state.expanded?'':'hidden'}>${product()}${preparing?'':'<button type="button" class="flow-add cursor-interaction" data-action="edit" data-tooltip="Fluxo de inclusão já aprovado"><i data-lucide="plus" aria-hidden="true"></i>Adicionar itens</button>'}<div class="flow-total"><span>Total</span><strong>${money()}</strong></div><button type="button" class="flow-primary cursor-interaction" data-action="${preparing?(state.prepared?'conference':'prepared'):'review'}">${action}</button><button type="button" class="flow-history cursor-interaction" data-action="history"><i data-lucide="history" aria-hidden="true"></i><span>Histórico</span></button></div>
+      <div class="flow-collapsed" ${state.expanded?'hidden':''}><span>01 item</span><strong>${money()}</strong></div>
+      <div class="flow-menu" id="flow-menu" ${state.menu?'':'hidden'} aria-label="Ações do pedido"><button type="button" class="cursor-interaction" data-action="edit"><i data-lucide="pencil" aria-hidden="true"></i>Editar pedido</button><button type="button" class="cursor-interaction" data-action="correction"><i data-lucide="message-square-warning" aria-hidden="true"></i>Pedir correção</button><button type="button" class="flow-payment-entry cursor-interaction" data-action="payment"><i data-lucide="wallet" aria-hidden="true"></i>Pagamento</button><button type="button" class="flow-danger cursor-interaction" data-action="cancel"><i data-lucide="circle-x" aria-hidden="true"></i>Cancelar pedido</button></div>
+    </article>`;
+  }
+  function reviewScreen(){return `<section class="flow-sheet"><strong>Pedido #000024</strong><p class="flow-detail">Consumidor final · Consumo no local</p><div class="flow-review"><strong>Pizza G — Tradicional / Moda Alvorada</strong><p>01 un. · Grande</p><p>Assada ao ponto</p><div class="flow-review-total"><span>Subtotal</span><strong>${money()}</strong></div></div><div class="flow-total"><span>Total</span><strong>${money()}</strong></div><div class="flow-actions">${button('Editar','edit')}${button('Confirmar pedido','confirm',true)}</div></section>`;}
+  function paymentScreen(){const paid=state.paid;const labels={pix:'Pix',cash:'Dinheiro',credit:'Crédito',debit:'Débito'};return `<section class="flow-sheet"><strong>Pedido #000024</strong><p class="flow-detail">Consumidor final</p><div class="flow-finance-line"><span>Total</span><strong>${money()}</strong></div><div class="flow-finance-line"><span>Recebido</span><strong>${paid?money():'R$ 0,00'}</strong></div><div class="flow-finance-line"><span>Saldo</span><strong>${paid?'R$ 0,00':money()}</strong></div>${paid?`<p class="flow-paid" style="margin-top:20px"><i data-lucide="circle-check" aria-hidden="true"></i>Pagamento recebido · ${labels[state.method]}</p><button type="button" class="flow-primary flow-receive cursor-interaction" data-action="return-order">Voltar ao pedido</button>`:`<label class="flow-field">Forma de pagamento<select aria-label="Forma de pagamento"><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="credit">Crédito</option><option value="debit">Débito</option></select></label><div class="flow-finance-line"><span>Valor a receber</span><strong>${money()}</strong></div><button type="button" class="flow-primary flow-receive cursor-interaction" data-action="receive">Confirmar recebimento</button>`}</section>`;}
+  function render(){
+    app.style.colorScheme=state.theme==='auto'?'light dark':state.theme;app.style.setProperty('--f-scale',state.scale==='large'?'1.08':'1');
+    const focused=state.step===2||state.step===4;app.querySelector('.flow-header-tools').hidden=focused;app.querySelector('.flow-queue').hidden=focused;
+    viewer.value=String(state.step);app.querySelector('h1').textContent=state.step===2?'Revisar pedido':state.step===4?'Pagamento':'Balcão';app.querySelector('[data-queue-label]').textContent=state.step===4?'Pedido #000024':state.confirmed?(state.prepared?'Prontos':'Em preparo'):'Abertos';
+    main.innerHTML=state.step===2?reviewScreen():state.step===4?paymentScreen():orderScreen();
+    if(state.step===4&&!state.paid)main.querySelector('select').value=state.method;
+    icons();
+  }
+  function move(step){state.menu=false;state.step=step;state.expanded=true;state.panel=null;render();save();}
+  function close(){dialog.close();state.panel=null;save();}
+  function openPanel(panel){state.menu=false;state.panel=panel;render();let title='',body='',actions=button('Voltar','close');
+    if(panel==='history'){title='Histórico do pedido';const preparing=state.confirmed;body=`<ol class="flow-timeline"><li><i data-lucide="circle-check" aria-hidden="true"></i><span><strong>Pedido aberto</strong><small>10:50</small></span></li>${preparing?'<li><i data-lucide="circle-check" aria-hidden="true"></i><span><strong>Pedido confirmado</strong></span></li>':''}<li><i data-lucide="circle-dot" aria-hidden="true"></i><span><strong>${preparing?(state.prepared?'Pronto':'Em produção'):'Aberto'}</strong><small>Etapa atual</small></span></li><li><i data-lucide="circle" aria-hidden="true"></i><span><strong>${preparing?(state.prepared?'Conferência':'Pronto'):'Em preparo'}</strong><small>Próxima etapa</small></span></li>${state.paid?'<li><i data-lucide="circle-check" aria-hidden="true"></i><span><strong>Pagamento recebido</strong><small>R$ 60,00</small></span></li>':''}</ol>`;}
+    else if(panel==='print'){title='Prévia de impressão';body=`<p><strong>Pedido #000024</strong></p><p>Consumidor final</p><div class="flow-review"><strong>01 un. Pizza G</strong><p>Tradicional / Moda Alvorada</p><p>Assada ao ponto</p></div><div class="flow-total"><span>Total</span><strong>${money()}</strong></div>`;}
+    else if(panel==='conference'){title='Conferir pedido';body='<p><strong>Pedido #000024</strong></p><p>Pizza G — Tradicional / Moda Alvorada</p>';}
+    else if(panel==='cancel'){title='Cancelar pedido';body='<p><strong>Pedido #000024</strong></p><label class="flow-field">Motivo do cancelamento<textarea rows="3" aria-label="Motivo do cancelamento"></textarea></label>';}
+    else if(panel==='correction'){title='Pedir correção';body='<p><strong>Pedido #000024</strong></p><label class="flow-field">Motivo<textarea rows="3" aria-label="Motivo da correção"></textarea></label>';}
+    else {title='Editar pedido';body='<p><strong>Pedido #000024</strong></p><div class="flow-review"><strong>Pizza G</strong><p>Tradicional / Moda Alvorada</p><p>01 un. · Assada ao ponto</p></div>';}
+    dialogTitle.textContent=title;dialogBody.innerHTML=body;dialogActions.innerHTML=actions;icons();if(!dialog.open)dialog.showModal();save();
+  }
+  restore(window.openai?.widgetState);render();
+  viewer.addEventListener('change',()=>{const step=Number(viewer.value);if(step===1){state.paid=false;state.prepared=false;state.confirmed=false;}if(step===3)state.confirmed=true;if(step===5)state.paid=true;move(step);});
+  root.addEventListener('click',event=>{const trigger=event.target.closest('[data-action]');if(!trigger)return;const action=trigger.dataset.action;
+    if(action==='menu'){state.menu=!state.menu;render();save();}
+    else if(action==='collapse'){state.expanded=!state.expanded;render();save();}
+    else if(action==='review')move(2);
+    else if(action==='confirm'){state.confirmed=true;state.prepared=false;move(3);}
+    else if(action==='prepared'){state.prepared=true;render();save();}
+    else if(action==='payment'){state.returnStep=state.step;move(4);}
+    else if(action==='receive'){state.method=main.querySelector('select').value;state.paid=true;move(5);}
+    else if(action==='return-order')move(state.paid?5:state.returnStep);
+    else if(action==='back'){if(state.step===4)move(state.returnStep);else if(state.step===2)move(1);else if(state.step!==1)move(1);}
+    else if(action==='close')close();
+    else openPanel(action);
+  });
+  dialog.addEventListener('cancel',()=>{state.panel=null;save();});
+  root.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.menu){state.menu=false;render();save();}});
+  window.addEventListener('openai:set_globals',event=>{restore(event.detail?.globals?.widgetState);render();});
+  if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:()=>{render();save();}});tweak.addSelect(state,'theme',{label:'Aparência',options:[{label:'Aparência atual',value:'auto'},{label:'Dia',value:'light'},{label:'Noite',value:'dark'}]});tweak.addSelect(state,'scale',{label:'Leitura',options:[{label:'Normal',value:'normal'},{label:'G',value:'large'}]});}
+})();
+</script>

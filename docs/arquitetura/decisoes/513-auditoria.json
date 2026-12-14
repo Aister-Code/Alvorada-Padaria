@@ -1,0 +1,149 @@
+{
+  "task": "total-parcial-balcao-513",
+  "at": "2026-10-31T14:11:17.038Z",
+  "decision_ids": [
+    "DEC-CATALOGO-513",
+    "DEC-CATALOGO-512",
+    "DEC-CATALOGO-511",
+    "DEC-CATALOGO-509",
+    "DEC-CATALOGO-508",
+    "DEC-CATALOGO-506"
+  ],
+  "baseline": "ae2e422aa930716f9dc67060cbde6105eb34e68f11c7b078930e1459dee77cb6",
+  "contractSha": "0151198b2c6cf8e2192507861477bfe07e8ba97975072f08adabe239ebd61d6e",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "f33f8e7450ee5626294a77e8432a1e541f9ce5549bb1549f863e16d1ea50bf5b",
+      "after": "0151198b2c6cf8e2192507861477bfe07e8ba97975072f08adabe239ebd61d6e"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "59f52b1b11cde38779fa68b66e3df12eab9ddfb0350f673e7dcbabd3c4c4e618",
+      "after": "b64856e5d99b2c8ac2ed2bf569735801041d2ae8677cb51343326c5e56a1d603"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-513-fonte.md",
+      "before": null,
+      "after": "8b9c1d4e5697f6712647d1835dc53546cf1d6858855641f7139501d7db0ebf60"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/513-elegiveis.md",
+      "before": null,
+      "after": "f5ec9aeecab899762805c5252037bafb5fbce274f4cfd6939855938d38ff1a16"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/513-validacao.md",
+      "before": null,
+      "after": "176da991f497a823ed25e84a1992dcfa8e994111549ac3d99fc3187aab872e29"
+    },
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.tsx",
+      "before": "151c790357e7d0b32c6b859359b0d5f7c5ffb8a54c4c0d7b567705deca705a3f",
+      "after": "bbf2c57421b0b232acf445e4fdd08fde005db03ee7718ce88c7f47505cf60a99"
+    },
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+      "before": "1f3ee6456f96cdd67c25857c5853621118acbe81f1ac8c568edee8ada04ab4d7",
+      "after": "b0b89ebb720a714399d9317e71be6e4afd4af0986f45831f866181ce10413ebf"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "9586dfc93f7754d0b146a61d8a5390d01b51605fb77349816d24aab314bc18d7",
+      "after": "8eb8a7e13e8c6fb54dd6b62f4718617f5f9c67f3cc3bf87d9fb987c9028e96df"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "de4451d45b33c8dcbb378cd57232cf9277ac5c3dae568b2755a8ef19b94987aa",
+      "after": "364f6234fd1dd48bf7f912c6ac1e2f66421cae88e9b304235aeb3ecbeecd0787"
+    },
+    {
+      "file": "src/pages/presencial/page.tsx",
+      "before": "9d7cafe45be22297ec92d4fb9d6cd827c48e3656599c960488b4ddae473b2294",
+      "after": "a6fb0771224663c152ca7c85e18c47c28333894e280726fd64f20235122bc9ea"
+    },
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "before": "3b36209eb76d1a297243313c64d71f51e837eba0e7368ac3587ed3b9d565e9c7",
+      "after": "5f035515ddb7d8d04f6cc0a95afd1f8d2fa39f84523e2834d84382f8d309cdf6"
+    }
+  ],
+  "tests": [
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "pass": true,
+      "tests": 90,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OrderCardFinancialSummary.test.tsx",
+      "pass": true,
+      "tests": 1,
+      "failures": []
+    },
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "pass": true,
+      "tests": 56,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "pass": true,
+      "tests": 102,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OrderTransferControl.test.tsx",
+      "pass": true,
+      "tests": 4,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/CounterOrderPayment.test.tsx",
+      "pass": true,
+      "tests": 24,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OperationalAccountPayment.test.tsx",
+      "pass": true,
+      "tests": 6,
+      "failures": []
+    },
+    {
+      "file": "src/pages/operations/OrderPaymentDetails.test.tsx",
+      "pass": true,
+      "tests": 23,
+      "failures": []
+    }
+  ],
+  "validation": {
+    "tests": 306,
+    "finalCardTests": 90,
+    "lint": 0,
+    "format": 0,
+    "ui": [
+      "mobile-day-compact.png",
+      "mobile-day-expanded.png",
+      "mobile-transfer-menu.png",
+      "mobile-night-320-compact.png",
+      "desk-day-compact.png",
+      "desk-day-expanded.png"
+    ],
+    "lan": {
+      "url": "https://padaria.local:5173/?v=513",
+      "checks": 5,
+      "certificateValidated": true
+    },
+    "backendChanges": 0,
+    "realCommercialTestMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-total-parcial-513/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

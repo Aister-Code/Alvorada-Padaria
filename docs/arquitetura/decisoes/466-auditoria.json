@@ -1,0 +1,1709 @@
+{
+  "taskId": "rodape-padrao-print-466",
+  "decisionIds": [
+    "DEC-CATALOGO-466",
+    "DEC-CATALOGO-454",
+    "DEC-CATALOGO-341",
+    "DEC-CATALOGO-463",
+    "DEC-CATALOGO-261",
+    "DEC-CATALOGO-464"
+  ],
+  "reference": {
+    "screenshot": "docs/arquitetura/decisoes/466-referencia.jpg",
+    "approved": "docs/arquitetura/decisoes/466-proposta-aprovada.html",
+    "approvedSha256": "17738d79ab8f9004b4e4479fa9e729618c021b79359c0b0236eca9efc862f6fc",
+    "normal": {
+      "frameWidth": 360,
+      "quantityWidth": 121,
+      "controlHeight": 84,
+      "primaryWidth": 136,
+      "helpIncludingDivider": 66,
+      "gap": 11,
+      "sidePadding": 13
+    }
+  },
+  "baseline": {
+    "capturedAt": "2026-10-27T02:06:41.602Z",
+    "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+    "branch": "feature/m005-caixa",
+    "entries": 2080,
+    "entriesPreserved": true,
+    "scopeExtension": {
+      "file": "src/pages/catalog/_components/OperationalItemEditor.test.tsx",
+      "reason": "Atualizar duas expectativas antigas de Salvar abreviado para a copy completa aprovada em DEC466",
+      "verifiedBaselineHash": "438ccbc335255e0b213aa59d0ee11a851dde68a7d3466fe9ce6e059cf2585961",
+      "preservedCapturedAt": "2026-10-27T02:06:41.602Z",
+      "preservedEntries": 2080
+    }
+  },
+  "runtimeFiles": [
+    {
+      "file": "src/pages/catalog/_components/CatalogActionBar.tsx",
+      "baselineHash": "17ce8c656a7d739c55ffe1f2162815ad7f6098050e4b19f4988a53087a95cf3e",
+      "currentHash": "14436bf3c8e5f0a9f296c175665e11e21bf62f5ad2ab45b732c84144f4cfa620",
+      "baselineOriginalVerified": true
+    },
+    {
+      "file": "src/pages/catalog/_components/CatalogFooterHelp.tsx",
+      "baselineHash": "b9f9a9bbc1760c4dcea01c26ed4b5ae9c1897bde8fba99ee8f76c11811d15d4c",
+      "currentHash": "cf15ef3e8bcb3a3e22b8bbefa1c36d16bc4148b0bdb76f80cc15a8f2b125e9a7",
+      "baselineOriginalVerified": true
+    },
+    {
+      "file": "src/pages/catalog/_components/CatalogItemActions.tsx",
+      "baselineHash": "d0d21c3dd8093c343f25da1d56527c7a31b1eddc8e3ca0db3a121edc61e5c4be",
+      "currentHash": "74c6298865e1cc42aa49b46b237a4caf4783bf1448be263fae084e3cd05c83e8",
+      "baselineOriginalVerified": true
+    },
+    {
+      "file": "src/pages/catalog/_components/PizzaBuilder.tsx",
+      "baselineHash": "cb0fb2f5430c30d5479ac0e7aa533aaf35cbc76e652599616d707d8cb3599ff8",
+      "currentHash": "b8849f2cf455437b7b0b80556adffa2c4529de4858622d536fa6ad40af13f385",
+      "baselineOriginalVerified": true
+    },
+    {
+      "file": "src/pages/catalog/_components/ProductSheet.tsx",
+      "baselineHash": "c7a4046a623de1c973ebebeb6ac01bec4fd5e95e2b933b5801fad86a165cf260",
+      "currentHash": "3b7c3bfa81155908d3ca107de095eadb2b203da507146d158d7a5bdccb52626f",
+      "baselineOriginalVerified": true
+    }
+  ],
+  "typography": {
+    "normal": [
+      {
+        "help": {
+          "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "fontSize": "14px",
+          "fontWeight": "700",
+          "letterSpacing": "normal",
+          "lineHeight": "20px"
+        },
+        "label": {
+          "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "fontSize": "14px",
+          "fontWeight": "800",
+          "letterSpacing": "normal",
+          "lineHeight": "18px"
+        },
+        "minTouch": 44,
+        "money": {
+          "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "fontSize": "20px",
+          "fontWeight": "800",
+          "letterSpacing": "normal",
+          "lineHeight": "27.5px"
+        },
+        "quantity": {
+          "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+          "fontSize": "22px",
+          "fontWeight": "700",
+          "letterSpacing": "normal",
+          "lineHeight": "33px"
+        }
+      }
+    ],
+    "weightUnitLarge": [
+      {
+        "font": "15.12px",
+        "unit": "kg"
+      }
+    ]
+  },
+  "tests": {
+    "passed": 93,
+    "failed": 0,
+    "files": [
+      {
+        "file": "pages/catalog/_components/CatalogActionBar.test.tsx",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/CatalogFooterHelp.test.tsx",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/CatalogItemActions.test.tsx",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/OperationalCatalogLayer.test.tsx",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/OperationalItemEditor.test.tsx",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/OperationalSaleEntry.test.tsx",
+        "passed": 31,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/OrderConfiguredItemEditor.test.tsx",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/PizzaBuilder.test.tsx",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/ProductSheet.test.tsx",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "pages/catalog/_components/ProductSheet.weight.test.tsx",
+        "passed": 3,
+        "failed": 0
+      }
+    ],
+    "reports": [
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa466/native-tests.json",
+      "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa466/rechecked-tests.json"
+    ],
+    "method": "Resultado mais recente de cada arquivo; duas expectativas antigas de Salvar abreviado atualizadas para a copy integral aprovada."
+  },
+  "checks": {
+    "typescript": {
+      "exitCode": 0,
+      "command": "tsc --noEmit -p tsconfig.app.json",
+      "session": 94672
+    },
+    "eslint": {
+      "exitCode": 0,
+      "warnings": 0,
+      "scope": "cinco componentes e tres testes alterados",
+      "session": 94672
+    },
+    "guardAll": {
+      "exitCode": 0,
+      "command": "npm run guard:all",
+      "log": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa466/guard-all-final.log",
+      "session": 34512
+    }
+  },
+  "visual": {
+    "count": 20,
+    "allFit": true,
+    "regularSameRow": true,
+    "sameControlHeight": true,
+    "moneySingleLine": true,
+    "helpHorizontal": true,
+    "helpIndependent": true,
+    "minimumTouchPx": 44,
+    "keyboardCheck": "Viewport de 360 x 440 px com observacao digitada e quantidade alterada; nao simula o teclado fisico Android.",
+    "extremeFallback": [
+      "11-request-double-320-large-night",
+      "17-extreme-product-quantity"
+    ],
+    "scenarios": [
+      {
+        "name": "01-edit-product-360-normal",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "normal",
+        "action": {
+          "bottom": 730,
+          "height": 84,
+          "left": 145,
+          "right": 281,
+          "top": 646,
+          "width": 136,
+          "x": 145,
+          "y": 646
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 104,
+          "left": 0,
+          "right": 360,
+          "top": 636,
+          "width": 360,
+          "x": 0,
+          "y": 636
+        },
+        "help": {
+          "bottom": 730,
+          "height": 84,
+          "left": 282,
+          "right": 347,
+          "top": 646,
+          "width": 65,
+          "x": 282,
+          "y": 646
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "14px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 84,
+          "left": 281,
+          "right": 347,
+          "top": 646,
+          "width": 66,
+          "x": 281,
+          "y": 646
+        },
+        "helpIconWidth": 16,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "14px",
+        "moneyFits": true,
+        "moneyFont": "20px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 84,
+          "left": 13,
+          "right": 134,
+          "top": 646,
+          "width": 121,
+          "x": 13,
+          "y": 646
+        },
+        "quantityFont": "22px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 9,00",
+        "viewport": {
+          "height": 740,
+          "width": 360
+        }
+      },
+      {
+        "name": "02-edit-product-320-large-night",
+        "demo": "edit-product",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 18,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "03-double-320-large-day",
+        "demo": "double",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Incluir ·",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 50,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "04-single-320-large-night",
+        "demo": "single",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Incluir ·",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 50,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "05-product-320-normal-day",
+        "demo": "product",
+        "theme": "day",
+        "scale": "normal",
+        "action": {
+          "bottom": 730,
+          "height": 84,
+          "left": 131,
+          "right": 248,
+          "top": 646,
+          "width": 117,
+          "x": 131,
+          "y": 646
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 104,
+          "left": 0,
+          "right": 320,
+          "top": 636,
+          "width": 320,
+          "x": 0,
+          "y": 636
+        },
+        "help": {
+          "bottom": 730,
+          "height": 84,
+          "left": 249,
+          "right": 314,
+          "top": 646,
+          "width": 65,
+          "x": 249,
+          "y": 646
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "14px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 84,
+          "left": 248,
+          "right": 314,
+          "top": 646,
+          "width": 66,
+          "x": 248,
+          "y": 646
+        },
+        "helpIconWidth": 16,
+        "helpIndependent": true,
+        "label": "Incluir ·",
+        "labelFits": true,
+        "labelFont": "14px",
+        "moneyFits": true,
+        "moneyFont": "20px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 84,
+          "left": 6,
+          "right": 127,
+          "top": 646,
+          "width": 121,
+          "x": 6,
+          "y": 646
+        },
+        "quantityFont": "22px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 18,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "06-drink-320-large-day",
+        "demo": "drink",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Incluir ·",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 12,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "07-weight-320-large-night",
+        "demo": "weight",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Incluir ·",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 0,25",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "08-edit-single-360-normal",
+        "demo": "edit-single",
+        "theme": "day",
+        "scale": "normal",
+        "action": {
+          "bottom": 730,
+          "height": 84,
+          "left": 145,
+          "right": 281,
+          "top": 646,
+          "width": 136,
+          "x": 145,
+          "y": 646
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 104,
+          "left": 0,
+          "right": 360,
+          "top": 636,
+          "width": 360,
+          "x": 0,
+          "y": 636
+        },
+        "help": {
+          "bottom": 730,
+          "height": 84,
+          "left": 282,
+          "right": 347,
+          "top": 646,
+          "width": 65,
+          "x": 282,
+          "y": 646
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "14px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 84,
+          "left": 281,
+          "right": 347,
+          "top": 646,
+          "width": 66,
+          "x": 281,
+          "y": 646
+        },
+        "helpIconWidth": 16,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "14px",
+        "moneyFits": true,
+        "moneyFont": "20px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 84,
+          "left": 13,
+          "right": 134,
+          "top": 646,
+          "width": 121,
+          "x": 13,
+          "y": 646
+        },
+        "quantityFont": "22px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 100,00",
+        "viewport": {
+          "height": 740,
+          "width": 360
+        }
+      },
+      {
+        "name": "09-edit-double-390-large-night",
+        "demo": "edit-double",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 145,
+          "right": 305.734375,
+          "top": 639.28125,
+          "width": 160.734375,
+          "x": 145,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 390,
+          "top": 629.28125,
+          "width": 390,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 306.734375,
+          "right": 377,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 306.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 305.734375,
+          "right": 377,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 305.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 13,
+          "right": 134,
+          "top": 639.28125,
+          "width": 121,
+          "x": 13,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 100,00",
+        "viewport": {
+          "height": 740,
+          "width": 390
+        }
+      },
+      {
+        "name": "10-edit-double-320-large-night",
+        "demo": "edit-double",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 100,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "11-request-double-320-large-night",
+        "demo": "request-double",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 236.734375,
+          "x": 6,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 205.4375,
+          "left": 0,
+          "right": 320,
+          "top": 534.5625,
+          "width": 320,
+          "x": 0,
+          "y": 534.5625
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Solicitar alteração",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 635.28125,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 544.5625,
+          "width": 121,
+          "x": 6,
+          "y": 544.5625
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": false,
+        "value": "R$ 1250,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "12-request-product-390-large-day",
+        "demo": "request-product",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 145,
+          "right": 305.734375,
+          "top": 639.28125,
+          "width": 160.734375,
+          "x": 145,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 390,
+          "top": 629.28125,
+          "width": 390,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 306.734375,
+          "right": 377,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 306.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 305.734375,
+          "right": 377,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 305.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Solicitar alteração",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 13,
+          "right": 134,
+          "top": 639.28125,
+          "width": 121,
+          "x": 13,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 18,00",
+        "viewport": {
+          "height": 740,
+          "width": 390
+        }
+      },
+      {
+        "name": "13-request-single-320-large-night",
+        "demo": "request-single",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 131,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 111.734375,
+          "x": 131,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 320,
+          "top": 629.28125,
+          "width": 320,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Solicitar alteração",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 127,
+          "top": 639.28125,
+          "width": 121,
+          "x": 6,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 100,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "14-edit-product-360-large",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 145,
+          "right": 275.734375,
+          "top": 639.28125,
+          "width": 130.734375,
+          "x": 145,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 360,
+          "top": 629.28125,
+          "width": 360,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 276.734375,
+          "right": 347,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 276.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 275.734375,
+          "right": 347,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 275.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 13,
+          "right": 134,
+          "top": 639.28125,
+          "width": 121,
+          "x": 13,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 18,00",
+        "viewport": {
+          "height": 740,
+          "width": 360
+        }
+      },
+      {
+        "name": "15-checkout-without-quantity",
+        "demo": "checkout",
+        "theme": "night",
+        "scale": "large",
+        "action": {
+          "bottom": 728,
+          "height": 52,
+          "left": 12,
+          "right": 236.734375,
+          "top": 676,
+          "width": 224.734375,
+          "x": 12,
+          "y": 676
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 76,
+          "left": 0,
+          "right": 320,
+          "top": 664,
+          "width": 320,
+          "x": 0,
+          "y": 664
+        },
+        "help": {
+          "bottom": 728,
+          "height": 52,
+          "left": 237.734375,
+          "right": 308,
+          "top": 676,
+          "width": 70.265625,
+          "x": 237.734375,
+          "y": 676
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpIndependent": true,
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "16-desktop-normal",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "normal",
+        "action": {
+          "bottom": 890,
+          "height": 84,
+          "left": 561,
+          "right": 785,
+          "top": 806,
+          "width": 224,
+          "x": 561,
+          "y": 806
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 900,
+          "height": 104,
+          "left": 416,
+          "right": 864,
+          "top": 796,
+          "width": 448,
+          "x": 416,
+          "y": 796
+        },
+        "help": {
+          "bottom": 890,
+          "height": 84,
+          "left": 786,
+          "right": 851,
+          "top": 806,
+          "width": 65,
+          "x": 786,
+          "y": 806
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "14px",
+        "helpGroup": {
+          "bottom": 890,
+          "height": 84,
+          "left": 785,
+          "right": 851,
+          "top": 806,
+          "width": 66,
+          "x": 785,
+          "y": 806
+        },
+        "helpIconWidth": 16,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "14px",
+        "moneyFits": true,
+        "moneyFont": "20px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 890,
+          "height": 84,
+          "left": 429,
+          "right": 550,
+          "top": 806,
+          "width": 121,
+          "x": 429,
+          "y": 806
+        },
+        "quantityFont": "22px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 9,00",
+        "viewport": {
+          "height": 900,
+          "width": 1280
+        }
+      },
+      {
+        "name": "17-extreme-product-quantity",
+        "demo": "request-product",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 6,
+          "right": 242.734375,
+          "top": 639.28125,
+          "width": 236.734375,
+          "x": 6,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 205.4375,
+          "left": 0,
+          "right": 320,
+          "top": 534.5625,
+          "width": 320,
+          "x": 0,
+          "y": 534.5625
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 243.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 243.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 242.734375,
+          "right": 314,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 242.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Solicitar alteração",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 635.28125,
+          "height": 90.71875,
+          "left": 6,
+          "right": 149.421875,
+          "top": 544.5625,
+          "width": 143.421875,
+          "x": 6,
+          "y": 544.5625
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": false,
+        "value": "R$ 9000,00",
+        "viewport": {
+          "height": 740,
+          "width": 320
+        }
+      },
+      {
+        "name": "18-before-keyboard",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 145,
+          "right": 275.734375,
+          "top": 639.28125,
+          "width": 130.734375,
+          "x": 145,
+          "y": 639.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 740,
+          "height": 110.71875,
+          "left": 0,
+          "right": 360,
+          "top": 629.28125,
+          "width": 360,
+          "x": 0,
+          "y": 629.28125
+        },
+        "help": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 276.734375,
+          "right": 347,
+          "top": 639.28125,
+          "width": 70.265625,
+          "x": 276.734375,
+          "y": 639.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 275.734375,
+          "right": 347,
+          "top": 639.28125,
+          "width": 71.265625,
+          "x": 275.734375,
+          "y": 639.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 730,
+          "height": 90.71875,
+          "left": 13,
+          "right": 134,
+          "top": 639.28125,
+          "width": 121,
+          "x": 13,
+          "y": 639.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 18,00",
+        "viewport": {
+          "height": 740,
+          "width": 360
+        }
+      },
+      {
+        "name": "19-keyboard-reduced",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "large",
+        "action": {
+          "bottom": 430,
+          "height": 90.71875,
+          "left": 145,
+          "right": 275.734375,
+          "top": 339.28125,
+          "width": 130.734375,
+          "x": 145,
+          "y": 339.28125
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 440,
+          "height": 110.71875,
+          "left": 0,
+          "right": 360,
+          "top": 329.28125,
+          "width": 360,
+          "x": 0,
+          "y": 329.28125
+        },
+        "help": {
+          "bottom": 430,
+          "height": 90.71875,
+          "left": 276.734375,
+          "right": 347,
+          "top": 339.28125,
+          "width": 70.265625,
+          "x": 276.734375,
+          "y": 339.28125
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "15.12px",
+        "helpGroup": {
+          "bottom": 430,
+          "height": 90.71875,
+          "left": 275.734375,
+          "right": 347,
+          "top": 339.28125,
+          "width": 71.265625,
+          "x": 275.734375,
+          "y": 339.28125
+        },
+        "helpIconWidth": 17.265625,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "15.12px",
+        "moneyFits": true,
+        "moneyFont": "21.6px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 430,
+          "height": 90.71875,
+          "left": 13,
+          "right": 134,
+          "top": 339.28125,
+          "width": 121,
+          "x": 13,
+          "y": 339.28125
+        },
+        "quantityFont": "23.76px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 27,00",
+        "viewport": {
+          "height": 440,
+          "width": 360
+        }
+      },
+      {
+        "name": "20-edit-product-reference-final",
+        "demo": "edit-product",
+        "theme": "day",
+        "scale": "normal",
+        "action": {
+          "bottom": 830,
+          "height": 84,
+          "left": 145,
+          "right": 281,
+          "top": 746,
+          "width": 136,
+          "x": 145,
+          "y": 746
+        },
+        "fits": true,
+        "footer": {
+          "bottom": 840,
+          "height": 104,
+          "left": 0,
+          "right": 360,
+          "top": 736,
+          "width": 360,
+          "x": 0,
+          "y": 736
+        },
+        "help": {
+          "bottom": 830,
+          "height": 84,
+          "left": 282,
+          "right": 347,
+          "top": 746,
+          "width": 65,
+          "x": 282,
+          "y": 746
+        },
+        "helpDirection": "row",
+        "helpFits": true,
+        "helpFont": "14px",
+        "helpGroup": {
+          "bottom": 830,
+          "height": 84,
+          "left": 281,
+          "right": 347,
+          "top": 746,
+          "width": 66,
+          "x": 281,
+          "y": 746
+        },
+        "helpIconWidth": 16,
+        "helpIndependent": true,
+        "label": "Salvar alterações",
+        "labelFits": true,
+        "labelFont": "14px",
+        "moneyFits": true,
+        "moneyFont": "20px",
+        "priceLines": 1,
+        "quantity": {
+          "bottom": 830,
+          "height": 84,
+          "left": 13,
+          "right": 134,
+          "top": 746,
+          "width": 121,
+          "x": 13,
+          "y": 746
+        },
+        "quantityFont": "22px",
+        "sameHeight": true,
+        "sameRow": true,
+        "value": "R$ 9,00",
+        "viewport": {
+          "height": 840,
+          "width": 360
+        }
+      }
+    ]
+  },
+  "preview": "http://127.0.0.1:5196/.codex/qa/466-mobile.html?frame=day&demo=edit-product&notice=1&scale=normal&qty=1",
+  "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa466/resultado-mobile.png",
+  "dataAndCallbacks": {
+    "registeredOptionsOnly": true,
+    "commercialRulesChanged": false,
+    "externalWrites": false,
+    "localFixture": true
+  },
+  "staging": "vazio, verificado pelos guards",
+  "commit": false,
+  "push": false
+}

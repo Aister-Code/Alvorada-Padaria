@@ -1,0 +1,202 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#pdv-lancamento-inline .pi-stage{display:flex;justify-content:center;align-items:flex-start;min-height:848px;padding:14px 6px 24px}
+#pdv-lancamento-inline .pi-phone{--pi-bg:#f7f9f2;--pi-paper:#fff;--pi-fg:#22271e;--pi-muted:#626c5c;--pi-border:#cbd2c2;--pi-soft:#e9eddf;--pi-soft-fg:#4d593c;--pi-header:#515735;--pi-header-fg:#f7c6a8;--pi-action:#ba422c;--pi-action-fg:#fff;--pi-keyboard:#e4e7df;--pi-key:#fff;--pi-key-shadow:#c4c9be;--pi-shadow:#10170e18;--pi-gap:18px;width:100%;max-width:390px;min-height:796px;display:flex;flex-direction:column;position:relative;box-sizing:border-box;border:1px solid var(--pi-border);border-radius:24px;background:var(--pi-bg);color:var(--pi-fg);font-family:Poppins,system-ui,sans-serif;font-size:14px;line-height:1.45;overflow:clip;box-shadow:0 12px 32px var(--pi-shadow)}
+#pdv-lancamento-inline .pi-phone[data-theme="night"]{--pi-bg:#171b19;--pi-paper:#252a27;--pi-fg:#f0f3eb;--pi-muted:#b4bdb4;--pi-border:#4a534c;--pi-soft:#373e39;--pi-soft-fg:#e4e9df;--pi-header:#3e4736;--pi-header-fg:#f7c6a8;--pi-action:#ce472e;--pi-action-fg:#fff;--pi-keyboard:#202420;--pi-key:#383e39;--pi-key-shadow:#111611;--pi-shadow:#00000030}
+#pdv-lancamento-inline .pi-phone *{box-sizing:border-box}
+#pdv-lancamento-inline .pi-phone [hidden]{display:none!important}
+#pdv-lancamento-inline .pi-phone h2,#pdv-lancamento-inline .pi-phone h3,#pdv-lancamento-inline .pi-phone p{margin:0}
+#pdv-lancamento-inline .pi-phone button,#pdv-lancamento-inline .pi-phone input{font:inherit}
+#pdv-lancamento-inline .pi-phone button{min-height:44px;min-width:44px;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+#pdv-lancamento-inline .pi-phone button:disabled{background:var(--pi-soft);color:var(--pi-muted);cursor:default}
+#pdv-lancamento-inline .pi-phone svg{width:23px;height:23px;flex-shrink:0}
+#pdv-lancamento-inline .pi-phone input{font-size:16px;color:var(--pi-fg);background:var(--pi-paper);border:1px solid var(--pi-border);border-radius:13px;min-height:52px;width:100%;min-width:0;padding:11px 12px}
+#pdv-lancamento-inline .pi-phone input::placeholder{color:var(--pi-muted);opacity:1}
+#pdv-lancamento-inline .pi-num{font-variant-numeric:tabular-nums}
+#pdv-lancamento-inline .pi-head{display:flex;align-items:center;gap:12px;padding:17px 14px;background:var(--pi-header);color:var(--pi-header-fg)}
+#pdv-lancamento-inline .pi-head h2{flex:1;min-width:0;font-size:24px;line-height:1.2;font-weight:700}
+#pdv-lancamento-inline .pi-head-icon{display:flex;align-items:center;justify-content:center;width:32px;min-height:40px}
+#pdv-lancamento-inline .pi-head .pi-back{width:40px;min-width:40px;border-radius:50%;background:var(--pi-soft);color:var(--pi-soft-fg)}
+#pdv-lancamento-inline .pi-main{padding:18px 16px 10px;flex:1;min-width:0}
+#pdv-lancamento-inline .pi-context{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--pi-muted)}
+#pdv-lancamento-inline .pi-context strong{font-weight:500;color:var(--pi-fg)}
+#pdv-lancamento-inline .pi-search{position:relative;width:100%}
+#pdv-lancamento-inline .pi-search>svg{position:absolute;left:14px;top:15px;color:var(--pi-muted);pointer-events:none}
+#pdv-lancamento-inline .pi-search input{padding-left:46px;padding-right:44px;min-height:54px}
+#pdv-lancamento-inline .pi-phone .pi-clear{position:absolute;right:3px;top:5px;width:42px;min-width:42px;min-height:44px;height:44px;padding:11px;color:var(--pi-muted)}
+#pdv-lancamento-inline .pi-clear svg{width:18px;height:18px}
+#pdv-lancamento-inline .pi-entry-row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:end;margin-top:10px}
+#pdv-lancamento-inline .pi-field label{display:block;font-size:12px;color:var(--pi-muted);margin-bottom:5px}
+#pdv-lancamento-inline .pi-phone .pi-qty{font-size:23px;font-weight:600;text-align:center;padding:7px;min-height:52px;background:var(--pi-soft);color:var(--pi-soft-fg)}
+#pdv-lancamento-inline .pi-phone .pi-qty:focus{border-color:var(--pi-soft-fg)}
+#pdv-lancamento-inline .pi-phone .pi-add{width:100%;min-height:52px;background:var(--pi-action);color:var(--pi-action-fg);font-size:15px;font-weight:600;padding:12px 8px;white-space:nowrap}
+#pdv-lancamento-inline .pi-phone .pi-add:disabled{background:var(--pi-soft);color:var(--pi-muted)}
+#pdv-lancamento-inline .pi-phone .pi-remove{width:100%;color:var(--pi-action);margin-top:5px;justify-content:flex-start;padding-left:0}
+#pdv-lancamento-inline .pi-results{display:grid;margin-top:10px}
+#pdv-lancamento-inline .pi-phone .pi-result{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:60px;border-radius:0;padding:12px 0}
+#pdv-lancamento-inline .pi-result+ .pi-result{border-top:1px solid var(--pi-border)}
+#pdv-lancamento-inline .pi-result>span:first-child{min-width:0;overflow-wrap:anywhere}
+#pdv-lancamento-inline .pi-result strong{display:block;font-weight:500}
+#pdv-lancamento-inline .pi-result small{display:block;font-size:12px;color:var(--pi-muted);margin-top:2px}
+#pdv-lancamento-inline .pi-result>span:last-child{white-space:nowrap;color:var(--pi-soft-fg);font-weight:500}
+#pdv-lancamento-inline .pi-empty{padding:12px 0;color:var(--pi-muted)}
+#pdv-lancamento-inline .pi-separator{border:0;border-top:1px solid var(--pi-border);margin:var(--pi-gap) 0 16px}
+#pdv-lancamento-inline .pi-receipt-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px}
+#pdv-lancamento-inline .pi-receipt-title h3{font-size:16px;font-weight:600}
+#pdv-lancamento-inline .pi-receipt-title>span{color:var(--pi-muted);font-size:12px}
+#pdv-lancamento-inline .pi-phone .pi-item{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;border-radius:0;padding:14px 0;min-height:68px}
+#pdv-lancamento-inline .pi-item+ .pi-item{border-top:1px solid var(--pi-border)}
+#pdv-lancamento-inline .pi-item>strong{font-weight:600;color:var(--pi-soft-fg);text-align:center}
+#pdv-lancamento-inline .pi-item-name{min-width:0;overflow-wrap:anywhere}
+#pdv-lancamento-inline .pi-item-name strong{display:block;font-weight:500}
+#pdv-lancamento-inline .pi-item-name small{display:block;font-size:12px;color:var(--pi-muted);margin-top:3px}
+#pdv-lancamento-inline .pi-price{font-weight:600;white-space:nowrap}
+#pdv-lancamento-inline .pi-status{font-size:12px;color:var(--pi-soft-fg);margin-top:12px!important}
+#pdv-lancamento-inline .pi-footer{padding:14px 16px 20px;background:var(--pi-bg);margin-top:auto;border-top:1px solid var(--pi-border)}
+#pdv-lancamento-inline .pi-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#pdv-lancamento-inline .pi-total>strong{font-size:26px;font-weight:700;white-space:nowrap}
+#pdv-lancamento-inline .pi-phone .pi-finish{width:100%;min-height:52px;background:var(--pi-soft-fg);color:var(--pi-bg);font-size:16px;font-weight:600}
+#pdv-lancamento-inline .pi-keyboard{background:var(--pi-keyboard);padding:10px 10px 6px}
+#pdv-lancamento-inline .pi-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#pdv-lancamento-inline .pi-phone .pi-key{min-height:44px;border-radius:8px;background:var(--pi-key);box-shadow:0 1px 0 var(--pi-key-shadow);font-size:23px;font-weight:500;padding:3px}
+#pdv-lancamento-inline .pi-phone .pi-erase{background:transparent;box-shadow:none}
+#pdv-lancamento-inline .pi-home{width:90px;height:4px;border-radius:4px;background:var(--pi-muted);opacity:.5;margin:12px auto 2px}
+#pdv-lancamento-inline .pi-payment-title{font-size:20px;font-weight:600;margin:10px 0 22px!important}
+#pdv-lancamento-inline .pi-payment-label{display:block;color:var(--pi-muted);font-size:12px;margin:20px 0 6px}
+#pdv-lancamento-inline .pi-change{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+#pdv-lancamento-inline .pi-payment-total{font-size:30px;font-weight:700;margin:6px 0 12px!important}
+#pdv-lancamento-inline .pi-phone .pi-return{padding-left:0;color:var(--pi-soft-fg);margin-bottom:10px}
+@media(max-width:420px){#pdv-lancamento-inline .pi-stage{padding:8px 0 22px;min-height:848px}#pdv-lancamento-inline .pi-phone{border-radius:20px}#pdv-lancamento-inline .pi-main,#pdv-lancamento-inline .pi-footer{padding-left:14px;padding-right:14px}}
+</style>
+<div id="pdv-lancamento-inline" class="viz-carousel viz-dotted-background" aria-label="Lançamento abaixo da busca, cupom e total — PDV e mesas" data-previous-label="Anterior" data-next-label="Próxima">
+  <section data-variant="PDV · Dia" aria-label="PDV com busca iniciada, dia"><div class="pi-stage"><div class="pi-phone" data-view="pdv-day" data-theme="day" aria-label="PDV — dia"></div></div></section>
+  <section data-variant="Mesa 12 · Dia" aria-label="Mesa 12 com produto selecionado, dia" hidden><div class="pi-stage"><div class="pi-phone" data-view="table-day" data-theme="day" aria-label="Mesa 12 — dia"></div></div></section>
+  <section data-variant="PDV · Noite" aria-label="PDV com busca iniciada, noite" hidden><div class="pi-stage"><div class="pi-phone" data-view="pdv-night" data-theme="night" aria-label="PDV — noite"></div></div></section>
+  <section data-variant="Mesa 12 · Noite" aria-label="Mesa 12 com produto selecionado, noite" hidden><div class="pi-stage"><div class="pi-phone" data-view="table-night" data-theme="night" aria-label="Mesa 12 — noite"></div></div></section>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('pdv-lancamento-inline');
+  if(!root)return;
+  const products=[{id:'bread',name:'Pão francês',code:'4001',cents:100},{id:'cheesebread',name:'Pão de queijo',code:'4003',cents:250},{id:'coxinha',name:'Coxinha',code:'4002',cents:350},{id:'burger',name:'X-salada',code:'1001',cents:1500},{id:'coca',name:'Coca-Cola 600 ml',code:'2001',cents:900},{id:'fanta',name:'Fanta 600 ml',code:'2002',cents:800},{id:'milk',name:'Leite de caixinha',code:'3001',cents:400}];
+  const keys=['pdv-day','table-day','pdv-night','table-night'];
+  const getProduct=id=>products.find(p=>p.id===id);
+  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const quantity=raw=>/^0*[1-9]\d{0,3}$/.test(String(raw))&&Number(raw)<=9999?Number(raw):null;
+  const normalize=value=>String(value).toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const fresh=key=>({table:key.startsWith('table'),query:key.startsWith('table')?'Leite de caixinha':'p',selected:key.startsWith('table')?'milk':null,qty:'01',replace:true,editing:false,keyboard:false,items:key.startsWith('table')?[{id:'burger',qty:1},{id:'coca',qty:1}]:[{id:'coxinha',qty:2}],message:'',checkout:false,received:'',paid:false,sent:false});
+  const states=Object.fromEntries(keys.map(key=>[key,fresh(key)]));
+  const design={gap:18};
+  function total(state){return state.items.reduce((sum,i)=>sum+getProduct(i.id).cents*i.qty,0);}
+  function restore(snapshot){
+    const saved=snapshot?.privateContent?.views;if(!saved)return;
+    for(const key of keys){
+      const value=saved[key];if(!value||!Array.isArray(value.items))continue;
+      const state={...fresh(key)};
+      state.items=value.items.filter(i=>getProduct(i.id)&&quantity(i.qty)).map(i=>({id:i.id,qty:Number(i.qty)}));
+      state.query=String(value.query??'').slice(0,60);state.selected=getProduct(value.selected)?value.selected:null;
+      state.qty=String(value.qty??'01').replace(/\D/g,'').slice(0,4);state.replace=Boolean(value.replace);
+      state.editing=Boolean(value.editing)&&state.items.some(i=>i.id===state.selected);
+      state.keyboard=Boolean(value.keyboard)&&Boolean(state.query);state.message=String(value.message??'').slice(0,100);
+      state.checkout=Boolean(value.checkout)&&!state.table;state.received=String(value.received??'').slice(0,12);state.paid=Boolean(value.paid);state.sent=Boolean(value.sent);
+      states[key]=state;
+    }
+  }
+  restore(window.openai?.widgetState);
+  function persist(){
+    if(!window.openai?.setWidgetState)return;
+    window.openai.setWidgetState({modelContent:{proposal:'Busca em largura total, quantidade e Adicionar aparecem abaixo ao digitar; seleção explícita do produto; filete separa cupom; total e finalização abaixo',views:keys.map(key=>({view:key,query:states[key].query,selected:getProduct(states[key].selected)?.name??null,quantity:states[key].qty,total:money(total(states[key])),items:states[key].items.map(i=>({product:getProduct(i.id).name,quantity:i.qty}))}))},privateContent:{views:states}}).catch(()=>{});
+  }
+  function icons(){if(globalThis.lucide)globalThis.lucide.createIcons();}
+  function matches(state){const query=normalize(state.query.trim());return products.filter(p=>normalize(`${p.name} ${p.code}`).includes(query));}
+  function receipt(state){
+    return state.items.length?state.items.map(i=>{const p=getProduct(i.id);return `<button type="button" class="pi-item cursor-interaction" data-action="edit" data-product="${p.id}" aria-label="Editar ${p.name}, quantidade ${i.qty}"><strong class="pi-num">${i.qty}×</strong><span class="pi-item-name"><strong>${p.name}</strong><small class="pi-num">${money(p.cents)} un.</small></span><span class="pi-price pi-num">${money(p.cents*i.qty)}</span></button>`;}).join(''):'<p class="pi-empty">Nenhum item lançado</p>';
+  }
+  function entry(state,key){
+    const hasQuery=Boolean(state.query.trim()),p=getProduct(state.selected),qty=quantity(state.qty);
+    const found=hasQuery&&!p?matches(state):[];
+    return `<div class="pi-search">${icon(p?'circle-check':'search')}<input id="${key}-search" type="search" data-field="query" placeholder="Produto ou código" autocomplete="off" value="${esc(state.query)}" aria-label="Buscar produto ou código">${hasQuery?`<button type="button" class="pi-clear cursor-interaction" data-action="clear" aria-label="Limpar busca">${icon('x')}</button>`:''}</div>${hasQuery?`<div class="pi-entry-row"><div class="pi-field"><label for="${key}-qty">Quantidade</label><input id="${key}-qty" class="pi-qty pi-num" type="text" inputmode="none" data-field="qty" autocomplete="off" maxlength="4" pattern="[0-9]*" aria-label="Quantidade para lançar" aria-invalid="${!qty}" value="${esc(state.qty)}"></div><button type="button" class="pi-add cursor-interaction" data-action="add" ${p&&qty?'':'disabled'}><span data-add-label>${state.editing?'Salvar':'Adicionar'}${p?` · ${money(p.cents*(qty||0))}`:''}</span></button></div>${state.editing?`<button type="button" class="pi-remove cursor-interaction" data-action="remove">${icon('trash-2')}Retirar item</button>`:''}${!p?`<div class="pi-results" aria-label="Produtos encontrados">${found.length?found.map(p=>`<button type="button" class="pi-result cursor-interaction" data-action="select" data-product="${p.id}" aria-label="Selecionar ${p.name}"><span><strong>${p.name}</strong><small>Cód. ${p.code}</small></span><span class="pi-num">${money(p.cents)}</span></button>`).join(''):'<p class="pi-empty" role="status">Produto não encontrado</p>'}</div>`:''}`:''}`;
+  }
+  function keypad(state){
+    if(!state.keyboard)return '';
+    return `<div class="pi-keyboard" role="group" aria-label="Teclado numérico ilustrativo, interativo"><div class="pi-keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="pi-key pi-num cursor-interaction" data-action="digit" data-digit="${n}" aria-label="Digitar ${n}">${n}</button>`).join('')}<span aria-hidden="true"></span><button type="button" class="pi-key pi-num cursor-interaction" data-action="digit" data-digit="0" aria-label="Digitar 0">0</button><button type="button" class="pi-key pi-erase cursor-interaction" data-action="erase" aria-label="Apagar último dígito">${icon('delete')}</button></div><div class="pi-home" aria-hidden="true"></div></div>`;
+  }
+  function cents(raw){const n=Number(String(raw).replace(',','.'));return Number.isFinite(n)&&n>=0?Math.round(n*100):0;}
+  function renderPhone(key){
+    const phone=root.querySelector(`[data-view="${key}"]`),state=states[key];
+    phone.style.setProperty('--pi-gap',`${design.gap}px`);
+    const head=`<header class="pi-head"><span class="pi-head-icon pi-back" aria-hidden="true">${icon('arrow-left')}</span><h2>${state.table?'Mesa 12':'PDV'}</h2><span class="pi-head-icon" aria-hidden="true">${icon('book-open')}</span><span class="pi-head-icon" aria-hidden="true">${icon('menu')}</span></header>`;
+    if(state.checkout){
+      const enough=cents(state.received)>=total(state);
+      phone.innerHTML=head+`<div class="pi-main"><button type="button" class="pi-return cursor-interaction" data-action="back">${icon('arrow-left')}Voltar ao cupom</button><h3 class="pi-payment-title">Recebimento</h3><p>Total</p><p class="pi-payment-total pi-num">${money(total(state))}</p><p>Dinheiro</p><label class="pi-payment-label" for="${key}-received">Valor recebido</label><input id="${key}-received" type="text" inputmode="decimal" data-field="received" value="${esc(state.received)}" placeholder="0,00"><div class="pi-change"><span>${enough?'Troco':'Falta'}</span><strong class="pi-num" data-change>${money(Math.abs(cents(state.received)-total(state)))}</strong></div></div><footer class="pi-footer"><button type="button" class="pi-finish cursor-interaction" data-action="pay" ${enough?'':'disabled'}>Concluir recebimento</button></footer>`;
+    }else{
+      phone.innerHTML=head+`<main class="pi-main"><div class="pi-context"><strong>${state.table?'Salão · Ana':'Balcão · Clara'}</strong><span>${state.table?'Conta aberta':'Consumidor final'}</span></div><section aria-label="Lançar produto">${entry(state,key)}</section><hr class="pi-separator"><section aria-label="${state.table?'Itens da mesa':'Cupom'}"><div class="pi-receipt-title"><h3>${state.table?'Itens da mesa':'Cupom'}</h3><span>${state.items.length} ${state.items.length===1?'produto':'produtos'}</span></div>${receipt(state)}</section>${state.message?`<p class="pi-status" role="status">${esc(state.message)}</p>`:''}</main><footer class="pi-footer"><div class="pi-total"><span>Total</span><strong class="pi-num" aria-live="polite">${money(total(state))}</strong></div><button type="button" class="pi-finish cursor-interaction" data-action="finish" ${!state.items.length||state.selected||state.paid||state.sent?'disabled':''}>${state.paid?'Recebimento concluído':state.table?(state.sent?'Pedido enviado':'Enviar pedido'):'Finalizar'}</button></footer>${keypad(state)}`;
+    }
+    icons();
+  }
+  function render(){keys.forEach(renderPhone);}
+  function focusQuantity(phone){const input=phone.querySelector('[data-field="qty"]');if(input){input.focus();input.select();}}
+  function updateQuantity(phone,state){
+    const input=phone.querySelector('[data-field="qty"]'),button=phone.querySelector('[data-action="add"]'),label=phone.querySelector('[data-add-label]');if(!input||!button||!label)return;
+    const p=getProduct(state.selected),qty=quantity(state.qty);input.value=state.qty;input.setAttribute('aria-invalid',String(!qty));button.disabled=!p||!qty;
+    label.textContent=`${state.editing?'Salvar':'Adicionar'}${p?` · ${money(p.cents*(qty||0))}`:''}`;
+  }
+  root.addEventListener('focusin',event=>{
+    const input=event.target,phone=input.closest('[data-view]');if(!phone||input.dataset.field!=='qty')return;
+    const state=states[phone.dataset.view];state.replace=true;
+    if(!state.keyboard){state.keyboard=true;renderPhone(phone.dataset.view);focusQuantity(phone);}else input.select();
+  });
+  root.addEventListener('input',event=>{
+    const input=event.target,phone=input.closest('[data-view]');if(!phone)return;
+    const key=phone.dataset.view,state=states[key];
+    if(input.dataset.field==='query'){
+      const caret=input.selectionStart;state.query=input.value.slice(0,60);state.selected=null;state.editing=false;state.keyboard=false;state.message='';state.paid=false;state.sent=false;
+      if(!state.query.trim()){state.qty='01';state.replace=true;}
+      renderPhone(key);const next=phone.querySelector('[data-field="query"]');next.focus();try{next.setSelectionRange(caret,caret);}catch{}
+    }else if(input.dataset.field==='qty'){
+      state.qty=input.value.replace(/\D/g,'').slice(0,4);state.replace=false;updateQuantity(phone,state);
+    }else if(input.dataset.field==='received'){
+      state.received=input.value;const enough=cents(state.received)>=total(state);
+      const change=phone.querySelector('[data-change]');change.textContent=money(Math.abs(cents(state.received)-total(state)));change.previousElementSibling.textContent=enough?'Troco':'Falta';phone.querySelector('[data-action="pay"]').disabled=!enough;
+    }
+    persist();
+  });
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-action]'),phone=button?.closest('[data-view]');if(!phone||button.disabled)return;
+    const key=phone.dataset.view,state=states[key],action=button.dataset.action;
+    if(action==='digit'||action==='erase'){
+      state.qty=action==='erase'?(state.replace?'':state.qty.slice(0,-1)):(state.replace?button.dataset.digit:(state.qty+button.dataset.digit).slice(0,4));state.replace=false;updateQuantity(phone,state);persist();return;
+    }
+    if(action==='clear'){state.query='';state.selected=null;state.qty='01';state.editing=false;state.keyboard=false;state.replace=true;}
+    if(action==='select'){const p=getProduct(button.dataset.product);if(!p)return;state.selected=p.id;state.query=p.name;state.editing=false;state.message='';state.keyboard=true;state.replace=true;}
+    if(action==='edit'){const item=state.items.find(i=>i.id===button.dataset.product);if(!item)return;state.selected=item.id;state.query=getProduct(item.id).name;state.qty=String(item.qty).padStart(2,'0');state.replace=true;state.editing=true;state.keyboard=true;state.message='';}
+    if(action==='add'){
+      const p=getProduct(state.selected),qty=quantity(state.qty);if(!p||!qty)return;
+      const item=state.items.find(i=>i.id===p.id);if(item)item.qty=state.editing?qty:item.qty+qty;else state.items.push({id:p.id,qty});
+      state.message=state.editing?'Quantidade atualizada.':`${qty} × ${p.name} no ${state.table?'pedido':'cupom'}.`;
+      state.query='';state.selected=null;state.qty='01';state.replace=true;state.editing=false;state.keyboard=false;state.paid=false;state.sent=false;
+    }
+    if(action==='remove'){state.items=state.items.filter(i=>i.id!==state.selected);state.query='';state.selected=null;state.qty='01';state.editing=false;state.keyboard=false;state.message='Item retirado.';state.paid=false;state.sent=false;}
+    if(action==='finish'){
+      state.keyboard=false;
+      if(state.table){state.sent=true;state.message='Pedido enviado ao preparo.';}else state.checkout=true;
+    }
+    if(action==='back')state.checkout=false;
+    if(action==='pay'){if(cents(state.received)<total(state))return;state.paid=true;state.checkout=false;state.message='Recebimento concluído.';}
+    renderPhone(key);
+    if(action==='select'||action==='edit')focusQuantity(phone);
+    if(action==='clear')phone.querySelector('[data-field="query"]')?.focus();
+    persist();
+  });
+  root.addEventListener('keydown',event=>{
+    const phone=event.target.closest('[data-view]');if(!phone)return;
+    if(event.key==='Enter'&&event.target.matches('[data-field="qty"]')){event.preventDefault();phone.querySelector('[data-action="add"]')?.click();}
+    if(event.key==='Escape'&&states[phone.dataset.view].keyboard){states[phone.dataset.view].keyboard=false;renderPhone(phone.dataset.view);persist();}
+  });
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);render();}});
+  render();
+  if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:()=>root.querySelectorAll('[data-view]').forEach(phone=>phone.style.setProperty('--pi-gap',`${design.gap}px`))});tweak.addSlider(design,'gap',{label:'Respiro antes do cupom',min:12,max:24,step:2,unit:'px'});}
+})();
+</script>

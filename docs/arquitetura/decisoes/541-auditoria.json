@@ -1,0 +1,90 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-541"
+  ],
+  "original_baseline_entries_preserved": true,
+  "original_capture_preserved": true,
+  "configured_items_extension": "Autorizacao explicita somente configuredItems.ts e configuredItems.test.ts",
+  "runtime_typecheck": {
+    "files": 55,
+    "diagnostics": 0
+  },
+  "focused_tests": {
+    "files": 10,
+    "passed": 19,
+    "skipped_outside_filter": 173,
+    "log": "cenarios-finais.log"
+  },
+  "wide_regression": {
+    "passed": 618,
+    "failed_initial": 18,
+    "failures_reproduced_before_task": 15,
+    "directly_affected_expectations_corrected": 3
+  },
+  "separate_backend_finance": {
+    "passed": 20,
+    "preexisting_failures": 2
+  },
+  "eslint": "passed",
+  "prettier": "passed",
+  "guard_log": "guard.log",
+  "financial_qa": "isolated_in_memory_only",
+  "historical_repricing": false,
+  "git_commit": false,
+  "git_push": false,
+  "staging": false,
+  "changed_source_hashes": {
+    ".codex/qa/541-preview.tsx": "3d89cdabcd418277e065ef5385c1aa7f78c39df5962b7889c29a3b4f96da107d",
+    "convex/schema.ts": "fbfa91696ae37efc66a5275f2acc3f4dc7beaf01e462479f587474463b5f571c",
+    "convex/operations/orderDeliveryFees.ts": "44e3c1f47a63acb1856968dccec0c43ab06e5932864e2995486001006ebdaa32",
+    "convex/operations/orderDeliveryFees.test.ts": "2b2675373e3564805ebe349489fe02f8a0f35a6aa45e1d59869c92c03bb4c13c",
+    "convex/operations/deliveryRefunds.ts": "0d6e5ccfee01be3eeb9015c7fa6b2a80ad146e6c465429f1ce73bdd9af30aa3f",
+    "convex/operations/deliveryRefunds.test.ts": "65745083821217582dbb8a4608c7d5f8e1e2fe0dd0695323dbf8d36904be8c12",
+    "convex/operations/deliveryRefundContracts.ts": "c8427da37055ebd558d9d41134ec98b960e5df69a8c430e0d834e6162325c238",
+    "convex/operations/orderCardContracts.ts": "f52e8d9799ed021df63309609f70816e31664634bf17ece3da917e218d4b9619",
+    "convex/operations/orderCardHelpers.ts": "0742a7868bf161a0fd82a6dedf2a95acde3fc167621f7dce1ae9b038063f17db",
+    "convex/operations/orderPayment.ts": "354b4ce8bb30e1463dbf52db78891cb005e89c6a6438104198dc973a9164cbf5",
+    "convex/operations/changes.ts": "8710ce5be981f9da8bec84113d24a0e12a2aeffc6c30b61c80f46212ac302ba6",
+    "convex/operations/changes.test.ts": "9e3de76477bcd258e388ba36f532808b7a56ea6da51e2d548c3ed5fe57ed8dcc",
+    "convex/operations/changesContracts.ts": "3b91d293cbd7efe3df9ec1f0c073d97125448c09486b0748bb1738d498b3fc2e",
+    "convex/operations/changeFulfillment.ts": "83085512ed839f1f5634bad4f457972f4991bbfd857042b3fd3fc08ba375da87",
+    "convex/operations/finance.ts": "15cd53f0c788a0303b44993203e19fcf2b68f456bd8f7fd569324803e4990fa8",
+    "convex/operations/financeContracts.ts": "f4cd5242502d591e3ddeeeec63c4313d6c4c1ba532a55a98bc5ea2c8b20ddc56",
+    "convex/operations/accountingHelpers.ts": "d0df3ed77259e678e0a5fd48ee46b0e0601abd98e161924ff7b2fbfb125e6331",
+    "convex/operations/accountingContracts.ts": "8394b7794b5a5f4b5fe16666d4ba8cfaaf68686fa1cb20f1bd8c11e5acd79e02",
+    "convex/operations/accounting.test.ts": "e0193362797634e70dbbe79062112aeb2aad413dae205e5ad260097969b23f3a",
+    "convex/venda/pedidos.ts": "90647d2aa3ce0df5d2746569fe9a50916ae3681ea560b2c248ce8f71b1fee90a",
+    "convex/venda/delivery.ts": "41b0edad5cbbfcaa37ecf6edf997a83574579ce22af87b7be40ce2c46229e037",
+    "convex/venda/delivery.test.ts": "0198ec31abcee86f6cd42b163961cacbc52ec2bbd29c3fa5673d20f24ae834a4",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx": "aff05446160ca01c71a1cc69a143025fc2199410e8afa7b21b106ef5c1763d78",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.tsx": "acd8593e94805eadefa6e51dad857914e8224c89063be14fefa10124e60c36a0",
+    "src/pages/catalog/_components/OrderFinancialBreakdown.test.tsx": "bf443fe56e2ed990778644c4106eb1a055e49272339f0f41578e80178546ff30",
+    "src/pages/catalog/_components/orderCardSurfaces.css": "b33135bb41fa77ef4150f7a351d88089ed48652d9715ac44744c48b7a8640fe7",
+    "src/pages/operations/OrderActionsMenu.tsx": "b3e928b54ceef16544fd6b5019d27e4d007cb334bbf92c867715f537a11d0017",
+    "src/pages/operations/DeliveryRefundControl.tsx": "75d8cf1adffd142e60d2511b88dca867800b42eb990f3bb34c541af0cba29d7b",
+    "src/pages/operations/DeliveryRefundControl.test.tsx": "bfc7eeba6c04e6b3a272e227b59338922a2a23911f628972db55c0514090f10a",
+    "src/pages/operations/deliveryRefundReferences.ts": "3066a93425063d27f8e5a2da14c6acc493860c813a8be7ca373c833ef91c1a40",
+    "src/pages/operations/OrderChanges.tsx": "df7a189eb3fd5286738864992485a69d2cbcea8a0d65d3ce5c6c9ecf14526283",
+    "src/pages/operations/OrderFulfillmentControl.tsx": "10fc8117636e928a2b15f45cfb1157609edfa7a603c2d25d5ae644d0dc178432",
+    "src/pages/operations/PaymentControl.tsx": "7aa0e7c0e1b55ad121791766b65c5c1699f0cf7bbeacbdfdae53a27c6faa3121",
+    "src/pages/operations/finance.test.tsx": "dea15204728f2bf8cf588042c63fc41f3771b265b95979e3bff5a1f00e23d95a",
+    "src/pages/operations/OrderFinancialHistory.tsx": "4496a255e9df33726c7fd075eeea7e154bb872e9a2d9921774c571361cf8bd51",
+    "src/pages/venda/page.tsx": "68648bdd506afc75bc1762c1219efbf71a4c02d6fb4ab965b2638b3a701796a4",
+    "src/pages/venda/cart.test.tsx": "dd7e68a99ea65d60d18c9f5e53ae814f83969016b22e770321f1af3e2834bdfc",
+    "src/pages/venda/_components/Carrinho.tsx": "690b07a72c3bdfe95b71ace1c722c645c6b7153a4a5d406969c219e096de3856",
+    "src/pages/venda/_components/OrderReview.tsx": "ad567e875fa9f0684a8b9aa552ff911139c2853432fb99decba0f0a44080b735",
+    "convex/venda/configuredItems.ts": "8d24f52e07458b07b89b0e6776eddface1279fc701c621e9dd88c18772eedd46",
+    "convex/venda/configuredItems.test.ts": "674759e7fa3c6bb494abfee2ce64fcdad506e0e4181fa8fa9873c89ce81359ee"
+  },
+  "visual_evidence": [
+    "mobile-financeiro-dia.png",
+    "mobile-320-noite-recolhido-final.png",
+    "mobile-financeiro-noite.png",
+    "desktop-financeiro-dia.png",
+    "mobile-menu-devolucao.png",
+    "mobile-devolver-taxa.png",
+    "mobile-credito-utilizado.png"
+  ],
+  "local_backend_evidence": "local-backend-update.json",
+  "local_shortcut_evidence": "local-shortcut-source.json"
+}

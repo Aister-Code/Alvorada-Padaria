@@ -1,0 +1,216 @@
+{
+  "decision_id": "DEC-CATALOGO-535",
+  "created_at": "2026-11-02T15:51:53.308Z",
+  "approval": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-gerente-535/aprovacao.md",
+  "proposal": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-gerente-535/proposta-aprovada.html",
+  "baseline_task": "gerente-navegacao-modulos-535",
+  "checks": {
+    "tests": {
+      "total": 49,
+      "passed": 49,
+      "failed": 0,
+      "reports": [
+        "tests.json",
+        "tests-rerun.json"
+      ]
+    },
+    "lint": {
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-gerente-535/lint.log",
+      "errors": 0
+    },
+    "typescript": {
+      "preexisting": 17,
+      "identicalToInitial": true,
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-gerente-535/types-final.log"
+    },
+    "guard": {
+      "command": "npm run guard:all",
+      "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-gerente-535/guard.log"
+    }
+  },
+  "protectedSample": [
+    {
+      "path": "src/App.tsx",
+      "before": "118674d7d883c4582584f61d93accd120391df8febc5337b02d64f6d0e2113bd",
+      "after": "118674d7d883c4582584f61d93accd120391df8febc5337b02d64f6d0e2113bd",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/catalog/page.tsx",
+      "before": "a083800ae2a9ed8bb9856b8d4a24544229932c8a518780daf92432ad8249b7a3",
+      "after": "a083800ae2a9ed8bb9856b8d4a24544229932c8a518780daf92432ad8249b7a3",
+      "unchanged": true
+    },
+    {
+      "path": "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+      "before": "6156328694bfeb1e6dc5c2f7f0cdda1ab65752036fa0924aca570ed040ff008f",
+      "after": "6156328694bfeb1e6dc5c2f7f0cdda1ab65752036fa0924aca570ed040ff008f",
+      "unchanged": true
+    },
+    {
+      "path": "convex/schema.ts",
+      "before": "775b2e92cd55e8f7fba0f37327b92f2d7bd0fe52fed801821b58d2a2bf4588a1",
+      "after": "775b2e92cd55e8f7fba0f37327b92f2d7bd0fe52fed801821b58d2a2bf4588a1",
+      "unchanged": true
+    }
+  ],
+  "files": [
+    {
+      "path": ".codex/current-task.yaml",
+      "before": "8d802c30b8389cfa25244e7c163bc8a47d5c81b0cc782191916c279c73b92554",
+      "after": "8d802c30b8389cfa25244e7c163bc8a47d5c81b0cc782191916c279c73b92554"
+    },
+    {
+      "path": ".codex/qa/535-preview.html",
+      "before": null,
+      "after": "48ecc121cbb6006eff02c0c6e6e4cce9421c6bdd61bab0aed5276600300639d1"
+    },
+    {
+      "path": ".codex/qa/535-preview.tsx",
+      "before": null,
+      "after": "21a0300ad58b6bc51562167d190104b60c4d42183d9e9be7aa1441412bb4bd41"
+    },
+    {
+      "path": ".codex/qa/535-session.ts",
+      "before": null,
+      "after": "ac2fbc6a567a0f9b57318bc0acfaefeebe4192db69b090e80a4da6c8a13968d7"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "937c8c2205f7edcf7d87824d14f6dc8254ab9050751e2f35db764d32d2140b96",
+      "after": "cdc0f1ed3deac597a99fb38c82fc0507ca1990ad8d80bea0b8bbd7c55cf4afe6"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-535-fonte.md",
+      "before": null,
+      "after": "6ec09b06567a24fbd6eb2dd0eda7aace6d752fb73379f04282c451b24746cc52"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/535-elegiveis.md",
+      "before": null,
+      "after": "8e6c98d673fcfd132a32caf3357d1bfc42ea34655cb6a31c86fb0069f7155b6d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/535-validacao.md",
+      "before": null,
+      "after": "f4e1f59e902a734ec6c2e01ca94953314518d1255decac7b2e911fc8129c6807"
+    },
+    {
+      "path": "src/pages/dashboard/page.tsx",
+      "before": "2129943209169cd81854ecdf343546d1bb992e133b617bc7638aa47076a661d6",
+      "after": "a37ad2d6ffb852cdf8949fa20fb8646bf2ee52da5208965b734934c1cbe2c81c"
+    },
+    {
+      "path": "src/pages/dashboard/page.test.tsx",
+      "before": "c7f461588ac2d0e215f5a263c056d5d16b04708b80a50a576f31184095cdb558",
+      "after": "49099f5cf7964e54b527999435f0201a95806615ba0cb2601b33f21cf08f180a"
+    },
+    {
+      "path": "src/pages/dashboard/_components/ManagerSummary.tsx",
+      "before": "3e4063e3656f676960356c13d1d81b4a706af6a5c25046d156c5d4980fe89ae4",
+      "after": "d95f2c107cff193a57acaafa7f186bde6b8ac4d45f5433be3e30fad144473d77"
+    },
+    {
+      "path": "src/pages/dashboard/_components/ManagerSummary.test.tsx",
+      "before": "ae149e4447ee07916af92dfbf6a712f6412c5b4f0cc85f34d452263d36c4aadf",
+      "after": "d9944bb0006bcfcffd9d9d960c5106e76c32be63781db73bf3ff77dd8a661e4a"
+    },
+    {
+      "path": "src/pages/dashboard/_components/DashboardHeader.tsx",
+      "before": "88107fc3bf70a9e953090e380766722a69c5948e2b6b2679bf1494d8af0331b3",
+      "after": "be5e271e8fb3629bb51b520068884c0c5f3159fbbb9a289a81b030346ed2e9f0"
+    },
+    {
+      "path": "src/pages/dashboard/_components/DashboardHeader.test.tsx",
+      "before": "daebb87e5e4f6931258c37ab7ba41d317bf5b12fb3070b43f552b98ea0f3c418",
+      "after": "94f6c5c1faab3d7e970ae6d6f2a02de5c0a5396a6cbeea354162404aba4782de"
+    },
+    {
+      "path": "src/pages/dashboard/_components/MainOperationalOverview.tsx",
+      "before": "15613f1692884b0405ad100be612c7b1ea35ca1e9525230899b6e3e710efe3d4",
+      "after": "d62b9735427b58401ff8f89ca5d58f78ec19a7c80b39912f940b59bad2148dc6"
+    },
+    {
+      "path": "src/pages/dashboard/_components/MainOperationalOverview.test.tsx",
+      "before": "43e6163ff953ebaedd5c3f2aa070d7dd7f9204930ea813399f264c327d2f8657",
+      "after": "63642798dfc32cae332f8f10e28190444f7b6c4c83a67feaa1bdc0ce8314b8d3"
+    },
+    {
+      "path": "src/pages/dashboard/_components/ManagerModuleTabs.tsx",
+      "before": null,
+      "after": "0f5d5472b066d051f8256c14a1c58ffe452114ef1771c8a64a4da57184f75638"
+    },
+    {
+      "path": "src/pages/dashboard/_components/ManagerModuleTabs.test.tsx",
+      "before": null,
+      "after": "a9b3c4ab256b3f6f5c0068bead3f75d77cbaf2a8194cdd1d50939e9ca396c67c"
+    },
+    {
+      "path": "src/pages/dashboard/_components/DashboardModuleMenu.tsx",
+      "before": null,
+      "after": "88a3e4a6883a8daf9072240e292debc2b052bc8670c0519102946ea50497697e"
+    },
+    {
+      "path": "src/pages/dashboard/_components/DashboardModuleMenu.test.tsx",
+      "before": null,
+      "after": "6417f4e7f8e14de85c9c79ec06a60b15b3d0fc20eef78f835e1e4f2f56a4dc3a"
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalQueueCounter.tsx",
+      "before": null,
+      "after": "105301333d5c34f85c779c46be42060284ba10a2df2815573b7e2fa3832b94cc"
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalQueueCounter.test.tsx",
+      "before": null,
+      "after": "3679de702cc2e77c7d70f33f98eff037098898a426c121fda0d1227905643e25"
+    },
+    {
+      "path": "src/pages/dashboard/_lib/managerMessageCounts.ts",
+      "before": null,
+      "after": "128a5ab4e158996b89c5045a051a37616c92436750b398d55aa4ac61dc4df3e6"
+    },
+    {
+      "path": "src/pages/dashboard/_lib/managerMessageCounts.test.ts",
+      "before": null,
+      "after": "d19ce51ef6bd3df8b3217ebbf5b1085a7045e7c4898735ecfda0d45d88cf6233"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalStageConversations.tsx",
+      "before": "0d99783767e91964548e53b1d29c30436b24bc7f65a8a71b836b744140a37f15",
+      "after": "df5ce759bd173938aa42d551d1b0e9f814481174d7c2a344612cc11fde3c10e5"
+    },
+    {
+      "path": "src/pages/catalog/_components/OperationalStageConversations.test.tsx",
+      "before": "b34fb36453a928a41c3c9f8ded18656667473d4af2e367901d5619fe5bc4e51d",
+      "after": "4f37043f26dbfd4dd750c3f6acd1c15e597a3c45c2941e50c8e86298bac85a33"
+    },
+    {
+      "path": "src/pages/encomendas/EncomendaSummary.tsx",
+      "before": "ec567960f1044db938bc79925b1dc8df3796054af7135a5c8d4594d98bff225a",
+      "after": "973c6d981a5a8041f7b0c60341ada2cf5bb608e0e9e3fae19c9812bb5984beae"
+    },
+    {
+      "path": "src/pages/encomendas/EncomendaSummary.test.tsx",
+      "before": "83944db9e505176a48df6e68b4909579a67188cb6f8983c331587164de8879d1",
+      "after": "ac881a09124f1911c36bb554f39d7f7148c2031057a07c09988197d81184f040"
+    }
+  ],
+  "implemented": [
+    "Rodapé Pedidos, PDV, Caixa e Agenda",
+    "Submenus Gestão, Clientes e Estoque com destinos existentes",
+    "Faixa canônica Delivery, Mesas, Balcão, Encomendas e Mensagens",
+    "Filas diretas sem Lista/Grade ou menu redundante",
+    "Contadores separados de pedidos e conversas autorizadas",
+    "Conversas nativas, mapa de mesas, Agenda, cadastros e lista de preços preservados",
+    "Perfil, aparência, ajuda, permissões e alertas preservados",
+    "Mobile/desktop e dia/noite conferidos em demonstração isolada"
+  ],
+  "visualEvidence": [
+    "mobile-dia.png",
+    "mobile-menu.png",
+    "desk-noite.png"
+  ],
+  "gitMutations": false,
+  "storeDataWrites": false
+}

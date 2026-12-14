@@ -1,0 +1,168 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-503",
+    "DEC-CATALOGO-502",
+    "DEC-CATALOGO-501",
+    "DEC-CATALOGO-500",
+    "DEC-CATALOGO-499",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-483"
+  ],
+  "captured_at": "2026-10-30T15:31:46.222Z",
+  "baseline": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-inclusao-direta-503\\baseline.json",
+  "changed_files": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "d1bd5a5aa3ca5ce84ecdaad80b3e830627a1857ab8fe93378727d0aaedf846bb",
+      "after": "f5326475b0abbf37ab65c02be1245182cdd9109ae42aa8408895a64af1f80fb5"
+    },
+    {
+      "file": ".codex/worktree-baseline.json",
+      "before": "143ca38732a7b8a469aa22f7be80c138ec755e3bfb07f614a20de025114c02da",
+      "after": "43851cc9b230f4ccaa950947e75ddeac677276445713b8bf2054fb34738a712e"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "fd6e6cc7e8cb4623ef8d1a711906bdf3984052de2b48cac28d9b190f83e02d63",
+      "after": "ba3c780167f2beb6a8ede58b902f2f4846abc7045e0d9ceb813b407eddf13c49"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-503-fonte.md",
+      "before": null,
+      "after": "d39ab50642646d57a661e24918a18190eab265120a38511f8cf337f56f865d4c"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.tsx",
+      "before": "2d2c633f3093ea89d80d30d0d47cb4a4e7f7e22aa1ab56d39c153c6ae8febf37",
+      "after": "2ad70548cfb5e9a02c729871ee11d71a0442bc046bf13187add029657db9136d"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.test.tsx",
+      "before": "5a4194f7e8dea6f9f58932a9ec916235874706b311cf1222afb3049826d636d7",
+      "after": "d64563e06ced208493af8dd6c73cddd59bb1d3354f26e7e43de55e699694b8b7"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "d619402e576aac283656ea37c6578ff062990ac10845053b59ec4f89e5318e66",
+      "after": "397f26b91ab7e545f6f3abe9806b75f8c0cab38905d5bff2cb4319613e20155b"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderActionRow.tsx",
+      "before": null,
+      "after": "7080f2dfab7209ed3eafcf16ed5042d81614037ff27c2d831ca42df9fcb8c8ae"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.tsx",
+      "before": "a22e2a06bd334915616299eb8a7fd53bfe2e4dc3f6ec09f5a5b438e6f16fadeb",
+      "after": "6b59a41dfb7e194148558d138f3294754e8bd7ed4709072b4488d46d05226a0c"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "before": "7e75e831ed1fb433c7a9d318772ae1c39ba082facc9acb0c43fd457fb217d761",
+      "after": "30291aef9d150f19782f1f779a0ba0c4f1fc3a4ed0f07cec1b3e7681d7dc263a"
+    },
+    {
+      "file": "src/pages/presencial/TablesPanel.tsx",
+      "before": "28e9aca5cd03c652029911ca2ad7c6955439f413653f439f641059a0225e97c2",
+      "after": "cfcf99a268fc33b1b41b434a7c9dbe7cc6fc89298bfb2f94898af76a20fa614e"
+    },
+    {
+      "file": "src/pages/presencial/TablesPanel.test.tsx",
+      "before": "da31dda70f9f7a45d95a439fb8ee6febf7919dbd7d41d3eb7517df255a7965d6",
+      "after": "1c9442143d8a6120a1f8a77c8e8316ecd4be29e56377e142bc33ef4c670f21a0"
+    },
+    {
+      "file": ".codex/qa/503-preview.html",
+      "before": null,
+      "after": "1f336cb83f0c76eebedbf94248dc94609ac2abbedf0ffe1a77d3cfbe73addd50"
+    },
+    {
+      "file": ".codex/qa/503-preview.tsx",
+      "before": null,
+      "after": "5cc15e192002b0cdb15f80dd83c30ed2415cc5e529e25c5a3d1c759c4122d445"
+    }
+  ],
+  "tests": [
+    {
+      "name": "changes",
+      "passed": 85,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChanges.test.tsx"
+      ]
+    },
+    {
+      "name": "card",
+      "passed": 87,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderSummaryCard.test.tsx"
+      ]
+    },
+    {
+      "name": "menu",
+      "passed": 102,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderActionsMenu.test.tsx"
+      ]
+    },
+    {
+      "name": "tables",
+      "passed": 33,
+      "files": [
+        "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/presencial/TablesPanel.test.tsx"
+      ]
+    }
+  ],
+  "total_tests": 307,
+  "lan": {
+    "at": "2026-10-30T15:23:42.382Z",
+    "url": "https://padaria.local:5173/?v=503",
+    "address": "192.168.1.165",
+    "checks": [
+      {
+        "path": "/?v=503",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "07a6f92469d82a376da642dd53bb1a75c32d8f20df2b6bb4d370b5db00ca2b86"
+      },
+      {
+        "path": "/src/pages/operations/OrderChanges.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "254370b79a0d5c387843b817df16b54d2e89e45b04289ab99d4d5220295080e9"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderActionRow.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "9ae28dba559c8e7c5268ed7088c60d99c3967f63fc13034cc4f864545fd94aa3"
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "898407c897ba6294ed57210472d5fcdd8ec6dedf2c5af4f6a663bb20ebaf98a6"
+      },
+      {
+        "path": "/src/pages/operations/OrderActionsMenu.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "39030f05c2168ad91e9dfa0bc75307dd530f4e36e3807525ab6f6349ad3171b4"
+      },
+      {
+        "path": "/src/pages/presencial/TablesPanel.tsx",
+        "status": 200,
+        "certificateValidated": true,
+        "marker": true,
+        "sha256": "3596ebd1e336129a499c9036498a1098d40334a55b97ec62f1941399ae6787ea"
+      }
+    ]
+  },
+  "evidence_directory": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-inclusao-direta-503",
+  "scope_guard_log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-inclusao-direta-503\\guard-all.log",
+  "no_commit_or_staging": true
+}

@@ -1,0 +1,235 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+#conferencia-organizada { font-family: 'Poppins', sans-serif; }
+#conferencia-organizada .erp-stage { padding: 18px 4px 26px; min-height: 1180px; }
+#conferencia-organizada .erp-mobile {
+  --erp-paper: light-dark(#ffffff,#252b25); --erp-page: light-dark(#f7f9f2,#1d231f);
+  --erp-ink: light-dark(#252820,#f1f1e8); --erp-muted: light-dark(#5d6257,#bdc5b8);
+  --erp-line: light-dark(#b9beb0,#59634f); --erp-soft: light-dark(#e9eddc,#3d4832);
+  --erp-detail: light-dark(#a53d20,#ffb08a); --erp-orange: #f54a27;
+  --erp-preparer: light-dark(#f7f8f2,#29332a); --erp-preparer-line: light-dark(#d5d9ce,#4c5949);
+  --erp-link: light-dark(#256a9b,#9fd4f3); --erp-checked: light-dark(#fff1e9,#3c2e26);
+  width: 100%; max-width: 380px; margin: 0 auto; background: var(--erp-page); color: var(--erp-ink);
+  border-radius: 18px; overflow: clip; box-shadow: 0 4px 22px #00000012; font-size: 14px; line-height: 1.5;
+}
+#conferencia-organizada .erp-mobile *, #conferencia-organizada .erp-mobile *::before, #conferencia-organizada .erp-mobile *::after { box-sizing: border-box; }
+#conferencia-organizada button, #conferencia-organizada select, #conferencia-organizada a { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+#conferencia-organizada button { font-size: inherit; }
+#conferencia-organizada .erp-alert { display:flex; align-items:center; gap:12px; padding: 9px 14px; min-height:48px; background:light-dark(#fbe9e4,#442e29); color:light-dark(#9c3324,#ffc4ae); font-size:12px; font-weight:700; }
+#conferencia-organizada .erp-alert span { margin-right:auto; }
+#conferencia-organizada .erp-alert i, #conferencia-organizada .erp-alert svg { width:18px; height:18px; }
+#conferencia-organizada .erp-header { padding:14px 16px 16px; background:#515936; color:#f8c9ae; }
+#conferencia-organizada .erp-head-row { display:flex; align-items:center; gap:12px; }
+#conferencia-organizada .erp-home { background:#e8edda; color:#424b30; border:0; border-radius:50%; width:36px; height:36px; display:grid; place-items:center; }
+#conferencia-organizada .erp-home svg { width:22px; height:22px; }
+#conferencia-organizada .erp-module { margin:0 auto 0 0; font-size:23px; font-weight:800; }
+#conferencia-organizada .erp-header .erp-header-icon { display:grid; place-items:center; width:28px; height:36px; }
+#conferencia-organizada .erp-header .erp-header-icon svg { width:24px; height:24px; }
+#conferencia-organizada .erp-header .erp-header-chat { color:#88e6a4; }
+#conferencia-organizada .erp-queue { display:flex; align-items:center; gap:8px; margin-top:16px; font-size:15px; }
+#conferencia-organizada .erp-queue strong { font-weight:700; }
+#conferencia-organizada .erp-queue svg { width:16px; height:16px; }
+#conferencia-organizada .erp-order { margin:12px 10px; padding:17px 14px 0; border:1px solid var(--erp-line); background:var(--erp-paper); border-radius:17px; }
+#conferencia-organizada .erp-name-row { display:flex; align-items:center; gap:10px; }
+#conferencia-organizada .erp-name { margin:0 auto 0 0; font-size:23px; font-weight:800; line-height:1.2; }
+#conferencia-organizada .erp-menu { display:grid; place-items:center; width:44px; min-width:44px; height:44px; border:0; background:transparent; color:var(--erp-muted); padding:0; }
+#conferencia-organizada .erp-menu svg { width:23px; height:23px; stroke-width:2.7; }
+#conferencia-organizada .erp-contact { position:relative; margin:0; min-height:36px; display:flex; align-items:center; gap:8px; width:fit-content; color:var(--erp-link); text-decoration:none; font-size:14px; font-weight:600; }
+#conferencia-organizada .erp-contact::after { content:''; position:absolute; inset:-4px 0; }
+#conferencia-organizada .erp-contact svg { width:21px; height:21px; flex-shrink:0; }
+#conferencia-organizada .erp-address { margin:0 0 9px; color:var(--erp-muted); font-size:13px; line-height:1.55; }
+#conferencia-organizada .erp-payment { margin:0 0 12px; font-size:13px; }
+#conferencia-organizada .erp-meta-row { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:6px; align-items:center; }
+#conferencia-organizada .erp-meta { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+#conferencia-organizada .erp-meta .erp-sep { color:var(--erp-line); font-weight:400; }
+#conferencia-organizada .erp-attendant { color:light-dark(#7134b4,#d0a6ff); }
+#conferencia-organizada .erp-clock { width:44px; height:44px; padding:0; margin:0; border:0; background:transparent; color:var(--erp-muted); display:grid; place-items:center; }
+#conferencia-organizada .erp-clock svg { width:24px; height:24px; }
+#conferencia-organizada .erp-timing { margin:4px 0 8px; padding:10px 0; border-block:1px solid var(--erp-line); color:var(--erp-muted); font-size:13px; }
+#conferencia-organizada .erp-timing strong { display:block; color:var(--erp-ink); }
+#conferencia-organizada .erp-less { margin:0 0 9px auto; min-height:44px; border:0; background:transparent; display:grid; grid-template-columns:auto 44px; align-items:center; gap:0; padding:0; color:light-dark(#4d5637,#d4deb7); font-weight:600; }
+#conferencia-organizada .erp-chevron-slot { display:grid; place-items:center; width:44px; height:44px; }
+#conferencia-organizada .erp-less svg { width:20px; height:20px; stroke-width:2.8; }
+#conferencia-organizada .erp-rule { margin:0; border:0; border-top:1px solid var(--erp-line); }
+#conferencia-organizada .erp-list-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 9px; justify-content:space-between; padding:13px 0 8px; }
+#conferencia-organizada .erp-list-heading h3 { margin:0; font-size:14px; font-weight:700; }
+#conferencia-organizada .erp-count { font-size:12px; font-weight:600; white-space:nowrap; }
+#conferencia-organizada .erp-station { margin:11px 0 0; color:var(--erp-muted); font-size:12px; font-weight:600; }
+#conferencia-organizada .erp-item { padding:12px 0 17px; }
+#conferencia-organizada .erp-item + .erp-item { border-top:1px solid var(--erp-line); }
+#conferencia-organizada .erp-item.is-checked { background:var(--erp-checked); border-radius:8px; }
+#conferencia-organizada .erp-choice { display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; padding:5px 2px; min-height:44px; align-items:start; }
+#conferencia-organizada .erp-check { width:20px; height:20px; margin:2px 0 0; accent-color:var(--erp-orange); }
+#conferencia-organizada .erp-square { position:relative; display:block; width:20px; height:20px; margin-top:2px; }
+#conferencia-organizada .erp-square input { appearance:none; -webkit-appearance:none; width:20px; height:20px; border:1.5px solid var(--erp-detail); border-radius:5px; margin:0; background:var(--erp-paper); }
+#conferencia-organizada .erp-square input:checked { background:var(--erp-orange); border-color:var(--erp-orange); }
+#conferencia-organizada .erp-square svg { position:absolute; inset:3px; width:14px; height:14px; color:white; stroke-width:3; pointer-events:none; visibility:hidden; }
+#conferencia-organizada .erp-square:has(input:checked) svg { visibility:visible; }
+#conferencia-organizada .erp-product { margin:0; font-size:15px; font-weight:700; line-height:1.45; }
+#conferencia-organizada .erp-qty { white-space:nowrap; font-weight:800; font-variant-numeric:tabular-nums; }
+#conferencia-organizada .erp-custom { display:block; margin-top:4px; font-size:14px; line-height:1.5; color:var(--erp-ink); font-weight:400; }
+#conferencia-organizada .erp-custom-line { display:block; margin-top:3px; }
+#conferencia-organizada .erp-custom-line:first-child { margin-top:0; }
+#conferencia-organizada .erp-detail-label { font-weight:700; color:var(--erp-detail); }
+#conferencia-organizada .erp-half { display:block; margin-top:8px; font-size:14px; font-weight:600; }
+#conferencia-organizada .erp-half:first-child { margin-top:0; }
+#conferencia-organizada .erp-half-title { white-space:nowrap; }
+#conferencia-organizada .erp-producer { margin:14px 0 0 34px; display:flex; align-items:center; gap:7px; color:var(--erp-muted); }
+#conferencia-organizada .erp-producer-icon { display:flex; }
+#conferencia-organizada .erp-producer-icon svg { width:17px; height:17px; }
+#conferencia-organizada .erp-select-wrap { position:relative; min-width:0; max-width:100%; display:flex; align-items:center; }
+#conferencia-organizada .erp-select-wrap select { appearance:none; -webkit-appearance:none; width:100%; min-height:44px; max-width:100%; border:1px solid var(--erp-preparer-line); border-radius:8px; padding:9px 31px 9px 11px; background:var(--erp-preparer); color:var(--erp-muted); font-size:13px; font-weight:400; }
+#conferencia-organizada .erp-select-wrap svg { position:absolute; right:10px; width:16px; height:16px; pointer-events:none; }
+#conferencia-organizada .erp-handoff { margin:14px 0 0 34px; font-size:12px; color:var(--erp-muted); }
+#conferencia-organizada .erp-group-rule { margin:0; border:0; border-top:1px solid var(--erp-line); }
+#conferencia-organizada .erp-total { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:19px 0 16px; border-top:1px solid var(--erp-line); font-weight:700; }
+#conferencia-organizada .erp-total strong { font-size:25px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#conferencia-organizada .erp-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-bottom:17px; }
+#conferencia-organizada .erp-actions button { border:0; min-height:64px; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 8px; line-height:1.4; font-weight:700; font-size:15px; }
+#conferencia-organizada .erp-add { background:var(--erp-soft); color:light-dark(#4d5637,#dce5ce); }
+#conferencia-organizada .erp-add svg { width:17px; height:17px; flex-shrink:0; }
+#conferencia-organizada .erp-send { background:var(--erp-orange); color:white; }
+#conferencia-organizada .erp-send:disabled { background:light-dark(#f5a18f,#875044); color:light-dark(#ffffff,#f1dcd4); }
+#conferencia-organizada .erp-history { display:flex; gap:10px; align-items:center; min-height:56px; border-top:1px solid var(--erp-line); font-size:14px; }
+#conferencia-organizada .erp-history svg { width:22px; height:22px; }
+#conferencia-organizada .erp-bottom { display:flex; justify-content:space-between; gap:14px; padding:15px 16px; background:var(--erp-paper); border-top:1px solid var(--erp-line); font-size:12px; }
+#conferencia-organizada .erp-bottom div:last-child { text-align:right; }
+#conferencia-organizada .erp-bottom strong { display:block; font-size:13px; }
+#conferencia-organizada .erp-toast { padding:9px 12px; background:var(--erp-checked); font-size:13px; text-align:center; color:var(--erp-detail); }
+@media (max-width:359px) {
+  #conferencia-organizada .erp-order { margin:10px 5px; padding:15px 11px 0; }
+  #conferencia-organizada .erp-header { padding-inline:12px; }
+  #conferencia-organizada .erp-head-row { gap:9px; }
+  #conferencia-organizada .erp-module { font-size:22px; }
+  #conferencia-organizada .erp-meta { font-size:11px; }
+  #conferencia-organizada .erp-product { font-size:14px; }
+  #conferencia-organizada .erp-custom { font-size:13px; }
+  #conferencia-organizada .erp-list-heading h3 { font-size:13px; }
+  #conferencia-organizada .erp-count { font-size:11px; }
+}
+</style>
+<div id="conferencia-organizada">
+  <div class="viz-carousel viz-dotted-background" aria-label="Conferência dos itens" data-previous-label="Anterior" data-next-label="Próximo">
+    <section class="erp-stage" data-variant="Item simples" aria-label="Pizza com retiradas">
+      <div class="erp-mobile" data-scenario="simple"></div>
+    </section>
+    <section class="erp-stage" data-variant="Duas metades" aria-label="Pizza com duas metades" hidden>
+      <div class="erp-mobile" data-scenario="halves"></div>
+    </section>
+    <section class="erp-stage" data-variant="Preparo e separação" aria-label="Pedido com preparo e separação" hidden>
+      <div class="erp-mobile" data-scenario="mixed"></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('conferencia-organizada');
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const scenarios = {
+    simple: { total:'50,00', products:[{ id:'pizza', title:'Pizza M – Tradicional', qty:'01', producer:'004 | Operador 02', lines:[['Retiradas:', 'Sem cebola, Sem orégano']] }] },
+    halves: { total:'120,00', products:[{ id:'halves', title:'Pizza G – Tradicional / Moda Alvorada', qty:'02', producer:'004 | Operador 02', halves:[{ name:'Tradicional', lines:[['Retiradas:', 'Sem cebola, Sem orégano']] },{ name:'Moda Alvorada', lines:[['Retiradas:', 'Sem cebola, Sem orégano']] }], lines:[['Observação:', 'Teste de sistema']] }] },
+    mixed: { total:'10,00', products:[{ id:'misto', title:'Misto Quente', qty:'01', producer:'002 | Jailson', group:'Tradicionais', lines:[['Retiradas:', 'Sem presunto, Sem orégano'], ['Observação:', 'Ovo no lugar do presunto e uma fatia a mais de queijo.']] },{ id:'bolo', title:'Bolo churros', qty:'01', group:'Separação', separate:true, lines:[] }] }
+  };
+  const saved = window.openai?.widgetState;
+  const checked = new Set(saved?.privateContent?.checked ?? []);
+  const options = { detailGap:4, producerGap:14 };
+  const lineHtml = lines => lines.map(([label,text]) => `<span class="erp-custom-line"><strong class="erp-detail-label">${label}</strong> ${text}</span>`).join('');
+  const productHtml = (item, scenario) => {
+    const key = `${scenario}-${item.id}`;
+    const halfHtml = item.halves ? item.halves.map((half,index) => `<span class="erp-half"><span class="erp-half-title">${index+1}ª metade</span> · ${half.name}</span>${lineHtml(half.lines)}`).join('') : '';
+    return `${item.group ? `<p class="erp-station">${item.group}</p>` : ''}<article class="erp-item${checked.has(key)?' is-checked':''}" data-item="${key}">
+      <label class="erp-choice cursor-interaction">
+        <span class="erp-square"><input type="checkbox" data-check="${key}" aria-label="Conferir ${item.title}" ${checked.has(key)?'checked':''}>${icon('check')}</span>
+        <span><span class="erp-product"><span class="erp-qty">${item.qty} un.</span> ${item.title}</span><span class="erp-custom">${halfHtml}${lineHtml(item.lines)}</span></span>
+      </label>
+      ${item.separate ? '<p class="erp-handoff">Separação pelo responsável pela entrega</p>' : `<div class="erp-producer"><span class="erp-producer-icon">${icon('chef-hat')}</span><span class="erp-select-wrap"><select aria-label="Preparador de ${item.title}"><option>${item.producer}</option><option>A definir</option></select>${icon('chevron-down')}</span></div>`}
+    </article>`;
+  };
+  for (const screen of root.querySelectorAll('[data-scenario]')) {
+    const scenario = screen.dataset.scenario;
+    const data = scenarios[scenario];
+    screen.innerHTML = `<div class="erp-alert"><span>Urgente · 1</span>${icon('chevron-right')}${icon('x')}</div>
+      <header class="erp-header"><div class="erp-head-row"><span class="erp-home">${icon('house')}</span><h2 class="erp-module">Delivery</h2><span class="erp-header-icon erp-header-chat">${icon('message-circle')}</span><span class="erp-header-icon">${icon('book-open')}</span><span class="erp-header-icon">${icon('menu')}</span></div><div class="erp-queue"><strong>Em preparo</strong> · 1 ${icon('chevron-down')}</div></header>
+      <div class="erp-order">
+        <div class="erp-name-row"><h3 class="erp-name">Aister</h3><button type="button" class="erp-menu cursor-interaction" aria-label="Ações do pedido">${icon('ellipsis-vertical')}</button></div>
+        <a class="erp-contact cursor-interaction" href="https://wa.me/5569992720689" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp de Aister, (69) 99272-0689">${icon('message-circle')}<span>(69) 99272-0689</span></a>
+        <p class="erp-address">Rua Eça de Queiroz, 5296 · Centro<br>Complemento: Apto 01<br>Referência: Ao lado Aline Seben</p>
+        <p class="erp-payment"><strong>Na entrega</strong> &nbsp;Crédito · A receber</p>
+        <div class="erp-meta-row"><div class="erp-meta"><span>#000001</span><span class="erp-sep">|</span><span>06/10 · 22:12</span><span class="erp-sep">|</span><span>001</span><span class="erp-sep">|</span><span class="erp-attendant">Ruth</span></div><button type="button" class="erp-clock cursor-interaction" aria-label="Ver temporizador do pedido" aria-expanded="false" aria-controls="erp-time-${scenario}">${icon('clock')}</button></div>
+        <div class="erp-timing" id="erp-time-${scenario}" hidden><strong>Em preparo</strong>Prazo não configurado</div>
+        <button class="erp-less cursor-interaction" type="button" aria-expanded="true"><span>Ver menos</span><span class="erp-chevron-slot">${icon('chevron-up')}</span></button>
+        <div class="erp-expanded">
+          <hr class="erp-rule">
+          <div class="erp-list-heading"><h3>Conferir itens prontos</h3><span class="erp-count" aria-live="polite"></span></div>
+          <div class="erp-items">${data.products.map((item,index) => `${index && item.group ? '<hr class="erp-group-rule">':''}${productHtml(item,scenario)}`).join('')}</div>
+          <div class="erp-total"><span>Total</span><strong>R$ ${data.total}</strong></div>
+          <div class="erp-actions"><button type="button" class="erp-add cursor-interaction">${icon('plus')}<span>Adicionar<br>itens</span></button><button type="button" class="erp-send cursor-interaction" disabled>Enviar para<br>entrega</button></div>
+          <div class="erp-history">${icon('history')}<span>Histórico</span></div>
+        </div>
+      </div>
+      <div class="erp-toast" role="status" hidden></div>
+      <div class="erp-bottom"><div>Anterior<strong>Recebidos · 0</strong></div><div>Próxima<strong>Prontos · 5</strong></div></div>`;
+  }
+  function refresh() {
+    root.querySelectorAll('.erp-custom').forEach(el => el.style.marginTop = `${options.detailGap}px`);
+    root.querySelectorAll('.erp-producer,.erp-handoff').forEach(el => el.style.marginTop = `${options.producerGap}px`);
+    for (const screen of root.querySelectorAll('[data-scenario]')) {
+      const boxes = [...screen.querySelectorAll('[data-check]')];
+      for (const input of boxes) {
+        input.checked = checked.has(input.dataset.check);
+        input.closest('.erp-item').classList.toggle('is-checked',input.checked);
+      }
+      const count = boxes.filter(el=>el.checked).length;
+      screen.querySelector('.erp-count').textContent = `${count} de ${boxes.length} ${boxes.length===1?'conferido':'conferidos'}`;
+      screen.querySelector('.erp-send').disabled = count!==boxes.length;
+    }
+  }
+  function save() {
+    window.openai?.setWidgetState({modelContent:{ proposta:'Personalizações próximas do item, preparador secundário e telefone com aspecto de link para WhatsApp' }, privateContent:{ checked:[...checked] }}).catch(()=>{});
+  }
+  root.addEventListener('change',event=>{
+    if(event.target.matches('[data-check]')) {
+      event.target.checked ? checked.add(event.target.dataset.check) : checked.delete(event.target.dataset.check);
+      refresh();save();
+    }
+  });
+  root.addEventListener('click',event=>{
+    const less=event.target.closest('.erp-less');
+    if(less) {
+      const content=less.nextElementSibling;
+      content.hidden=!content.hidden;
+      less.setAttribute('aria-expanded',String(!content.hidden));
+      less.innerHTML=`<span>${content.hidden?'Ver mais':'Ver menos'}</span><span class="erp-chevron-slot">${icon(content.hidden?'chevron-down':'chevron-up')}</span>`;
+      less.style.color=content.hidden?'var(--erp-detail)':'';
+      globalThis.lucide?.createIcons({attrs:{width:16,height:16}});
+    }
+    const clock=event.target.closest('.erp-clock');
+    if(clock) {
+      const panel=root.querySelector(`#${clock.getAttribute('aria-controls')}`);
+      panel.hidden=!panel.hidden;
+      clock.setAttribute('aria-expanded',String(!panel.hidden));
+    }
+    const menu=event.target.closest('.erp-menu');
+    if(menu) {
+      const toast=menu.closest('.erp-mobile').querySelector('.erp-toast');
+      toast.hidden=false;toast.textContent='Ações do pedido · demonstração visual';
+    }
+    const action=event.target.closest('.erp-actions button');
+    if(action && !action.disabled) {
+      const toast=action.closest('.erp-mobile').querySelector('.erp-toast');
+      toast.hidden=false;toast.textContent='Demonstração visual · o pedido permanece inalterado';
+    }
+  });
+  window.addEventListener('openai:set_globals',event=>{
+    const restored=event.detail?.globals?.widgetState?.privateContent?.checked;
+    if(Array.isArray(restored)){checked.clear();restored.forEach(key=>checked.add(key));refresh();}
+  });
+  refresh();
+  globalThis.lucide?.createIcons({attrs:{width:16,height:16}});
+  if(globalThis.Tweak) {
+    const tweak=new Tweak({container:root,onChange:refresh});
+    tweak.addSlider(options,'detailGap',{label:'Espaço abaixo do nome do item',min:2,max:8,unit:'px'});
+    tweak.addSlider(options,'producerGap',{label:'Espaço antes do preparador',min:10,max:22,unit:'px'});
+  }
+})();
+</script>

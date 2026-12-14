@@ -1,0 +1,177 @@
+{
+  "task": "cabecalho-revisao-479",
+  "date": "2026-10-28",
+  "decisions": [
+    "DEC-CATALOGO-479",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-477"
+  ],
+  "baseline": "pre-task.json / baseline.json captured before functional edits",
+  "changes": "Optional canonical navigation header only for commercial review: back, title + order number, customer subtitle and existing menu. Removed redundant identity/menu body rows.",
+  "tests": {
+    "passed": 159,
+    "failed": 0,
+    "suites": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderActionsMenu.test.tsx",
+        "status": "passed",
+        "passed": 86
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChangeReview.test.tsx",
+        "status": "passed",
+        "passed": 8
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderChanges.test.tsx",
+        "status": "passed",
+        "passed": 51
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/dashboard/_components/OperationalDialog.test.tsx",
+        "status": "passed",
+        "passed": 14
+      }
+    ]
+  },
+  "checks": {
+    "typecheck": "passed",
+    "eslint": "eslint.log",
+    "format": "Prettier",
+    "guardAll": "guard-all.log (final mandatory run)"
+  },
+  "mobile": {
+    "day": "mobile-day.png",
+    "nightLarge": "mobile-night-large.png",
+    "menu": "menu-night.png",
+    "metrics": {
+      "controls": [
+        {
+          "height": 44,
+          "label": "Voltar para o pedido",
+          "width": 44,
+          "x": 20.796875,
+          "y": 19
+        },
+        {
+          "height": 44,
+          "label": "Ações do pedido",
+          "width": 44,
+          "x": 254.1875,
+          "y": 19
+        }
+      ],
+      "header": {
+        "height": 66.75,
+        "width": 301.390625,
+        "x": 8.796875,
+        "y": 11
+      },
+      "items": {
+        "height": 206,
+        "width": 277.390625,
+        "x": 20.796875,
+        "y": 90.75
+      },
+      "number": {
+        "height": 15.3125,
+        "width": 57.65625,
+        "x": 175.921875,
+        "y": 25
+      },
+      "overflow": false,
+      "title": {
+        "height": 18.75,
+        "width": 103.125,
+        "x": 68.796875,
+        "y": 23
+      },
+      "width": 319
+    },
+    "nightFonts": {
+      "title": 16.2,
+      "identifier": 13.23
+    },
+    "return": "Discarded unsaved inclusion; source pizza remained R$60 and open count4"
+  },
+  "shortcut": {
+    "mainStatus": 200,
+    "moduleStatus": 200,
+    "dialogStatus": 200,
+    "navigation": true,
+    "canonicalBack": true
+  },
+  "preserved": [
+    "default dialogs",
+    "cancellation header",
+    "commercial rules",
+    "persistence",
+    "permissions",
+    "payment",
+    "stages",
+    "backend",
+    "real order data"
+  ],
+  "files": [
+    {
+      "path": ".codex/current-task.yaml",
+      "sha256": "a719db5cc6eac01e6681e8725fca21a2b12ffc48ed300050f4752b2d87d5c67e",
+      "previousSha256": "16e4e45213d52ec9a95b19232560dd4f7d46b4d16f4b08dcb3240fdae2e41a5e"
+    },
+    {
+      "path": ".codex/worktree-baseline.json",
+      "sha256": "7073a7534759008d7da864ef874b69680975b319fe1613c0c584d79525607e85",
+      "previousSha256": "5ca8ecf341fdd31b0bcdaf9f58a42f0ef1ae860b3f44afe5de8700e8137d1fe5"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/pizza.yaml",
+      "sha256": "99a2e94e98b2455a3388f5eaed130efcce01ecbab5ea2b8109058991a7878e1f",
+      "previousSha256": "b5e5365fbb7bd3fa41b442a84efa78c3b11760792709d68e36a6fe8e0593260d"
+    },
+    {
+      "path": "docs/arquitetura/decisoes/DEC-CATALOGO-479-fonte.md",
+      "sha256": "c81869f4667f554d6598b77b6f54e8b0f0891131090bd076f75612efdf11730b",
+      "previousSha256": null
+    },
+    {
+      "path": "docs/arquitetura/decisoes/479-validacao.md",
+      "sha256": "627cfe3b70283113e6414e2c6a0248dedf860ea25c727a6984ec7a2ea467523b",
+      "previousSha256": null
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalDialog.tsx",
+      "sha256": "683bf202a0011ad4da9c59638992bb9fc5353a83d91283b4d21280ba79b36f4f",
+      "previousSha256": "645ba24dbf6f473cbd3a3cdd4144563077133126986d5552f72aa5964ac3c54d"
+    },
+    {
+      "path": "src/pages/dashboard/_components/OperationalDialog.test.tsx",
+      "sha256": "0a9d90d6d54852a743430fd3121a272107c47414484f9f3a795cb89ceb7de930",
+      "previousSha256": "b37cf0170affbd2f2dcbdca3b3899dc1b81d43fb3315276f6795c95e30cad587"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.tsx",
+      "sha256": "76f61c26e5f26552cb5bd5c856f9d4eeb21d4cfbd2b40312fb5da9035ba69c06",
+      "previousSha256": "1dc979a361e68ac272025034ed16bd73fba4cd38589959445fca76601b4c4414"
+    },
+    {
+      "path": "src/pages/operations/OrderChanges.test.tsx",
+      "sha256": "5f25c486c35756246cbcd1b805d168ead85bda9709e9660c4e70f54a481b417c",
+      "previousSha256": "5b2cd5ab4d44bf21c2f24bdf0672075445747e54a8b4aaa42615f18d8d66038f"
+    },
+    {
+      "path": "src/pages/operations/OrderChangeReview.test.tsx",
+      "sha256": "36e22dd54cbf4d6c261f4dea1d9d06f33ffb274752ace6c2f4fd7e2119a90b45",
+      "previousSha256": "9658ae46223650fb2c2c18b39e7769748112df8df64b46cc2dd86cd2b31b13d1"
+    },
+    {
+      "path": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "sha256": "6b0e45cfed34638b051e9811d22bad2318a4d2404acd5c3c4b0c6cb1a47472dd",
+      "previousSha256": "3ccc80e8d655781d2fa6c089b9663945739d9852d758df42e8c30662f19edefa"
+    }
+  ],
+  "git": {
+    "staging": false,
+    "commit": false,
+    "push": false
+  }
+}

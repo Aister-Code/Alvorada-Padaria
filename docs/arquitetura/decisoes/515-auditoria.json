@@ -1,0 +1,218 @@
+{
+  "task": "preco-no-menu-515",
+  "at": "2026-10-31T16:51:55.540Z",
+  "decision_ids": [
+    "DEC-CATALOGO-515",
+    "DEC-CATALOGO-498",
+    "DEC-CATALOGO-478",
+    "DEC-CATALOGO-483",
+    "DEC-CATALOGO-514"
+  ],
+  "baseline": "3a610dbf3be7095b7d8d0b27e22fb2a413a93087e7554c2be49af6a43b3db342",
+  "contractSha": "c5f99e6accf087caf614923a0d2f26da5f564b4ce6dff2a9d287cb796e9b0b9f",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "988ddbe74d241e620160c3379587c841b30580b8df67ccab4af3e2f472bde073",
+      "after": "c5f99e6accf087caf614923a0d2f26da5f564b4ce6dff2a9d287cb796e9b0b9f"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "9240032011698998eb3cb78b83cd53c47c8dbab134fc2048d84cf442f53ac944",
+      "after": "70f5aaa93afa6d463c2745c78b8e697e16512ea9ad8e6761aac7ae8e4292123f"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-515-fonte.md",
+      "before": null,
+      "after": "ee7644342fced793adf6995d53af7fcbc63a12f215d07e92235dadc2c9dc207e"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/515-elegiveis.md",
+      "before": null,
+      "after": "719b2fb56fc704a4bf8907f6eb9c9c3d3d5dcb95f82dc1c1b09f4c2e2f44396a"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/515-validacao.md",
+      "before": null,
+      "after": "cb40b02a3a491bdc701a542c2ed3301c6525fd90e5dc8e01852cab2aedcdd45a"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.tsx",
+      "before": "df73cf7b306389f9e27be634cc1557b6b4285cd75acc57295f23f82566c02184",
+      "after": "9cc76a6ad1338959f3c89befe662d63482b1464002885e5f06f45680e717f89f"
+    },
+    {
+      "file": "src/pages/operations/OrderChanges.test.tsx",
+      "before": "807052d3a3d78a7129317939bb2cdace0a1231f695ee4062a6fdbc4c7d4884da",
+      "after": "4ae9d7771710ca1e7894f610055067003283805476b527499bf4e7dfdb837558"
+    },
+    {
+      "file": "src/pages/operations/OrderChangeReview.test.tsx",
+      "before": "36e22dd54cbf4d6c261f4dea1d9d06f33ffb274752ace6c2f4fd7e2119a90b45",
+      "after": "db990469832c92dc66a235089e490e3402501cf135986753646ed2afe9129c48"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalSaleReceipt.tsx",
+      "before": "6e3f781d06f3773abef8753aa09d4680fa750f2d669db788654eedeefc1d1cb6",
+      "after": "9a004c54f7beb81183691d4935911be1d80fcfc5e14a5de58aeb580ccf5a12c0"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.tsx",
+      "before": "9a1934465d9688226814df36867f5c1874824d734267176fbcd8e66b47fb4a68",
+      "after": "93f9f35be2d9782a3b4bb377015a04109a0b5af76a037374a14aa3d1a5cfded8"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalDialog.test.tsx",
+      "before": "ac7d880d8aea489af7413882a77b26fb186e13b5f14cbb151ffa8722d00f4551",
+      "after": "bd092e49775ad312e6182277b5f71ece94916de896d21cd8df4821c2f3044671"
+    }
+  ],
+  "validation": {
+    "tests": {
+      "total": 324,
+      "passed": 318,
+      "preexistingFailures": 6,
+      "newFailures": 0
+    },
+    "lint": 0,
+    "format": 0,
+    "baselineComparison": {
+      "hashes": [
+        {
+          "file": "src/pages/catalog/_components/PizzaBuilder.contract.test.ts",
+          "before": "6c2b3a1bcff66c99227545308209cb5b14612fe7a94fc98c0ac1bdb210f2bbc0",
+          "after": "6c2b3a1bcff66c99227545308209cb5b14612fe7a94fc98c0ac1bdb210f2bbc0"
+        },
+        {
+          "file": "src/pages/catalog/_components/PizzaBuilder.tsx",
+          "before": "9a1b87baae1bcf2b54e9c202b1620558407e00ef0585a27b2530726027129d84",
+          "after": "9a1b87baae1bcf2b54e9c202b1620558407e00ef0585a27b2530726027129d84"
+        },
+        {
+          "file": "src/pages/catalog/_components/pizzaBuilderPreviewFixtures.ts",
+          "after": "91d8fec300990429410439a22dc6107f2029c7c347dc6bcd5543288e615e4d12"
+        },
+        {
+          "file": "src/pages/catalog/_components/HeaderSurfaceBackButton.tsx",
+          "before": "03c480d94a9a8bd34edd7ae471d1eea11f91ad44a20faa36247c007cdb8ab103",
+          "after": "03c480d94a9a8bd34edd7ae471d1eea11f91ad44a20faa36247c007cdb8ab103"
+        },
+        {
+          "file": "src/pages/catalog/_components/CatalogHeroCloseButton.tsx",
+          "before": "27c95c1751f0f3a9464d77fc0e6cdd5c30b261c970bc5b774dbf0951b8933af5",
+          "after": "27c95c1751f0f3a9464d77fc0e6cdd5c30b261c970bc5b774dbf0951b8933af5"
+        },
+        {
+          "file": "src/pages/catalog/_components/CatalogChoicePrimitives.tsx",
+          "before": "f6374a8f3c461d7eab601786eaaf8cf4eb469fbbd4b21082f082089ca06385e5",
+          "after": "f6374a8f3c461d7eab601786eaaf8cf4eb469fbbd4b21082f082089ca06385e5"
+        },
+        {
+          "file": "src/pages/catalog/_components/CatalogItemActions.tsx",
+          "before": "74c6298865e1cc42aa49b46b237a4caf4783bf1448be263fae084e3cd05c83e8",
+          "after": "74c6298865e1cc42aa49b46b237a4caf4783bf1448be263fae084e3cd05c83e8"
+        },
+        {
+          "file": "src/components/ui/buttonVariants.ts",
+          "before": "0a278a38f932ffbf345db54524f648a6747c3b8afd8557b47e1ef452a3e8ffb4",
+          "after": "0a278a38f932ffbf345db54524f648a6747c3b8afd8557b47e1ef452a3e8ffb4"
+        }
+      ],
+      "baselineTests": 54,
+      "previous": [
+        "PizzaBuilder decision contract aligns the single-pizza observation with the cart footer boundary",
+        "PizzaBuilder decision contract guides the optional observation after the second half without forcing input",
+        "PizzaBuilder decision contract keeps one-flavor pizza organized as a premium sheet with neutral visible size prices",
+        "PizzaBuilder decision contract keeps the second-half CTA clear of the compact assembly-price dock",
+        "PizzaBuilder decision contract shows each confirmed half personalized price and its own paid additions",
+        "PizzaBuilder decision contract shows the single-pizza addon delta beside the updated total"
+      ],
+      "current": [
+        "PizzaBuilder decision contract aligns the single-pizza observation with the cart footer boundary",
+        "PizzaBuilder decision contract guides the optional observation after the second half without forcing input",
+        "PizzaBuilder decision contract keeps one-flavor pizza organized as a premium sheet with neutral visible size prices",
+        "PizzaBuilder decision contract keeps the second-half CTA clear of the compact assembly-price dock",
+        "PizzaBuilder decision contract shows each confirmed half personalized price and its own paid additions",
+        "PizzaBuilder decision contract shows the single-pizza addon delta beside the updated total"
+      ],
+      "same": true
+    },
+    "ui": {
+      "mobileDayClean": {
+        "priceFields": 0,
+        "footer": 1,
+        "halves": 2
+      },
+      "desktopNightMenu": {
+        "price": "60,00",
+        "applyVisible": true
+      },
+      "mobileMesaNight": {
+        "width": 320,
+        "large": true,
+        "priceFields": 0,
+        "footer": 1
+      },
+      "desktopApply": {
+        "draftTotal": 14000,
+        "persistedAfterBack": 12000
+      },
+      "desktopSimpleAutomatic": {
+        "priceFields": 0,
+        "priceMenu": 0,
+        "subtotal": 3
+      },
+      "mobileEncomenda": {
+        "priceFields": 0,
+        "footer": 1
+      }
+    },
+    "screenshots": [
+      "mobile-day-clean.png",
+      "mobile-night-320-mesa.png",
+      "desk-night-price-menu.png",
+      "desk-day-simple.png",
+      "mobile-day-encomenda.png"
+    ],
+    "lan": {
+      "at": "2026-10-31T16:44:35.233Z",
+      "url": "https://padaria.local:5173/?v=515",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=515",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/OrderChanges.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalSaleReceipt.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/dashboard/_components/OperationalDialog.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "backendChanges": 0,
+    "realCommercialTestMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-preco-menu-515/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

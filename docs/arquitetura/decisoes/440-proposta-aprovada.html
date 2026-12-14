@@ -1,0 +1,289 @@
+<div id="alvorada-mesas-mapa" aria-label="Cabeçalho e mapa de mesas para validação">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    #alvorada-mesas-mapa .mp-stage{padding:16px 0;min-height:730px;box-sizing:border-box}
+    #alvorada-mesas-mapa .mp-phone{--mp-bg:light-dark(#f8faf4,#171a18);--mp-surface:light-dark(#ffffff,#222925);--mp-ink:light-dark(#22271e,#f1f4ee);--mp-muted:light-dark(#626b5d,#b6c0b5);--mp-line:light-dark(#c8d0c1,#48534b);--mp-soft:light-dark(#eaf0e1,#363e39);--mp-header:light-dark(#515735,#3d4634);--mp-header-ink:#f7c6a8;--mp-coral:light-dark(#ffd8ca,#583b43);--mp-coral-ink:light-dark(#6d3029,#ffe0d8);--mp-free:light-dark(#4b6034,#c3d6ac);--mp-free-soft:light-dark(#edf3e5,#283326);--mp-occupied:light-dark(#276578,#aad5e0);--mp-occupied-soft:light-dark(#e8f1f4,#273c41);--mp-primary:light-dark(#b53f2c,#ffad98);--mp-primary-ink:light-dark(#ffffff,#38201c);--mp-backdrop:#07110db3;--mp-shadow:light-dark(#1f2c1b24,#00000050);color-scheme:light;box-sizing:border-box;position:relative;isolation:isolate;container-type:inline-size;width:min(var(--mp-width,390px),100%);min-height:690px;margin:0 auto;background:var(--mp-bg);border:1px solid var(--mp-line);border-radius:22px;color:var(--mp-ink);font:400 15px/1.5 Poppins,system-ui,sans-serif;box-shadow:0 8px 28px var(--mp-shadow)}
+    #alvorada-mesas-mapa .mp-phone[data-theme="night"]{color-scheme:dark}
+    #alvorada-mesas-mapa .mp-phone *{box-sizing:border-box}
+    #alvorada-mesas-mapa .mp-phone [hidden]{display:none!important}
+    #alvorada-mesas-mapa .mp-phone button{font:inherit;color:inherit;background:transparent;border:0;padding:0}
+    #alvorada-mesas-mapa .mp-phone svg{display:block;width:var(--mp-icon-size,24px)!important;height:var(--mp-icon-size,24px)!important;stroke-width:1.9;flex:none}
+    #alvorada-mesas-mapa .mp-header{padding:9px 8px 10px;background:var(--mp-header);color:var(--mp-header-ink);border-radius:21px 21px 0 0}
+    #alvorada-mesas-mapa .mp-top{display:grid;grid-template-columns:minmax(0,1fr) 176px;align-items:center;column-gap:3px}
+    #alvorada-mesas-mapa .mp-brand{display:flex;align-items:center;gap:3px;min-width:0}
+    #alvorada-mesas-mapa .mp-title{font-size:22px;font-weight:800;line-height:1.25;margin:0;letter-spacing:-.4px}
+    #alvorada-mesas-mapa .mp-tools{display:flex;align-items:center;justify-content:flex-end}
+    #alvorada-mesas-mapa .mp-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-height:44px;border-radius:12px}
+    #alvorada-mesas-mapa .mp-icon[aria-expanded="true"]{background:light-dark(#f7c6a820,#f7c6a826)}
+    #alvorada-mesas-mapa .mp-back span{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--mp-soft);color:var(--mp-ink)}
+    #alvorada-mesas-mapa .mp-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;padding:3px 4px 0}
+    #alvorada-mesas-mapa .mp-context{display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px!important;font-weight:500!important;text-align:left;white-space:nowrap}
+    #alvorada-mesas-mapa .mp-context svg{width:15px!important;height:15px!important}
+    #alvorada-mesas-mapa .mp-attention{display:flex;align-items:center;min-height:44px;padding:0 2px!important;margin-left:auto}
+    #alvorada-mesas-mapa .mp-attention span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:5px 10px;border-radius:10px;background:light-dark(#ffd8ca,#ecb4a6);color:light-dark(#6d3029,#472b2d);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #alvorada-mesas-mapa .mp-attention svg{width:15px!important;height:15px!important}
+    #alvorada-mesas-mapa .mp-attention[aria-expanded="true"] svg{transform:rotate(180deg)}
+    #alvorada-mesas-mapa .mp-search{display:flex;align-items:center;gap:7px;margin:16px 14px 0;padding:0 4px 0 12px;background:var(--mp-surface);border:1.5px solid var(--mp-line);border-radius:14px;color:var(--mp-muted)}
+    #alvorada-mesas-mapa .mp-search input{width:100%;min-width:0;min-height:46px;color:var(--mp-ink);font:400 16px/1.5 Poppins,system-ui,sans-serif;border:0;background:transparent}
+    #alvorada-mesas-mapa .mp-search input::placeholder{color:var(--mp-muted);opacity:1}
+    #alvorada-mesas-mapa .mp-main{padding:14px 14px 24px}
+    #alvorada-mesas-mapa .mp-areas{display:flex;gap:20px;align-items:center;margin:0 0 12px}
+    #alvorada-mesas-mapa .mp-area{min-height:44px;border-bottom:2px solid transparent!important;color:var(--mp-muted)!important;font-size:15px!important;font-weight:500!important}
+    #alvorada-mesas-mapa .mp-area[aria-pressed="true"]{border-bottom-color:var(--mp-ink)!important;color:var(--mp-ink)!important;font-weight:700!important}
+    #alvorada-mesas-mapa .mp-filters{display:flex;align-items:center;gap:6px;margin-bottom:16px}
+    #alvorada-mesas-mapa .mp-filter{min-height:44px;padding:0 13px!important;border-radius:12px;font-size:13px!important;font-weight:500!important}
+    #alvorada-mesas-mapa .mp-filter[aria-pressed="true"]{background:var(--mp-soft);color:var(--mp-ink)}
+    #alvorada-mesas-mapa .mp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #alvorada-mesas-mapa .mp-table{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:142px;padding:16px!important;border:1.5px solid var(--mp-line)!important;border-radius:17px;background:var(--mp-surface)!important;text-align:left}
+    #alvorada-mesas-mapa .mp-table[data-status="free"]{background:var(--mp-bg)!important}
+    #alvorada-mesas-mapa .mp-table-label{color:var(--mp-muted);font-size:13px;font-weight:500}
+    #alvorada-mesas-mapa .mp-table-number{font-size:30px;font-weight:800;line-height:1.25;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+    #alvorada-mesas-mapa .mp-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;line-height:1.5}
+    #alvorada-mesas-mapa .mp-table .mp-state{margin-top:12px}
+    #alvorada-mesas-mapa .mp-state:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+    #alvorada-mesas-mapa .mp-state[data-status="free"]{color:var(--mp-free)}
+    #alvorada-mesas-mapa .mp-state[data-status="occupied"]{color:var(--mp-occupied)}
+    #alvorada-mesas-mapa .mp-count{margin-top:3px;color:var(--mp-muted);font-size:12px}
+    #alvorada-mesas-mapa .mp-empty{padding:24px 0;margin:0;color:var(--mp-muted);font-size:14px}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"]{grid-template-columns:minmax(0,1fr);gap:10px}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"] .mp-table{min-height:92px;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;gap:0 16px;align-items:center}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"] .mp-table-label{grid-column:2;grid-row:1}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"] .mp-table-number{grid-column:1;grid-row:1 / 3;align-self:center}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"] .mp-state{grid-column:2;grid-row:2;margin:0}
+    #alvorada-mesas-mapa .mp-grid[data-format="list"] .mp-count{grid-column:2;margin:0}
+    #alvorada-mesas-mapa .mp-table-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+    #alvorada-mesas-mapa .mp-table-heading h2{font-size:27px;font-weight:800;line-height:1.3;letter-spacing:-.5px;margin:0 0 4px}
+    #alvorada-mesas-mapa .mp-soft{background:var(--mp-soft)!important;border-radius:12px}
+    #alvorada-mesas-mapa .mp-detail-note{font-size:14px;color:var(--mp-muted);margin:0 0 20px}
+    #alvorada-mesas-mapa .mp-account{padding:16px 0;border-top:1px solid var(--mp-line)}
+    #alvorada-mesas-mapa .mp-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    #alvorada-mesas-mapa .mp-account h3{margin:0;font-size:17px;font-weight:700}
+    #alvorada-mesas-mapa .mp-secondary{font-size:13px;color:var(--mp-muted);margin:4px 0 0;overflow-wrap:anywhere}
+    #alvorada-mesas-mapa .mp-items{margin:18px 0 16px}
+    #alvorada-mesas-mapa .mp-item{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px}
+    #alvorada-mesas-mapa .mp-item span:first-child{min-width:0;overflow-wrap:anywhere}
+    #alvorada-mesas-mapa .mp-item span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+    #alvorada-mesas-mapa .mp-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0 16px;border-top:1px solid var(--mp-line);font-size:14px}
+    #alvorada-mesas-mapa .mp-total strong{font-size:23px;font-weight:800;letter-spacing:-.4px}
+    #alvorada-mesas-mapa .mp-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:10px 14px!important;border-radius:13px;background:var(--mp-primary)!important;color:var(--mp-primary-ink)!important;font-weight:700!important}
+    #alvorada-mesas-mapa .mp-secondary-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:12px;padding:8px 14px!important;border-radius:12px;background:var(--mp-soft)!important;font-size:14px!important;font-weight:500!important}
+    #alvorada-mesas-mapa .mp-field-label{display:block;margin:16px 0 7px;font-size:14px;font-weight:500}
+    #alvorada-mesas-mapa .mp-field{min-height:48px;width:100%;padding:10px 12px;color:var(--mp-ink);background:var(--mp-surface);font:400 16px/1.5 Poppins,system-ui,sans-serif;border:1.5px solid var(--mp-line);border-radius:13px;margin-bottom:20px}
+    #alvorada-mesas-mapa .mp-layer{position:absolute;z-index:5;inset:0;min-height:100%;padding:16px 10px;background:var(--mp-backdrop);border-radius:21px}
+    #alvorada-mesas-mapa .mp-dialog{position:relative;padding:18px 16px;background:var(--mp-surface);color:var(--mp-ink);border:1px solid var(--mp-line);border-radius:18px;box-shadow:0 16px 36px var(--mp-shadow)}
+    #alvorada-mesas-mapa .mp-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    #alvorada-mesas-mapa .mp-dialog h2{margin:0;font-size:19px;line-height:1.3;font-weight:800;letter-spacing:-.3px}
+    #alvorada-mesas-mapa .mp-pending{padding:16px 0;border-top:1px solid var(--mp-line)}
+    #alvorada-mesas-mapa .mp-pending:first-of-type{border-top:0}
+    #alvorada-mesas-mapa .mp-pending h3{font-size:21px;line-height:1.35;font-weight:800;margin:0 0 4px}
+    #alvorada-mesas-mapa .mp-pending-action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;margin-top:12px;text-align:left;font-size:14px!important}
+    #alvorada-mesas-mapa .mp-pending-action strong{font-weight:600;color:var(--mp-coral-ink)}
+    #alvorada-mesas-mapa .mp-pending-action svg{width:20px!important;height:20px!important}
+    #alvorada-mesas-mapa .mp-menu-option{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px!important;text-align:left;font-size:14px!important;border-radius:10px}
+    #alvorada-mesas-mapa .mp-menu-option[aria-pressed="true"]{background:var(--mp-soft);font-weight:600!important}
+    #alvorada-mesas-mapa .mp-menu-label{margin:16px 6px 5px;font-size:12px;color:var(--mp-muted)}
+    #alvorada-mesas-mapa .mp-queue-card{padding:16px;border:1.5px solid var(--mp-line);border-radius:17px;background:var(--mp-surface);margin-bottom:12px}
+    #alvorada-mesas-mapa .mp-queue-card h2{font-size:23px;line-height:1.35;letter-spacing:-.4px;font-weight:800;margin:0 0 3px}
+    #alvorada-mesas-mapa .mp-queue-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+    #alvorada-mesas-mapa .mp-queue-bottom strong{font-size:23px;font-weight:800;letter-spacing:-.4px}
+    @container (max-width:335px){#alvorada-mesas-mapa .mp-table{padding:13px!important;min-height:138px}#alvorada-mesas-mapa .mp-grid{gap:10px}#alvorada-mesas-mapa .mp-title{font-size:21px}#alvorada-mesas-mapa .mp-main{padding:12px 12px 22px}}
+  </style>
+  <div class="viz-carousel viz-dotted-background" aria-label="Cabeçalho e mapa de mesas — dia e noite" data-previous-label="Anterior" data-next-label="Próxima">
+    <section class="mp-stage" data-variant="Mapa de mesas · Dia" aria-label="Mapa de mesas no modo dia">
+      <div class="mp-phone" data-theme="day" aria-label="Mesas — dia">
+        <div class="mp-app">
+          <header class="mp-header">
+            <div class="mp-top">
+              <div class="mp-brand">
+                <button type="button" class="mp-icon mp-back cursor-interaction" data-back aria-label="Voltar"><span><i data-lucide="chevron-left" aria-hidden="true"></i></span></button>
+                <h1 class="mp-title">Mesas</h1>
+              </div>
+              <nav class="mp-tools" aria-label="Atalhos do atendimento">
+                <button type="button" class="mp-icon cursor-interaction" data-panel="catalog" aria-label="Abrir cardápio" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i></button>
+                <button type="button" class="mp-icon cursor-interaction" data-panel="messages" aria-label="Abrir mensagens" aria-expanded="false"><i data-lucide="message-circle" aria-hidden="true"></i></button>
+                <button type="button" class="mp-icon cursor-interaction" data-search aria-label="Pesquisar mesa, cliente ou pedido" aria-expanded="false"><i data-lucide="search" aria-hidden="true"></i></button>
+                <button type="button" class="mp-icon cursor-interaction" data-panel="menu" aria-label="Abrir menu" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i></button>
+              </nav>
+            </div>
+            <div class="mp-meta">
+              <button type="button" class="mp-context cursor-interaction" data-panel="queues" aria-label="Escolher fila de Mesas" aria-expanded="false"><span data-context-label>Mapa de mesas</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="mp-attention cursor-interaction" data-panel="corrections" aria-label="A corrigir, 2 pedidos de Mesas" aria-expanded="false"><span>A corrigir · 2<i data-lucide="chevron-down" aria-hidden="true"></i></span></button>
+            </div>
+          </header>
+          <div class="mp-search" hidden>
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="search" aria-label="Mesa, cliente ou pedido" placeholder="Mesa, cliente ou pedido" autocomplete="off">
+            <button type="button" class="mp-icon cursor-interaction" data-close-search aria-label="Fechar pesquisa"><i data-lucide="x" aria-hidden="true"></i></button>
+          </div>
+          <main class="mp-main" aria-label="Mesas disponíveis e ocupadas" aria-live="polite"></main>
+        </div>
+        <div class="mp-layer" hidden><section class="mp-dialog" role="dialog" aria-modal="true" aria-label="Opções de Mesas"></section></div>
+      </div>
+    </section>
+    <section class="mp-stage" data-variant="Mapa de mesas · Noite" aria-label="Mapa de mesas no modo noite" hidden></section>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('alvorada-mesas-mapa');
+      const firstPhone = root.querySelector('.mp-phone');
+      const nightPhone = firstPhone.cloneNode(true);
+      nightPhone.dataset.theme = 'night';
+      nightPhone.setAttribute('aria-label', 'Mesas — noite');
+      root.querySelector('[data-variant="Mapa de mesas · Noite"]').append(nightPhone);
+      const phones = [firstPhone, nightPhone];
+      const version = 'mesas-mapa-cabecalho-proposta-v1';
+      const tables = [
+        {number:11, area:'salao', status:'free'},
+        {number:12, area:'salao', status:'occupied', customer:'Teste troca · Dia', order:'000007', total:33, reason:'Conferir bebida'},
+        {number:13, area:'salao', status:'occupied', customer:'Teste troca · Noite', order:'000008', total:33, reason:'Conferir item'},
+        {number:14, area:'salao', status:'free'},
+        {number:15, area:'salao', status:'free'},
+        {number:16, area:'salao', status:'free'},
+        {number:1, area:'calcada', status:'free'},
+        {number:2, area:'calcada', status:'free'},
+        {number:3, area:'calcada', status:'free'},
+        {number:4, area:'calcada', status:'free'}
+      ];
+      const defaults = () => ({area:'salao', filter:'all', format:'grid', screen:'map', selected:null, panel:null, search:false, query:'', customer:'', drafts:[]});
+      const readView = (v) => ({...defaults(), area:v?.area==='calcada'?'calcada':'salao', filter:['all','free','occupied'].includes(v?.filter)?v.filter:'all', format:v?.format==='list'?'list':'grid', screen:['map','table','served','new'].includes(v?.screen)?v.screen:'map', selected:tables.some(t=>`${t.area}:${t.number}`===v?.selected)?v.selected:null, query:typeof v?.query==='string'?v.query.slice(0,80):'', search:Boolean(v?.search), customer:typeof v?.customer==='string'?v.customer.slice(0,60):'', drafts:Array.isArray(v?.drafts)?v.drafts.filter(d=>tables.some(t=>`${t.area}:${t.number}`===d?.key)&&typeof d?.name==='string').slice(0,12).map(d=>({key:d.key,name:d.name.slice(0,60)})):[]});
+      let saved = window.openai?.widgetState;
+      let views = [defaults(), defaults()];
+      const design = {width:390, icons:24};
+      if(saved?.modelContent?.proposta===version){
+        views = [readView(saved.privateContent?.views?.[0]), readView(saved.privateContent?.views?.[1])];
+        design.width = [320,330,340,350,360,370,380,390,400,410,420,430].includes(saved.privateContent?.width)?saved.privateContent.width:390;
+        design.icons = [22,23,24,25,26].includes(saved.privateContent?.icons)?saved.privateContent.icons:24;
+      }
+      const money = (n) => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      const escape = (value) => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+      const selected = (v) => tables.find(t=>`${t.area}:${t.number}`===v.selected);
+      const accountCount = (v,t) => (t.status==='occupied'?1:0)+v.drafts.filter(d=>d.key===`${t.area}:${t.number}`).length;
+      const areaName = (area) => area==='salao'?'Salão':'Calçada';
+      function hydrateIcons(){ if(globalThis.lucide?.createIcons)globalThis.lucide.createIcons({attrs:{width:design.icons,height:design.icons}}); }
+      function save(){
+        const result=window.openai?.setWidgetState?.({modelContent:{proposta:version,iconesPx:design.icons,correcao:'Cápsula coral com A corrigir, quantidade e chevron',identificacao:'Mesa primeiro',telas:views.map(v=>({area:areaName(v.area),filtro:v.filter,tela:v.screen,mesa:v.selected}))},privateContent:{views,width:design.width,icons:design.icons}});
+        result?.catch?.(()=>{});
+      }
+      function mapContent(v){
+        const query=v.query.trim().toLocaleLowerCase('pt-BR');
+        const rows=tables.map(t=>({...t,count:accountCount(v,t),status:accountCount(v,t)>0?'occupied':'free'})).filter(t=>t.area===v.area&&(v.filter==='all'||t.status===v.filter)&&(!query||`${t.number} ${t.customer||''} ${t.order||''}`.toLocaleLowerCase('pt-BR').includes(query)));
+        return `<div class="mp-areas" role="group" aria-label="Área das mesas">${[['salao','Salão'],['calcada','Calçada']].map(([key,name])=>`<button type="button" class="mp-area cursor-interaction" data-area="${key}" aria-pressed="${v.area===key}">${name}</button>`).join('')}</div>
+          <div class="mp-filters" role="group" aria-label="Situação das mesas">${[['all','Todas'],['free','Livres'],['occupied','Ocupadas']].map(([key,name])=>`<button type="button" class="mp-filter cursor-interaction" data-filter="${key}" aria-pressed="${v.filter===key}">${name}</button>`).join('')}</div>
+          <div class="mp-grid" data-format="${v.format}">${rows.map(t=>`<button type="button" class="mp-table cursor-interaction" data-table="${t.area}:${t.number}" data-status="${t.status}" aria-label="Mesa ${t.number}, ${areaName(t.area)}, ${t.status==='free'?'livre':`ocupada, ${t.count} ${t.count===1?'conta':'contas'}`}"><span class="mp-table-label">Mesa</span><strong class="mp-table-number">${String(t.number).padStart(2,'0')}</strong><span class="mp-state" data-status="${t.status}">${t.status==='free'?'Livre':'Ocupada'}</span>${t.count?`<span class="mp-count">${t.count} ${t.count===1?'conta':'contas'}</span>`:''}</button>`).join('')}</div>${!rows.length?'<p class="mp-empty" role="status">Nenhuma mesa nesta seleção.</p>':''}`;
+      }
+      function tableContent(v){
+        const t=selected(v);
+        if(!t)return mapContent(v);
+        const draftAccounts=v.drafts.filter(d=>d.key===v.selected);
+        const occupied=accountCount(v,t)>0;
+        return `<div class="mp-table-heading"><div><h2>Mesa ${String(t.number).padStart(2,'0')}</h2><span class="mp-state" data-status="${occupied?'occupied':'free'}">${occupied?'Ocupada':'Livre'}</span></div><button type="button" class="mp-icon mp-soft cursor-interaction" data-panel="table-menu" aria-label="Opções da Mesa ${t.number}">${icon('ellipsis-vertical')}</button></div>
+          ${t.status==='occupied'?`<section class="mp-account"><div class="mp-account-head"><div><h3>${escape(t.customer)}</h3><p class="mp-secondary">Conta 1 · Pedido #${t.order}</p></div><span class="mp-secondary">Servido</span></div><div class="mp-items"><div class="mp-item"><span>1× Alvorada Burguer</span><span>${money(24)}</span></div><div class="mp-item"><span>1× Coca-Cola 600 ml</span><span>${money(9)}</span></div></div><div class="mp-total"><span>Total da conta</span><strong>${money(t.total)}</strong></div></section>`:''}
+          ${draftAccounts.map((d,i)=>`<section class="mp-account"><h3>${escape(d.name||'Consumidor final')}</h3><p class="mp-secondary">Conta ${(t.status==='occupied'?2:1)+i} · Aberta</p><p class="mp-empty">Nenhum item adicionado.</p><div class="mp-total"><span>Total da conta</span><strong>${money(0)}</strong></div></section>`).join('')}
+          ${!occupied?'<p class="mp-detail-note">Nenhuma conta aberta.</p>':''}
+          <button type="button" class="${occupied?'mp-secondary-action':'mp-primary'} cursor-interaction" data-new-account>${icon('plus')}${occupied?'Nova conta':'Abrir conta'}</button>
+          <button type="button" class="mp-secondary-action cursor-interaction" data-map>Voltar ao mapa</button>`;
+      }
+      function newContent(v){
+        const t=selected(v);
+        if(!t)return mapContent(v);
+        return `<div class="mp-table-heading"><div><h2>Mesa ${String(t.number).padStart(2,'0')}</h2><p class="mp-secondary">Nova conta · ${areaName(t.area)}</p></div></div><label class="mp-field-label">Nome do cliente (opcional)<input class="mp-field" type="text" data-customer value="${escape(v.customer)}" placeholder="Consumidor final" autocomplete="off" maxlength="60"></label><button type="button" class="mp-primary cursor-interaction" data-create-account>Abrir conta</button><button type="button" class="mp-secondary-action cursor-interaction" data-cancel-account>Voltar</button>`;
+      }
+      function servedContent(v){
+        const query=v.query.trim().toLocaleLowerCase('pt-BR');
+        const rows=tables.filter(t=>t.status==='occupied'&&(!query||`${t.number} ${t.customer} ${t.order}`.toLocaleLowerCase('pt-BR').includes(query)));
+        return rows.map(t=>`<article class="mp-queue-card"><h2>Mesa ${t.number}</h2><p class="mp-secondary">${escape(t.customer)}</p><p class="mp-secondary">Pedido #${t.order} · ${areaName(t.area)}</p><div class="mp-queue-bottom"><span class="mp-secondary">2 itens</span><strong>${money(t.total)}</strong><button type="button" class="mp-icon mp-soft cursor-interaction" data-table="${t.area}:${t.number}" aria-label="Abrir Mesa ${t.number}">${icon('chevron-right')}</button></div></article>`).join('')||'<p class="mp-empty" role="status">Nenhum atendimento nesta seleção.</p>';
+      }
+      const panelTitles={corrections:'A corrigir · Mesas',menu:'Menu',queues:'Mesas',catalog:'Cardápio',messages:'Mensagens','table-menu':'Opções da mesa',history:'Histórico'};
+      function panelContent(v){
+        const top=`<div class="mp-dialog-head"><h2>${panelTitles[v.panel]||'Mesas'}</h2><button type="button" class="mp-icon mp-soft cursor-interaction" data-close-panel aria-label="Fechar ${panelTitles[v.panel]||'opções'}">${icon('x')}</button></div>`;
+        if(v.panel==='corrections')return top+tables.filter(t=>t.status==='occupied').map(t=>`<article class="mp-pending"><h3>Mesa ${t.number}</h3><p class="mp-secondary">${escape(t.customer)} · #${t.order}</p><button type="button" class="mp-pending-action cursor-interaction" data-table="${t.area}:${t.number}"><span><strong>A corrigir:</strong> ${escape(t.reason)}</span>${icon('chevron-right')}</button></article>`).join('');
+        if(v.panel==='menu')return top+`<p class="mp-menu-label">Nesta tela</p><button type="button" class="mp-menu-option cursor-interaction" data-screen="map">${icon('layout-grid')}Mapa de mesas</button><button type="button" class="mp-menu-option cursor-interaction" data-screen="served">${icon('utensils')}Servidos</button><p class="mp-menu-label">Visualização do mapa</p><button type="button" class="mp-menu-option cursor-interaction" data-format="list" aria-pressed="${v.format==='list'}">${icon('list')}Lista</button><button type="button" class="mp-menu-option cursor-interaction" data-format="grid" aria-pressed="${v.format==='grid'}">${icon('layout-grid')}Grade</button>`;
+        if(v.panel==='queues')return top+`<button type="button" class="mp-menu-option cursor-interaction" data-screen="map" aria-pressed="${v.screen!=='served'}">Mapa de mesas</button><button type="button" class="mp-menu-option cursor-interaction" data-screen="served" aria-pressed="${v.screen==='served'}">Servidos · 2</button>`;
+        if(v.panel==='table-menu')return top+`<button type="button" class="mp-menu-option cursor-interaction" data-panel="history">${icon('history')}Histórico</button><button type="button" class="mp-menu-option cursor-interaction" data-map>${icon('layout-grid')}Mapa de mesas</button>`;
+        if(v.panel==='history'){const t=selected(v);return top+`<p class="mp-secondary">${t?'Mesa '+t.number:'Mesas'}</p><div class="mp-pending"><p class="mp-secondary">Nenhuma ação desta prévia altera o histórico real.</p></div>`;}
+        if(v.panel==='catalog')return top+`<div class="mp-item"><span>Coca-Cola 600 ml</span><span>${money(9)}</span></div><div class="mp-item"><span>Fanta 600 ml</span><span>${money(8)}</span></div>`;
+        return top+'<p class="mp-empty">Nenhuma mensagem nesta prévia.</p>';
+      }
+      function render(index){
+        const phone=phones[index],v=views[index];
+        phone.style.setProperty('--mp-width',`${design.width}px`);
+        phone.style.setProperty('--mp-icon-size',`${design.icons}px`);
+        phone.querySelector('[data-context-label]').textContent=v.screen==='served'?'Servidos · 2':'Mapa de mesas';
+        const app=phone.querySelector('.mp-app');
+        app.inert=Boolean(v.panel);
+        phone.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.panel===v.panel)));
+        phone.querySelector('[data-search]').setAttribute('aria-expanded',String(v.search));
+        phone.querySelector('.mp-search').hidden=!v.search;
+        const search=phone.querySelector('input[type="search"]');
+        if(search.value!==v.query)search.value=v.query;
+        phone.querySelector('main').innerHTML=v.screen==='table'?tableContent(v):v.screen==='new'?newContent(v):v.screen==='served'?servedContent(v):mapContent(v);
+        const layer=phone.querySelector('.mp-layer');
+        layer.hidden=!v.panel;
+        if(v.panel){const dialog=layer.querySelector('[role="dialog"]');dialog.setAttribute('aria-label',panelTitles[v.panel]||'Mesas');dialog.innerHTML=panelContent(v);}
+      }
+      function renderAll(){phones.forEach((_,index)=>render(index));hydrateIcons();}
+      let restoreFocus=[null,null];
+      root.addEventListener('click',event=>{
+        const button=event.target.closest('button');
+        const phone=button?.closest('.mp-phone');
+        if(!phone)return;
+        const index=phones.indexOf(phone),v=views[index];
+        let focus=null;
+        if(button.dataset.panel){restoreFocus[index]=button;v.panel=v.panel===button.dataset.panel?null:button.dataset.panel;focus=v.panel?'[data-close-panel]':null;}
+        else if(button.hasAttribute('data-close-panel')){v.panel=null;focus='restore';}
+        else if(button.hasAttribute('data-search')){v.search=!v.search;if(!v.search)v.query='';v.panel=null;focus=v.search?'input[type="search"]':null;}
+        else if(button.hasAttribute('data-close-search')){v.search=false;v.query='';focus='[data-search]';}
+        else if(button.dataset.area){v.area=button.dataset.area;v.query='';focus=`[data-area="${v.area}"]`;}
+        else if(button.dataset.filter){v.filter=button.dataset.filter;focus=`[data-filter="${v.filter}"]`;}
+        else if(button.dataset.table){v.selected=button.dataset.table;v.screen='table';v.previewAccount=false;v.panel=null;}
+        else if(button.hasAttribute('data-map')){v.screen='map';v.panel=null;v.previewAccount=false;v.query='';}
+        else if(button.hasAttribute('data-back')){if(v.panel)v.panel=null;else if(v.screen==='new')v.screen='table';else{v.screen='map';v.query='';v.previewAccount=false;}}
+        else if(button.dataset.screen){v.screen=button.dataset.screen;v.query='';v.panel=null;v.previewAccount=false;}
+        else if(button.dataset.format){v.format=button.dataset.format;v.panel=null;v.screen='map';}
+        else if(button.hasAttribute('data-new-account')){v.customer='';v.screen='new';focus='[data-customer]';}
+        else if(button.hasAttribute('data-create-account')){if(v.drafts.length<12)v.drafts.push({key:v.selected,name:v.customer.trim()||'Consumidor final'});v.screen='table';}
+        else if(button.hasAttribute('data-cancel-account')){v.screen='table';}
+        render(index);hydrateIcons();
+        if(focus==='restore'&&restoreFocus[index]?.isConnected)restoreFocus[index].focus();
+        else if(focus)phone.querySelector(focus)?.focus();
+        save();
+      });
+      root.addEventListener('input',event=>{
+        const phone=event.target.closest('.mp-phone');if(!phone)return;
+        const index=phones.indexOf(phone),v=views[index];
+        if(event.target.matches('input[type="search"]')){v.query=event.target.value;render(index);hydrateIcons();save();}
+        else if(event.target.hasAttribute('data-customer')){v.customer=event.target.value;save();}
+      });
+      root.addEventListener('keydown',event=>{
+        const phone=event.target.closest('.mp-phone');if(!phone)return;
+        const index=phones.indexOf(phone),v=views[index];
+        if(event.key==='Escape'){
+          if(v.panel){v.panel=null;render(index);restoreFocus[index]?.isConnected&&restoreFocus[index].focus();}
+          else if(v.search){v.search=false;v.query='';render(index);phone.querySelector('[data-search]').focus();}
+          hydrateIcons();save();return;
+        }
+        if(event.key==='Tab'&&v.panel){
+          const buttons=[...phone.querySelectorAll('.mp-layer button:not([disabled]), .mp-layer input:not([disabled])')];
+          const first=buttons[0],last=buttons[buttons.length-1];
+          if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+          else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+        }
+      });
+      window.addEventListener('openai:set_globals',event=>{
+        const next=event.detail?.globals?.widgetState;if(next?.modelContent?.proposta!==version)return;
+        if(JSON.stringify(next.privateContent?.views)===JSON.stringify(views)&&next.privateContent?.width===design.width&&next.privateContent?.icons===design.icons)return;
+        views=[readView(next.privateContent?.views?.[0]),readView(next.privateContent?.views?.[1])];
+        design.width=Math.min(430,Math.max(320,Number(next.privateContent?.width)||390));
+        design.icons=Math.min(26,Math.max(22,Number(next.privateContent?.icons)||24));
+        renderAll();
+      });
+      renderAll();
+      if(globalThis.Tweak){
+        const controls=new Tweak({container:root,onChange:()=>{renderAll();save();}});
+        controls.addSlider(design,'width',{label:'Largura mobile',min:320,max:430,step:10,unit:'px'});
+        controls.addSlider(design,'icons',{label:'Tamanho dos ícones',min:22,max:26,step:1,unit:'px'});
+      }
+    })();
+  </script>
+</div>

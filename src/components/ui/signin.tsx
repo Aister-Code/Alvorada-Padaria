@@ -4,7 +4,8 @@ import { type VariantProps } from "class-variance-authority";
 import { Loader2, LogIn, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@usehercules/auth/react";
-import { Button, buttonVariants } from "@/components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { buttonVariants } from "@/components/ui/buttonVariants.ts";
 
 export interface SignInButtonProps
   extends

@@ -1,0 +1,74 @@
+{
+  "decision": "DEC-CATALOGO-544",
+  "status": "implemented",
+  "defaults": {
+    "singleDays": [
+      15,
+      30
+    ],
+    "twoInstallmentDays": [
+      30,
+      60
+    ],
+    "monthlyInterestEnabled": false,
+    "monthlyInterestRequiresManagerConfiguration": true,
+    "start": "actual_delivery_or_consumption_closing"
+  },
+  "results": {
+    "frontend-regressions": {
+      "total": 357,
+      "passed": 357,
+      "failed": 0
+    },
+    "new-finance-final": {
+      "total": 27,
+      "passed": 27,
+      "failed": 0
+    },
+    "conditions-ui-agenda": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0
+    },
+    "corrections-totals-verified": {
+      "total": 49,
+      "passed": 49,
+      "failed": 0
+    },
+    "backend-regressions": {
+      "total": 110,
+      "passed": 108,
+      "failed": 2
+    },
+    "baseline-finance": {
+      "total": 22,
+      "passed": 20,
+      "failed": 2
+    }
+  },
+  "thermalTests": {
+    "passed": 14,
+    "total": 14
+  },
+  "typecheckTargetFiles": 34,
+  "typecheckDiagnostics": 0,
+  "financialTransactionsOnRealRecords": false,
+  "financialTermsAutomaticallyApplied": false,
+  "gitStagingCommitPush": false,
+  "lint": "passed",
+  "guard_all": "passed",
+  "protectedFiles": "preserved",
+  "screenshots": [
+    "mobile-distribuicao.png",
+    "mobile-30-60-noite.png",
+    "desk-faturamento.png"
+  ],
+  "nativePreview": "http://127.0.0.1:5255/.codex/qa/544-preview.html",
+  "erpShortcut": "https://padaria.local:5173/?v=544",
+  "checks": {
+    "format": 0,
+    "lint": 0,
+    "types": 0,
+    "deploy": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "decision_ids": ["DEC-CATALOGO-488", "DEC-CATALOGO-483"],
+  "status": "validated",
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-icone-correcao-488",
+  "occurrencesUpdated": 2,
+  "icon": {"name": "MessageSquareWarning", "sizePx": 20, "strokeWidth": 2, "gapPx": 12, "decorative": true, "inheritsColor": true},
+  "tests": {"passed": 96, "failed": 0, "suites": 2, "newTests": false, "timeoutsIncreased": false},
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "guard": 0},
+  "visual": {"mobileDay": [360, 760], "desktopNight": [1280, 720]},
+  "mobileShortcut": {"url": "https://padaria.local:5173/?v=488", "httpsValidated": true, "latestSourceServed": true, "physicalPhoneTested": false},
+  "handlersAndEligibilityChanged": false,
+  "backendChanged": false,
+  "realOrderWrites": false,
+  "environmentChanged": false,
+  "stagingCommitPush": false
+}

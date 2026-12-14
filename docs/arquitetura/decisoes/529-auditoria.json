@@ -1,0 +1,173 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-529"
+  ],
+  "task": "ficha-entrega-529",
+  "at": "2026-11-01T21:35:36.189Z",
+  "head": "3f15be8a8e9a779d9448c6123e661e313b1518d4",
+  "headUnchanged": true,
+  "stagingEmpty": true,
+  "protectedFilesPreserved": true,
+  "previousControls": {
+    "contract": "98e59ac68d78e1c367bcae1cf073292db40ecaca644f4fdaaf794aa53bfcc0d5",
+    "baseline": "3ce04ff2f3861d0d35511e6219ecf69c629f449396ded9bf959dc811e9395e88"
+  },
+  "validation": {
+    "applicationTestsPassed": 340,
+    "failed": 0,
+    "preexistingTypeErrors": 17,
+    "functionalTypeErrors": 0,
+    "lintFiles": 20,
+    "guardChecks": [
+      "GUARD OK: worktree changes match the captured baseline and task scope",
+      "GUARD OK: task contract is present and references active decisions",
+      "GUARD OK: all task decision ids are registered, sourced and active",
+      "GUARD OK: forbidden copy is absent from runtime UI files",
+      "GUARD OK: files outside allowed_files match the captured baseline",
+      "GUARD OK: protected files match the captured baseline and are not staged",
+      "GUARD OK: staging is empty",
+      "GUARD OK: catalog runtime uses only the approved physical source",
+      "GUARD OK: Catalog choices use the canonical marker primitive"
+    ]
+  },
+  "delivery": {
+    "registeredDestinationOnly": true,
+    "defaultCityOmitted": true,
+    "otherCityOnlyWhenExplicit": true,
+    "paidAndPlannedMethodsSeparate": true,
+    "collapsedLayoutPreserved": true,
+    "permissionsAndCashCustodyPreserved": true
+  },
+  "localDeployment": {
+    "url": "http://127.0.0.1:3210",
+    "applied": true,
+    "https": {
+      "at": "2026-11-01T21:26:59.544Z",
+      "url": "https://padaria.local:5173/?v=529-ficha-entrega",
+      "address": "192.168.1.176",
+      "checks": [
+        {
+          "path": "/?v=529-ficha-entrega",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalOrderFacts.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderDeliveryPayment.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/operations/OrderActionsMenu.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    }
+  },
+  "evidenceDirectory": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-ficha-entrega-529",
+  "sourceHashes": [
+    {
+      "file": ".codex/qa/529-preview.tsx",
+      "sha256": "78d3bc9d1a11cde07fefed58bb93b31925785643a6b7b59c1b2797f1d2ab91af"
+    },
+    {
+      "file": ".codex/qa/529-session.ts",
+      "sha256": "5869afc7d7b39703ff6fdb5bb1ff6a3a28858210b3f50e0670b57e3eb9a53ebe"
+    },
+    {
+      "file": "convex/operations/orderCardContracts.ts",
+      "sha256": "a857b2246da1b457aae3415c70f3e76ea4cee41212ee7178ab07a43a83483c56"
+    },
+    {
+      "file": "convex/operations/orderCardHelpers.ts",
+      "sha256": "22d6407e767339141724eb25f4b8268d584e0a1a876cdbbc5741637c3f3c1798"
+    },
+    {
+      "file": "convex/operations/orderCardHelpers.test.ts",
+      "sha256": "56a286216f20b14f721dfdb4fe3257402263f3e8710d9c075a1e58e67ac25c86"
+    },
+    {
+      "file": "convex/operations/orderDeliveryModel.ts",
+      "sha256": "2809401df3d7c2b13e41c55fd85c6121b0f1393ad5cb075b42d3c408e519163c"
+    },
+    {
+      "file": "convex/operations/orderDeliveryModel.test.ts",
+      "sha256": "b200c663e574703de391eb68aac3133aaad0a0ec91514dc1543e33282e04df79"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "sha256": "d9e023b1384880e0c83bae8e2ebb9bbe03980cdaae464666266cacb55d7bf426"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "sha256": "1c506e00b0e592f4f5e50bef0e377e4ec723e12af822d22c15207cdf24d7d1f3"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalOrderFacts.tsx",
+      "sha256": "76df7a79e4fc0f981d2b76ed7e6929b4856ba978eb0edc079c98a2d0bad72bf3"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalOrderFacts.test.tsx",
+      "sha256": "e78b77243aea762d4e63484786af8dbcae7bd7ac4b567e77ebbad36e15022fa2"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderDeliveryPayment.tsx",
+      "sha256": "de18cff334a47572d3dd5b9df9409a2607a3f3750e4d35829d186aa082dc47cb"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderDeliveryPayment.test.tsx",
+      "sha256": "9757faf74836320eb151e6012de01b8915b81aaf7190e9d946b057ceb8a89e56"
+    },
+    {
+      "file": "src/pages/catalog/_components/InlineOrderSection.tsx",
+      "sha256": "17e863bb18507a2b8e10e77a09ff7dc62af459312b3f1c02797dca9746b54e6e"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderTracking.test.tsx",
+      "sha256": "415cf33fdbd8884b485f85a5e20ee8c17a07e2f52686155f1229bd46b68c6e58"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.tsx",
+      "sha256": "fe12185443ee111a70ccc5bc8fa7d10048c61f2b2e8a47514d49322fa7feaf53"
+    },
+    {
+      "file": "src/pages/operations/OrderActionsMenu.test.tsx",
+      "sha256": "79c9d0a14c8cf1974a245822107c04b54169d81df646a9e34414f18b7dc4f4cd"
+    },
+    {
+      "file": "src/pages/operations/OrderFulfillmentControl.tsx",
+      "sha256": "63287dd2923f44733f31853a9bf27e22b151e54dce119acf4fadc739da4c594b"
+    },
+    {
+      "file": "src/pages/operations/useOrderFinancialSummary.ts",
+      "sha256": "77530f769475c04c738246931c40b82b88550c1c338856b045278ed6e3df55d5"
+    },
+    {
+      "file": "src/pages/encomendas/EncomendaDetails.tsx",
+      "sha256": "8d1a0aa53c5c4bd0639d00135413b926c204005fe00ee86acc44610479bd9b94"
+    }
+  ],
+  "visualEvidence": [
+    "mobile-cabecalho.png",
+    "mobile-pagamento.png",
+    "outra-cidade-noite.png"
+  ],
+  "realOrdersChangedByDemo": false,
+  "physicalPrintingTriggered": false,
+  "gitCommitOrPush": false
+}

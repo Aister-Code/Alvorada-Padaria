@@ -1,0 +1,445 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#presencial-enxuto { --pf-bg:#f7f9f2; --pf-paper:#ffffff; --pf-text:#22271f; --pf-sub:#636a60; --pf-line:#d0d4c7; --pf-soft:#e9edde; --pf-soft-text:#424b32; --pf-olive:#505839; --pf-peach:#f4c5a6; --pf-action:#b63e25; --pf-action-text:#ffffff; --pf-warn:#f5e6b8; --pf-warn-text:#75500c; --pf-ok:#e1ecde; --pf-ok-text:#35563b; --pf-red:#b02d30; --pf-blue:#e6eff3; --pf-blue-text:#2b6578; --pf-gap:14px; }
+#presencial-enxuto[data-pf-appearance="night"] { --pf-bg:#141815; --pf-paper:#1e2521; --pf-text:#f0f2ea; --pf-sub:#b4bdb3; --pf-line:#465047; --pf-soft:#353e39; --pf-soft-text:#e1e6dc; --pf-olive:#303a30; --pf-peach:#edc3a6; --pf-action:#f4a48b; --pf-action-text:#2b1c15; --pf-warn:#554823; --pf-warn-text:#ffe0a0; --pf-ok:#2d4333; --pf-ok-text:#c1dfc0; --pf-red:#ffb2b5; --pf-blue:#263e46; --pf-blue-text:#b8dfe8; }
+#presencial-enxuto .pf-tools { justify-content:center; margin-bottom:12px; }
+#presencial-enxuto .pf-stage { padding:18px 10px 24px; min-height:950px; box-sizing:border-box; }
+#presencial-enxuto .pf-phone { max-width:390px; width:100%; margin:0 auto; min-height:820px; background:var(--pf-bg); color:var(--pf-text); border:1px solid var(--pf-line); border-radius:24px; font:400 15px/1.5 'Poppins',sans-serif; box-sizing:border-box; box-shadow:0 12px 32px #0000000a; }
+#presencial-enxuto .pf-phone * { box-sizing:border-box; }
+#presencial-enxuto .pf-phone button, #presencial-enxuto .pf-phone input, #presencial-enxuto .pf-phone textarea, #presencial-enxuto .pf-phone select { font:inherit; color:inherit; }
+#presencial-enxuto .pf-phone button { border:0; background:transparent; padding:0; text-align:left; }
+#presencial-enxuto .pf-phone button:disabled { opacity:.48; cursor:default; }
+#presencial-enxuto .pf-phone button, #presencial-enxuto .pf-phone input, #presencial-enxuto .pf-phone textarea, #presencial-enxuto .pf-phone select { -webkit-tap-highlight-color:transparent; }
+#presencial-enxuto .pf-phone button:focus-visible, #presencial-enxuto .pf-phone input:focus-visible, #presencial-enxuto .pf-phone textarea:focus-visible, #presencial-enxuto .pf-phone select:focus-visible { outline:2px solid var(--pf-action); outline-offset:3px; }
+#presencial-enxuto .pf-phone h2, #presencial-enxuto .pf-phone h3, #presencial-enxuto .pf-phone p { margin:0; }
+#presencial-enxuto .pf-phone h2 { font-size:22px; line-height:1.3; font-weight:700; }
+#presencial-enxuto .pf-phone h3 { font-size:17px; font-weight:600; }
+#presencial-enxuto .pf-phone small { font-size:12px; color:var(--pf-sub); }
+#presencial-enxuto .pf-phone strong { font-weight:600; }
+#presencial-enxuto .pf-head { min-height:88px; padding:18px 16px; background:var(--pf-olive); color:var(--pf-peach); border-radius:23px 23px 0 0; display:flex; align-items:center; gap:10px; }
+#presencial-enxuto .pf-head h2 { flex:1; }
+#presencial-enxuto .pf-head .pf-head-icons { display:flex; gap:1px; }
+#presencial-enxuto .pf-icon { width:44px; height:44px; min-width:44px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; }
+#presencial-enxuto .pf-icon svg { width:25px!important; height:25px!important; stroke-width:1.8; }
+#presencial-enxuto .pf-head .pf-icon svg { width:27px!important; height:27px!important; }
+#presencial-enxuto .pf-head .pf-icon.pf-back { background:var(--pf-soft); color:var(--pf-soft-text); border-radius:50%; }
+#presencial-enxuto .pf-main { padding:20px 18px 22px; display:grid; gap:var(--pf-gap); }
+#presencial-enxuto .pf-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; flex-wrap:wrap; }
+#presencial-enxuto .pf-stack { display:grid; gap:4px; min-width:0; }
+#presencial-enxuto .pf-muted { color:var(--pf-sub); }
+#presencial-enxuto .pf-price { white-space:nowrap; font-variant-numeric:tabular-nums; }
+#presencial-enxuto .pf-total { font-size:28px; font-weight:700; }
+#presencial-enxuto .pf-rule { border:0; border-top:1px solid var(--pf-line); margin:2px 0; width:100%; }
+#presencial-enxuto .pf-pills { display:flex; gap:8px; flex-wrap:wrap; }
+#presencial-enxuto .pf-pill { min-height:44px; padding:8px 13px!important; border-radius:12px; display:inline-flex; align-items:center; gap:8px; font-size:13px!important; }
+#presencial-enxuto .pf-pill[aria-pressed="true"] { background:var(--pf-soft); color:var(--pf-soft-text); font-weight:600; }
+#presencial-enxuto .pf-pill.pf-warning { background:var(--pf-warn); color:var(--pf-warn-text); font-weight:600; }
+#presencial-enxuto .pf-pill svg { width:17px; height:17px; }
+#presencial-enxuto .pf-phone .pf-action, #presencial-enxuto .pf-phone .pf-secondary { min-height:48px; padding:12px 16px; border-radius:13px; text-align:center; display:flex; gap:9px; align-items:center; justify-content:center; font-weight:600; }
+#presencial-enxuto .pf-phone .pf-action { background:var(--pf-action); color:var(--pf-action-text); }
+#presencial-enxuto .pf-phone .pf-secondary { background:var(--pf-soft); color:var(--pf-soft-text); }
+#presencial-enxuto .pf-action svg, #presencial-enxuto .pf-secondary svg { width:20px; height:20px; }
+#presencial-enxuto .pf-phone .pf-text-button { min-height:44px; color:var(--pf-soft-text); text-align:center; padding:9px 4px; }
+#presencial-enxuto .pf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#presencial-enxuto .pf-phone .pf-table { padding:16px 13px; border:1px solid var(--pf-line); background:var(--pf-paper); border-radius:16px; min-height:113px; display:grid; gap:6px; align-content:start; }
+#presencial-enxuto .pf-table > span { font-size:13px; }
+#presencial-enxuto .pf-phone .pf-table strong { font-size:21px; }
+#presencial-enxuto .pf-phone .pf-table.pf-occupied { background:var(--pf-soft); }
+#presencial-enxuto .pf-free { color:var(--pf-ok-text); }
+#presencial-enxuto .pf-line-item { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; padding:var(--pf-gap) 0!important; min-height:68px; border-bottom:1px solid var(--pf-line)!important; }
+#presencial-enxuto .pf-line-item:last-child { border-bottom:0!important; }
+#presencial-enxuto .pf-line-item svg { width:19px; height:19px; flex-shrink:0; }
+#presencial-enxuto .pf-line-item .pf-stack { flex:1; }
+#presencial-enxuto .pf-item-name { display:flex; gap:8px; align-items:baseline; }
+#presencial-enxuto .pf-item-name b { min-width:19px; font-weight:500; color:var(--pf-sub); }
+#presencial-enxuto .pf-item-note { color:var(--pf-action); padding-left:27px; font-size:12px; }
+#presencial-enxuto .pf-footer { margin-top:12px; display:grid; gap:10px; }
+#presencial-enxuto .pf-customer { display:flex; gap:10px; align-items:center; }
+#presencial-enxuto .pf-customer svg { width:21px; height:21px; }
+#presencial-enxuto .pf-input-wrap { display:flex; gap:10px; align-items:center; background:var(--pf-paper); border:1.5px solid var(--pf-line); border-radius:13px; padding:0 13px; min-height:50px; }
+#presencial-enxuto .pf-input-wrap svg { width:20px; height:20px; flex-shrink:0; color:var(--pf-sub); }
+#presencial-enxuto .pf-phone input, #presencial-enxuto .pf-phone select, #presencial-enxuto .pf-phone textarea { width:100%; min-width:0; border:1.5px solid var(--pf-line); border-radius:12px; padding:11px 12px; background:var(--pf-paper); font-size:16px; }
+#presencial-enxuto .pf-input-wrap input { border:0; padding:10px 0; background:transparent; }
+#presencial-enxuto .pf-phone textarea { min-height:88px; resize:vertical; }
+#presencial-enxuto .pf-phone label { display:grid; gap:6px; }
+#presencial-enxuto .pf-quantity-row { display:grid; grid-template-columns:100px 1fr; gap:12px; align-items:end; }
+#presencial-enxuto .pf-choice { display:flex!important; align-items:center; gap:10px!important; min-height:46px; }
+#presencial-enxuto .pf-choice input { appearance:none; width:21px; height:21px; min-width:21px; border-radius:5px; padding:0; background:var(--pf-paper); }
+#presencial-enxuto .pf-choice input:checked { background:var(--pf-action); border-color:var(--pf-action); box-shadow:inset 0 0 0 4px var(--pf-paper); }
+#presencial-enxuto .pf-media { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+#presencial-enxuto .pf-media .pf-icon { color:var(--pf-soft-text); }
+#presencial-enxuto .pf-tag { display:inline-flex; align-items:center; gap:6px; background:var(--pf-soft); color:var(--pf-soft-text); padding:5px 9px; border-radius:8px; font-size:12px; }
+#presencial-enxuto .pf-status { display:flex; align-items:center; gap:8px; color:var(--pf-ok-text); background:var(--pf-ok); padding:11px 13px; border-radius:12px; }
+#presencial-enxuto .pf-status svg { width:20px; height:20px; flex-shrink:0; }
+#presencial-enxuto .pf-error { color:var(--pf-red); font-size:13px; }
+#presencial-enxuto .pf-menu { display:grid; gap:0; background:var(--pf-paper); border:1px solid var(--pf-line); border-radius:15px; padding:6px 13px; }
+#presencial-enxuto .pf-menu button { min-height:46px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--pf-line); }
+#presencial-enxuto .pf-menu button:last-child { border-bottom:0; }
+#presencial-enxuto .pf-menu svg { width:19px; height:19px; }
+#presencial-enxuto .pf-options { display:grid; gap:10px; }
+#presencial-enxuto .pf-time { display:grid; gap:0; }
+#presencial-enxuto .pf-event { display:grid; grid-template-columns:44px 1fr; gap:10px; padding:12px 0; border-bottom:1px solid var(--pf-line); }
+#presencial-enxuto .pf-event time { font-size:12px; padding-top:3px; color:var(--pf-sub); font-variant-numeric:tabular-nums; }
+#presencial-enxuto .pf-event small { display:block; }
+#presencial-enxuto .pf-chip-row { display:flex; gap:6px; flex-wrap:wrap; }
+#presencial-enxuto .pf-phone .pf-search-result { padding:10px 0; width:100%; border-bottom:1px solid var(--pf-line); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#presencial-enxuto .pf-search-result[aria-pressed="true"] { color:var(--pf-action); }
+#presencial-enxuto .pf-amount-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#presencial-enxuto .pf-inline-heading { margin-top:4px!important; }
+#presencial-enxuto .pf-small-note { font-size:12px; color:var(--pf-sub); }
+@media(max-width:430px) { #presencial-enxuto .pf-stage { padding:12px 0 20px; min-height:1020px; } #presencial-enxuto .pf-head { padding:16px 12px; gap:6px; } #presencial-enxuto .pf-main { padding:18px 14px; } #presencial-enxuto .pf-head .pf-head-icons .pf-icon { min-width:38px; width:38px; } #presencial-enxuto .pf-phone { border-radius:20px; } #presencial-enxuto .pf-head { border-radius:19px 19px 0 0; } }
+</style>
+<div id="presencial-enxuto" data-pf-appearance="day">
+  <div class="viz-controls pf-tools" aria-label="Aparência da proposta">
+    <button type="button" class="btn cursor-interaction" data-pf-theme="day" aria-pressed="true">Dia</button>
+    <button type="button" class="btn cursor-interaction" data-pf-theme="night" aria-pressed="false">Noite</button>
+  </div>
+  <div class="viz-carousel viz-dotted-background" aria-label="Etapas propostas para atendimento presencial" data-previous-label="Anterior" data-next-label="Próxima">
+    <section class="pf-stage" data-variant="Mesas e fichas" aria-label="01 — Mesas e fichas"><div class="pf-phone" data-page="map" aria-label="Mapa de mesas"></div></section>
+    <section class="pf-stage" data-variant="Conta aberta" aria-label="02 — Conta aberta" hidden><div class="pf-phone" data-page="account" aria-label="Conta da mesa"></div></section>
+    <section class="pf-stage" data-variant="Adicionar itens" aria-label="03 — Adicionar itens" hidden><div class="pf-phone" data-page="launch" aria-label="Lançamento de itens"></div></section>
+    <section class="pf-stage" data-variant="Corrigir item" aria-label="04 — Corrigir item" hidden><div class="pf-phone" data-page="correction" aria-label="Correção de item"></div></section>
+    <section class="pf-stage" data-variant="Mesas e contas" aria-label="05 — Mesas e contas" hidden><div class="pf-phone" data-page="organize" aria-label="Organização de mesas e contas"></div></section>
+    <section class="pf-stage" data-variant="Dividir e receber" aria-label="06 — Dividir e receber" hidden><div class="pf-phone" data-page="payment" aria-label="Divisão e recebimento"></div></section>
+    <section class="pf-stage" data-variant="Encerrar e histórico" aria-label="07 — Encerrar e histórico" hidden><div class="viz-controls pf-tools"><label class="form-label">Exemplo de encerramento<select class="form-select" data-pf-case="closing"><option value="paid">Mesa quitada</option><option value="other">Uma ficha ainda aberta</option><option value="empty">Comanda sem consumo</option></select></label></div><div class="pf-phone" data-page="closing" aria-label="Encerramento e histórico"></div></section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('presencial-enxuto');
+  if (!root) return;
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const money = value => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value / 100);
+  const baseItems = () => [{id:'burger',name:'Alvorada Burguer',qty:1,unit:2400,note:'',status:'Entregue'},{id:'coca',name:'Coca-Cola 600 ml',qty:1,unit:900,note:'',status:'Entregue'}];
+  const products = [{id:'fanta',name:'Fanta 600 ml',unit:800},{id:'coca',name:'Coca-Cola 600 ml',unit:900},{id:'milk',name:'Leite de caixinha',unit:500},{id:'burger',name:'Alvorada Burguer',unit:2400},{id:'bread',name:'Pão francês',unit:100}];
+  const state = {theme:'day',area:'Salão',filter:'Todas',items:baseItems(),events:[],receipts:[],grouped:false,separate:false,closed:false,accounts:[{id:'a',name:'Bruno',closed:false}],active:'a'};
+  const ui = {};
+  const accountItems = (scope=state.active) => state.items.filter(item=>scope==='all'||(item.account||'a')===scope);
+  const total = (scope=state.active) => accountItems(scope).reduce((sum,item) => sum + item.qty * item.unit,0);
+  const allocation = (receipt,scope) => scope==='all'?receipt.amount:receipt.allocations?receipt.allocations[scope]||0:(scope==='a'?receipt.amount:0);
+  const received = (scope=state.active) => state.receipts.reduce((sum,r) => sum+allocation(r,scope),0);
+  const balance = (scope=state.active) => Math.max(0,total(scope)-received(scope));
+  const accountName = () => state.accounts.find(x=>x.id===state.active)?.name||'Bruno';
+  const paymentScope = view => view.scope||state.active;
+  const createShares = (amount,count) => Array.from({length:count},(_,i)=>Math.floor(amount/count)+(i<amount%count?1:0));
+  const replacementFor = (view,current) => products.find(p=>p.id===view.replacement&&p.id!==(current.productId||current.id))||products.find(p=>p.id==='fanta'&&p.id!==(current.productId||current.id))||products.find(p=>p.id!==(current.productId||current.id));
+  const parseCents = raw => {
+    const text = String(raw).trim().replace(/\s|R\$/g,'');
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(text)) return null;
+    return Math.round(Number(text.replace(',','.'))*100);
+  };
+  function restore(saved) {
+    const model = saved && saved.modelContent;
+    const priv = saved && saved.privateContent;
+    if (!model || model.proposal !== 'presencial-enxuto-v2') return;
+    if (priv?.theme === 'day' || priv?.theme === 'night') state.theme = priv.theme;
+    if (Array.isArray(priv?.items) && priv.items.length && priv.items.every(x => typeof x.id==='string' && typeof x.name==='string' && Number.isInteger(x.qty) && x.qty>0 && x.qty<1000 && Number.isInteger(x.unit) && x.unit>=0)) state.items = priv.items.slice(0,20);
+    if (Array.isArray(priv?.receipts)) state.receipts = priv.receipts.filter(x=>Number.isInteger(x.amount)&&x.amount>0&&typeof x.method==='string').slice(0,30);
+    if (Array.isArray(priv?.events)) state.events = priv.events.filter(x=>typeof x.action==='string'&&typeof x.actor==='string').slice(0,30);
+    if(Array.isArray(priv?.accounts)&&priv.accounts.length&&priv.accounts.every(x=>typeof x.id==='string'&&typeof x.name==='string'))state.accounts=priv.accounts.slice(0,10);
+    if(state.accounts.some(x=>x.id===priv?.active))state.active=priv.active;
+    state.grouped = Boolean(priv?.grouped); state.separate = Boolean(priv?.separate); state.closed = Boolean(priv?.closed) && balance('all')===0;
+  }
+  restore(window.openai?.widgetState);
+  function save() {
+    if (!window.openai?.setWidgetState) return;
+    window.openai.setWidgetState({modelContent:{proposal:'presencial-enxuto-v2',appearance:state.theme,totalCents:total('all'),receivedCents:received('all'),remainingCents:balance('all'),joinedTables:state.grouped,separateAccounts:state.separate,closed:state.closed},privateContent:{theme:state.theme,items:state.items,receipts:state.receipts,events:state.events,grouped:state.grouped,separate:state.separate,closed:state.closed,accounts:state.accounts,active:state.active}}).catch(()=>{});
+  }
+  const addEvent = (action,actor='Ana · Garçom') => state.events.unshift({action,actor,time:`12:${String(10+state.events.length).padStart(2,'0')}`});
+  function button(action,label,style='pf-secondary',extra='') { return `<button type="button" class="${style} cursor-interaction" data-do="${action}" ${extra}>${label}</button>`; }
+  function head(title,back=false,map=false) {
+    return `<header class="pf-head">${back?button('back',icon('chevron-left'),'pf-icon pf-back','aria-label="Voltar"'):''}<h2>${title}</h2><div class="pf-head-icons">${map?button('catalog',icon('book-open'),'pf-icon','aria-label="Cardápio"'):''}${button('messages',icon('message-circle'),'pf-icon','aria-label="Mensagens"')}${map?button('search',icon('search'),'pf-icon','aria-label="Buscar mesa ou ficha"'):''}${button('menu',icon(map?'menu':'ellipsis-vertical'),'pf-icon',`aria-label="${map?'Menu':'Opções da conta'}"`)}</div></header>`;
+  }
+  function itemLines(editable=true) {
+    return accountItems().map(item => `<${editable?'button':'div'} ${editable?'type="button"':''} class="pf-line-item ${editable?'cursor-interaction':''}" ${editable?`data-do="edit" data-item="${esc(item.id)}"`:''}><div class="pf-stack"><div class="pf-item-name"><b>${item.qty}×</b><strong>${esc(item.name)}</strong></div>${item.note?`<span class="pf-item-note">${esc(item.note)}</span>`:''}${item.status&&item.status!=='Entregue'?`<small style="padding-left:27px">${esc(item.status)}</small>`:''}</div><span class="pf-price">${money(item.qty*item.unit)}</span>${editable?icon('chevron-right'):''}</${editable?'button':'div'}>`).join('');
+  }
+  function history(example) {
+    const list = example||[...state.events,{time:'12:09',action:'Entregou os 2 itens na Mesa 13',actor:'Ana · Garçom'},{time:'12:02',action:'Concluiu o Burguer',actor:'João · Preparo'},{time:'12:00',action:'Abriu a ficha e lançou Burguer + Coca',actor:'Ana · Garçom'}];
+    return `<div class="pf-time">${list.map(e=>`<div class="pf-event"><time>${esc(e.time||'12:10')}</time><div><strong>${esc(e.action)}</strong><small>${esc(e.actor)}</small></div></div>`).join('')}</div>`;
+  }
+  function renderMap(phone,view) {
+    if (view.pane === 'table') {
+      const occupied=view.table===12||(view.table===13&&!state.closed);
+      const rows=view.table===13?state.accounts.filter(a=>!a.closed).map((a,i)=>`<button class="pf-line-item cursor-interaction" type="button" data-do="open-account" data-account="${a.id}"><div class="pf-stack"><strong>Ficha ${String(i+1).padStart(2,'0')} · ${esc(a.name)}</strong><small>${accountItems(a.id).reduce((n,x)=>n+x.qty,0)} itens</small></div><strong class="pf-price">${money(balance(a.id))}</strong>${icon('chevron-right')}</button>`).join(''):view.table===12?'<div class="pf-line-item"><strong>Ana · Ficha 01</strong><span>R$ 57,00</span></div>':'';
+      phone.innerHTML = head(`Mesa ${view.table}`,true)+`<main class="pf-main"><div class="pf-row"><span class="pf-muted">${state.area}</span><span class="pf-tag">${occupied?'Ocupada':'Livre'}</span></div>${rows}${button('new-account',occupied?'Abrir outra ficha':'Abrir ficha',occupied?'pf-secondary':'pf-action')}${view.sub?`<label>Nome <span class="pf-muted">opcional</span><input placeholder="Consumidor final" aria-label="Nome na ficha"></label>${button('opened','Abrir atendimento','pf-action')}`:''}${view.opened?`<div class="pf-status" role="status">${icon('check')}Ficha aberta · Mesa ${view.table}</div>`:''}</main>`;
+      return;
+    }
+    if (view.pane === 'account') { renderAccount(phone,view); return; }
+    const numbers = state.area==='Salão'?[11,12,13,14,15,16]:[21,22,23,24];
+    const isOccupied=n=>n===12||(n===13&&!state.closed);
+    const visible = numbers.filter(n=>state.filter==='Todas'||(state.filter==='Ocupadas'?isOccupied(n):!isOccupied(n)));
+    const pending=state.items.filter(x=>x.status==='A corrigir'||x.status==='A conferir');
+    const areaButtons=['Salão','Calçada'].map(x=>`<button type="button" class="pf-pill cursor-interaction" aria-pressed="${state.area===x}" data-do="area" data-value="${x}">${x}</button>`).join('');
+    const filterButtons=['Todas','Livres','Ocupadas'].map(x=>`<button type="button" class="pf-pill cursor-interaction" aria-pressed="${state.filter===x}" data-do="filter" data-value="${x}">${x}</button>`).join('');
+    const openCount=state.accounts.filter(a=>!a.closed).length;
+    const tiles=visible.map(n=>`<button type="button" class="pf-table ${isOccupied(n)?'pf-occupied':''} cursor-interaction" data-do="table" data-table="${n}"><strong>Mesa ${n}</strong>${n===13&&!state.closed?`<span>Ocupada · ${openCount} ${openCount===1?'ficha':'fichas'}</span><span class="pf-price">${money(balance('all'))}</span>`:n===12?'<span>Ocupada · 1 ficha</span><span class="pf-price">R$ 57,00</span>':'<span class="pf-free">Livre</span>'}</button>`).join('');
+    phone.innerHTML = head('Mesas',false,true)+`<main class="pf-main"><div class="pf-row"><div class="pf-pills">${areaButtons}</div>${button('pending',`A corrigir · ${1+pending.length} ${icon('chevron-down')}`,'pf-pill pf-warning')}</div>
+      ${view.pending?`<div class="pf-line-item"><div class="pf-stack"><strong>Mesa 12 · Ana</strong><small>A corrigir: sanduíche sem cebola</small></div>${button('tracking',icon('ellipsis-vertical'),'pf-icon','aria-label="Acompanhamento da correção"')}</div>${pending.length?`<button type="button" class="pf-line-item cursor-interaction" data-do="open-account" data-account="a"><div class="pf-stack"><strong>Mesa 13 · Bruno</strong><small>${pending.map(x=>esc(x.note||x.name)).join(', ')}</small></div>${icon('chevron-right')}</button>`:''}`:''}
+      ${view.search?`<div class="pf-input-wrap">${icon('search')}<input data-field="mapSearch" aria-label="Buscar mesa ou ficha" placeholder="Mesa ou nome"></div>`:''}
+      <div class="pf-pills">${filterButtons}</div><div class="pf-grid">${tiles}</div><hr class="pf-rule">
+      ${button('loose','Abrir ficha sem mesa','pf-secondary')}${view.loose?'<label>Nome <span class="pf-muted">opcional</span><input placeholder="Consumidor final" aria-label="Nome da ficha sem mesa"></label>'+button('opened','Iniciar ficha','pf-action'):''}
+      ${view.opened?'<div class="pf-status" role="status">'+icon('check')+'Atendimento iniciado</div>':''}</main>`;
+  }
+  function renderAccount(phone,view) {
+    const currentAccount=state.accounts.find(a=>a.id===state.active);
+    const number=String(state.accounts.findIndex(a=>a.id===state.active)+1).padStart(2,'0');
+    phone.innerHTML = head('Mesa 13',true)+`<main class="pf-main"><div class="pf-row"><div class="pf-stack"><strong>${esc(accountName())} · Ficha ${number}</strong><small>Salão · #000008</small></div><span class="pf-tag">${currentAccount?.closed?'Encerrada':'Em atendimento'}</span></div><hr class="pf-rule"><div>${itemLines()}</div><div class="pf-row"><span>Total</span><strong class="pf-total pf-price">${money(total())}</strong></div>${received()?`<div class="pf-row pf-muted"><span>Já pago</span><span class="pf-price">${money(received())}</span></div><div class="pf-row"><strong>Falta</strong><strong class="pf-price">${money(balance())}</strong></div>`:''}<div class="pf-footer">${button('account-launch',icon('plus')+'Adicionar itens','pf-action',currentAccount?.closed?'disabled':'')}${button('account-receive','Receber','pf-secondary',currentAccount?.closed?'disabled':'')}</div>${view.accountTab==='launch'?`<hr class="pf-rule"><label>Produto ou código<input data-field="accountSearch" placeholder="Digite nome ou leia o código"></label>${button('quick-add','Adicionar 1 leite · R$ 5,00','pf-secondary')}`:''}${view.accountTab==='receive'?`<hr class="pf-rule"><strong>Recebimento · ${money(balance())}</strong><span class="pf-muted">Conta inteira, por pessoa, por itens ou vaquinha.</span>${button('close-account-tab','Voltar aos itens','pf-text-button')}`:''}</main>`;
+  }
+  function renderLaunch(phone,view) {
+    const query=view.query||'';
+    const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const found=query?products.filter(p=>norm(p.name).includes(norm(query))):[];
+    const selected=products.find(p=>p.id===view.product);
+    phone.innerHTML=head('Adicionar itens',true)+`<main class="pf-main"><div class="pf-row"><strong>Mesa 13 · Bruno</strong><span class="pf-muted">Ficha 01</span></div><hr class="pf-rule"><div class="pf-input-wrap">${icon('search')}<input data-field="productSearch" value="${esc(query)}" aria-label="Produto ou código" placeholder="Produto ou código" autocomplete="off"></div>${query?`<div>${found.length?found.map(p=>`<button type="button" class="pf-search-result cursor-interaction" data-do="product" data-item="${p.id}" aria-pressed="${view.product===p.id}"><strong>${p.name}</strong><span class="pf-price">${money(p.unit)}</span></button>`).join(''):'<span class="pf-muted">Nenhum produto encontrado</span>'}</div>${selected?`<strong>${selected.name}</strong>`:''}<div class="pf-quantity-row"><label>Quantidade<input data-field="quantity" aria-label="Quantidade a adicionar" inputmode="numeric" type="number" min="1" max="999" value="${esc(view.qty||1)}"></label>${button('add-product','Adicionar','pf-action',selected?'':'disabled')}</div>`:''}${view.added?`<div class="pf-status" role="status">${icon('check')}${esc(view.added)}</div>`:''}<hr class="pf-rule"><h3>Itens da ficha</h3><div>${itemLines(false)}</div><div class="pf-row"><span>Total</span><strong class="pf-total pf-price">${money(total())}</strong></div>${button('send-round',view.sent?'Enviado':'Enviar novos itens','pf-action',view.sent||!state.items.some(x=>x.status==='Novo')?'disabled':'')}${view.sent?`<div class="pf-status" role="status">${icon('check')}Nova rodada enviada ao preparo</div>`:''}</main>`;
+  }
+  function renderCorrection(phone,view) {
+    const current = accountItems().find(x=>x.id===view.editId)||accountItems().find(x=>x.id==='coca'||x.id==='fanta')||accountItems()[0];
+    if (view.corrected) {
+      const status=view.corrected==='sent'?'A corrigir · João, preparo':view.corrected==='review'?'Pronto para conferir · Ana':'Corrigido e entregue';
+      const next=view.corrected==='sent'?button('mark-corrected','Corrigido','pf-action'):view.corrected==='review'?button('confirm-delivery','Conferir e entregar','pf-action'):button('correct-again','Ajustar outro item','pf-secondary');
+      phone.innerHTML=head('Mesa 13',true)+`<main class="pf-main"><div class="pf-status" role="status">${icon('check')}${status}</div><div>${itemLines()}</div><div class="pf-row"><span>Total atualizado</span><strong class="pf-total pf-price">${money(total())}</strong></div>${next}${button('show-history','Histórico','pf-text-button')}</main>`;
+      return;
+    }
+    const operation=view.operation||'swap';
+    const actions=[['swap','Trocar'],['qty','Quantidade'],['note','Preparo'],['remove','Retirar']].map(([v,label])=>`<button type="button" class="pf-pill cursor-interaction" aria-pressed="${operation===v}" data-do="operation" data-value="${v}">${label}</button>`).join('');
+    let adjustment='';
+    if(operation==='swap') adjustment=`<label>Substituir por<select data-field="replacement">${products.filter(x=>x.id!==(current.productId||current.id)).map(p=>`<option value="${p.id}" ${replacementFor(view,current).id===p.id?'selected':''}>${p.name} · ${money(p.unit)}</option>`).join('')}</select></label>`;
+    if(operation==='qty') adjustment=`<label>Quantidade<input type="number" min="1" max="999" inputmode="numeric" data-field="editQty" value="${view.editQty||current.qty}"></label>`;
+    if(operation==='note') adjustment=`<label class="pf-choice"><input type="checkbox" data-field="noLettuce" ${view.noLettuce?'checked':''}><span>${(current.productId||current.id)==='burger'?'Sem alface':'Sem gelo'}</span></label>`;
+    if(operation==='remove') adjustment='<span class="pf-muted">Retirar o item desta ficha.</span>';
+    const composer=(view.composer||view.reason==='Outro')?`<div class="pf-stack"><textarea data-field="note" aria-label="Mensagem da correção" placeholder="Mensagem…">${esc(view.note||'')}</textarea><div class="pf-media">${button('media',icon('camera'),'pf-icon','aria-label="Anexar foto de exemplo" data-value="Foto"')}${button('media',icon('video'),'pf-icon','aria-label="Anexar vídeo de exemplo" data-value="Vídeo"')}${button('media',icon('paperclip'),'pf-icon','aria-label="Anexar arquivo de exemplo" data-value="Arquivo"')}${button('media',icon('mic'),'pf-icon','aria-label="Anexar áudio de exemplo" data-value="Áudio"')}</div>${(view.media||[]).length?`<div class="pf-chip-row">${view.media.map(x=>`<span class="pf-tag">${esc(x)} · exemplo</span>`).join('')}</div>`:''}</div>`:'';
+    phone.innerHTML=head('Ajustar item',true)+`<main class="pf-main">
+      <div class="pf-stack"><strong>${esc(current.name)}</strong><span class="pf-muted">Mesa 13 · ${esc(accountName())}</span></div>
+      <div class="pf-pills">${actions}</div>${adjustment}
+      <label>Motivo<select data-field="reason"><option ${view.reason!=='Outro'?'selected':''}>Cliente solicitou</option><option ${view.reason==='Outro'?'selected':''}>Outro</option></select></label>
+      ${button('composer',`${icon('paperclip')}Mensagem ou mídia ${icon(view.composer?'chevron-up':'chevron-down')}`,'pf-text-button pf-row')}${composer}
+      <label>Quem resolve<select data-field="resolver"><option value="self" ${view.resolver!=='prep'?'selected':''}>Eu · Ana, garçom</option><option value="prep" ${view.resolver==='prep'?'selected':''}>João · Preparo</option></select></label>
+      <div class="pf-row"><span>Total após ajuste</span><strong class="pf-price">${money(correctionTotal(view,current))}</strong></div>
+      ${view.error?`<p class="pf-error" role="alert">${esc(view.error)}</p>`:''}
+      ${button('apply-correction',view.resolver==='prep'?'Enviar ao preparo':'Concluir e entregar','pf-action')}
+    </main>`;
+  }
+  function correctionTotal(view,current) {
+    const op=view.operation||'swap';
+    const replacement=replacementFor(view,current);
+    return total()-current.qty*current.unit+(op==='remove'?0:op==='qty'?Math.max(1,Number(view.editQty)||current.qty)*current.unit:op==='swap'?replacement.unit*current.qty:current.qty*current.unit);
+  }
+  function renderOrganize(phone,view) {
+    const mode=view.mode||'join';
+    phone.innerHTML=head('Mesas e contas',true)+`<main class="pf-main"><strong>Mesa 13 · Bruno</strong><div class="pf-pills">${[['join','Juntar mesas'],['split','Separar contas'],['move','Transferir']].map(([v,label])=>`<button type="button" class="pf-pill cursor-interaction" aria-pressed="${mode===v}" data-do="organize-mode" data-value="${v}">${label}</button>`).join('')}</div><hr class="pf-rule">${mode==='join'?`<label>Juntar à mesa<select data-field="targetTable"><option>Mesa 14 · Livre</option><option>Mesa 15 · Livre</option></select></label><div class="pf-row"><span>Mesas 13 + 14</span><span class="pf-tag">Contas separadas</span></div><span class="pf-muted">Cada ficha mantém seus itens e pagamentos.</span>${button('join','Juntar mesas','pf-action')}`:mode==='split'?`<label>Nova ficha<input placeholder="Nome opcional" value="Ana" aria-label="Nome da nova ficha"></label><strong>Transferir itens</strong>${state.items.map((x,i)=>`<label class="pf-choice"><input type="checkbox" data-field="splitItem" data-item="${esc(x.id)}" ${view.splitItems?view.splitItems.includes(x.id)?'checked':'':i===1?'checked':''}><span>${x.qty}× ${esc(x.name)} · ${money(x.qty*x.unit)}</span></label>`).join('')}<span class="pf-small-note">Itens já pagos permanecem vinculados ao pagamento.</span>${button('split-accounts','Separar contas','pf-action',received()?'disabled':'')}`:`<label>Destino<select><option>Mesa 14 · Nova ficha</option><option>Mesa 12 · Ficha de Ana</option></select></label><label class="pf-choice"><input type="checkbox" checked data-field="moveAll"><span>Todos os itens não pagos</span></label>${button('move-account','Transferir','pf-action',received()?'disabled':'')}`}${view.error?`<p class="pf-error" role="alert">${esc(view.error)}</p>`:''}${view.result?`<div class="pf-status" role="status">${icon('check')}${esc(view.result)}</div>${state.separate?`<div class="pf-row"><span>Bruno · Ficha 01</span><strong class="pf-price">${money(view.firstShare||2400)}</strong></div><div class="pf-row"><span>Ana · Ficha 02</span><strong class="pf-price">${money(view.secondShare||900)}</strong></div>`:''}`:''}<hr class="pf-rule">${button('show-history','Histórico da organização','pf-text-button')}</main>`;
+  }
+  function renderPayment(phone,view) {
+    const mode=view.mode||'whole';
+    const scope=paymentScope(view);
+    const remaining=balance(scope);
+    const scopedItems=accountItems(scope);
+    const chosen=(view.payItems||[]).map(id=>scopedItems.find(x=>x.id===id)).filter(Boolean);
+    const count=Math.max(2,Math.min(40,Number(view.people)||2));
+    const shares=view.shares||createShares(remaining,count);
+    const shareIndex=view.shareIndex||0;
+    const autoAmount=mode==='equal'?(shares[shareIndex]||0):mode==='items'?chosen.reduce((sum,x)=>sum+x.qty*x.unit,0):remaining;
+    const amount=parseCents(view.amount!==undefined?view.amount:String((autoAmount/100).toFixed(2)).replace('.',','));
+    const method=view.method||'Pix';
+    const tender=parseCents(view.tender||'');
+    const change=method==='Dinheiro'&&amount!==null&&tender!==null?Math.max(0,tender-amount):0;
+    const hasUnallocated=state.receipts.some(r=>allocation(r,scope)>0&&!r.items?.length);
+    const receiptRows=state.receipts.filter(r=>allocation(r,scope)>0);
+    const scopeSelect=state.accounts.length>1?`<label>Receber de<select data-field="payScope"><option value="all" ${scope==='all'?'selected':''}>Mesa inteira</option>${state.accounts.map(a=>`<option value="${a.id}" ${scope===a.id?'selected':''}>Ficha de ${esc(a.name)} · ${money(balance(a.id))}</option>`).join('')}</select></label>`:'<div class="pf-row"><strong>Mesa 13 · Bruno</strong><span class="pf-muted">Ficha 01</span></div>';
+    const modeChoices=[['whole','Conta inteira'],['equal','Dividir por pessoa'],['items','Pagar por itens'],['pool','Vaquinha']].map(([v,label])=>`<option value="${v}" ${mode===v?'selected':''} ${v==='items'&&hasUnallocated?'disabled':''}>${label}</option>`).join('');
+    let allocationControls='';
+    if(mode==='equal') allocationControls=`<label>Pessoas<input inputmode="numeric" type="number" min="2" max="40" data-field="people" value="${count}" ${shareIndex?'disabled':''}></label><small>Parte ${Math.min(shareIndex+1,shares.length)} de ${shares.length} · ${money(autoAmount)}</small>`;
+    if(mode==='items') allocationControls=scopedItems.map(x=>`<label class="pf-choice"><input type="checkbox" data-field="payItem" data-item="${esc(x.id)}" ${(view.payItems||[]).includes(x.id)?'checked':''} ${state.receipts.some(r=>r.items?.includes(x.id))?'disabled':''}><span>${x.qty}× ${esc(x.name)} · ${money(x.qty*x.unit)}</span></label>`).join('');
+    if(mode==='pool') allocationControls='<small>Contribuições com valores livres.</small>';
+    phone.innerHTML=head('Receber',true)+`<main class="pf-main">${scopeSelect}
+      <div class="pf-row"><span>${received(scope)?'Saldo a receber':'Total a receber'}</span><strong class="pf-total pf-price">${money(remaining)}</strong></div>
+      ${received(scope)?`<small>Pago ${money(received(scope))} de ${money(total(scope))}</small>`:''}<hr class="pf-rule">
+      <label>Divisão<select data-field="payMode">${modeChoices}</select></label>${allocationControls}
+      <label>${mode==='pool'?'Contribuição agora':'Receber agora'}<input inputmode="decimal" data-field="payAmount" value="${view.amount!==undefined?esc(view.amount):String((autoAmount/100).toFixed(2)).replace('.',',')}" aria-label="Valor a receber agora" ${mode==='items'||mode==='equal'?'readonly':''}></label>
+      <div class="pf-pills">${['Pix','Dinheiro','Cartão'].map(x=>`<button type="button" class="pf-pill cursor-interaction" aria-pressed="${method===x}" data-do="method" data-value="${x}">${x}</button>`).join('')}</div>
+      ${method==='Dinheiro'?`<div class="pf-amount-grid"><label>Entregue em dinheiro<input inputmode="decimal" data-field="tender" value="${esc(view.tender||'')}" placeholder="0,00"></label><div class="pf-stack"><span>Troco</span><strong class="pf-total pf-price">${money(change)}</strong></div></div>`:''}
+      ${view.error?`<p class="pf-error" role="alert">${esc(view.error)}</p>`:''}
+      ${button('register-payment',remaining===0?'Pagamento concluído':`Registrar ${method==='Pix'?'Pix confirmado':method==='Cartão'?'cartão aprovado':'recebimento'}`,'pf-action',remaining===0?'disabled':'')}
+      ${view.result?`<div class="pf-status" role="status">${icon('check')}${esc(view.result)}</div>`:''}
+      ${receiptRows.length?`<hr class="pf-rule"><h3>Recebimentos</h3>${receiptRows.map((r,i)=>`<div class="pf-row"><span>${i+1}. ${esc(r.method)}</span><strong class="pf-price">${money(allocation(r,scope))}</strong></div>`).join('')}`:''}
+      ${remaining===0?button('finish-payment',scope==='all'?'Encerrar mesa':'Encerrar ficha','pf-secondary'):''}
+      ${view.finished?`<div class="pf-status" role="status">${icon('check')}${esc(view.finished)}</div>`:''}
+      </main>`;
+  }
+  function renderClosing(phone,view) {
+    const mode=view.mode||'paid';
+    const otherAmount=total('b')||state.items[1]?.qty*state.items[1]?.unit||800;
+    let content='';let entries=[];
+    if(mode==='empty') {
+      content=`<div class="pf-stack"><h2>Mesa 14 · Ficha 02</h2><span class="pf-muted">Sem consumo · Sem pagamento</span></div>${button('close-empty',view.emptyClosed?'Comanda fechada':'Fechar comanda','pf-action',view.emptyClosed?'disabled':'')}${view.emptyClosed?`<div class="pf-status" role="status">${icon('check')}Fechada sem consumo · Histórico registrado</div>`:''}`;
+      entries=[...(view.emptyClosed?[{time:'12:15',action:'Fechou a comanda sem consumo',actor:'Ana · Garçom'}]:[]),{time:'12:10',action:'Abriu a Ficha 02 · Mesa 14',actor:'Ana · Garçom'}];
+    } else if(mode==='other') {
+      content=`<div class="pf-status">${icon('check')}Ficha de Bruno encerrada</div><div class="pf-stack"><h2>Mesa 13 ocupada</h2><span class="pf-muted">Ficha de Ana ainda aberta</span></div><div class="pf-row"><span>Ana · Ficha 02</span><strong class="pf-price">${money(otherAmount)}</strong></div>${button('view-other','Abrir ficha de Ana','pf-secondary')}${view.otherViewed?`<span class="pf-muted">Ana · ${money(otherAmount)} em aberto</span>`:''}`;
+      entries=[{time:'12:15',action:'Encerrou a ficha de Bruno · mesa continua ocupada',actor:'Ruth · Caixa'},{time:'12:14',action:'Recebeu a ficha de Bruno · Pix confirmado',actor:'Ruth · Caixa'},{time:'12:10',action:'Separou o refrigerante na ficha de Ana',actor:'Ana · Garçom'}];
+    } else {
+      content=`<div class="pf-status">${icon('check')}Conta quitada</div><div class="pf-stack"><h2>Mesa 13 liberada</h2><span class="pf-muted">Todas as fichas encerradas</span></div>${button('print','Comprovante','pf-secondary')}${view.printed?'<span class="pf-muted" role="status">Comprovante disponível · exemplo</span>':''}`;
+      entries=[{time:'12:15',action:'Encerrou todas as fichas · liberou a mesa',actor:'Ruth · Caixa'},{time:'12:14',action:`Confirmou o recebimento de ${money(total('all'))}`,actor:'Ruth · Caixa'},{time:'12:09',action:'Conferiu e entregou os itens',actor:'Ana · Garçom'}];
+    }
+    phone.innerHTML=head('Encerrar atendimento',true)+`<main class="pf-main">${content}<hr class="pf-rule"><div class="pf-row"><h3>Histórico</h3><span class="pf-muted">Mesa ${mode==='empty'?'14':'13'}</span></div>${history(entries)}</main>`;
+  }
+  function renderOverlay(phone,view) {
+    if (!view.overlay) return;
+    let body='';
+    if (view.overlay==='menu') body=`<div class="pf-menu">${button('overlay-organize',icon('layout-grid')+'Mesas e contas','','')}${button('show-history',icon('history')+'Histórico','','')}${button('tracking',icon('users')+'Acompanhamento','','')}${button('financial',icon('wallet')+'Ajustes financeiros','','')}</div>`;
+    if (view.overlay==='history') body=history();
+    if (view.overlay==='tracking') body='<div class="pf-stack"><h3>Responsáveis</h3><span>Atendimento · Ana</span><span>Preparo · João</span><span>Caixa · Ruth</span></div>';
+    if (view.overlay==='messages') body='<div class="pf-stack"><h3>Mensagens da Mesa 13</h3><span>Sem novas mensagens.</span></div>';
+    if (view.overlay==='catalog') body=`<div class="pf-stack"><h3>Cardápio</h3>${products.map(p=>`<div class="pf-line-item"><strong>${p.name}</strong><span class="pf-price">${money(p.unit)}</span></div>`).join('')}</div>`;
+    if (view.overlay==='financial') body='<div class="pf-stack"><h3>Ajustes financeiros</h3><span>Desconto, preço manual e estorno seguem as regras financeiras de acesso e autorização.</span></div>';
+    if (view.overlay==='organize') body=`<div class="pf-stack"><h3>Mesas e contas</h3><span>Juntar mesas · Separar fichas · Transferir itens</span><small>Cada ficha mantém seu saldo e histórico.</small></div>`;
+    phone.innerHTML=head(view.overlay==='history'?'Histórico':'Opções',true)+`<main class="pf-main">${body}${button('close-overlay','Voltar','pf-secondary')}</main>`;
+  }
+  function renderOne(phone) {
+    const page=phone.dataset.page; const view=ui[page]||(ui[page]={});
+    const pane=view.pane;
+    if (pane==='correction' && page!=='correction') renderCorrection(phone,view);
+    else if (page==='map') renderMap(phone,view);
+    else if (page==='account') renderAccount(phone,view);
+    else if (page==='launch') renderLaunch(phone,view);
+    else if (page==='correction') renderCorrection(phone,view);
+    else if (page==='organize') renderOrganize(phone,view);
+    else if (page==='payment') renderPayment(phone,view);
+    else renderClosing(phone,view);
+    renderOverlay(phone,view);
+  }
+  function renderAll() {
+    root.dataset.pfAppearance=state.theme;
+    root.querySelectorAll('[data-pf-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pfTheme===state.theme)));
+    root.querySelectorAll('.pf-phone').forEach(renderOne);
+    if (globalThis.lucide) lucide.createIcons({attrs:{width:22,height:22}});
+    root.querySelectorAll('.pf-stage').forEach(stage=>stage.style.minHeight=stage.clientWidth<360?'1060px':'950px');
+  }
+  function action(phone,control) {
+    const page=phone.dataset.page; const view=ui[page]||(ui[page]={}); const a=control.dataset.do; const v=control.dataset.value;
+    if (a==='back') { if(view.overlay) delete view.overlay; else if(view.pane) delete view.pane; else { delete view.corrected; view.accountTab=''; } }
+    else if (a==='menu') view.overlay='menu';
+    else if (a==='close-overlay') delete view.overlay;
+    else if (a==='show-history') view.overlay='history';
+    else if (a==='tracking') view.overlay='tracking';
+    else if (a==='financial') view.overlay='financial';
+    else if (a==='overlay-organize') view.overlay='organize';
+    else if (a==='messages') view.overlay='messages';
+    else if (a==='catalog') view.overlay='catalog';
+    else if (a==='search') view.search=!view.search;
+    else if (a==='area') state.area=v;
+    else if (a==='filter') state.filter=v;
+    else if (a==='pending') view.pending=!view.pending;
+    else if (a==='table') { view.table=Number(control.dataset.table); view.pane='table'; view.sub=false; view.opened=false; }
+    else if (a==='open-account') {view.pane='account';state.active=control.dataset.account||'a';}
+    else if (a==='new-account') view.sub=true;
+    else if (a==='loose') view.loose=!view.loose;
+    else if (a==='opened') view.opened=true;
+    else if (a==='account-launch') view.accountTab=view.accountTab==='launch'?'':'launch';
+    else if (a==='account-receive') view.accountTab='receive';
+    else if (a==='close-account-tab') view.accountTab='';
+    else if (a==='quick-add') { state.items.push({id:`milk-${state.events.length}`,productId:'milk',name:'Leite de caixinha',qty:1,unit:500,note:'',status:'Novo',account:state.active}); addEvent('Adicionou 1 leite · + R$ 5,00'); }
+    else if (a==='product') { view.product=control.dataset.item; view.qty=1; }
+    else if (a==='add-product') {
+      const p=products.find(x=>x.id===view.product); const qty=Number(view.qty||1);
+      if(p&&Number.isInteger(qty)&&qty>0&&qty<=999) { const existing=accountItems().find(x=>x.productId===p.id&&x.status==='Novo'); if(existing) existing.qty+=qty; else state.items.push({...p,id:`${p.id}-${state.events.length}`,productId:p.id,qty,note:'',status:'Novo',account:state.active}); addEvent(`Lançou ${qty}× ${p.name} · ${money(qty*p.unit)}`); view.added=`${qty}× ${p.name} adicionado`; view.query=''; view.product=''; view.sent=false; }
+    }
+    else if (a==='send-round') { accountItems().forEach(x=>{if(x.status==='Novo')x.status=(x.productId||x.id)==='burger'?'Em preparo':'A entregar';}); view.sent=true; addEvent('Enviou os novos itens aos responsáveis'); }
+    else if (a==='edit') { view.pane='correction'; view.editId=control.dataset.item; view.corrected=false; view.operation='swap'; }
+    else if (a==='operation') { view.operation=v; view.error=''; if(v==='note'){view.resolver='prep';view.editId=accountItems().find(x=>(x.productId||x.id)==='burger')?.id||view.editId;} }
+    else if (a==='media') { view.media=view.media||[]; if(!view.media.includes(v))view.media.push(v); }
+    else if (a==='composer') view.composer=!view.composer;
+    else if (a==='apply-correction') {
+      const candidate=accountItems().find(x=>x.id===view.editId)||accountItems().find(x=>x.id==='coca'||x.id==='fanta')||accountItems()[0];
+      if(received()&&correctionTotal(view,candidate)!==total()) view.error='Já existe pagamento. Revise o ajuste com o caixa antes de alterar o valor.';
+      else if(view.reason==='Outro'&&!String(view.note||'').trim()&&!(view.media||[]).includes('Áudio'))view.error='Descreva o motivo ou anexe um áudio.';
+      else {
+        const current=accountItems().find(x=>x.id===view.editId)||accountItems().find(x=>x.id==='coca'||x.id==='fanta')||accountItems()[0];
+        view.editId=current.id;
+        const op=view.operation||'swap'; const before=total(); const oldName=current.name;
+        if(op==='qty'&&(!Number.isInteger(Number(view.editQty||current.qty))||Number(view.editQty||current.qty)<1||Number(view.editQty||current.qty)>999)) {view.error='Informe uma quantidade de 1 a 999.';renderAll();return;}
+        if(op==='remove'&&state.items.length===1) {view.error='Esta é a última linha. A retirada encerra o consumo; confira o destino da ficha.';renderAll();return;}
+        if(op==='swap') { const p=replacementFor(view,current); Object.assign(current,{productId:p.id,name:p.name,unit:p.unit}); }
+        else if(op==='qty') current.qty=Number(view.editQty||current.qty);
+        else if(op==='note') current.note=view.noLettuce?((current.productId||current.id)==='burger'?'Sem alface':'Sem gelo'):view.note||'Ajuste solicitado';
+        else if(op==='remove') state.items.splice(state.items.indexOf(current),1);
+        const isPrep=view.resolver==='prep';
+        if(op!=='remove') current.status=isPrep?'A corrigir':'Entregue';
+        const description=op==='swap'?`Trocou ${oldName} por ${current.name}`:op==='qty'?`Ajustou ${oldName} para ${current.qty}×`:op==='note'?`${oldName}: ${current.note}`:`Retirou ${oldName}`;
+        addEvent(`${description} · ${money(before)} → ${money(total())}`);
+        addEvent(isPrep?'Enviou a correção para João · Preparo':'Concluiu a correção e entregou na Mesa 13');
+        view.corrected=isPrep?'sent':'delivered';view.error='';
+      }
+    }
+    else if (a==='correct-again') {view.corrected=false;view.error='';}
+    else if (a==='mark-corrected') {view.corrected='review';const item=accountItems().find(x=>x.id===view.editId);if(item)item.status='A conferir';addEvent('Corrigiu o preparo · devolveu à Ana','João · Preparo');}
+    else if (a==='confirm-delivery') {view.corrected='delivered';const item=accountItems().find(x=>x.id===view.editId);if(item)item.status='Entregue';addEvent('Conferiu a correção e entregou na Mesa 13');}
+    else if (a==='organize-mode') {view.mode=v;view.result='';view.error='';}
+    else if (a==='join') {state.grouped=true;view.result='Mesas 13 + 14 juntas · contas preservadas';addEvent('Juntou as mesas 13 e 14 · sem unir contas');}
+    else if (a==='split-accounts') {
+      const ids=view.splitItems||accountItems().slice(1,2).map(x=>x.id); const selected=accountItems().filter(x=>ids.includes(x.id));
+      if(!selected.length||selected.length===accountItems().length) view.error='Escolha os itens que vão para a outra ficha.';
+      else {const before=total();state.separate=true;if(!state.accounts.some(x=>x.id==='b'))state.accounts.push({id:'b',name:'Ana',closed:false});selected.forEach(x=>x.account='b');view.secondShare=total('b');view.firstShare=before-selected.reduce((s,x)=>s+x.qty*x.unit,0);view.result='Ficha de Ana criada · itens transferidos';view.error='';view.splitItems=[];addEvent('Separou itens na ficha de Ana · Mesa 13');}
+    }
+    else if (a==='move-account') {view.result='Itens não pagos transferidos · Mesa 14';addEvent('Transferiu os itens não pagos para a Mesa 14');}
+    else if (a==='pay-mode') {view.mode=v;delete view.amount;view.error='';view.result='';view.shareIndex=0;view.shares=createShares(balance(paymentScope(view)),Math.max(2,Math.min(40,Number(view.people)||2)));}
+    else if (a==='method') {view.method=v;view.error='';}
+    else if (a==='register-payment') {
+      const scope=paymentScope(view); const remaining=balance(scope);
+      const mode=view.mode||'whole'; const selected=(view.payItems||[]).map(id=>accountItems(scope).find(x=>x.id===id)).filter(Boolean); const n=Math.max(2,Math.min(40,Number(view.people)||2));
+      const shares=view.shares||createShares(remaining,n);
+      const automatic=mode==='equal'?(shares[view.shareIndex||0]||0):mode==='items'?selected.reduce((s,x)=>s+x.qty*x.unit,0):remaining;
+      const amount=parseCents(view.amount!==undefined?view.amount:String((automatic/100).toFixed(2))); const method=view.method||'Pix'; const tender=parseCents(view.tender||'');
+      if(amount===null||amount<=0||amount>remaining) view.error='Informe um valor maior que zero e até o saldo em aberto.';
+      else if(method==='Dinheiro'&&(tender===null||tender<amount)) view.error='Informe o dinheiro entregue, igual ou maior que o valor a receber.';
+      else {
+        const allocations={};let left=amount;
+        if(mode==='items'){selected.forEach(item=>{const id=item.account||'a';allocations[id]=(allocations[id]||0)+item.qty*item.unit;});}
+        else state.accounts.filter(a=>scope==='all'||a.id===scope).forEach(a=>{const part=Math.min(left,balance(a.id));allocations[a.id]=part;left-=part;});
+        state.receipts.push({amount,method,allocations,items:mode==='items'?selected.map(x=>x.id):[]});
+        if(mode==='equal'){view.shares=shares;view.shareIndex=(view.shareIndex||0)+1;}
+        addEvent(`Recebeu ${money(amount)} · ${method}${method==='Dinheiro'&&tender>amount?` · troco ${money(tender-amount)}`:''}`,'Ruth · Caixa');view.result=`${money(amount)} registrado${balance(scope)?` · faltam ${money(balance(scope))}`:' · saldo zerado'}`;view.error='';delete view.amount;delete view.tender;view.payItems=[];
+      }
+    }
+    else if (a==='finish-payment') {const scope=paymentScope(view);if(balance(scope)===0){state.accounts.filter(a=>scope==='all'||a.id===scope).forEach(a=>a.closed=true);state.closed=state.accounts.every(a=>a.closed);view.finished=state.closed?'Todas as fichas encerradas · Mesa 13 liberada':'Ficha encerrada · Mesa 13 continua ocupada';addEvent(view.finished,'Ruth · Caixa');}}
+    else if (a==='close-mode') view.mode=v;
+    else if (a==='close-empty') {view.emptyClosed=true;addEvent('Fechou Ficha 02 · Mesa 14 · sem consumo');}
+    else if (a==='view-other') view.otherViewed=true;
+    else if (a==='print') view.printed=true;
+    renderAll(); save();
+    if(a==='product') {const input=phone.querySelector('[data-field="quantity"]');input?.focus();input?.select();}
+  }
+  root.addEventListener('click',event=>{
+    const theme=event.target.closest('button[data-pf-theme]');
+    if(theme&&root.contains(theme)){state.theme=theme.dataset.pfTheme;renderAll();save();return;}
+    const control=event.target.closest('[data-do]'); if(!control||control.disabled)return;
+    const phone=control.closest('.pf-phone');if(phone)action(phone,control);
+  });
+  root.addEventListener('input',event=>{
+    const input=event.target;const phone=input.closest('.pf-phone');if(!phone)return;
+    const view=ui[phone.dataset.page]||(ui[phone.dataset.page]={});const field=input.dataset.field;
+    if(field==='productSearch') {const pos=input.selectionStart;view.query=input.value;view.product='';renderOne(phone);const next=phone.querySelector('[data-field="productSearch"]');next?.focus();next?.setSelectionRange(pos,pos);if(globalThis.lucide)lucide.createIcons({attrs:{width:22,height:22}});}
+    else if(field==='quantity') view.qty=input.value;
+    else if(field==='editQty') view.editQty=input.value;
+    else if(field==='note') view.note=input.value;
+    else if(field==='payAmount'||field==='tender') {view[field==='payAmount'?'amount':'tender']=input.value;const pos=input.selectionStart;renderOne(phone);const next=phone.querySelector(`[data-field="${field}"]`);next?.focus();next?.setSelectionRange(pos,pos);if(globalThis.lucide)lucide.createIcons({attrs:{width:22,height:22}});}
+    else if(field==='people'){view.people=input.value;view.shares=createShares(balance(paymentScope(view)),Math.max(2,Math.min(40,Number(input.value)||2)));view.shareIndex=0;delete view.amount;}
+  });
+  root.addEventListener('change',event=>{
+    const input=event.target;
+    if(input.dataset.pfCase==='closing'){const view=ui.closing||(ui.closing={});view.mode=input.value;renderAll();return;}
+    const phone=input.closest('.pf-phone');if(!phone)return;
+    const view=ui[phone.dataset.page]||(ui[phone.dataset.page]={});const field=input.dataset.field;
+    if(field==='replacement') view.replacement=input.value;
+    else if(field==='reason') view.reason=input.value;
+    else if(field==='resolver') view.resolver=input.value;
+    else if(field==='payMode') {view.mode=input.value;delete view.amount;view.error='';view.result='';view.shareIndex=0;view.shares=createShares(balance(paymentScope(view)),Math.max(2,Math.min(40,Number(view.people)||2)));}
+    else if(field==='payScope') {view.scope=input.value;view.mode='whole';view.finished='';view.result='';view.error='';view.payItems=[];delete view.amount;delete view.shares;view.shareIndex=0;}
+    else if(field==='noLettuce') view.noLettuce=input.checked;
+    else if(field==='splitItem'||field==='payItem') {const prop=field==='splitItem'?'splitItems':'payItems';const values=view[prop]||(field==='splitItem'?state.items.slice(1,2).map(x=>x.id):[]);view[prop]=input.checked?[...new Set([...values,input.dataset.item])]:values.filter(x=>x!==input.dataset.item);delete view.amount;}
+    renderAll();save();
+  });
+  window.addEventListener('openai:set_globals',event=>{const saved=event.detail?.globals?.widgetState;if(saved){restore(saved);renderAll();}});
+  renderAll();
+  if(globalThis.Tweak){root.querySelectorAll('.pf-phone').forEach(phone=>{const design={spacing:14};const tweak=new Tweak({container:phone,onChange:()=>phone.style.setProperty('--pf-gap',`${design.spacing}px`)});tweak.addSlider(design,'spacing',{label:'Respiro entre linhas',min:10,max:18,step:2,unit:'px',reference:'--pf-gap'});});}
+})();
+</script>

@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils.ts";
 import type { Module } from "../_lib/modules.ts";
-import { toast } from "sonner";
+import { toast } from "@/components/providers/operationToast";
 
 type Props = {
   module: Module;

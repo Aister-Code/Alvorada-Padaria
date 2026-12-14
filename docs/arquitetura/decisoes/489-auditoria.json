@@ -1,0 +1,14 @@
+{
+  "decision_ids": ["DEC-CATALOGO-489", "DEC-CATALOGO-439", "DEC-CATALOGO-345"],
+  "status": "validated_with_preexisting_contract_failures",
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-pesquisa-unica-489",
+  "tests": {"affectedPassed": 131, "affectedFailed": 0, "affectedSuites": 7, "publicContractPassed": 64, "preexistingContractFailures": 5, "totalCases": 200, "timeoutsIncreased": false},
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "guard": 0},
+  "behavior": {"oneCustomAction": true, "nativeCancelHiddenByLocalCss": true, "clearDoesNotClose": true, "clearRetainsInputFocus": true, "closeRestoresShortcutFocus": true, "permanentFieldsDoNotGainClose": true, "disabledPreserved": true, "publicScrollProtectionMs": 700},
+  "visual": {"mobile": [360, 760], "themes": ["day", "night"], "clearDay": "#685c20", "clearNight": "#b8c9a4", "closeDay": "#000000", "closeNight": "#eef2ed", "operationalTargetPx": 44},
+  "mobileShortcut": {"url": "https://padaria.local:5173/?v=489", "httpsValidated": true, "latestSourceServed": true, "physicalPhoneTested": false},
+  "backendChanged": false,
+  "realOrderWrites": false,
+  "environmentChanged": false,
+  "stagingCommitPush": false
+}

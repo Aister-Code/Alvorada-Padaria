@@ -1,68 +1,51 @@
+import { useOperatorAccess } from "@/auth/sessionCredential";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
-import { UserPlus, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { motion } from "motion/react";
 import OperatorRow from "./OperatorRow.tsx";
 import OperatorFormModal from "./OperatorFormModal.tsx";
-import PinResetModal from "./PinResetModal.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
 import type { Doc } from "@/convex/_generated/dataModel.d.ts";
+import { isManagerRole, isOwnerRole } from "@/convex/auth/rolePermissions";
+import { DelegationSettings } from "../../_components/OperatorDelegation";
+import { Button } from "@/components/ui/button";
 
-type Operator = Doc<"operators">;
+type Operator = Omit<Doc<"operators">, "pinHash" | "authVersion">;
 
 type Props = {
   sessionOperatorId: string;
   unit: string;
+  filter: OperatorFilter;
+  showCreate: boolean;
+  onCloseCreate: () => void;
+  matches?: (operator: Operator) => boolean;
+  onViewSchedule?: (operator: Operator) => void;
+  onViewPermissions?: (operator: Operator) => void;
 };
 
-type Filter = "all" | "active" | "inactive";
+export type OperatorFilter = "all" | "active" | "inactive";
 
-export default function OperatorList({ sessionOperatorId, unit }: Props) {
-  const operators = useQuery(api.operators.manage.listOperatorsByUnit, { unit }) as Operator[] | undefined;
+export default function OperatorList({ sessionOperatorId, unit, filter, showCreate, onCloseCreate, matches, onViewSchedule, onViewPermissions }: Props) {
+  const { credential, operator } = useOperatorAccess();
+  const operators = useQuery(
+    api.operators.manage.listOperatorsByUnit,
+    credential ? { unit, credential } : "skip",
+  );
 
-  const [filter, setFilter] = useState<Filter>("active");
-  const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<Operator | null>(null);
-  const [pinTarget, setPinTarget] = useState<Operator | null>(null);
+  const [delegationTarget, setDelegationTarget] = useState<Operator | null>(null);
 
   const filtered = (operators ?? []).filter((op) => {
+    if (matches && !matches(op)) return false;
     if (filter === "active") return op.active;
     if (filter === "inactive") return !op.active;
     return true;
   });
 
-  const filterBtn = (f: Filter, label: string) => (
-    <button
-      onClick={() => setFilter(f)}
-      className={`cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-        filter === f
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:text-foreground hover:bg-accent"
-      }`}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <div className="space-y-4">
-      {/* Cabeçalho da lista */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-1 bg-secondary rounded-xl p-1">
-          {filterBtn("active", "Ativos")}
-          {filterBtn("inactive", "Inativos")}
-          {filterBtn("all", "Todos")}
-        </div>
-        <button
-          onClick={() => setShowCreate(true)}
-          className="cursor-pointer flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-medium tracking-wide hover:opacity-90 active:scale-[0.98] transition-all"
-        >
-          <UserPlus className="w-3.5 h-3.5" />
-          Novo Operador
-        </button>
-      </div>
-
       {/* Lista */}
       {operators === undefined ? (
         <div className="space-y-2">
@@ -76,12 +59,9 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
             <Users className="w-6 h-6 text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground mb-1">
-            {filter === "inactive" ? "Nenhum operador inativo" : "Nenhum operador cadastrado"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {filter === "active" || filter === "all"
-              ? 'Clique em "Novo Operador" para adicionar.'
-              : "Operadores desativados aparecerão aqui."}
+            {matches ? "Nenhum colaborador corresponde aos filtros." : filter === "inactive"
+              ? "Nenhum operador inativo"
+              : "Nenhum operador cadastrado"}
           </p>
         </div>
       ) : (
@@ -91,24 +71,43 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
               key={op._id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, delay: i * 0.04, ease: "easeOut" as const }}
+              transition={{
+                duration: 0.18,
+                delay: i * 0.04,
+                ease: "easeOut" as const,
+              }}
             >
               <OperatorRow
                 operator={op}
                 sessionOperatorId={sessionOperatorId}
                 unit={unit}
                 onEdit={setEditTarget}
-                onResetPin={setPinTarget}
+                onViewSchedule={onViewSchedule}
+                onViewPermissions={credential && isManagerRole(operator?.role) &&
+                  op.active && op.operatorId !== sessionOperatorId && !isManagerRole(op.role) ? onViewPermissions : undefined}
               />
+              {credential && isOwnerRole(operator?.role) && op.active && op.role === "gerente" && (
+                <Button type="button" variant="outline" className="mt-2 min-h-11"
+                  aria-label={`Atuar em nome de colaboradores · ${op.name}`}
+                  onClick={() => setDelegationTarget(op)}>
+                  Atuar em nome de colaboradores
+                </Button>
+              )}
             </motion.div>
           ))}
         </div>
       )}
 
       {/* Modais */}
+      {delegationTarget && credential && (
+        <DelegationSettings key={`${unit}:${delegationTarget._id}`}
+          scope={{ credential, unit }} manager={delegationTarget._id}
+          managerUnits={delegationTarget.units}
+          name={delegationTarget.name} onClose={() => setDelegationTarget(null)} />
+      )}
       <OperatorFormModal
         open={showCreate}
-        onClose={() => setShowCreate(false)}
+        onClose={onCloseCreate}
         mode="create"
         sessionOperatorId={sessionOperatorId}
         unit={unit}
@@ -131,16 +130,6 @@ export default function OperatorList({ sessionOperatorId, unit }: Props) {
         />
       )}
 
-      {pinTarget && (
-        <PinResetModal
-          open={!!pinTarget}
-          onClose={() => setPinTarget(null)}
-          operatorId={pinTarget.operatorId}
-          operatorName={pinTarget.name}
-          sessionOperatorId={sessionOperatorId}
-          unit={unit}
-        />
-      )}
     </div>
   );
 }

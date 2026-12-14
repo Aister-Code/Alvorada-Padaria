@@ -6,29 +6,19 @@ import {
   SelectValue,
 } from "@/components/ui/select.tsx";
 
-export const ROLE_OPTIONS = [
-  { value: "gerente",    label: "Gerente" },
-  { value: "caixa",      label: "Caixa" },
-  { value: "atendente",  label: "Atendente" },
-  { value: "producao",   label: "Produção" },
-  { value: "estoque",    label: "Estoque" },
-  { value: "financeiro", label: "Financeiro" },
-] as const;
-
-export function roleLabel(role: string): string {
-  return ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role;
-}
+import { ROLE_OPTIONS } from "./roleOptions.ts";
 
 type Props = {
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   disabled?: boolean;
 };
 
-export default function RoleSelect({ value, onChange, disabled }: Props) {
+export default function RoleSelect({ id, value, onChange, disabled }: Props) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger className="w-full h-11 rounded-xl bg-secondary border-border">
+      <SelectTrigger id={id} className="w-full h-11 rounded-xl bg-secondary border-border">
         <SelectValue placeholder="Selecione o perfil" />
       </SelectTrigger>
       <SelectContent>

@@ -1,0 +1,191 @@
+{
+  "decision": "DEC-CATALOGO-540",
+  "at": "2026-11-03T04:36:53.019Z",
+  "preservation": {
+    "baseline540": true,
+    "contract539": true,
+    "baseline539": true
+  },
+  "headUnchanged": true,
+  "staging": [],
+  "changedFiles": [
+    ".codex/current-task.yaml",
+    ".codex/qa/540-preview.html",
+    ".codex/qa/540-preview.tsx",
+    "convex/operations/orderCardContracts.ts",
+    "convex/operations/orderCardHelpers.ts",
+    "convex/operations/paperPreparation.test.ts",
+    "convex/operations/paperPreparation.ts",
+    "docs/arquitetura/decisoes/540-elegiveis.md",
+    "docs/arquitetura/decisoes/540-validacao.md",
+    "docs/arquitetura/decisoes/DEC-CATALOGO-540-fonte.md",
+    "docs/arquitetura/decisoes/pizza.yaml",
+    "src/pages/catalog-reception/page.tsx",
+    "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+    "src/pages/catalog/_components/OrderSummaryCard.tsx",
+    "src/pages/encomendas/page.tsx",
+    "src/pages/operations/DispatchPanel.tsx",
+    "src/pages/operations/OrderConferenceBoard.tsx",
+    "src/pages/operations/OrderQueueTransition.test.tsx",
+    "src/pages/operations/OrderQueueTransition.tsx",
+    "src/pages/operations/PaperPreparationChecklist.test.tsx",
+    "src/pages/operations/PaperPreparationChecklist.tsx",
+    "src/pages/operations/ServiceJourneyQueue.tsx",
+    "src/pages/presencial/page.tsx"
+  ],
+  "tests": {
+    "directed": 179,
+    "passed": 179,
+    "files": [
+      "convex/operations/orderCardHelpers.test.ts",
+      "convex/operations/paperPreparation.test.ts",
+      "src/pages/operations/OrderQueueTransition.test.tsx",
+      "src/pages/operations/PaperPreparationChecklist.test.tsx",
+      "src/pages/catalog/_components/OrderSummaryCard.test.tsx"
+    ]
+  },
+  "broad": {
+    "originalFailures": 68,
+    "remainingBaselineFailures": 66,
+    "newFailuresAfterIsolatedRetries": [],
+    "compared": 217,
+    "notes": "Mocks/expectativas antigos preservados; dois tempos excedidos passaram isoladamente, com assertivas intactas."
+  },
+  "lint": "passed",
+  "globalTypes": {
+    "result": "resource_limit",
+    "exit": 134,
+    "heapMB": 768
+  },
+  "guardExit": 0,
+  "localBackend": {
+    "target": "http://127.0.0.1:3210",
+    "status": 0,
+    "codegen": false,
+    "gitPush": false,
+    "at": "2026-11-03T04:24:19.283Z"
+  },
+  "shortcut": {
+    "url": "https://padaria.local:5173/",
+    "tlsVerified": true,
+    "results": [
+      {
+        "path": "/src/pages/operations/PaperPreparationChecklist.tsx",
+        "status": 200,
+        "current": true
+      },
+      {
+        "path": "/src/pages/operations/OrderQueueTransition.tsx",
+        "status": 200,
+        "current": true
+      },
+      {
+        "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "status": 200,
+        "current": true
+      }
+    ]
+  },
+  "visual": {
+    "preparingToReady": {
+      "source": 0,
+      "destination": 1,
+      "expanded": true,
+      "actor": "001 | Ruth",
+      "freshChecks": "0 de 1"
+    },
+    "readyToDelivery": {
+      "source": 0,
+      "destination": 1,
+      "actor": "001 | Ruth",
+      "courierControls": 1
+    },
+    "night320": {
+      "scrollWidth": 294,
+      "clientWidth": 294
+    },
+    "realOrdersModifiedForQa": false
+  },
+  "legacyFollowup": {
+    "decision": "DEC-CATALOGO-540",
+    "at": "2026-11-03T05:26:48.514Z",
+    "unchanged": {
+      "contract": true,
+      "baseline": true,
+      "head": true,
+      "staging": true
+    },
+    "changedFiles": [
+      "docs/arquitetura/decisoes/DEC-CATALOGO-540-fonte.md",
+      "src/pages/operations/OrderConferenceBoard.test.tsx",
+      "src/pages/operations/OrderConferenceBoard.tsx",
+      "src/pages/operations/ServiceJourneyQueue.test.tsx",
+      "src/pages/operations/ServiceJourneyQueue.tsx",
+      "docs/arquitetura/decisoes/540-validacao.md",
+      "docs/arquitetura/decisoes/540-auditoria.json"
+    ],
+    "tests": {
+      "passed": 22,
+      "failed": 0,
+      "before": {
+        "passed": 4,
+        "failed": 8
+      }
+    },
+    "lint": "passed",
+    "guardExit": 0,
+    "shortcut": {
+      "at": "2026-11-03T05:21:54.259Z",
+      "url": "https://padaria.local:5173/",
+      "tlsVerified": true,
+      "results": [
+        {
+          "path": "/src/pages/operations/OrderConferenceBoard.tsx",
+          "status": 200,
+          "current": true
+        },
+        {
+          "path": "/src/pages/operations/ServiceJourneyQueue.tsx",
+          "status": 200,
+          "current": true
+        }
+      ]
+    },
+    "liveReadOnly": {
+      "catalog000001": {
+        "state": "released",
+        "version": 8,
+        "releasedBy": "Ruth"
+      }
+    },
+    "realOrdersModifiedForQa": false,
+    "visual": {
+      "legacyReadyToDelivery": {
+        "before": {
+          "ready": 1,
+          "delivery": 0
+        },
+        "after": {
+          "ready": 0,
+          "delivery": 1
+        },
+        "destinationOpened": true,
+        "expandedFromCustomer": true,
+        "actor": "001 | Ruth",
+        "oldSourceRevisited": "Nenhum pedido nesta etapa.",
+        "paidStateUnchanged": "Crédito · A receber"
+      },
+      "inMemoryOnly": true,
+      "screenshot": "mobile-entrega.png"
+    },
+    "causes": [
+      "legacy release did not report its successful canonical transition",
+      "selected live detail was missing from JourneyPage, recursive cursor and PDV continuation"
+    ],
+    "fixes": [
+      "legacy release/service now reports only after canonical mutation success",
+      "all journey pages receive current selected detail; old retained facts cannot override current journey stage"
+    ],
+    "note": "No backend or financial logic changed in this follow-up; original DEC540 evidence retained."
+  }
+}

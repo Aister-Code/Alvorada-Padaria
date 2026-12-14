@@ -1,0 +1,14 @@
+{
+  "decision_ids": ["DEC-CATALOGO-484", "DEC-CATALOGO-483", "DEC-CATALOGO-482", "DEC-CATALOGO-480"],
+  "scope": ["Balcão", "Mesas", "Delivery", "Encomendas", "resumos e editores canônicos elegíveis"],
+  "status": "validated",
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-rolagem-cta-484",
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "revealTestsPassed": 15, "guard": 0},
+  "tests": {"uniquePassed": 337, "failedAfterTargetedRetries": 0, "files": 11, "report": "verified-tests.json", "navigationRetry": {"runnerTimeoutMs": 20000, "actualDurationMs": 1027, "sourceTimeoutChanged": false, "assertionsChanged": false}},
+  "preview": {"url": "http://127.0.0.1:5210/.codex/qa/484-preview.html", "isolatedMemoryOnly": true, "mobile": [360, 700], "desktop": [1280, 900], "desktopCapture": [900, 900], "themes": ["day", "night"], "fontScales": ["normal", "large"]},
+  "realOrderWrites": false,
+  "backendChanged": false,
+  "environmentChanged": false,
+  "shortcutChanged": false,
+  "stagingCommitPush": false
+}

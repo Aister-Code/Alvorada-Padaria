@@ -1,0 +1,539 @@
+{
+  "at": "2026-11-01T00:40:15.409Z",
+  "task": "atendente-cabecalho-busca-produto-523",
+  "decision_ids": [
+    "DEC-CATALOGO-523",
+    "DEC-CATALOGO-490",
+    "DEC-CATALOGO-511",
+    "DEC-CATALOGO-512"
+  ],
+  "baseline": "dfec119dd788b5fcf013b074688ee0270a75bfbf16f6ebc6481b53bdab08ba75",
+  "originalBaseline": "90f9dcc35299aeb5b383ae32d609abe9f04fa40e66867e3adb7cd26ef9d14ad4",
+  "amendment": {
+    "at": "2026-11-01T00:29:51.526Z",
+    "authorization": "Autorizar somente TablesPanel.tsx",
+    "file": "src/pages/presencial/TablesPanel.tsx",
+    "beforeFileHash": "1f9ed1a6f18db995859013c8a7c9629b6132f892b96a61318b834b0a8f049d2f",
+    "originalBaseline": "90f9dcc35299aeb5b383ae32d609abe9f04fa40e66867e3adb7cd26ef9d14ad4",
+    "amendedBaseline": "dfec119dd788b5fcf013b074688ee0270a75bfbf16f6ebc6481b53bdab08ba75",
+    "originalEntriesUnchanged": true,
+    "captureTimeUnchanged": true,
+    "headUnchanged": true,
+    "onlyAllowedAddition": "src/pages/presencial/TablesPanel.tsx",
+    "onlyProtectionRemoved": "src/pages/presencial/TablesPanel.tsx"
+  },
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "b046cd30565ce9535d0487234205e59d6339c39cfa87226f81064d16fe4ec00f",
+      "after": "49d86b93d14387e440d17ff246f248250e244635822c00c7ee7b823882a6993c"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "3f4e849a35a7ba8114e4cfc6d9e30500fb05000665e52bafabc560eddb43ff4c",
+      "after": "da01f186a2ce26aa9cf0afefe4ab8a9111b5325d7a817f362129e8c53d080ffb"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-523-fonte.md",
+      "before": null,
+      "after": "48f09fff5a8fccd472ddcf56b1028434173d21a37163fc47dde91e8f8e61ec78"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/523-elegiveis.md",
+      "before": null,
+      "after": "170bec501e0db22feada3ae580ee73a0e7db82251bec0e0c89360776f09fa76a"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/523-validacao.md",
+      "before": null,
+      "after": "6d56e0d5f4ceca9fee1f95b436e63f69c3d780429ede2d4c3ac633039cb857bd"
+    },
+    {
+      "file": "convex/operations/orderCardContracts.ts",
+      "before": "c0cd150ead62bf2a56e6757544595d49bd28ad7f8d48c5692a49c3e904b3c994",
+      "after": "9c131cebc763aed113d67ff88083a4ebeca11bd93b8d1cad1903b293cf92bc0a"
+    },
+    {
+      "file": "convex/operations/orderCardHelpers.ts",
+      "before": "2540dd868aa342d35c5ff148195219e37f9f768dda3462a75dcf5a3c49a2972e",
+      "after": "add4ade6267dad3bab034d30757faeb79f394abb9a8b20348d841101751ef131"
+    },
+    {
+      "file": "convex/operations/orderCardHelpers.test.ts",
+      "before": "4c1707dfa49d550f09c3dbf77eef09bd30c0e344e005f276243927795917bc92",
+      "after": "7b7c22bd90138049233de4591c4ed063a211ac1921dac6a49b33b50b4276c2f9"
+    },
+    {
+      "file": "convex/operations/orderSearchContracts.ts",
+      "before": "e1408394fae43378ac58ebe3a7e74f8125ffa7edad95935d3a6ae739002e5fa5",
+      "after": "7f804316e1f0a0a779b21048424f5fe9c9ee7c14c881bf36c00fc8b6714499bd"
+    },
+    {
+      "file": "convex/operations/orderSearch.ts",
+      "before": "08ed89d411743a48856386882f0fedb0796d671612ffdb68dfedffd434dd242a",
+      "after": "1503a457c4a0ee11e15a9260da2d3b38cbda4a73bb4f3ce1304993ff37a71834"
+    },
+    {
+      "file": "convex/operations/orderSearch.test.ts",
+      "before": "b130d471b2a93b1f9bdfa70eb2dd7a3227e28515045d7f176c719747323a30ba",
+      "after": "996cbbb559962019ffc724dae02218660f62572ef5f6348c12ecb03b3b178325"
+    },
+    {
+      "file": "convex/operations/orderProductSearch.ts",
+      "before": null,
+      "after": "379978897e52c502f3c42ed94c246c34dc2c1488673b2b01a48396ed31fb7463"
+    },
+    {
+      "file": "convex/operations/orderHistorySearch.ts",
+      "before": "2faaf82fb0a7197491f0e99a849e3b6980ee2724d9ce2cb76d898ecc2fefcfe1",
+      "after": "3a80a434897cbc05453acd96c5801860cc9d12179314bb046d85aad3fba717c3"
+    },
+    {
+      "file": "convex/operations/orderHistorySearch.test.ts",
+      "before": "f67ced05aaec1449ae31a7661b363871c7413f669c254d4c5aec42d9cea3c027",
+      "after": "425a61a9a4062a7ee5330e0109ee234903212e0c76dc69d41635f781b021d767"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "before": "f1fb4d52c3d4fba642ca8db8e32f09079740ba50976778dda279f970dec44969",
+      "after": "a2a1f2c8dd9a0678bd56314f324c0eef7ca934108a78ea7e61a628d5bf75400e"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+      "before": "2234371dc3930b386d8f755468d18eadd55be7ae36eb322f8b01acd44e3c85b0",
+      "after": "303458952e0d668bd856431b95052bd81264fb53f41d56cdb47eade3912994f6"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderAttendant.tsx",
+      "before": null,
+      "after": "24f4c28dc3dcf8dffd12866d4a8b232531a825aa0e466922048e43970a942468"
+    },
+    {
+      "file": "src/pages/catalog/_components/OrderAttendant.test.tsx",
+      "before": null,
+      "after": "e289d2ced721f2915c9c8b5c618c4a9ac6bee2852d0b1988623abfc776611052"
+    },
+    {
+      "file": "src/pages/catalog/_components/orderAttendantColor.ts",
+      "before": null,
+      "after": "f9ed07c7f40b9f4cdbf06628a9172a38b67c60acee5a35ec83cff3226d773bc6"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalStageConversations.tsx",
+      "before": "61a9b1e6ca207413998293ed6f1c18eaaa936d3a68ae2c11e3111dc14d4072a1",
+      "after": "0d99783767e91964548e53b1d29c30436b24bc7f65a8a71b836b744140a37f15"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalStageConversations.test.tsx",
+      "before": "cac3edacaed316c0dbbd79eb426798fd381cf64756f0ffe11ca100ea86b23591",
+      "after": "b34fb36453a928a41c3c9f8ded18656667473d4af2e367901d5619fe5bc4e51d"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalPageHeader.tsx",
+      "before": "7d24cd0c639bb0cb3296cf7df8964da50271ed0c110ed2311292631b557ae2c3",
+      "after": "a565e5fcc9ba3717509b7784ca443b66f3fbdd35ada57b105a003826c7dd4a02"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalSectionNavigation.tsx",
+      "before": "cc9272f0da9fd28d5f192e7c9c536b5f80ee662b8de27b767d46a395a594a73d",
+      "after": "5a9011ee8216cb45aac6714d998827efff367c7dcc41f97ec285dc57d491ca9c"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalSectionNavigation.test.tsx",
+      "before": "ca5a591c0057b2e4ed7c8593ab8abfd43546f45ea992918f8be2eb373e38dfc3",
+      "after": "41214c7a6e0fe5ad6255c2f36000ef8bc73071400a604f4cde7f3803424a8e54"
+    },
+    {
+      "file": "src/pages/presencial/page.tsx",
+      "before": "36322fbd8ef6bcb9525b5e925c847968ccd660b5a800c145a1ad448154810604",
+      "after": "2a818ef4407b33e2f09f00a40691086cca130fac0907ed1042deee6b0e23163c"
+    },
+    {
+      "file": "src/pages/presencial/page.test.tsx",
+      "before": "5f035515ddb7d8d04f6cc0a95afd1f8d2fa39f84523e2834d84382f8d309cdf6",
+      "after": "a4ec6026ad714d816fd477c3ac6fde4ab20051dcf95fd5c733e308d59f2541a7"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalOrderSearch.tsx",
+      "before": "fe394e1dafca4a86785f44b3d22473a0bbe47c3d2ab2ec3c350f39df71434181",
+      "after": "8a973062779258536a347de981f41188b125ee18a12c84a1765bcda4903d480e"
+    },
+    {
+      "file": "src/pages/catalog/_components/OperationalOrderSearch.test.tsx",
+      "before": "ef54b671720871b84ccb2b3e67928d35cff8752be92a20bd2c6530bb51f69300",
+      "after": "fc000b51f4a0f23347f1ce13cf608df2a81d81cd6eaec9d164dfc5e838b081f6"
+    },
+    {
+      "file": "src/pages/operations/OrderSearchResults.tsx",
+      "before": "161330cd89c2ccea895a6f6cb6c8eef32c6b16b993a5566f3d8b29ba709d9b23",
+      "after": "f90823057a4833ff940eebb91193b131e6c09c24c4961da20e9191ed422948b1"
+    },
+    {
+      "file": "src/pages/operations/OrderSearchResults.test.tsx",
+      "before": "0eb66be6ac43f58ca9b70356e594ade0526be4af8d42c01307f084cb2691ff73",
+      "after": "c7fd6c9250ec328b20c969aace506723844b29818f12601ec2db4f2c484d6d6c"
+    },
+    {
+      "file": "src/pages/presencial/TablesPanel.tsx",
+      "before": "1f9ed1a6f18db995859013c8a7c9629b6132f892b96a61318b834b0a8f049d2f",
+      "after": "50a3af701cb307b1145ddab2b835390386ad8ee692751be5cd2bc84901372f73"
+    }
+  ],
+  "validation": {
+    "tests": 331,
+    "passed": 331,
+    "suites": [
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/orderCardHelpers.test.ts",
+        "total": 21,
+        "passed": 21,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/orderHistorySearch.test.ts",
+        "total": 13,
+        "passed": 13,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/operations/orderSearch.test.ts",
+        "total": 18,
+        "passed": 18,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/convex/venda/mesas.test.ts",
+        "total": 41,
+        "passed": 41,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalOrderSearch.test.tsx",
+        "total": 5,
+        "passed": 5,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OperationalStageConversations.test.tsx",
+        "total": 6,
+        "passed": 6,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderAttendant.test.tsx",
+        "total": 3,
+        "passed": 3,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+        "total": 96,
+        "passed": 96,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/dashboard/_components/OperationalPageHeader.test.tsx",
+        "total": 15,
+        "passed": 15,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/dashboard/_components/OperationalSectionNavigation.test.tsx",
+        "total": 1,
+        "passed": 1,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/encomendas/page.test.tsx",
+        "total": 9,
+        "passed": 9,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/operations/OrderSearchResults.test.tsx",
+        "total": 13,
+        "passed": 13,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/presencial/page.test.tsx",
+        "total": 56,
+        "passed": 56,
+        "failed": []
+      },
+      {
+        "file": "C:/Users/aiste/OneDrive/Documents/Projetos/Alvorada Padaria - ERP/src/pages/presencial/TablesPanel.test.tsx",
+        "total": 34,
+        "passed": 34,
+        "failed": []
+      }
+    ],
+    "checks": {
+      "files": [
+        "convex/operations/orderCardContracts.ts",
+        "convex/operations/orderCardHelpers.ts",
+        "convex/operations/orderCardHelpers.test.ts",
+        "convex/operations/orderSearchContracts.ts",
+        "convex/operations/orderSearch.ts",
+        "convex/operations/orderSearch.test.ts",
+        "convex/operations/orderProductSearch.ts",
+        "convex/operations/orderHistorySearch.ts",
+        "convex/operations/orderHistorySearch.test.ts",
+        "src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "src/pages/catalog/_components/OrderSummaryCard.test.tsx",
+        "src/pages/catalog/_components/OrderAttendant.tsx",
+        "src/pages/catalog/_components/OrderAttendant.test.tsx",
+        "src/pages/catalog/_components/orderAttendantColor.ts",
+        "src/pages/catalog/_components/OperationalStageConversations.tsx",
+        "src/pages/catalog/_components/OperationalStageConversations.test.tsx",
+        "src/pages/dashboard/_components/OperationalPageHeader.tsx",
+        "src/pages/dashboard/_components/OperationalSectionNavigation.tsx",
+        "src/pages/dashboard/_components/OperationalSectionNavigation.test.tsx",
+        "src/pages/presencial/page.tsx",
+        "src/pages/presencial/page.test.tsx",
+        "src/pages/catalog/_components/OperationalOrderSearch.tsx",
+        "src/pages/catalog/_components/OperationalOrderSearch.test.tsx",
+        "src/pages/operations/OrderSearchResults.tsx",
+        "src/pages/operations/OrderSearchResults.test.tsx",
+        "src/pages/presencial/TablesPanel.tsx"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "followup": {
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "convex/operations/orderCardContracts.ts",
+        "convex/operations/orderCardHelpers.ts",
+        "convex/operations/orderSearchContracts.ts",
+        "convex/operations/orderSearch.ts",
+        "convex/operations/orderProductSearch.ts",
+        "convex/operations/orderHistorySearch.ts",
+        "src/pages/catalog/_components/OrderSummaryCard.tsx",
+        "src/pages/catalog/_components/OrderAttendant.tsx",
+        "src/pages/catalog/_components/orderAttendantColor.ts",
+        "src/pages/catalog/_components/OperationalStageConversations.tsx",
+        "src/pages/dashboard/_components/OperationalPageHeader.tsx",
+        "src/pages/dashboard/_components/OperationalSectionNavigation.tsx",
+        "src/pages/presencial/page.tsx",
+        "src/pages/catalog/_components/OperationalOrderSearch.tsx",
+        "src/pages/operations/OrderSearchResults.tsx",
+        "src/pages/presencial/TablesPanel.tsx"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "preservation": {
+      "at": "2026-11-01T00:40:14.507Z",
+      "tableOnlyIdentity": true,
+      "preservedFunctions": [
+        {
+          "name": "operationalDay",
+          "unchanged": true
+        },
+        {
+          "name": "scheduleOperationalMidnight",
+          "unchanged": true
+        },
+        {
+          "name": "refreshOperationalDay",
+          "unchanged": true
+        },
+        {
+          "name": "subscribeOperationalDay",
+          "unchanged": true
+        },
+        {
+          "name": "formatOperationalOrderTime",
+          "unchanged": true
+        },
+        {
+          "name": "OperationalOrderTime",
+          "unchanged": true
+        },
+        {
+          "name": "OrderHeaderPhone",
+          "unchanged": true
+        },
+        {
+          "name": "OrderFooterLabel",
+          "unchanged": true
+        },
+        {
+          "name": "OrderSummaryCard",
+          "unchanged": true
+        },
+        {
+          "name": "ResponsiveQueueCard",
+          "unchanged": true
+        }
+      ],
+      "publicProtection": [
+        {
+          "file": "src/pages/catalog/page.tsx",
+          "before": "4bbcf5c3babf8b54f78511f9a8d2ef20ade040063c4b28c150933bd96ad9dd25",
+          "after": "4bbcf5c3babf8b54f78511f9a8d2ef20ade040063c4b28c150933bd96ad9dd25"
+        },
+        {
+          "file": "src/pages/catalog/page.contract.test.tsx",
+          "before": "d37ed9d68c238fe7b9c342e2a9fef4c69759c693d6fa11dd08a9c5f0950a96bc",
+          "after": "d37ed9d68c238fe7b9c342e2a9fef4c69759c693d6fa11dd08a9c5f0950a96bc"
+        },
+        {
+          "file": "src/pages/catalog/_components/useCatalogCategoryRail.ts",
+          "before": "6156328694bfeb1e6dc5c2f7f0cdda1ab65752036fa0924aca570ed040ff008f",
+          "after": "6156328694bfeb1e6dc5c2f7f0cdda1ab65752036fa0924aca570ed040ff008f"
+        },
+        {
+          "file": "src/pages/catalog/_components/OperationalProductPicker.tsx",
+          "before": "0517668ac4f476e6cc21b1c62b47b3addb4f19950abbce6d17f162cf315a9a53",
+          "after": "0517668ac4f476e6cc21b1c62b47b3addb4f19950abbce6d17f162cf315a9a53"
+        }
+      ],
+      "amendment": {
+        "at": "2026-11-01T00:29:51.526Z",
+        "authorization": "Autorizar somente TablesPanel.tsx",
+        "file": "src/pages/presencial/TablesPanel.tsx",
+        "beforeFileHash": "1f9ed1a6f18db995859013c8a7c9629b6132f892b96a61318b834b0a8f049d2f",
+        "originalBaseline": "90f9dcc35299aeb5b383ae32d609abe9f04fa40e66867e3adb7cd26ef9d14ad4",
+        "amendedBaseline": "dfec119dd788b5fcf013b074688ee0270a75bfbf16f6ebc6481b53bdab08ba75",
+        "originalEntriesUnchanged": true,
+        "captureTimeUnchanged": true,
+        "headUnchanged": true,
+        "onlyAllowedAddition": "src/pages/presencial/TablesPanel.tsx",
+        "onlyProtectionRemoved": "src/pages/presencial/TablesPanel.tsx"
+      }
+    },
+    "lan": {
+      "at": "2026-11-01T00:36:22.815Z",
+      "url": "https://padaria.local:5173/?v=523-atendente",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=523-atendente",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OrderAttendant.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/presencial/TablesPanel.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalStageConversations.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/catalog/_components/OperationalOrderSearch.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "localDeploy": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-atendente-busca-523/deploy-local.log",
+    "ui": {
+      "metrics": [
+        {
+          "box": {
+            "bottom": 251.625,
+            "height": 15.125,
+            "left": 21,
+            "right": 167,
+            "top": 236.5,
+            "width": 146,
+            "x": 21,
+            "y": 236.5
+          },
+          "idColor": "rgb(68, 70, 61)",
+          "identity": "Atendente: 003 | João",
+          "nameColor": "rgb(146, 64, 14)"
+        },
+        {
+          "box": {
+            "bottom": 251.625,
+            "height": 15.125,
+            "left": 193,
+            "right": 339,
+            "top": 236.5,
+            "width": 146,
+            "x": 193,
+            "y": 236.5
+          },
+          "idColor": "rgb(68, 70, 61)",
+          "identity": "Atendente: 002 | Ruth",
+          "nameColor": "rgb(15, 118, 110)"
+        },
+        {
+          "box": {
+            "bottom": 449.53125,
+            "height": 15.125,
+            "left": 21,
+            "right": 167,
+            "top": 434.40625,
+            "width": 146,
+            "x": 21,
+            "y": 434.40625
+          },
+          "idColor": "rgb(68, 70, 61)",
+          "identity": "Atendente: 002 | Equipe de teste",
+          "nameColor": "rgb(15, 118, 110)"
+        },
+        {
+          "box": {
+            "bottom": 449.53125,
+            "height": 15.125,
+            "left": 193,
+            "right": 339,
+            "top": 434.40625,
+            "width": 146,
+            "x": 193,
+            "y": 434.40625
+          },
+          "idColor": "rgb(68, 70, 61)",
+          "identity": "Atendente: 002 | Equipe de teste",
+          "nameColor": "rgb(15, 118, 110)"
+        }
+      ],
+      "screenshots": [
+        "mobile-day-collapsed.png",
+        "mobile-day-expanded.png",
+        "mobile-final-collapsed.png",
+        "mobile-night-collapsed.png",
+        "mobile-night-expanded.png",
+        "mobile-search-opened-order.png",
+        "mobile-search-product.png",
+        "mobile-table-collapsed.png",
+        "mobile-table-expanded.png"
+      ]
+    },
+    "realCommercialMutations": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-atendente-busca-523/guard-all.log",
+    "exitCode": 0
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

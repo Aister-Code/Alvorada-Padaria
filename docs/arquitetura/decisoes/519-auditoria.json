@@ -1,0 +1,258 @@
+{
+  "task": "tarja-urgente-correcao-519",
+  "at": "2026-10-31T21:54:30.739Z",
+  "decision_ids": [
+    "DEC-CATALOGO-519",
+    "DEC-CATALOGO-518",
+    "DEC-CATALOGO-517",
+    "DEC-CATALOGO-451"
+  ],
+  "baseline": "8aa28836bba2b274cfc5c95b141ea96b93b1c0171a1bd578806a84bdebda5ed0",
+  "contractSha": "2066b94ee47958a06433af6c23f14ba3c4dab5ff3f40b466c40caed1dd93ed62",
+  "changed": [
+    {
+      "file": ".codex/current-task.yaml",
+      "before": "d2d54baf2e95d1c6ffd406e535052182a632c2f6e7355f959cb895942aac9140",
+      "after": "2066b94ee47958a06433af6c23f14ba3c4dab5ff3f40b466c40caed1dd93ed62"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/pizza.yaml",
+      "before": "04f8e50738d1d9c2202ad16937c8dec30cfabd75b1b2eb6696593005f34de46e",
+      "after": "a870378737563ae9b2c91f3c7be2c84ee582181aa8042bd11b52406c013dce77"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/DEC-CATALOGO-519-fonte.md",
+      "before": null,
+      "after": "3ea960f8d22d8d5a8d9d299d697df78198a8a3719b8fc37106caacac09c0d3e6"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/519-elegiveis.md",
+      "before": null,
+      "after": "2063ec02fc1032ffd7255d9cb965b0def299500e75bb4097a42afe6a6d0b9d5f"
+    },
+    {
+      "file": "docs/arquitetura/decisoes/519-validacao.md",
+      "before": null,
+      "after": "7023ff2e66bf274f51a15f9113fa3bf459183e2df0079abb0dcaaba095f852b8"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalAttention.tsx",
+      "before": "ed24ffa07df3133f432b94be9b0530bf704991915f90376baa9ce4d5703ec0d8",
+      "after": "c62e5fc6a7a448106231f5b18dc494765a7b88fc584a2591a599ef9cdfa76fae"
+    },
+    {
+      "file": "src/pages/dashboard/_components/OperationalAttention.test.tsx",
+      "before": "240c4e3c19de9deb7e89b2f49aecc60bfac9684b7823c20e065151c003167d7e",
+      "after": "ce22b00f56a3dfb0a96227f3d79a584425293b162b14e5ca88daa7ac70b35b00"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx",
+      "before": "3f3b3005bfae57b5af4b410ee37c97303be2aa56135949b8bfa2490283c19cfc",
+      "after": "6fc296c346c3302d6009106f2c68f2d51901c4f2aa20597e6c7d236f1aed5fbe"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AdministrativeArrivalNotice.test.tsx",
+      "before": "d4a85b2ad4bac0eeb286cba103a491e51e40f2eb7c1d273a4398f6b45386c358",
+      "after": "98cc67fa290f2f0dd0cd3ca18854d31f2b764df1348bac446255ad0ef5781b4e"
+    },
+    {
+      "file": "src/pages/dashboard/_components/AuthorizationNotice.tsx",
+      "before": "e7ddfc72f8a40f92307f00785198f5c9a1c776a14ee0b5442a64667828439331",
+      "after": "18eca0b018fb67deae58c99a3cef3aa6c543da21ebd2fcbb27d1a4da36c3cf13"
+    },
+    {
+      "file": "src/pages/dashboard/_components/MainOperationalOverview.tsx",
+      "before": "be67a5d03a94508a346f8bd6dc18db094335b9781dba7cce0f138565e2bdbbf9",
+      "after": "15613f1692884b0405ad100be612c7b1ea35ca1e9525230899b6e3e710efe3d4"
+    },
+    {
+      "file": "src/pages/dashboard/_components/MainOperationalOverview.test.tsx",
+      "before": "4f9801bfdee7ef7971d865bc9334772b2249866deba74ea6b5d5941c281d61e5",
+      "after": "43e6163ff953ebaedd5c3f2aa070d7dd7f9204930ea813399f264c327d2f8657"
+    },
+    {
+      "file": "src/pages/presencial/page.tsx",
+      "before": "a6fb0771224663c152ca7c85e18c47c28333894e280726fd64f20235122bc9ea",
+      "after": "36322fbd8ef6bcb9525b5e925c847968ccd660b5a800c145a1ad448154810604"
+    },
+    {
+      "file": "convex/administration/central.ts",
+      "before": "089f354e608ffddd1de52f840ddcdd319c2afa3f3cd086d0c07104cf123aefc5",
+      "after": "0370d3b11e3f628f2adc3ebdd162c788a519fe35b9139eb0cd1a70a50f53faf2"
+    },
+    {
+      "file": "convex/administration/central.test.ts",
+      "before": "b8aeec8e7a903ec5e984ec6aa603c7ca63537bb257368f176e48d930e4d418e9",
+      "after": "77a86ea001d79d9970944f95dbd39aef4035d91b5395796c122082b27358c2e3"
+    }
+  ],
+  "validation": {
+    "total": 262,
+    "passed": 262,
+    "suites": [
+      {
+        "file": "convex/administration/central.test.ts",
+        "pass": true,
+        "tests": 42,
+        "failures": []
+      },
+      {
+        "file": "convex/operations/correctionTasks.test.ts",
+        "pass": true,
+        "tests": 18,
+        "failures": []
+      },
+      {
+        "file": "src/App.catalogNavigation.test.tsx",
+        "pass": true,
+        "tests": 29,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AdministrativeArrivalNotice.test.tsx",
+        "pass": true,
+        "tests": 54,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/AuthorizationNotice.test.tsx",
+        "pass": true,
+        "tests": 4,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/MainOperationalOverview.test.tsx",
+        "pass": true,
+        "tests": 6,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/OperationalAttention.test.tsx",
+        "pass": true,
+        "tests": 7,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/OperationalViewport.test.tsx",
+        "pass": true,
+        "tests": 9,
+        "failures": []
+      },
+      {
+        "file": "src/pages/dashboard/_components/OrderCancellationNotice.test.tsx",
+        "pass": true,
+        "tests": 37,
+        "failures": []
+      },
+      {
+        "file": "src/pages/presencial/page.test.tsx",
+        "pass": true,
+        "tests": 56,
+        "failures": []
+      }
+    ],
+    "checks": {
+      "files": [
+        "src/pages/dashboard/_components/OperationalAttention.tsx",
+        "src/pages/dashboard/_components/OperationalAttention.test.tsx",
+        "src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx",
+        "src/pages/dashboard/_components/AdministrativeArrivalNotice.test.tsx",
+        "src/pages/dashboard/_components/AuthorizationNotice.tsx",
+        "src/pages/dashboard/_components/MainOperationalOverview.tsx",
+        "src/pages/dashboard/_components/MainOperationalOverview.test.tsx",
+        "src/pages/presencial/page.tsx",
+        "convex/administration/central.ts",
+        "convex/administration/central.test.ts"
+      ],
+      "lint": 0,
+      "format": 0
+    },
+    "semantic": {
+      "files": [
+        "src/pages/dashboard/_components/OperationalAttention.tsx",
+        "src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx",
+        "src/pages/dashboard/_components/AuthorizationNotice.tsx",
+        "src/pages/dashboard/_components/MainOperationalOverview.tsx",
+        "src/pages/presencial/page.tsx",
+        "convex/administration/central.ts"
+      ],
+      "diagnostics": [],
+      "scope": "Semantic diagnostics of changed production TypeScript files with project compiler options; not global build"
+    },
+    "lan": {
+      "at": "2026-10-31T21:47:09.760Z",
+      "url": "https://padaria.local:5173/?v=519",
+      "address": "192.168.1.165",
+      "checks": [
+        {
+          "path": "/?v=519",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/dashboard/_components/OperationalAttention.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/dashboard/_components/AdministrativeArrivalNotice.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        },
+        {
+          "path": "/src/pages/presencial/page.tsx",
+          "status": 200,
+          "certificateValidated": true,
+          "marker": true
+        }
+      ]
+    },
+    "sync": {
+      "local": true,
+      "host": "127.0.0.1",
+      "projectInstanceVerified": true,
+      "exitCode": 0,
+      "temporaryCredentialFileRemoved": true
+    },
+    "ui": {
+      "paymentReturn": "Browser tab: 94, Title: \"503 · Inclusão direta e ações alinhadas · Verificação isolada\", URL: \"http://127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\".\n0 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t1 container Preview mobile\n\t\t2 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t\t\t3 container\n\t\t\t\t4 container Pagamento, ID: radix-_r_1t_\n\t\t\t\t\t5 heading Pagamento, Value: 2, ID: radix-_r_1u_\n\t\t\t\t\t\t6 text Pagamento\n\t\t\t\t\t7 container Avisos da operação\n\t\t\t\t\t\t8 container Autorizações aguardando decisão\n\t\t\t\t\t\t\t9 button Urgente · Autorizar alteração · #000024\n\t\t\t\t\t\t\t\t10 container\n\t\t\t\t\t\t\t\t\t11 text Urgente · 1\n\t\t\t\t\t\t12 button A corrigir · Balcão, 2 pedidos\n\t\t\t\t\t\t\t13 container\n\t\t\t\t\t\t\t\t14 text A corrigir · 2\n\t\t\t\t\t\t15 button Recolher avisos para o menu\n\t\t\t\t\t16 container\n\t\t\t\t\t\t17 button Voltar para o pedido\n\t\t\t\t\t\t18 heading Pagamento, Value: 2\n\t\t\t\t\t\t\t19 text Pagamento\n\t\t\t\t\t\t20 text #000024\n\t\t\t\t\t\t21 button Ver lançamento no Caixa\n\t\t\t\t\t\t22 text Aister\n\t\t\t\t\t\t23 container Pagamento do pedido\n\t\t\t\t\t\t\t24 container Resumo do pagamento\n\t\t\t\t\t\t\t\t25 definition list\n\t\t\t\t\t\t\t\t\t26 container Total\n\t\t\t\t\t\t\t\t\t\t27 text Total\n\t\t\t\t\t\t\t\t\t28 text R$ 120,00\n\t\t\t\t\t\t\t\t\t29 container Recebido\n\t\t\t\t\t\t\t\t\t\t30 text Recebido\n\t\t\t\t\t\t\t\t\t31 text R$ 80,00\n\t\t\t\t\t\t\t\t32 container\n\t\t\t\t\t\t\t\t\t33 text Falta pagar R$ 40,00\n\t\t\t\t\t\t\t34 container Registrar recebimento\n\t\t\t\t\t\t\t\t35 container\n\t\t\t\t\t\t\t\t\t36 text Forma de pagamento\n\t\t\t\t\t\t\t\t\t37 pop up button (collapsed, settable) Description: Forma recebida, Value: Pix, Secondary Actions: Expand\n\t\t\t\t\t\t\t\t\t\t38 menu\n\t\t\t\t\t\t\t\t\t\t\t39 Dinheiro\n\t\t\t\t\t\t\t\t\t\t\t40 Crédito\n\t\t\t\t\t\t\t\t\t\t\t41 Débito\n\t\t\t\t\t\t\t\t\t\t\t42 (selected) Pix\n\t\t\t\t\t\t\t\t\t43 text Valor a receber (R$)\n\t\t\t\t\t\t\t\t\t44 checkbox Description: Saldo total, Value: 0\n\t\t\t\t\t\t\t\t\t45 text field (settable) Valor a receber (R$), Value: 20,00\n\t\t\t\t\t\t\t\t\t46 text Referência da transação (opcional)\n\t\t\t\t\t\t\t\t\t47 text field (settable) Referência da transação (opcional)\n\t\t\t\t\t\t\t\t48 button Adicionar forma\n\t\t\t\t\t\t\t\t49 button Registrar pagamento\n\t\t\t\t\t\t\t50 button Problema no pagamento\n\t\t\t\t\t\t\t51 button (collapsed) Histórico, Secondary Actions: Expand\n\nThe focused UI element is 12 button A corrigir · Balcão, 2 pedidos",
+      "notes": "Componentes reais com dados de teste isolados; navegação e preenchimento sem transações comerciais. Permissões verificadas no Convex Test.",
+      "encomendasWithoutAlerts": "Browser tab: 94, Title: \"503 · Inclusão direta e ações alinhadas · Verificação isolada\", URL: \"http://127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=encomenda&case=before&theme=day&scale=normal&alerts=none&verify=519-proof\".\n1 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=encomenda&case=before&theme=day&scale=normal&alerts=none&verify=519-proof\n\t2 container Preview mobile\n\t\t3 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?width=360&section=encomenda&case=before&theme=day&scale=normal&alerts=none&verify=519-proof\n\t\t\t4 container\n\t\t\t\t5 container root\n\t\t\t\t\t6 container Pendências da operação\n\t\t\t\t\t7 container\n\t\t\t\t\t\t8 button Voltar ao Centro de Operações\n\t\t\t\t\t\t9 heading Description: Encomendas, Value: 1\n\t\t\t\t\t\t\t10 pop up button (collapsed) Description: Escolher fila de Encomendas, Secondary Actions: Expand\n\t\t\t\t\t\t\t\t11 text Encomendas\n\t\t\t\t\t\t\t\t12 container\n\t\t\t\t\t\t\t\t\t13 text A confirmar , 0 pedidos.\n\t\t\t\t\t\t\t14 pop up button (collapsed) Description: Conversas de Encomendas, Secondary Actions: Expand\n\t\t\t\t\t\t\t15 pop up button (collapsed) Description: Filas de Encomendas, Secondary Actions: Expand\n\t\t\t\t\t\t16 pop up button (collapsed) Description: Aparência e zoom, Secondary Actions: Expand\n\t\t\t\t\t\t17 container Formato dos pedidos\n\t\t\t\t\t\t\t18 checkbox Description: Lista de uma coluna, Value: 0\n\t\t\t\t\t\t\t19 checkbox Description: Grade de duas colunas, Value: 1\n\t\t\t\t\t\t20 container Prazo das encomendas\n\t\t\t\t\t\t\t21 checkbox Hoje, Value: 0\n\t\t\t\t\t\t\t22 checkbox Amanhã, Value: 0\n\t\t\t\t\t\t\t23 checkbox Próximas, Value: 0\n\t\t\t\t\t\t\t24 checkbox Todas, Value: 1\n\t\t\t\t\t\t25 button Nova\n\t\t\t\t\t\t26 search text field (settable) Nome, celular ou pedido\n\t\t\t\t\t\t27 text Nenhuma encomenda nesta seleção.\n\t\t\t\t\t\t28 container Navegar entre etapas\n\t\t\t\t\t\t\t29 button Ir para Agendadas\n\t\t\t\t\t\t\t\t30 text Próxima\n\t\t\t\t\t\t\t\t31 text Agendadas\n\t\t\t\t\t\t\t\t32 text · \n\t\t\t\t\t\t\t\t33 text 0\n\nThe focused UI element is 1 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=encomenda&case=before&theme=day&scale=normal&alerts=none&verify=519-proof",
+      "manualChecks": {
+        "balcaoPair": true,
+        "correctionListTwoOrders": true,
+        "menuAfterRecollect": true,
+        "night320LargeLabelsSingleLine": true,
+        "deliveryCorrectionOnly": true,
+        "paymentValuePreserved": "20,00",
+        "zeroAlertsNoBar": true
+      },
+      "balcao": "Browser tab: 94, Title: \"503 · Inclusão direta e ações alinhadas · Verificação isolada\", URL: \"http://127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\".\n0 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t1 container Preview mobile\n\t\t2 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t\t\t3 container\n\t\t\t\t4 container root\n\t\t\t\t\t5 container Avisos da operação\n\t\t\t\t\t\t6 container Autorizações aguardando decisão\n\t\t\t\t\t\t\t7 button Urgente · Autorizar alteração · #000024\n\t\t\t\t\t\t\t\t8 container\n\t\t\t\t\t\t\t\t\t9 text Urgente · 1\n\t\t\t\t\t\t10 button A corrigir · Balcão, 2 pedidos\n\t\t\t\t\t\t\t11 container\n\t\t\t\t\t\t\t\t12 text A corrigir · 2\n\t\t\t\t\t\t13 button Recolher avisos para o menu\n\t\t\t\t\t14 container Pendências da operação\n\t\t\t\t\t15 container\n\t\t\t\t\t\t16 button Voltar ao Centro de Operações\n\t\t\t\t\t\t17 heading Balcão, Value: 1\n\t\t\t\t\t\t\t18 text Balcão\n\t\t\t\t\t\t19 pop up button (collapsed) Description: Compartilhar cardápio, Secondary Actions: Expand\n\t\t\t\t\t\t20 pop up button (collapsed) Description: Conversas de Abertos, Secondary Actions: Expand\n\t\t\t\t\t\t21 button (collapsed) Description: Pesquisar nome ou pedido, Secondary Actions: Expand\n\t\t\t\t\t\t22 pop up button (collapsed) Description: Menu, Secondary Actions: Expand\n\t\t\t\t\t\t\t23 container Urgente: há assuntos no menu\n\t\t\t\t\t\t24 text Unidade:  Matriz\n\t\t\t\t\t\t25 pop up button (collapsed) Description: Escolher fila de Balcão, Secondary Actions: Expand\n\t\t\t\t\t\t\t26 text Abertos\n\t\t\t\t\t\t\t27 text · \n\t\t\t\t\t\t\t28 text 3\n\t\t\t\t\t\t\t29 container\n\t\t\t\t\t\t\t\t30 text Abertos , 3 pedidos.  Há atualizações não consultadas\n\t\t\t\t\t\t31 container Pedido #000024\n\t\t\t\t\t\t\t32 text Aister\n\t\t\t\t\t\t\t33 text # 000024\n\t\t\t\t\t\t\t34 text 10:50\n\t\t\t\t\t\t\t35 button (collapsed) Description: Ações do pedido, Secondary Actions: Expand\n\t\t\t\t\t\t\t36 text 02 itens\n\t\t\t\t\t\t\t37 text R$ 120,00\n\t\t\t\t\t\t\t38 container\n\t\t\t\t\t\t\t\t39 text Parcial R$ 80,00\n\t\t\t\t\t\t\t40 text A pagar\n\t\t\t\t\t\t\t41 text R$ 40,00\n\t\t\t\t\t\t\t42 button (collapsed) Description: Expandir pedido #000024, Secondary Actions: Expand\n\t\t\t\t\t\t43 container Pedido #000023\n\t\t\t\t\t\t\t44 button Consumidor final\n\t\t\t\t\t\t\t45 text # 000023\n\t\t\t\t\t\t\t46 text 10:49\n\t\t\t\t\t\t\t47 button (collapsed) Description: Ações do pedido, Secondary Actions: Expand\n\t\t\t\t\t\t\t48 text 01 item\n\t\t\t\t\t\t\t49 text R$ 9,00\n\t\t\t\t\t\t\t50 button (collapsed) Description: Expandir pedido #000023, Secondary Actions: Expand\n\t\t\t\t\t\t51 container Pedido #000022\n\t\t\t\t\t\t\t52 button Consumidor final\n\t\t\t\t\t\t\t53 text # 000022\n\t\t\t\t\t\t\t54 text 10:48\n\t\t\t\t\t\t\t55 button (collapsed) Description: Ações do pedido, Secondary Actions: Expand\n\t\t\t\t\t\t\t56 text 02 itens\n\t\t\t\t\t\t\t57 text R$ 18,00\n\t\t\t\t\t\t\t58 button (collapsed) Description: Expandir pedido #000022, Secondary Actions: Expand\n\t\t\t\t\t\t59 container Navegar entre etapas\n\t\t\t\t\t\t\t60 button Ir para Em preparo\n\t\t\t\t\t\t\t\t61 text Próxima\n\t\t\t\t\t\t\t\t62 text Em preparo\n\t\t\t\t\t\t\t\t63 text · \n\t\t\t\t\t\t\t\t64 text 0\n\nThe focused UI element is 0 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final",
+      "paymentCorrections": "Browser tab: 94, Title: \"503 · Inclusão direta e ações alinhadas · Verificação isolada\", URL: \"http://127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\".\n0 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?frame=mobile&width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t1 container Preview mobile\n\t\t2 AXWebArea 503 · Inclusão direta e ações alinhadas · Verificação isolada, URL: 127.0.0.1:5228/.codex/qa/503-preview.html?width=360&section=balcao&case=before&theme=day&scale=normal&verify=519-final\n\t\t\t3 container\n\t\t\t\t4 container Pagamento, ID: radix-_r_1t_\n\t\t\t\t\t5 container Pagamento do pedido\n\t\t\t\t\t\t6 container Resumo do pagamento\n\t\t\t\t\t\t\t7 container\n\t\t\t\t\t\t\t\t8 text Falta pagar R$ 40,00\n\t\t\t\t\t9 container A corrigir · Balcão, ID: radix-_r_3_\n\t\t\t\t\t\t10 container Avisos da operação\n\t\t\t\t\t\t\t11 container Autorizações aguardando decisão\n\t\t\t\t\t\t\t\t12 button Urgente · Autorizar alteração · #000024\n\t\t\t\t\t\t\t\t\t13 container\n\t\t\t\t\t\t\t\t\t\t14 text Urgente · 1\n\t\t\t\t\t\t\t15 button A corrigir · Balcão, 2 pedidos\n\t\t\t\t\t\t\t\t16 container\n\t\t\t\t\t\t\t\t\t17 text A corrigir · 2\n\t\t\t\t\t\t\t18 button Recolher avisos para o menu\n\t\t\t\t\t\t19 heading A corrigir · Balcão, Value: 2, ID: radix-_r_4_\n\t\t\t\t\t\t\t20 text A corrigir · Balcão\n\t\t\t\t\t\t21 button Fechar painel\n\t\t\t\t\t\t22 container\n\t\t\t\t\t\t\t23 container Correção · #000024\n\t\t\t\t\t\t\t\t24 heading Aister, Value: 2\n\t\t\t\t\t\t\t\t\t25 text Aister\n\t\t\t\t\t\t\t\t26 container\n\t\t\t\t\t\t\t\t\t27 text Pedido #000024  ·  Balcão\n\t\t\t\t\t\t\t\t28 button (collapsed) Description: Opções da pendência #000024, Secondary Actions: Expand\n\t\t\t\t\t\t\t\t29 container Correção · #000024\n\t\t\t\t\t\t\t\t\t30 button Abrir correção\n\t\t\t\t\t\t\t\t\t\t31 container\n\t\t\t\t\t\t\t\t\t\t\t32 text A corrigir :\n\t\t\t\t\t\t\t\t\t\t33 text Ponto do produto\n\t\t\t\t\t\t\t34 container Correção · #000023\n\t\t\t\t\t\t\t\t35 heading Consumidor final, Value: 2\n\t\t\t\t\t\t\t\t\t36 text Consumidor final\n\t\t\t\t\t\t\t\t37 container\n\t\t\t\t\t\t\t\t\t38 text Pedido #000023  ·  Balcão\n\t\t\t\t\t\t\t\t39 button (collapsed) Description: Opções da pendência #000023, Secondary Actions: Expand\n\t\t\t\t\t\t\t\t40 container Correção · #000023\n\t\t\t\t\t\t\t\t\t41 button Abrir correção\n\t\t\t\t\t\t\t\t\t\t42 container\n\t\t\t\t\t\t\t\t\t\t\t43 text A corrigir :\n\t\t\t\t\t\t\t\t\t\t44 text Bebida incorreta\n\nThe focused UI element is 21 button Fechar painel"
+    },
+    "screenshots": [
+      "mobile-day-bar.png",
+      "mobile-day-result.png",
+      "mobile-day-corrections.png",
+      "mobile-menu-recolhido.png",
+      "mobile-night-mesas.png",
+      "mobile-night-result.png",
+      "mobile-delivery-correction-only.png",
+      "mobile-corrections-over-payment.png",
+      "mobile-payment-return.png",
+      "mobile-encomendas-no-alerts.png"
+    ],
+    "realCommercialMutations": 0,
+    "accessGrants": 0
+  },
+  "guard": {
+    "command": "npm run guard:all",
+    "log": "C:\\Users\\aiste\\.codex\\visualizations\\2026\\10\\26\\01a17864-91a6-7222-b672-1b70dc7720da\\qa-tarja-correcao-519/guard-all.log"
+  },
+  "staging": false,
+  "commit": false,
+  "push": false
+}

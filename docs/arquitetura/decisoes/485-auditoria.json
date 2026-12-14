@@ -1,0 +1,15 @@
+{
+  "decision_ids": ["DEC-CATALOGO-485", "DEC-CATALOGO-484", "DEC-CATALOGO-482", "DEC-CATALOGO-480"],
+  "status": "validated",
+  "scope": ["Balcão", "Mesas", "Delivery", "Encomendas", "fichas operacionais equivalentes com expansor e CTA disponível"],
+  "evidence": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-expansao-cta-485",
+  "tests": {"uniquePassed": 199, "failed": 0, "suites": 6, "report": "verified-tests.json", "timeoutsIncreased": false},
+  "checks": {"typescript": 0, "eslint": 0, "prettier": 0, "guard": 0},
+  "visual": {"mobile": [360, 700], "themes": ["day", "night"], "readingScales": ["normal", "large"], "focusPreserved": true, "ctaAboveFooter": true},
+  "mobileShortcut": {"url": "https://padaria.local:5173/?v=485", "lanAddress": "192.168.1.160", "httpsValidated": true, "latestSourceServed": true, "nameServiceAlreadyActive": true},
+  "realOrderWrites": false,
+  "backendChanged": false,
+  "environmentChanged": false,
+  "layoutChanged": false,
+  "stagingCommitPush": false
+}

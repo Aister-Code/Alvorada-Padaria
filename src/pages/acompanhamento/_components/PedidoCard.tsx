@@ -1,3 +1,4 @@
+import { formatControlQuantity } from "@/convex/catalog/saleQuantity";
 import { useEffect, useState } from "react";
 import { Clock, Package } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
@@ -83,7 +84,7 @@ export default function PedidoCard({ numero, status, modalidade, canalOrigem, da
       {itensAtivos > 0 && (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-            <span className="flex items-center gap-1"><Package size={10} /> {itensProntos}/{itensAtivos} itens</span>
+            <span className="flex items-center gap-1"><Package size={10} /> {formatControlQuantity(itensProntos)}/{formatControlQuantity(itensAtivos)} itens</span>
             <span>{progresso}%</span>
           </div>
           <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">

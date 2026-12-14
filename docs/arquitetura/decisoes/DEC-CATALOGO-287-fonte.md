@@ -1,0 +1,62 @@
+# DEC-CATALOGO-287 — Homologação técnica do fluxo interno da Matriz
+
+Status: approved_later. Fonte: conversa local de 2026-10-07.
+
+## Aprovação e referências verificáveis
+
+Após pedir a enumeração do fluxo desde a mensagem no WhatsApp até a venda totalmente finalizada e seus pontos em aberto, o usuário autorizou: **“perfeito, pode homologar”**. O checkpoint anterior DEC-286 registra como próximo passo a homologação completa dos fluxos aprovados, incluindo os três mocks antigos de Recebimento identificados em DEC-283/285. A comunicação de execução delimita banco isolado, sem gravar pedidos de teste na base atual.
+
+As regras verificáveis são DEC-243 (envio confiável), DEC-248/250 (aceite e Recebimento), DEC-274 (prestação, venda financeira e conclusão independentes), DEC-275/276 (postos e equipamentos), DEC-279 (pagamento/saída de mesas), DEC-280 (alterações autorizadas), DEC-281 (contas e conciliação adiada), DEC-283 (segurança e três mocks pendentes), DEC-239/286 (sessões e login). Contratos e código locais são evidências de implementação a testar, sem inferir regras novas.
+
+## Recorte autorizado e preservação
+
+1. Registrar a linha de base anterior, hashes dos arquivos, HEAD, branch e staging em %TEMP%/alvorada-287-before/worktree.json, com cópia dos arquivos existentes permitidos. Manter todo código funcional, dados, imagens, credenciais, configuração e design protegidos inicialmente.
+2. Reproduzir e adequar apenas o simulador dos testes de Recebimento às consultas reais atuais de alterações/cestinha, carregando seus módulos no banco isolado e conservando as verificações originais de aceite, divergência, autoria, contadores e foco. Não silenciar controles nem enfraquecer as expectativas para obter aprovação.
+3. Acrescentar ensaios transversais com APIs reais de contexto/sacola/cotação/envio/aceite/preparo/separação/entrega/recebimento/conferência/cestinha e fechamento. Dados fictícios somente no convex-test. Avançar estados por ações do setor, sem fabricar etapas concluídas via patch. Verificar repetição sem duplicação e fatos financeiros independentes.
+4. Executar regressões backend/interface, tipagem, build, lint e guard:all; registrar os casos de falha e o resultado real. As suítes específicas cobrem cancelamento parcial/total, preço manual, complemento, devolução, permissão e prestação divergente. Somente uma correção funcional comprovadamente exigida por regra já aprovada pode ampliar o contrato, antes de tocar o arquivo. Nova regra/copy exige aprovação.
+5. Homologação técnica não ativa WhatsApp externo, sacola assistida compartilhada, integração bancária/cartão, conciliação ou publicação HTTPS. Testes físicos de operação, maquinetas e celular permanecem distintos do teste automatizado. Nenhum staging, commit, push, implantação comercial ou mutação de pedido na base ativa.
+
+## Evidências de execução e matriz de conferência
+
+A primeira tentativa de reprodução não executou os casos: o worker do Vitest não iniciou dentro do prazo. Log %TEMP%/alvorada-287-reception-before.log; repetição serial em threads registrada separadamente. Este resultado não é classificado como falha funcional ou teste aprovado.
+
+1. Reprodução serial em threads: 16 testes passaram e os três conhecidos falharam por consulta inesperada operations/changes:detail. Log %TEMP%/alvorada-287-reception-before-threads.log. O simulador agora carrega changes/baskets e consulta os resultados reais do banco isolado; não há mock vazio desses controles. As 19 verificações originais passaram, sem remover expectativas: alvorada-287-reception-after.log.
+2. Cinco jornadas transversais adicionais passaram com APIs reais, incluindo preparo/separação, dinheiro/troco/diferença/recontagem, Cielo/crédito, Sipag/débito, Pix manual anterior à saída e retirada. As ações foram repetidas com a mesma chave/versão sem duplicação, e o recibo original foi conservado. Log alvorada-287-journey-final.log. A primeira construção do cenário fictício usava uma opção de troco inexistente e bebida sem origem revendido; ambos foram adequados aos contratos existentes, sem mudança no sistema.
+3. A primeira regressão em lote com o config de desenvolvimento foi interrompida após permanecer na preparação sem resultados de casos. Só o processo Vitest desta tarefa foi encerrado; não previews ou backend. Reexecução usa %TEMP%/alvorada-287-vitest.config.mjs, com as mesmas aliases, JSX automático, um worker e sem plugins de instrumentação de desenvolvimento. Configuração do projeto e dependências intactas; build aprovado com o config original. A tentativa interrompida não conta como teste aprovado.
+4. Consulta dos previews: login e Cardápio em 127.0.0.1:5173 e login em 192.168.1.41:5175 retornaram 200 com raiz da aplicação. Evidência preview-read-probes.json na pasta de backup. Inspeção browser de leitura confirmou Cardápio em 360 × 740 (header/main de 360 px, fonte 16 px, sem transformação/zoom e sem overflow horizontal) e login no viewport de 320 × 640 (largura útil 319 px, sem overflow). Override restaurado; quatro abas originais conservadas. Não foi feito login novo nem qualquer envio comercial.
+5. Servidor: 805 testes em 44 arquivos passaram na rodada completa, incluindo as cinco jornadas novas. Log %TEMP%/alvorada-287-backend-final.log. Interface: rodada completa com 814 aprovados e oito falhas em dois dos 69 arquivos (822 casos), log alvorada-287-ui.log. Depois da adequação dos simuladores descrita abaixo, todos os 32 casos desses dois arquivos passaram, inclusive os oito que falharam: alvorada-287-ui-fixtures.log. Cobertura única aprovada: 822 casos da interface e 805 do servidor, 1.627 no total. Não se declara uma segunda rodada completa de UI: o resultado combina a rodada geral com a repetição integral dos dois arquivos alterados.
+6. Tipagem estrita do servidor e do novo teste transversal aprovada: alvorada-287-types.log e alvorada-287-journey-types.log. npm run build aprovado com tsc -b e Vite original: alvorada-287-build.log. Avisos já existentes de anotações de dependência Zod e bundle acima de 1.000 kB permanecem explícitos; não houve alteração de dependências ou empacotamento nesta tarefa.
+
+| Etapa | Verificação e evidência de suíte | Situação |
+| --- | --- | --- |
+| Entrada por WhatsApp | Entrada/saída externas não ativas; rotina antiga registra mensagem no banco, sem transmissão. DEC-284 e convex/ojc/whatsapp.ts. Atendimento manual envia link ou inicia PDV. | Integração externa pendente |
+| Cadastro e endereços | catalog/customerContexts, clients/registry/manage, catalog/delivery | Testes isolados aprovados |
+| Sacola e envio confiável | catalog/bag/requests, venda/cart/configuredItems; jornada transversal confirma reenvio único | Testes isolados aprovados |
+| Recebimento e aceite | catalog/attendanceOrders/tracking; catalog-reception/page.test.tsx | Testes isolados aprovados; 19 casos de tela |
+| Postos de produção e separação | production/board/stations, catalog/preparation, venda/presencialPreparation | Testes isolados aprovados; jornada mista |
+| Delivery e ocorrências | operations/dispatch/deliveryFilters e telas de entrega | Testes isolados aprovados |
+| Crédito/débito e equipamento | operations/terminals/finance; jornada transversal com cadastro e responsabilidade reais no banco isolado | Testes isolados aprovados; recebimento manual |
+| Dinheiro, Pix e Caixa | operations/finance, caixa/vendas; recontagem e Pix manual | Testes isolados aprovados |
+| Mesas e balcão | operations/comandas, venda/mesas/presencial/cart, telas do PDV | Testes isolados aprovados |
+| Retorno da cestinha e conclusão | operations/baskets/finance/comandas; devolução distinta do recebimento Embalo | Testes isolados aprovados |
+| Edição/cancelamento/devolução | operations/changes e telas canônicas de alterações | Testes isolados aprovados |
+| Contas e relatórios | operations/accounting, oito contas e histórico congelado | Testes isolados aprovados; conciliação adiada |
+| Sessão/perfil/unidade/login | auth/*, legacyAccess/ojc/security e testes da interface | Testes isolados aprovados |
+| Ajuda com sacola compartilhada | DEC-258/261 e catálogo bag: apenas contexto próprio, sem operador compartilhado | Pendente de contrato próprio |
+| Uso público HTTPS e operação física | Publicação, restauração, piloto com funcionários e maquinetas reais | Checkpoint próprio; não homologado por testes isolados |
+
+## Ampliação comprovada dos simuladores, sem alteração funcional
+
+A regressão geral encontrou também dois testes anteriores fora da execução parcial DEC-285. Em customerContext.test.tsx, o roteador privado usa como default catalog/customerContexts:read, inclusive quando a tela solicita catalog/tracking:customerAdjustment; requestId passa indevidamente ao validator de cadastro. O backend atual e a tela utilizam a consulta específica de acompanhamento/alterações de DEC-280. Em clients.test.tsx, o teste exige status único embora CustomerPicker apresente a seleção e o alerta aprovado de cadastro incompleto como dois status distintos. Fontes: CustomerPicker.tsx, DEC-240 e catalog/tracking.ts, customerAdjustment.
+
+A autorização de homologar abrange adequação dos simuladores comprovados, preservando expectativas de conteúdo/seleção e APIs reais, sem editar componentes ou regras. Estes dois caminhos de teste entraram no contrato antes de qualquer edição. Seus hashes ainda correspondiam à linha de base original e suas cópias foram conservadas no backup; contrato/baseline inicial287 foram arquivados antes da ampliação. O roteador agora usa customerAdjustment real e rejeita consultas desconhecidas explicitamente. A verificação do cadastro identifica o alerta pelo conteúdo/role e mantém a confirmação da seleção do cliente. As outras quatro falhas da primeira rodada também passaram na repetição dos arquivos, sem modificar suas expectativas ou esperas; não se atribui causa funcional não comprovada. Avisos de animação reduzida e maxHeight NaN no ambiente simulado constam no log; a inspeção de leitura do preview não mostrou overflow nas dimensões registradas.
+
+## Preservação e fechamento
+
+1. Exportações somente de leitura antes/depois do backend local, sem login novo, deploy ou mutação comercial. A primeira tentativa de exportação anterior encontrou timeout da consulta de sistema de um segundo; repetição concluiu e conservou o log da tentativa. Exportação final concluiu na primeira tentativa. Evidências: alvorada-287-database-before-attempt1.log, alvorada-287-database-before.log, alvorada-287-database-after.log e os dois ZIPs no backup.
+2. Comparação por ID e conteúdo normalizado: 79 tabelas, 572 documentos originais idênticos, sem exclusão, atualização, acréscimo de registros ou tabelas novas. Relatório %TEMP%/alvorada-287-before/database-preservation.json. Dados reais da loja, contas, sessões, PINs e configurações não foram usados como cenários comerciais de teste.
+3. Comparação SHA-256 com a linha de base anterior: 1.478 arquivos fora do escopo idênticos, nenhum arquivo protegido ausente ou arquivo novo fora do permitido. HEAD e branch iguais; staging vazio. Relatório file-preservation.json na mesma pasta. Todas as alterações desta tarefa limitam-se ao contrato/baseline, registro/relatório/plano e aos quatro arquivos de testes autorizados. Os diffs anteriores de terceiros e tarefas precedentes permanecem intactos.
+4. npm run lint aprovado, sem diagnósticos (alvorada-287-lint.log). Tipagem, build e resultados de testes estão descritos acima. npm run guard:all aprovado: linha de base/escopo, contrato/decisões ativas, copy, arquivos protegidos/staging vazio, fonte física do catálogo e primitivos canônicos; log %TEMP%/alvorada-287-guard.log. Registro final seguido de nova execução do guard, alvorada-287-guard-final.log.
+5. Resultado: fluxo interno aprovado da Matriz homologado tecnicamente em testes isolados, com recebimentos manuais. Operação comercial física e publicação pública ainda exigem o checkpoint de implantação/piloto; integrações de WhatsApp, pagamentos automáticos, sacola assistida compartilhada e conciliação permanecem pendentes conforme decisões anteriores. O build continua com os avisos explicitados acima. Nenhum commit, push ou staging.
+
+Decisões usadas: DEC-CATALOGO-287, 239, 240, 241, 242, 243, 244, 247, 248, 250, 274, 275, 276, 279, 280, 281, 283 e 286; fontes verificáveis no contrato da tarefa. As referências DEC-258/261/284 apenas delimitam funcionalidades pendentes/exteriores ao recorte e não autorizam implementações nesta homologação.

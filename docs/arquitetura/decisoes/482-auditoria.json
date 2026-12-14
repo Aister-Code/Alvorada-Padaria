@@ -1,0 +1,309 @@
+{
+  "decision_ids": [
+    "DEC-CATALOGO-482",
+    "DEC-CATALOGO-481",
+    "DEC-CATALOGO-480",
+    "DEC-CATALOGO-476"
+  ],
+  "scope": [
+    "OrderSummaryCard e OperationalOrderHeading compartilhados",
+    "Menu integrado das fichas",
+    "Balcão, Delivery, filas de Mesas e Encomendas"
+  ],
+  "preserved": [
+    "Posição recolhida",
+    "Comanda sem expansor novo",
+    "Rascunhos sem expansão",
+    "Comandos de retorno",
+    "Foco e teclado",
+    "Permissões e bloqueios",
+    "Itens total ações e Histórico",
+    "Pago e saldo pendente",
+    "Etapas e contadores",
+    "Acompanhamento público",
+    "Backend e dados reais"
+  ],
+  "tests": {
+    "focused": 10,
+    "passed": 423,
+    "files": 8,
+    "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/regression.json",
+    "total": 423,
+    "failed": 0
+  },
+  "staticChecks": [
+    {
+      "name": "prettier",
+      "code": 0,
+      "seconds": 1.904
+    },
+    {
+      "name": "tsc",
+      "code": 0,
+      "seconds": 54.341
+    },
+    {
+      "name": "eslint",
+      "code": 0,
+      "seconds": 58.785
+    }
+  ],
+  "fixtures": [
+    {
+      "section": "balcao",
+      "ok": true,
+      "rows": 4,
+      "error": null
+    },
+    {
+      "section": "mesa",
+      "ok": true,
+      "rows": 1,
+      "error": null
+    },
+    {
+      "section": "delivery",
+      "ok": true,
+      "rows": 1,
+      "error": null
+    },
+    {
+      "section": "encomenda",
+      "ok": true,
+      "rows": 1,
+      "error": null
+    }
+  ],
+  "captures": [
+    {
+      "name": "balcao-mobile",
+      "metrics": {
+        "details": {
+          "height": 117,
+          "width": 287,
+          "x": 29,
+          "y": 233
+        },
+        "height": 800,
+        "menu": {
+          "height": 44,
+          "width": 44,
+          "x": 272,
+          "y": 129
+        },
+        "menuBackground": "rgba(0, 0, 0, 0)",
+        "menuBorder": "0px",
+        "menuStroke": "2.5",
+        "metadataContainsToggle": true,
+        "overflow": false,
+        "statusDisplay": "none",
+        "time": {
+          "height": 16.25,
+          "width": 77,
+          "x": 103.1875,
+          "y": 190.875
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 180.1875,
+          "y": 177
+        },
+        "toggleStroke": "2.5",
+        "width": 360
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/balcao-mobile.png"
+    },
+    {
+      "name": "mesas-mobile",
+      "metrics": {
+        "card": "Pedido #000024",
+        "containsToggle": true,
+        "height": 800,
+        "overflow": false,
+        "text": "Mesa 07Consumidor final · Salão#00002427/10 · 10:5001 itemR$ 60,00Pedido #00002401 itemPagamentoSalão 07EntregaHistórico do pedido",
+        "time": {
+          "height": 18.75,
+          "width": 88.859375,
+          "x": 108.609375,
+          "y": 189.375
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 197.46875,
+          "y": 176.75
+        },
+        "width": 360
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/mesas-mobile.png"
+    },
+    {
+      "name": "delivery-mobile",
+      "metrics": {
+        "card": "Pedido #000024",
+        "containsToggle": true,
+        "height": 800,
+        "overflow": false,
+        "text": "Consumidor final#00002427/10 · 10:5001 itemR$ 60,00Pedido #00002401 itemConferidoPagamentoEntrega CentroEntregador Equipe de testeHistórico do pedido",
+        "time": {
+          "height": 18.75,
+          "width": 88.859375,
+          "x": 108.609375,
+          "y": 459.625
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 197.46875,
+          "y": 447
+        },
+        "width": 360
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/delivery-mobile.png"
+    },
+    {
+      "name": "encomendas-mobile",
+      "metrics": {
+        "card": "Encomenda #000024",
+        "containsToggle": true,
+        "height": 800,
+        "overflow": false,
+        "text": "Consumidor final#00002416:3201 itemR$ 60,00A confirmar · Retirada01 un. Pizza G - Tradicional / Moda AlvoradaPedido #00002401 itemConfirmar encomendaPagamento · no balcãoRecebido · R$ 0,00 · Falta R$ 60,00EspecificaçõesRetirada 16:32Histórico do pedido",
+        "time": {
+          "height": 18.75,
+          "width": 36.578125,
+          "x": 108.609375,
+          "y": 343.625
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 145.1875,
+          "y": 331
+        },
+        "width": 360
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/encomendas-mobile.png"
+    },
+    {
+      "name": "encomendas-desktop",
+      "metrics": {
+        "card": "Encomenda #000024",
+        "containsToggle": true,
+        "height": 900,
+        "overflow": false,
+        "text": "Consumidor final#00002416:3301 itemR$ 60,00A confirmar · Retirada01 un. Pizza G - Tradicional / Moda AlvoradaPedido #00002401 itemConfirmar encomendaPagamento · no balcãoRecebido · R$ 0,00 · Falta R$ 60,00EspecificaçõesRetirada 16:33Histórico do pedido",
+        "time": {
+          "height": 18.75,
+          "width": 36.953125,
+          "x": 412.609375,
+          "y": 295.625
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 449.5625,
+          "y": 283
+        },
+        "width": 1280
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/encomendas-desktop.png"
+    },
+    {
+      "name": "balcao-night-large",
+      "metrics": {
+        "card": "Pedido #000024",
+        "containsToggle": true,
+        "height": 800,
+        "overflow": false,
+        "text": "Consumidor final#00002427/10 · 10:5001 un.Pizza GTradicional / Moda AlvoradaAssada ao pontoR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedidoEntregaHistórico",
+        "time": {
+          "height": 17.546875,
+          "width": 83.171875,
+          "x": 108.09375,
+          "y": 219.921875
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 191.265625,
+          "y": 206.703125
+        },
+        "width": 320
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/balcao-night-large.png"
+    },
+    {
+      "name": "balcao-desktop",
+      "metrics": {
+        "card": "Pedido #000024",
+        "containsToggle": true,
+        "height": 900,
+        "overflow": false,
+        "text": "Consumidor final#00002427/10 · 10:5001 un.Pizza GTradicional / Moda AlvoradaAssada ao pontoR$ 60,00Adicionar itensTotalR$ 60,00Confirmar pedidoEntregaHistórico",
+        "time": {
+          "height": 16.25,
+          "width": 77,
+          "x": 387.6875,
+          "y": 190.875
+        },
+        "toggle": {
+          "height": 44,
+          "width": 44,
+          "x": 464.6875,
+          "y": 177
+        },
+        "width": 1280
+      },
+      "screenshot": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/balcao-desktop.png"
+    }
+  ],
+  "keyboard": {
+    "collapseEnter": true,
+    "focusPreserved": true,
+    "expandEnter": true
+  },
+  "menu": {
+    "businessActionExecuted": false,
+    "border": 0,
+    "icon": 20,
+    "target": 44,
+    "opened": true,
+    "stroke": 2.5,
+    "closed": true,
+    "background": "transparent"
+  },
+  "shortcut": [
+    {
+      "path": "/",
+      "status": 200,
+      "currentControl": false
+    },
+    {
+      "path": "/src/pages/catalog/_components/OrderSummaryCard.tsx",
+      "status": 200,
+      "currentControl": true
+    },
+    {
+      "path": "/src/pages/operations/OrderActionsMenu.tsx",
+      "status": 200,
+      "currentControl": true
+    },
+    {
+      "path": "/src/pages/catalog/_components/orderCardIconControl.ts",
+      "status": 200,
+      "currentControl": true
+    }
+  ],
+  "realOrderWrites": 0,
+  "guard": {
+    "command": "npm run guard:all",
+    "report": "C:/Users/aiste/.codex/visualizations/2026/10/26/01a17864-91a6-7222-b672-1b70dc7720da/qa-cabecalho-expansao-482/guard-all.log"
+  },
+  "git": {
+    "push": false,
+    "commit": false,
+    "staging": false
+  }
+}

@@ -1,16 +1,17 @@
+import { OperationalAppearanceMenu } from "@/pages/dashboard/_components/OperationalAppearanceMenu";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api.js";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Users, KeyRound, LayoutGrid, Activity, ShieldCheck, LogOut, Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Users, KeyRound, Activity, ShieldCheck, LogOut } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner.tsx";
-import { toast } from "sonner";
+import { toast } from "@/components/providers/operationToast";
 import { useAuth } from "@/hooks/use-auth.ts";
 import OperatorsTab from "./OperatorsTab.tsx";
 import PinResetsTab from "./PinResetsTab.tsx";
 import OverviewTab from "./OverviewTab.tsx";
 import { cn } from "@/lib/utils.ts";
+import AlvoradaLogo from "@/components/branding/AlvoradaLogo.tsx";
 
 type Tab = "overview" | "operators" | "pinresets";
 
@@ -22,8 +23,6 @@ const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>("overview");
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const { signout } = useAuth();
 
   const me = useQuery(api.admin.index.getMe, {});
@@ -71,23 +70,14 @@ export default function AdminDashboard() {
       {/* Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between px-4 md:px-6 py-3 border-b border-border bg-background/80 backdrop-blur-sm">
         <div className="flex items-center gap-3">
-          <img
-            src="https://hercules-cdn.com/file_HPjTSRmu0Y2UO4eTkNA5IUvH"
-            alt="Alvorada"
-            className="w-8 h-8 rounded-lg object-cover"
-          />
+          <AlvoradaLogo variant="icon" size="sm" />
           <div>
             <p className="text-sm font-semibold leading-tight">Admin</p>
             <p className="text-[11px] text-muted-foreground leading-tight">RondônIA Apps</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="cursor-pointer p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <OperationalAppearanceMenu />
           <button
             onClick={() => signout()}
             className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
